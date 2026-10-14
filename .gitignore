@@ -26,3 +26,8 @@ web/.serena/
 .artifacts/
 coverage/
 test-results/
+web/test-results/
+playwright-report/
+web/playwright-report/
+diff.txt
+web/diff.txt
