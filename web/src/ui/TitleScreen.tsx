@@ -192,7 +192,7 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
 
       {/* Save Slots / Settings / World Setup Modal */}
       {(menuState !== 'ROOT' && menuState !== 'WORLD_SETUP') && (
-        <div className="slots-modal-overlay">
+        <div className="slots-modal-overlay" role="dialog" aria-modal="true" aria-label="Game menu">
           <div className="slots-modal-panel">
             <button className="slots-modal-close" aria-label="Close Menu" onClick={() => setMenuState('ROOT')}>
               <X size={32} />

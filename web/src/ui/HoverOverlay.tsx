@@ -78,7 +78,7 @@ export const HoverOverlay: React.FC = () => {
             return next;
           });
         } else {
-          setTooltipData(prev => (prev && !prev.visible) ? prev : { ...prev, visible: false } as any);
+          setTooltipData(prev => (prev ? { ...prev, visible: false } : null));
         }
       }
       requestAnimationFrame(poll);

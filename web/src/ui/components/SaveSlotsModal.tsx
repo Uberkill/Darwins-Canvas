@@ -25,25 +25,27 @@ export function SaveSlotsModal({ mode, saves, onPlay, onDelete }: SaveSlotsModal
           const save = saves[slotId];
           if (save) {
             return (
-              <button key={slotId} className="save-slot filled" onClick={() => onPlay(slotId, mode === 'NEW')}>
-                <div className="slot-info">
-                  <div className="slot-title">{save.name || `Ecosystem ${index + 1}`}</div>
-                  <div className="slot-stats">
-                    <span>{save.creatureCount} Creatures</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <Clock size={14} /> {formatTime(save.lastSaved)}
-                    </span>
+              <div key={slotId} className="save-slot filled">
+                <button type="button" className="slot-main-btn" onClick={() => onPlay(slotId, mode === 'NEW')}>
+                  <div className="slot-info">
+                    <div className="slot-title">{save.name || `Ecosystem ${index + 1}`}</div>
+                    <div className="slot-stats">
+                      <span>{save.creatureCount} Creatures</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <Clock size={14} /> {formatTime(save.lastSaved)}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </button>
                 <div className="slot-actions">
-                  <div className="btn-icon delete-btn" onClick={(e) => onDelete(e, slotId)}>
+                  <button type="button" className="btn-icon delete-btn" onClick={(e) => onDelete(e, slotId)} aria-label={`Delete ${save.name || `Ecosystem ${index + 1}`}`}>
                     <Trash2 size={20} />
-                  </div>
-                  <div className="btn-icon play-btn">
+                  </button>
+                  <button type="button" className="btn-icon play-btn" onClick={() => onPlay(slotId, mode === 'NEW')} aria-label={`Play ${save.name || `Ecosystem ${index + 1}`}`}>
                     <Play size={20} fill="currentColor" />
-                  </div>
+                  </button>
                 </div>
-              </button>
+              </div>
             );
           } else {
             return (

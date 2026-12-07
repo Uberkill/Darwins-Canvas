@@ -85,7 +85,7 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
   }, [isVisible, commitTerrain, isDirtyRef]);
 
   const handleApply = () => {
-    commitTerrain();
+    if (!commitTerrain()) return;
     setShowApplyTip(true);
     setTimeout(() => setShowApplyTip(false), 2500);
   };
@@ -297,8 +297,8 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
         */}
         <div style={{
           position: 'relative',
-          width: '100cqmin',
-          height: '100cqmin',
+          width: '100%',
+          height: '100%',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -307,6 +307,14 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
           boxShadow: '0 8px 32px rgba(74,59,50,0.15), 0 0 0 4px var(--color-text)',
           overflow: 'hidden'
         }}>
+          {/*
+            Pointer-mapping invariant: the canvas element's CSS box MUST match the
+            drawn image exactly. This container is already world-shaped (aspectRatio
+            on .col-canvas), so the canvas fills it 1:1. Do NOT reintroduce a square
+            100cqmin wrapper or object-fit: contain here: the terrain buffer is
+            tw x th (non-square), and letterboxing desynchronizes offsetX/Y from the
+            painted cell (clicking 25% across painted ~28% into the map).
+          */}
           <canvas
             ref={canvasRef}
             {...handlers}
@@ -316,7 +324,6 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
               imageRendering: 'pixelated',
               width: '100%',
               height: '100%',
-              objectFit: 'contain',
               display: 'block'
             }}
           />

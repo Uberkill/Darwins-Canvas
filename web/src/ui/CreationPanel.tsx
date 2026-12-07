@@ -66,7 +66,7 @@ export function CreationPanel() {
   }
 
   return (
-    <div className={`creation-modal-overlay ${isPanelOpen ? 'open' : ''}`}>
+    <div className={`creation-modal-overlay ${isPanelOpen ? 'open' : ''}`} aria-hidden={!isPanelOpen} inert={!isPanelOpen}>
       <div className="creation-modal-container">
         
         {/* Left Column: Creature Tools — hidden in World tab (it has its own sidebar) */}

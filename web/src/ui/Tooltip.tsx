@@ -63,11 +63,11 @@ export function Tooltip({ children, content, position = 'top', align = 'center',
   const variantClass = variant === 'god' ? 'god-tooltip-fixed' : 'decal-tooltip';
 
   return (
-    <div
+    <span
       ref={containerRef}
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
-      style={{ display: 'inherit', alignItems: 'inherit', justifyContent: 'inherit', flexDirection: 'inherit', width: '100%', height: '100%' }}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
     >
       {children}
       {show && typeof document !== 'undefined' && createPortal(
@@ -91,6 +91,6 @@ export function Tooltip({ children, content, position = 'top', align = 'center',
         </div>,
         document.body
       )}
-    </div>
+    </span>
   );
 }

@@ -693,6 +693,21 @@ body {
 .save-slot:hover { transform: translateY(-4px); box-shadow: 0 12px 0 var(--color-primary); }
 .save-slot:active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
 
+/* Filled slots are a container with real buttons inside (a button cannot
+   legally contain other interactive elements). */
+.slot-main-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
 .save-slot.empty {
   border-color: #E2DDD5; border-style: dashed; box-shadow: none;
   background: rgba(255, 255, 255, 0.5); color: var(--color-text-muted);

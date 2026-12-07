@@ -8,6 +8,7 @@ import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
 import { drawEffects } from './drawEffects'
 import { getNightAlpha } from './lighting'
+import { getDepthScale } from './math2_5d'
 
 const WIND_DIR = 0.3;
 
@@ -379,7 +380,7 @@ export class GameRenderer {
     const barHeight = 6;
     const size = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1.0);
     // Match the depth scale used by drawCreature so bar appears over the right spot
-    const depthScale = 0.65 + (1.10 - 0.65) * Math.max(0, Math.min(1, creature.y / worldHeight));
+    const depthScale = getDepthScale(creature.y, worldHeight);
     const scaledSize = size * depthScale;
     const cx = creature.x - (barWidth * depthScale) / 2;
     const cy = (creature.y * CAMERA_TILT) - creature.z - scaledSize - 15 * depthScale;

@@ -57,6 +57,15 @@ export function StatsPanel() {
     return () => clearInterval(interval);
   }, [isStatsOpen]);
 
+  useEffect(() => {
+    if (!isStatsOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeStats();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isStatsOpen, closeStats]);
+
   const handleExport = () => {
     const fullHistory = worldRef.current.analytics.history;
     if (fullHistory.length === 0) return;
@@ -102,7 +111,7 @@ export function StatsPanel() {
 
   return (
     <div className="stats-panel-overlay" onClick={closeStats}>
-      <div className="stats-panel-content" onClick={(e) => e.stopPropagation()}>
+      <div className="stats-panel-content" role="dialog" aria-modal="true" aria-label="Ecosystem analytics" onClick={(e) => e.stopPropagation()}>
         <button className="stats-close-btn" onClick={closeStats} aria-label="Close Analytics">
           <X size={24} />
         </button>

@@ -57,8 +57,9 @@ export function useTerrainPainter({
     };
   }, []);
 
-  const commitTerrain = useCallback(() => {
-    if (!draftTerrainRef.current || !isDirtyRef.current) return;
+  /** Writes the draft into the live world. Returns false when nothing was applied. */
+  const commitTerrain = useCallback((): boolean => {
+    if (!draftTerrainRef.current || !isDirtyRef.current) return false;
     
     const liveTerrain = worldRef.current.scratchpad.terrain;
     const liveW = worldRef.current.scratchpad.terrainWidth;
@@ -67,15 +68,18 @@ export function useTerrainPainter({
     const draftW = Math.ceil(worldDims.w / TERRAIN_CELL_SIZE);
     const draftH = Math.ceil(worldDims.h / TERRAIN_CELL_SIZE);
 
+    let applied = false;
     if (liveTerrain && liveTerrain.length === draftTerrainRef.current.length && liveW === draftW && liveH === draftH) {
       liveTerrain.set(draftTerrainRef.current);
       worldRef.current.flags.terrainChanged = true;
+      applied = true;
     } else {
       console.warn("Terrain dimension mismatch on commit. Skipping inject.");
     }
     
     setIsDirty(false);
     isDirtyRef.current = false;
+    return applied;
   }, [worldDims.w, worldDims.h]);
 
   const lastRenderTime = useRef(0);

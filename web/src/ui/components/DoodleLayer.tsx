@@ -8,7 +8,7 @@ export function DoodleLayer() {
   };
 
   return (
-    <div className="doodle-layer">
+    <div className="doodle-layer" aria-hidden="true">
       {/* Little Crawler Bug */}
       <svg onClick={() => handlePokeDoodle(1)} className={`doodle doodle-bug ${frightened[1] ? 'run-away' : ''}`} viewBox="0 0 100 100" fill="none" stroke="#FF6B9E" strokeWidth="5" strokeLinecap="round">
         <ellipse cx="50" cy="50" rx="20" ry="30" fill="#FFF6E5" />
