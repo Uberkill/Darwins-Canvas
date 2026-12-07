@@ -67,7 +67,7 @@ export const STARVATION_DAMAGE = 5.0; // HP/sec lost if hunger <= 0
 
 export const HERBIVORE_BASE_DAMAGE = 2.0;  // Weak
 export const OMNIVORE_BASE_DAMAGE  = 5.0; // Moderate
-export const CARNIVORE_BASE_DAMAGE = 40.0;  // 2.5s kill window — prey can flee if they detect early
+export const CARNIVORE_BASE_DAMAGE = 24.0;  // ~4s kill window on base prey — prey can flee if they detect early
 
 // Exhaustion multipliers applied during specific BehaviorStates
 export const FLEEING_HUNGER_MULTIPLIER = 1.0; // Handled by Stamina now
@@ -162,7 +162,7 @@ export const TRAIT_STATS: Record<string, { desc: string, stats: { label: string,
   'HOPPER':  { desc: 'Jumps to avoid attacks and obstacles.', stats: [] },
   'PACER':   { desc: 'Moves in extremely fast, short bursts.', stats: [] },
   // Diet
-  'HERBIVORE': { desc: 'Eats plants peacefully.', stats: [{ label: 'Base Damage', value: '2', isGood: false }] },
-  'OMNIVORE':  { desc: 'Eats plants and scavenges.', stats: [{ label: 'Base Damage', value: '10', isGood: true }] },
-  'CARNIVORE': { desc: 'Hunts other creatures for food.', stats: [{ label: 'Base Damage', value: '30', isGood: true }] },
+  'HERBIVORE': { desc: 'Eats plants peacefully.', stats: [{ label: 'Base Damage', value: String(HERBIVORE_BASE_DAMAGE), isGood: false }] },
+  'OMNIVORE':  { desc: 'Eats plants and scavenges.', stats: [{ label: 'Base Damage', value: String(OMNIVORE_BASE_DAMAGE), isGood: true }] },
+  'CARNIVORE': { desc: 'Hunts other creatures for food.', stats: [{ label: 'Base Damage', value: String(CARNIVORE_BASE_DAMAGE), isGood: true }] },
 };

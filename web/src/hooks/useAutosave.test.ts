@@ -1,0 +1,65 @@
+import { renderHook } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { useAutosave, AUTOSAVE_INTERVAL_MS } from './useAutosave'
+import { saveGame } from '../utils/saveSystem'
+import { useEngineStore } from '../store/useEngineStore'
+import { worldRef } from '../engine/worldRef'
+
+vi.mock('../utils/saveSystem', () => ({
+  saveGame: vi.fn().mockResolvedValue(undefined),
+}))
+
+describe('useAutosave', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.clearAllMocks()
+    useEngineStore.getState().setActiveSaveSlot('slot_2')
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    useEngineStore.getState().setActiveSaveSlot(null)
+  })
+
+  it('saves the active slot on every interval', () => {
+    renderHook(() => useAutosave(true))
+
+    vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS)
+    expect(saveGame).toHaveBeenCalledTimes(1)
+    expect(saveGame).toHaveBeenCalledWith('slot_2', worldRef.current, expect.any(String))
+
+    vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS)
+    expect(saveGame).toHaveBeenCalledTimes(2)
+  })
+
+  it('does nothing when not playing', () => {
+    renderHook(() => useAutosave(false))
+
+    vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS * 3)
+    expect(saveGame).not.toHaveBeenCalled()
+  })
+
+  it('does nothing when no save slot is active', () => {
+    useEngineStore.getState().setActiveSaveSlot(null)
+    renderHook(() => useAutosave(true))
+
+    vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS)
+    expect(saveGame).not.toHaveBeenCalled()
+  })
+
+  it('saves when the page is being unloaded', () => {
+    renderHook(() => useAutosave(true))
+
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(saveGame).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops saving after unmount', () => {
+    const { unmount } = renderHook(() => useAutosave(true))
+    unmount()
+
+    vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS * 2)
+    expect(saveGame).not.toHaveBeenCalled()
+  })
+})

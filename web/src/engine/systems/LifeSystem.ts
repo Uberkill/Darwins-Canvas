@@ -91,8 +91,8 @@ export const LifeSystem = {
       if (creature.behavior !== 'FLEEING' && creature.health > 50) {
         if (isNight && creature.diet !== 'CARNIVORE' && creature.hunger > 30) {
           shouldSleep = true; // Herbivores/Omnivores sleep at night (unless starving)
-        } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > 85) {
-          shouldSleep = true; // Carnivores only catnap when very full (>85) — forces active hunting when hungry
+        } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > 95) {
+          shouldSleep = true; // Carnivores only catnap when nearly full (>95) — forces active hunting when hungry
         }
       }
       
@@ -146,7 +146,7 @@ export const LifeSystem = {
 
       let drainMultiplier = 1.0
       if (creature.behavior === 'SLEEPING' as any) {
-        drainMultiplier = 0.2;
+        drainMultiplier = 0.35;
         creature.state = 'IDLE';
         audio.playCreatureEvent('SLEEP', creature.x, creature.y, creature.currentScale, creature.diet);
       }

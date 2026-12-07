@@ -108,7 +108,7 @@ export function runCollision(world: WorldState, _dt: number): void {
               wobblePhase: random() * Math.PI * 2
             })
             if (bHuntsA && b.health > 0) {
-              b.hunger = 100
+              b.hunger = Math.min(100, b.hunger + 60)
               b.state = 'EATING'
               b.eatingTimer = b.diet === 'CARNIVORE' ? 15.0 : 0.5
               b.kills += 1
@@ -128,7 +128,7 @@ export function runCollision(world: WorldState, _dt: number): void {
               wobblePhase: random() * Math.PI * 2
             })
             if (aHuntsB && a.health > 0) {
-              a.hunger = 100
+              a.hunger = Math.min(100, a.hunger + 60)
               a.state = 'EATING'
               a.eatingTimer = a.diet === 'CARNIVORE' ? 15.0 : 0.5
               a.kills += 1
