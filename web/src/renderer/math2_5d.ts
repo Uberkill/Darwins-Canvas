@@ -66,3 +66,17 @@ export function getProjectedY(worldY: number, z: number, cameraTilt: number, spa
   if (!Number.isFinite(worldY) || !Number.isFinite(z) || !Number.isFinite(cameraTilt) || !Number.isFinite(spawnOffsetY)) return 0;
   return (worldY * cameraTilt) - z - spawnOffsetY;
 }
+
+/**
+ * getBakeScale - resolution multiplier for offscreen terrain baking.
+ *
+ * The terrain bake used to allocate three canvases at full world resolution
+ * (~250 MB at 2x map size, ~560 MB at 3x). Capping the longest baked edge
+ * keeps memory bounded; the result is upscaled when drawn.
+ */
+export function getBakeScale(worldWidth: number, worldHeight: number, maxDimension: number): number {
+  if (!Number.isFinite(worldWidth) || !Number.isFinite(worldHeight) || maxDimension <= 0) return 1;
+  const longest = Math.max(worldWidth, worldHeight);
+  if (longest <= maxDimension) return 1;
+  return maxDimension / longest;
+}

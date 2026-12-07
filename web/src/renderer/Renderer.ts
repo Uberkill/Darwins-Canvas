@@ -7,8 +7,14 @@ import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
 import { drawEffects } from './drawEffects'
 import { getNightAlpha } from './lighting'
+import { getBakeScale } from './math2_5d'
 
 const WIND_DIR = 0.3;
+
+// Terrain is baked into offscreen canvases. Keeping the longest baked edge at
+// or below this bounds the memory those three canvases can ever use while the
+// result is upscaled when drawn.
+const MAX_TERRAIN_BAKE_DIMENSION = 2560;
 
 /**
  * GameRenderer strictly paints pixels. It does not mutate world state.
@@ -613,24 +619,28 @@ export class GameRenderer {
     const tw = world.scratchpad.terrainWidth;
     const th = world.scratchpad.terrainHeight;
     
-    // We render at 1x resolution. The physical zoom will scale it.
-    if (this.terrainCanvas.width !== worldWidth || this.terrainCanvas.height !== worldHeight) {
-      this.terrainCanvas.width = worldWidth;
-      this.terrainCanvas.height = worldHeight;
-      this.offscreenCanvas.width = worldWidth;
-      this.offscreenCanvas.height = worldHeight;
-      this.thresholdCanvas.width = worldWidth;
-      this.thresholdCanvas.height = worldHeight;
+    const bakeScale = getBakeScale(worldWidth, worldHeight, MAX_TERRAIN_BAKE_DIMENSION);
+    const bakeW = Math.max(1, Math.round(worldWidth * bakeScale));
+    const bakeH = Math.max(1, Math.round(worldHeight * bakeScale));
+
+    // Bake at the capped resolution; the result is upscaled when drawn.
+    if (this.terrainCanvas.width !== bakeW || this.terrainCanvas.height !== bakeH) {
+      this.terrainCanvas.width = bakeW;
+      this.terrainCanvas.height = bakeH;
+      this.offscreenCanvas.width = bakeW;
+      this.offscreenCanvas.height = bakeH;
+      this.thresholdCanvas.width = bakeW;
+      this.thresholdCanvas.height = bakeH;
     }
 
     if (!terrain || !tw || !th) {
       // Fallback if terrain is not initialized
-      const floorGrad = this.terrainCtx.createLinearGradient(0, 0, 0, worldHeight);
+      const floorGrad = this.terrainCtx.createLinearGradient(0, 0, 0, bakeH);
       floorGrad.addColorStop(0.0, '#ccc4aa');
       floorGrad.addColorStop(0.4, '#d8d0ba');
       floorGrad.addColorStop(1.0, '#ece6d8');
       this.terrainCtx.fillStyle = floorGrad;
-      this.terrainCtx.fillRect(0, 0, worldWidth, worldHeight);
+      this.terrainCtx.fillRect(0, 0, bakeW, bakeH);
       this.isTerrainBaked = true;
       return;
     }
@@ -646,14 +656,18 @@ export class GameRenderer {
     // Filter fallback for older Safari
     const supportsFilter = typeof this.terrainCtx.filter === 'string';
 
-    const CELL_SIZE = 100;
-    
-    // Seeded random no longer needed here since we removed getJitteredVertex
+    const CELL_SIZE = (worldWidth / tw) * bakeScale;
+    const OVERLAP = 5 * bakeScale;
+
+    // Keep the metaball melt visually identical at any bake scale: the SVG
+    // blur is expressed in baked pixels, so it must shrink with the scale.
+    const blurEl = document.querySelector<SVGFEGaussianBlurElement>('#terrain-metaball-filter feGaussianBlur');
+    if (blurEl) blurEl.setAttribute('stdDeviation', String(15 * bakeScale));
 
     // 2. Render Dirt, Grass, Rock
     for (let layerIdx = 1; layerIdx <= 3; layerIdx++) {
-      this.offscreenCtx.clearRect(0, 0, worldWidth, worldHeight);
-      this.thresholdCtx.clearRect(0, 0, worldWidth, worldHeight);
+      this.offscreenCtx.clearRect(0, 0, bakeW, bakeH);
+      this.thresholdCtx.clearRect(0, 0, bakeW, bakeH);
 
       this.offscreenCtx.fillStyle = '#FFFFFF';
       
@@ -662,7 +676,12 @@ export class GameRenderer {
       for (let y = 0; y < th; y++) {
         for (let x = 0; x < tw; x++) {
           if (terrain[y * tw + x] >= layerIdx) {
-            this.offscreenCtx.fillRect(x * CELL_SIZE - 5, y * CELL_SIZE - 5, CELL_SIZE + 10, CELL_SIZE + 10);
+            this.offscreenCtx.fillRect(
+              x * CELL_SIZE - OVERLAP,
+              y * CELL_SIZE - OVERLAP,
+              CELL_SIZE + OVERLAP * 2,
+              CELL_SIZE + OVERLAP * 2
+            );
           }
         }
       }
@@ -679,7 +698,7 @@ export class GameRenderer {
       // Color the shape
       this.thresholdCtx.globalCompositeOperation = 'source-in';
       this.thresholdCtx.fillStyle = colors[layerIdx];
-      this.thresholdCtx.fillRect(0, 0, worldWidth, worldHeight);
+      this.thresholdCtx.fillRect(0, 0, bakeW, bakeH);
       this.thresholdCtx.globalCompositeOperation = 'source-over';
       
       // Step C & D: Draw to main canvas with GPU Bevels & Shadows!
@@ -689,13 +708,13 @@ export class GameRenderer {
       if (supportsFilter) {
         // Pass 1: The Top-Edge Bevel Highlight
         // We draw the shape with an upwards-pointing drop shadow in the highlight color.
-        this.terrainCtx.filter = `drop-shadow(0px -3px 0px ${highlightColors[layerIdx]})`;
+        this.terrainCtx.filter = `drop-shadow(0px ${-3 * bakeScale}px 0px ${highlightColors[layerIdx]})`;
         this.terrainCtx.drawImage(this.thresholdCanvas, 0, 0);
 
         // Pass 2: The Main Elevation Shadow
         // We draw the shape AGAIN exactly on top, with a massive downwards drop shadow.
         // This covers the main body of Pass 1, leaving only the top highlight exposed!
-        const shadowY = layerIdx * 10;
+        const shadowY = layerIdx * 10 * bakeScale;
         this.terrainCtx.filter = `drop-shadow(0px ${shadowY}px 0px rgba(0,0,0,0.6))`;
         this.terrainCtx.drawImage(this.thresholdCanvas, 0, 0);
       } else {
@@ -729,7 +748,7 @@ export class GameRenderer {
       try {
         this.terrainCtx.globalCompositeOperation = 'multiply';
         this.terrainCtx.fillStyle = this.noisePatternCache;
-        this.terrainCtx.fillRect(0, 0, worldWidth, worldHeight);
+        this.terrainCtx.fillRect(0, 0, bakeW, bakeH);
       } finally {
         this.terrainCtx.restore();
       }

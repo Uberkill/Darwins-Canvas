@@ -23,6 +23,7 @@ import { TimeControls } from './ui/TimeControls'
 import { PauseMenuModal } from './ui/PauseMenuModal'
 import { OnboardingModal } from './ui/OnboardingModal'
 import { useTerrariumInput } from './hooks/useTerrariumInput'
+import { useAutosave } from './hooks/useAutosave'
 import { PortraitLock } from './ui/PortraitLock'
 import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
@@ -93,6 +94,7 @@ function App() {
   }, [])
 
   useGameLoop(canvasRef, isPlaying)
+  useAutosave(isPlaying)
 
   return (
     <div className="app-container" style={{ '--ui-scale': uiScale } as React.CSSProperties}>

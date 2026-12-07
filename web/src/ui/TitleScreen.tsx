@@ -53,8 +53,18 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
 
   const handlePlayRequest = async (slotId: string, isNew: boolean) => {
     if (isNew) {
-      setPendingPlaySlot({ slotId, isNew })
-      setMenuState('WORLD_SETUP')
+      const startWorldSetup = () => {
+        setPendingPlaySlot({ slotId, isNew })
+        setMenuState('WORLD_SETUP')
+      }
+      if (saves[slotId]) {
+        requestConfirm(
+          'This slot already contains an ecosystem. Starting a new game will overwrite it. Continue?',
+          startWorldSetup
+        )
+        return
+      }
+      startWorldSetup()
     } else {
       setIsLoading(true)
       await executePlay(slotId, isNew)
