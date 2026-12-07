@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { worldRef, updateWorldDimensions, setWorldDimensions, centerCamera, getAutoFitZoom, clampEntitiesToWorld, initializeTerrain } from './worldRef';
+import { worldRef, updateWorldDimensions, setWorldDimensions, centerCamera, getAutoFitZoom, clampEntitiesToWorld, initializeTerrain, resetAnalytics } from './worldRef';
 
 vi.mock('./random', () => ({
   random: () => 0.5
@@ -93,5 +93,27 @@ describe('worldRef', () => {
     expect(worldRef.current.scratchpad.terrain!.length).toBe(4);
     expect(worldRef.current.scratchpad.terrainWidth).toBe(2);
     expect(worldRef.current.scratchpad.terrainHeight).toBe(2);
+  });
+
+  it('resetAnalytics clears history, accumulators and the history timer', () => {
+    worldRef.current.analytics.currentSecondAccumulator.birthsHerb = 12;
+    worldRef.current.analytics.currentSecondAccumulator.starvationCarn = 3;
+    worldRef.current.analytics.history.push({
+      time: 1, carnivore: 0, omnivore: 0, herbivore: 1, plant: 0, meat: 0,
+      birthsCarn: 0, birthsOmni: 0, birthsHerb: 1,
+      starvationCarn: 0, starvationOmni: 0, starvationHerb: 0,
+      huntedCarn: 0, huntedOmni: 0, huntedHerb: 0,
+      damageCarn: 0, damageOmni: 0, damageHerb: 0,
+      caloriesCarn: 0, caloriesOmni: 0, caloriesHerb: 0,
+      maxGeneration: 1
+    });
+    worldRef.current.historyTimer = 0.7;
+
+    resetAnalytics(worldRef.current);
+
+    expect(worldRef.current.analytics.currentSecondAccumulator.birthsHerb).toBe(0);
+    expect(worldRef.current.analytics.currentSecondAccumulator.starvationCarn).toBe(0);
+    expect(worldRef.current.analytics.history).toHaveLength(0);
+    expect(worldRef.current.historyTimer).toBe(0);
   });
 });

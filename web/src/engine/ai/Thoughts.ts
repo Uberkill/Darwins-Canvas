@@ -104,41 +104,38 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
   const isPanicking = c.panicTimer > 0;
 
   // 2. Check Hunting Meat (Aggression, only if not scared/lured)
-  if (targetType !== 'LURE' && targetType !== 'FLEE' && !isPanicking && c.hunger < 80) {
-    if (c.diet === 'CARNIVORE' && c.hunger > 85) {
-      // Selective Hunting: carnivores rest when well-fed, but hunt sooner than before
-      // (was >75 — now >85 gives a wider active hunting window)
-    } else {
-      let bestScore = Infinity;
-      for (let j = 0; j < nearbyCreatures.length; j++) {
-        const other = nearbyCreatures[j]
-        if (c.id === other.id || world.scratchpad.deletedCreatureIds.has(other.id)) continue
-        
-        if (hunts(c, other)) {
-          const dx = other.x - c.x
-          const dy = other.y - c.y
-          const dSq = dx * dx + dy * dy
-          if (dSq < sightSq) {
-            let score = dSq;
-            if (c.diet === 'CARNIVORE') {
-              const healthRatio = Math.max(0.1, other.health / other.maxHealth);
-              score = Math.sqrt(dSq) * healthRatio; 
-            }
+  // Carnivores rest once well fed (>85 hunger); this branch used to be nested
+  // inside a `hunger < 80` guard, making the satiation check unreachable.
+  if (targetType !== 'LURE' && targetType !== 'FLEE' && !isPanicking && c.hunger < 85) {
+    let bestScore = Infinity;
+    for (let j = 0; j < nearbyCreatures.length; j++) {
+      const other = nearbyCreatures[j]
+      if (c.id === other.id || world.scratchpad.deletedCreatureIds.has(other.id)) continue
 
-            if (targetType !== 'HUNTS_MEAT') {
-              bestScore = score
-              closestDistSq = dSq
-              closestTargetX = other.x
-              closestTargetY = other.y
-              closestTargetId = other.id
-              targetType = 'HUNTS_MEAT'
-            } else if (score < bestScore) {
-              bestScore = score
-              closestDistSq = dSq
-              closestTargetX = other.x
-              closestTargetY = other.y
-              closestTargetId = other.id
-            }
+      if (hunts(c, other)) {
+        const dx = other.x - c.x
+        const dy = other.y - c.y
+        const dSq = dx * dx + dy * dy
+        if (dSq < sightSq) {
+          let score = dSq;
+          if (c.diet === 'CARNIVORE') {
+            const healthRatio = Math.max(0.1, other.health / other.maxHealth);
+            score = Math.sqrt(dSq) * healthRatio;
+          }
+
+          if (targetType !== 'HUNTS_MEAT') {
+            bestScore = score
+            closestDistSq = dSq
+            closestTargetX = other.x
+            closestTargetY = other.y
+            closestTargetId = other.id
+            targetType = 'HUNTS_MEAT'
+          } else if (score < bestScore) {
+            bestScore = score
+            closestDistSq = dSq
+            closestTargetX = other.x
+            closestTargetY = other.y
+            closestTargetId = other.id
           }
         }
       }

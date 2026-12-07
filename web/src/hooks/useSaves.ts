@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { listSaves, deleteGame, loadGame } from '../utils/saveSystem';
 import type { SaveSlotMetadata } from '../utils/saveSystem';
-import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom } from '../engine/worldRef';
+import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalytics } from '../engine/worldRef';
 import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
 import { useEngineStore } from '../store/useEngineStore';
@@ -43,6 +43,9 @@ export function useSaves() {
   const executePlay = async (slotId: string, isNew: boolean) => {
     useEngineStore.getState().setActiveSaveSlot(slotId);
     useEngineStore.getState().setTimeScale(1.0);
+    // Analytics are not persisted; never let a previous ecosystem's graph
+    // bleed into this one (especially when loading an older save).
+    resetAnalytics(worldRef.current);
     
     if (!isNew) {
       const save = await loadGame(slotId);

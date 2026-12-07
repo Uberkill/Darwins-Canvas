@@ -46,4 +46,27 @@ describe('simulate integration (Marathon Test)', () => {
     // Ensure simulation actually progressed
     expect(world.totalTime).toBeCloseTo(10000 / 60)
   })
+
+  it('a starved creature leaves carrion and counts as a starvation death', () => {
+    const herb = createMockCreature({ diet: 'HERBIVORE', health: -1, hunger: 0 })
+    const world = createMockWorld({ creatures: [herb] })
+
+    simulate(world, 1 / 60)
+
+    expect(world.analytics.currentSecondAccumulator.starvationHerb).toBe(1)
+    expect(world.plants.some(p => p.type === 'MEAT')).toBe(true)
+    expect(world.creatures.find(c => c.id === herb.id)).toBeUndefined()
+  })
+
+  it('an old-age death leaves carrion but is not reported as starvation', () => {
+    // Health is gone but hunger is fine: old age / drowning / corruption, not starvation.
+    const elder = createMockCreature({ diet: 'HERBIVORE', health: -1, hunger: 60, age: 900, maxAge: 600 })
+    const world = createMockWorld({ creatures: [elder] })
+
+    simulate(world, 1 / 60)
+
+    expect(world.analytics.currentSecondAccumulator.starvationHerb).toBe(0)
+    expect(world.plants.some(p => p.type === 'MEAT')).toBe(true)
+    expect(world.creatures.find(c => c.id === elder.id)).toBeUndefined()
+  })
 })

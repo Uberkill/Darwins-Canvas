@@ -198,15 +198,9 @@ export function runCollision(world: WorldState, _dt: number): void {
     }
   }
 
-  // Process starvation deaths outside of combat
-  for (const c of world.creatures) {
-    if (c.health <= 0 && !deletedCreatureIds.has(c.id)) {
-      killCreature(world, c.id)
-      if (c.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.starvationCarn++;
-      else if (c.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.starvationOmni++;
-      else if (c.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.starvationHerb++;
-    }
-  }
+  // Natural deaths (starvation, old age, drowning) are resolved by the
+  // simulation orchestrator (simulate.ts), which owns the carrion drop and
+  // cause attribution. Combat deaths above are already flagged for deletion.
 
   // No return, sets are mutated in-place
 }

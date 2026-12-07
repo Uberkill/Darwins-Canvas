@@ -34,6 +34,7 @@ vi.mock('../engine/worldRef', () => ({
   setWorldDimensions: vi.fn(),
   centerCamera: vi.fn(),
   getAutoFitZoom: vi.fn().mockReturnValue(1.5),
+  resetAnalytics: vi.fn(),
 }));
 
 vi.mock('../constants', () => ({

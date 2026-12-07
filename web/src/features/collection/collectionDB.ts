@@ -60,18 +60,12 @@ export function getCollectionDB(): Promise<IDBDatabase> {
 
 export async function saveToCollection(creature: any, loreProfile?: LoreProfile): Promise<void> {
   const db = await getCollectionDB();
-  
-  // Fetch existing to determine the next catalogId
-  const existingMeta = await getCollectionMetadata();
-  const maxCatalogId = existingMeta.reduce((max, item) => Math.max(max, item.catalogId || 0), 0);
-  const nextCatalogId = maxCatalogId + 1;
 
   // Generate a unique ID so we can save the same creature multiple times if we want
   const uniqueId = `collect_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-  
+
   const meta: CollectionMeta = {
     id: uniqueId,
-    catalogId: nextCatalogId,
     name: creature.name,
     size: creature.size,
     movement: creature.movement,
@@ -83,7 +77,7 @@ export async function saveToCollection(creature: any, loreProfile?: LoreProfile)
     loreProfile: loreProfile,
     userNotes: ''
   };
-  
+
   const blob: CollectionBlob = {
     id: uniqueId,
     drawingData: creature.drawingData,
@@ -95,10 +89,18 @@ export async function saveToCollection(creature: any, loreProfile?: LoreProfile)
     const transaction = db.transaction([STORE_META, STORE_BLOBS], 'readwrite');
     const metaStore = transaction.objectStore(STORE_META);
     const blobStore = transaction.objectStore(STORE_BLOBS);
-    
-    metaStore.put(meta);
-    blobStore.put(blob);
-    
+
+    // Read the current max catalogId inside the SAME transaction that writes,
+    // so two rapid saves can never be assigned the same catalog number.
+    const allReq = metaStore.getAll();
+    allReq.onerror = () => reject(allReq.error);
+    allReq.onsuccess = () => {
+      const existing = allReq.result as CollectionMeta[];
+      const maxCatalogId = existing.reduce((max, item) => Math.max(max, item.catalogId || 0), 0);
+      metaStore.put({ ...meta, catalogId: maxCatalogId + 1 });
+      blobStore.put(blob);
+    };
+
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
   });

@@ -171,13 +171,6 @@ describe('Collision — Food Chain Logic', () => {
     expect(killed.length).toBe(uniqueKilled.size)
   })
 
-  it('starvation death triggers starvation accumulator', () => {
-    const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, health: -1, hunger: 0 })
-    const world = makeWorld([herb])
-
-    runCollision(world, 1 / 60)
-
-    expect(world.analytics.currentSecondAccumulator.starvationHerb).toBe(1)
-    expect(world.scratchpad.deletedCreatureIds.has(herb.id)).toBe(true)
-  })
+  // NOTE: natural (non-combat) deaths are resolved by simulate.ts, not
+  // runCollision. Their coverage lives in simulate.test.ts.
 })

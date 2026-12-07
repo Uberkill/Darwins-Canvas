@@ -37,6 +37,23 @@ describe('collectionDB', () => {
     expect(blob!.drawingData).toBe('data:image/png;base64,mock');
   });
 
+  it('assigns unique catalog ids when saves race each other', async () => {
+    const mockCreature = {
+      name: 'Racer',
+      size: 'MEDIUM',
+      movement: 'CRAWLER',
+      diet: 'HERBIVORE',
+      drawingData: 'data:image/png;base64,race',
+      decals: [],
+    };
+
+    await Promise.all([saveToCollection(mockCreature), saveToCollection(mockCreature)]);
+
+    const meta = await getCollectionMetadata();
+    expect(meta).toHaveLength(2);
+    expect(new Set(meta.map(m => m.catalogId)).size).toBe(2);
+  });
+
   it('handles legacy saves gracefully by providing defaults', async () => {
     const mockLegacyCreature = {
       name: 'LegacyCreature',
