@@ -18,15 +18,17 @@ export const CollectionList: React.FC<Props> = ({ metadata, selectedId, onSelect
         const formattedId = `#${displayId.toString().padStart(3, '0')}`;
 
         return (
-          <div 
-            key={item.id} 
+          <button
+            type="button"
+            key={item.id}
             className={`collection-catalog-item ${selectedId === item.id ? 'active' : ''}`}
             onClick={() => { audio.playUIClick(); onSelect(item.id); }}
+            aria-pressed={selectedId === item.id}
           >
             <span className="collection-catalog-item-id">{formattedId}</span>
-            <CatalogThumbnail id={item.id} />
-            <h4 className="collection-catalog-item-name">{item.name}</h4>
-          </div>
+            <CatalogThumbnail id={item.id} name={item.name} />
+            <span className="collection-catalog-item-name">{item.name}</span>
+          </button>
         );
       })}
     </div>

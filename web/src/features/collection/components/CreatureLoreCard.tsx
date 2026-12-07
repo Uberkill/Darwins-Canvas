@@ -2,6 +2,7 @@ import React from 'react';
 import type { LoreProfile } from '../../../utils/loreGenerator';
 import { Flame, Zap, Shield, Dna, Activity } from 'lucide-react';
 import { updateUserNotes } from '../collectionDB';
+import { useCollectionStore } from '../useCollectionStore';
 
 interface Props {
   id: string;
@@ -28,12 +29,21 @@ export const CreatureLoreCard: React.FC<Props> = ({ id, loreProfile, userNotes, 
 
   const [notes, setNotes] = React.useState(userNotes || '');
 
+  // The modal reuses this component when switching creatures, so the local
+  // draft must follow the selected record or it would show (and save) the
+  // previous creature's notes into the new one.
+  React.useEffect(() => {
+    setNotes(userNotes || '');
+  }, [id, userNotes]);
+
   const handleNotesChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setNotes(e.target.value);
   };
 
   const handleNotesBlur = () => {
-    updateUserNotes(id, notes).catch(console.error);
+    updateUserNotes(id, notes)
+      .then(() => useCollectionStore.getState().updateNotes(id, notes))
+      .catch(console.error);
   };
 
   return (

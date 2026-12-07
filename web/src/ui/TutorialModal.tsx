@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { 
   X, Brush, Eye, Zap, 
   Leaf, Drumstick, Utensils, 
@@ -20,6 +20,15 @@ export function TutorialModal() {
   const [activeTab, setActiveTab] = useState<Tab>('QUICKSTART')
   const [activeChapter, setActiveChapter] = useState<Chapter>('DRAWING')
 
+  useEffect(() => {
+    if (!isTutorialOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeTutorial()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isTutorialOpen, closeTutorial])
+
   if (!isTutorialOpen) return null
 
   // Prevent clicks on the backdrop from falling through to the canvas
@@ -34,7 +43,7 @@ export function TutorialModal() {
 
   return (
     <div className="tutorial-backdrop" onPointerDown={handleBackdropClick} onPointerUp={(e) => e.stopPropagation()}>
-      <div className="tutorial-modal" onPointerDown={handleModalClick} onPointerUp={handleModalClick}>
+      <div className="tutorial-modal" role="dialog" aria-modal="true" aria-label="Help and controls" onPointerDown={handleModalClick} onPointerUp={handleModalClick}>
         
         <div className="tutorial-header">
           <div className="tutorial-tabs">

@@ -38,4 +38,16 @@ describe('Collection Components', () => {
     const zeroes = getAllByText('0', { selector: 'span span' });
     expect(zeroes.length).toBe(2);
   });
+
+  it('CreatureLoreCard swaps the notes draft when another creature is selected', () => {
+    const { getByRole, rerender } = render(
+      <CreatureLoreCard id="creature_a" loreProfile={undefined} userNotes="notes for A" kills={0} foodEaten={0} />
+    );
+    expect((getByRole('textbox') as HTMLTextAreaElement).value).toBe('notes for A');
+
+    rerender(
+      <CreatureLoreCard id="creature_b" loreProfile={undefined} userNotes="notes for B" kills={0} foodEaten={0} />
+    );
+    expect((getByRole('textbox') as HTMLTextAreaElement).value).toBe('notes for B');
+  });
 });

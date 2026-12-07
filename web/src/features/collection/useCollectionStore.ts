@@ -13,6 +13,7 @@ interface CollectionState {
   closeCollection: () => void;
   selectCreature: (id: string | null) => void;
   removeCreature: (id: string) => Promise<void>;
+  updateNotes: (id: string, notes: string) => void;
 }
 
 export const useCollectionStore = create<CollectionState>((set) => ({
@@ -45,6 +46,14 @@ export const useCollectionStore = create<CollectionState>((set) => ({
     set((state) => ({
       metadata: state.metadata.filter((item) => item.id !== id),
       selectedId: state.selectedId === id ? null : state.selectedId
+    }));
+  },
+
+  updateNotes: (id, notes) => {
+    set((state) => ({
+      metadata: state.metadata.map((item) =>
+        item.id === id ? { ...item, userNotes: notes } : item
+      )
     }));
   }
 }));

@@ -60,6 +60,15 @@ export function OnboardingModal() {
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, close])
+
   if (!isOpen) return null
 
   const step = ONBOARDING_STEPS[currentStep]
@@ -76,7 +85,7 @@ export function OnboardingModal() {
   // Use key={step.id} to force React to re-mount the content and trigger animations
   return (
     <div className="onboarding-backdrop">
-      <div className="onboarding-modal">
+      <div className="onboarding-modal" role="dialog" aria-modal="true" aria-label="Welcome tutorial">
         <div className="onboarding-content" key={step.id}>
           <div 
             className="onboarding-icon-container" 

@@ -228,6 +228,8 @@
   align-items: center;
   cursor: pointer;
   transition: all 0.1s;
+  font-family: inherit;
+  color: inherit;
 }
 
 .collection-catalog-item:hover {

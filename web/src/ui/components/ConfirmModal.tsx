@@ -31,11 +31,11 @@ export function ConfirmModal() {
       confirmDialog.onCancel?.();
       closeConfirm();
     }}>
-      <div className="confirm-modal" onClick={e => e.stopPropagation()}>
+      <div className="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-message" onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', color: '#E74C3C' }}>
           <AlertTriangle size={48} strokeWidth={2.5} />
         </div>
-        <div className="confirm-message">
+        <div className="confirm-message" id="confirm-message">
           {confirmDialog.message}
         </div>
         <div className="confirm-actions">

@@ -39,10 +39,12 @@ describe('SaveSlotsModal', () => {
     const onDelete = vi.fn();
     const { container } = render(<SaveSlotsModal mode="NEW" saves={mockSaves} onPlay={onPlay} onDelete={onDelete} />);
     
-    const filledSlot = container.querySelector('.save-slot.filled');
-    fireEvent.click(filledSlot!);
-    
-    expect(onPlay).toHaveBeenCalledWith('slot_1', true);
+    // Both the info area and the play icon are real buttons inside the slot.
+    fireEvent.click(container.querySelector('.slot-main-btn')!);
+    expect(onPlay).toHaveBeenLastCalledWith('slot_1', true);
+
+    fireEvent.click(container.querySelector('.save-slot.filled .play-btn')!);
+    expect(onPlay).toHaveBeenCalledTimes(2);
   });
 
   it('calls onPlay when an empty slot is clicked in NEW mode', () => {

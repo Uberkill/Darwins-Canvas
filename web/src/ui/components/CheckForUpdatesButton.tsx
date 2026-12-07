@@ -14,7 +14,20 @@ export function CheckForUpdatesButton() {
     setStatus('checking');
 
     try {
-      const registration = await navigator.serviceWorker.ready;
+      // `serviceWorker.ready` never resolves when no SW is active (dev server,
+      // unsupported browser, broken registration) which used to leave this
+      // button stuck on "Checking..." forever. Race it with a timeout.
+      const registration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)),
+      ]);
+
+      if (!registration) {
+        setStatus('error');
+        setTimeout(() => setStatus('idle'), 3000);
+        return;
+      }
+
       await registration.update();
       
       // If an update is found, the vite-plugin-pwa 'needRefresh' event will fire,

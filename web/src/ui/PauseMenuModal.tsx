@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Play, Save, Settings, LogOut, Check, Volume2 } from 'lucide-react'
 import { saveGame } from '../utils/saveSystem'
 import { worldRef } from '../engine/worldRef'
@@ -22,6 +22,15 @@ export function PauseMenuModal() {
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [activeTab, setActiveTab] = useState<'main' | 'settings'>('main')
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, close])
 
   if (!isOpen) return null
 
@@ -59,7 +68,7 @@ export function PauseMenuModal() {
 
   return (
     <div className="pause-backdrop">
-      <div className="pause-modal">
+      <div className="pause-modal" role="dialog" aria-modal="true" aria-label="Pause menu">
         <div className="pause-header">
           <h2>{activeTab === 'settings' ? 'Settings' : 'Paused'}</h2>
         </div>

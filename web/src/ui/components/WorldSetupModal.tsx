@@ -138,7 +138,7 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   return (
     <>
       <div className="world-setup-backdrop">
-        <div className="world-setup-modal">
+        <div className="world-setup-modal" role="dialog" aria-modal="true" aria-label="World setup">
           
           <button className="close-modal-btn" onClick={handleClose}>
             <X size={24} />

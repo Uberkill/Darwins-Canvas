@@ -34,6 +34,15 @@ export const CollectionModal: React.FC = () => {
     }
   }, [selectedId]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCollection();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, closeCollection]);
+
   if (!isOpen) return null;
 
   const selectedMeta = metadata.find((m: CollectionMeta) => m.id === selectedId);
@@ -71,7 +80,7 @@ export const CollectionModal: React.FC = () => {
 
   return (
     <div className="collection-modal-overlay">
-      <div className="collection-modal-container">
+      <div className="collection-modal-container" role="dialog" aria-modal="true" aria-label="Darwinpedia collection">
         <div className="collection-modal-header">
         <h1 className="collection-modal-title">Darwinpedia</h1>
         <button className="collection-close-btn" aria-label="Close Collection" onClick={() => { audio.playUIClick(); closeCollection(); }}>
