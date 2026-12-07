@@ -16,15 +16,16 @@ export function EmergencyResetButton() {
           if (db.name) indexedDB.deleteDatabase(db.name);
         }
       } else {
+        // Names must match saveSystem.ts and collectionDB.ts exactly.
         indexedDB.deleteDatabase('darwins-canvas-saves');
-        indexedDB.deleteDatabase('darwins-canvas-collection');
+        indexedDB.deleteDatabase('DarwinCollectionDB');
       }
     } catch (e) {
       console.error(e);
       // Fallback if databases() throws (e.g. security errors in some browsers)
       try {
         indexedDB.deleteDatabase('darwins-canvas-saves');
-        indexedDB.deleteDatabase('darwins-canvas-collection');
+        indexedDB.deleteDatabase('DarwinCollectionDB');
       } catch {}
     }
 

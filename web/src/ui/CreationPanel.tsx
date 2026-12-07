@@ -53,7 +53,9 @@ export function CreationPanel() {
       movement, 
       diet, 
       name: finalName,
-      decals: drawing.decals,
+      // Must be the CROPPED decals: bakedSprites were rendered against the
+      // cropped body image, so the originals would be offset on re-use.
+      decals: adjustedDecals,
       bakedSprites 
     })
     

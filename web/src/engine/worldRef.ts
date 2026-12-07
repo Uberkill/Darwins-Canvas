@@ -17,6 +17,26 @@ export const worldRef: { current: WorldState } = {
   current: createInitialWorldState(),
 }
 
+export function createEmptyAnalyticsAccumulator(): WorldState['analytics']['currentSecondAccumulator'] {
+  return {
+    birthsCarn: 0, birthsOmni: 0, birthsHerb: 0,
+    starvationCarn: 0, starvationOmni: 0, starvationHerb: 0,
+    huntedCarn: 0, huntedOmni: 0, huntedHerb: 0,
+    damageCarn: 0, damageOmni: 0, damageHerb: 0,
+    caloriesCarn: 0, caloriesOmni: 0, caloriesHerb: 0,
+  }
+}
+
+/**
+ * Clears ecosystem analytics. Called whenever a world is torn down or a save
+ * is loaded, so the Stats panel never mixes data from two ecosystems.
+ */
+export function resetAnalytics(world: WorldState): void {
+  world.analytics.currentSecondAccumulator = createEmptyAnalyticsAccumulator()
+  world.analytics.history.length = 0
+  world.historyTimer = 0
+}
+
 function createInitialWorldState(): WorldState {
   return {
     creatures:           [],
@@ -48,13 +68,7 @@ function createInitialWorldState(): WorldState {
     draggedEntityId: null,
     isPaused: false,
     analytics: {
-      currentSecondAccumulator: {
-        birthsCarn: 0, birthsOmni: 0, birthsHerb: 0,
-        starvationCarn: 0, starvationOmni: 0, starvationHerb: 0,
-        huntedCarn: 0, huntedOmni: 0, huntedHerb: 0,
-        damageCarn: 0, damageOmni: 0, damageHerb: 0,
-        caloriesCarn: 0, caloriesOmni: 0, caloriesHerb: 0,
-      },
+      currentSecondAccumulator: createEmptyAnalyticsAccumulator(),
       history: []
     },
     historyTimer: 0,

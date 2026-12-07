@@ -136,12 +136,20 @@ export function simulate(world: WorldState, dt: number): void {
 
   ImmigrationSystem.update(world, dt);
 
-  // ─── 7. Flush dead entities ──
-  // Process any creatures that starved this frame
+  // ─── 7. Resolve remaining deaths ──
+  // Combat deaths were already handled (and flagged) in runCollision, so they
+  // are skipped here to avoid double meat drops. Natural deaths left here
+  // (starvation, old age, drowning, corrupt stats) leave carrion, and only
+  // count toward the starvation analytics when hunger actually ran out.
   for (let i = 0; i < world.creatures.length; i++) {
     const c = world.creatures[i];
     if (c.health <= 0 && !deletedCreatureIds.has(c.id)) {
       killCreature(world, c.id);
+      if (c.hunger <= 0) {
+        if (c.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.starvationCarn++;
+        else if (c.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.starvationOmni++;
+        else if (c.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.starvationHerb++;
+      }
       spawnPlant(world, {
         id: nextPlantId(),
         type: 'MEAT',

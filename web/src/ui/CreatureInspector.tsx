@@ -64,7 +64,7 @@ export const CreatureInspector: React.FC = () => {
   const healthPct = Math.min(100, Math.max(0, Math.round((creature.health / creature.maxHealth) * 100)));
   const staminaPct = Math.min(100, Math.max(0, Math.round((creature.stamina / creature.maxStamina) * 100)));
 
-  // Calculate XP progress to next level using the exact quadratic formulas from simulate.ts
+  // Calculate XP progress to next level using the exact formulas from LifeSystem.ts
   let currentXp = 0;
   let xpNeeded = 1;
   let xpLabel = 'XP';
@@ -74,17 +74,17 @@ export const CreatureInspector: React.FC = () => {
   const targetScore = Math.pow(currentLvl, 2);
   
   if (creature.diet === 'HERBIVORE') {
-    const score = creature.foodEaten / 3;
+    const score = creature.foodEaten / 5;
     currentXp = Math.floor(score - baseScore);
     xpNeeded = targetScore - baseScore;
     xpLabel = 'Food (Scaled)';
   } else if (creature.diet === 'CARNIVORE') {
-    const score = creature.kills;
+    const score = creature.kills * 2;
     currentXp = score - baseScore;
     xpNeeded = targetScore - baseScore;
     xpLabel = 'Kills';
   } else {
-    const score = (creature.kills * 1.5) + (creature.foodEaten / 6);
+    const score = (creature.kills * 2) + (creature.foodEaten / 10);
     currentXp = Math.floor(score - baseScore);
     xpNeeded = targetScore - baseScore;
     xpLabel = 'Omni-XP';

@@ -1,46 +1,30 @@
 import { test, expect } from '@playwright/test';
 
 test.describe("Darwin's Canvas E2E Flow", () => {
-  test('Completes the entire new game flow', async ({ page }) => {
-    await page.goto('/');
+  test('boots a new ecosystem and reaches the sandbox HUD', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
 
-    // Wait for the game to boot up and Title Screen to show
-    const newGameBtn = page.getByRole('button', { name: /New Game/i });
-    await expect(newGameBtn).toBeVisible();
+    // Title screen
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
 
-    // Click New Game
-    await newGameBtn.click();
-    
-    // Pick Slot 1
-    const slot1 = page.getByRole('button', { name: /Play Slot 1/i });
-    await slot1.click();
+    // Fresh browser context has no saves, so the title screen shows "Play".
+    await page.locator('.title-screen .btn-massive').click();
 
-    // Wait for World Setup Modal
-    const mapNameInput = page.getByPlaceholder('Name your ecosystem...');
-    await expect(mapNameInput).toBeVisible();
+    // World setup
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
 
-    // Pick "Archipelago"
-    await page.getByRole('button', { name: /Archipelago/i }).click();
+    // Onboarding overlay
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeHidden();
 
-    // Pick "Small"
-    await page.getByRole('button', { name: /Small/i }).click();
-
-    // Click Start World
-    const startWorldBtn = page.getByRole('button', { name: /Start World/i });
-    await startWorldBtn.click();
-
-    // Verify loading overlay appears
-    await expect(page.getByText(/Loading Ecosystem/i)).toBeVisible();
-
-    // Verify loading overlay disappears and game is playing
+    // Sandbox renders
     const gameCanvas = page.locator('canvas[aria-label="Living terrarium ecosystem"]');
     await expect(gameCanvas).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.header-bar')).toBeVisible();
 
-    // Verify HUD appears
-    const tutorialBtn = page.getByTitle(/Tutorial/i);
-    await expect(tutorialBtn).toBeVisible();
-    
-    // Assert we can click tools
+    // God tools respond to input
     const feedTool = page.getByRole('button', { name: /Feed/i });
     await feedTool.click();
     await expect(feedTool).toHaveClass(/active/);

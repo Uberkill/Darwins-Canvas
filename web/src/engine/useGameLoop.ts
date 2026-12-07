@@ -11,6 +11,7 @@ import { AnalyticsSystem } from './systems/AnalyticsSystem'
 import { getCollectionMetadata, getCollectionBlob } from '../features/collection/collectionDB'
 import { spawnCreature } from './entityManager'
 import { buildCreature } from './creatureFactory'
+import { findLandSpawnPoint } from './spawnPoint'
 
 const FIXED_TIME_STEP = 1000 / 60
 
@@ -96,12 +97,19 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
         // Synchronously copy and clear the queue to prevent race conditions
         const pending = [...world.scratchpad.pendingImmigrations];
         world.scratchpad.pendingImmigrations = [];
-        
+
+        // The DB fetch below is async. If the player quits to the title screen or
+        // loads another save while it is in flight, the continuation must not
+        // mutate the now-inactive world.
+        const sessionSlot = useEngineStore.getState().activeSaveSlot;
+        const isStale = () => useEngineStore.getState().activeSaveSlot !== sessionSlot;
+
         // Launch async fetch without blocking the physics loop
         (async () => {
           try {
             const meta = await getCollectionMetadata();
             for (const diet of pending) {
+              if (isStale()) break;
               // Try to find an exact diet match first
               let matching = meta.filter(m => m.diet === diet);
               
@@ -109,9 +117,6 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
               if (matching.length === 0 && meta.length > 0) {
                 matching = meta;
               }
-
-              const side = random() < 0.5 ? 0 : world.worldWidth;
-              const y = random() * (world.worldHeight - 200) + 100;
 
               let migrant;
               if (matching.length > 0) {
@@ -141,9 +146,10 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
                 }, world.worldWidth, world.worldHeight);
               }
 
-              // Override coordinates to ensure they spawn on the map edges
-              migrant.x = side;
-              migrant.y = y;
+              // Spawn on land, never in ocean at the map edge (migrants drowned there).
+              const spawnPoint = findLandSpawnPoint(world);
+              migrant.x = spawnPoint.x;
+              migrant.y = spawnPoint.y;
               
               spawnCreature(world, migrant);
 

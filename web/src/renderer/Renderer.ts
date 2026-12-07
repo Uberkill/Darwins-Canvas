@@ -2,6 +2,7 @@ import type { WorldState, Creature, Plant } from '../types'
 import { drawPlant } from './drawPlant'
 import { drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
 import { BASE_RENDER_SIZE, CAMERA_TILT } from '../constants'
+import { TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { useEngineStore } from '../store/useEngineStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
@@ -646,7 +647,7 @@ export class GameRenderer {
     // Filter fallback for older Safari
     const supportsFilter = typeof this.terrainCtx.filter === 'string';
 
-    const CELL_SIZE = 100;
+    const CELL_SIZE = TERRAIN_CELL_SIZE;
     
     // Seeded random no longer needed here since we removed getJitteredVertex
 

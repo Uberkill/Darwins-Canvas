@@ -25,3 +25,6 @@ dist-ssr
 
 # Playwright
 .artifacts/
+
+# TypeScript incremental build info
+*.tsbuildinfo

@@ -2,6 +2,7 @@ import type { Creature, Plant, WorldState } from '../types'
 import { releaseImage } from '../renderer/imageCache'
 import { CAMERA_TILT } from '../constants'
 import { TrackingManager } from '../features/tracking/trackingManager'
+import { resetAnalytics } from './worldRef'
 
 // Fast monotonic counter for plant IDs.
 // Plants only exist within a single session — they are never written to
@@ -58,6 +59,8 @@ export function clearEntities(world: WorldState): void {
  */
 export function resetWorld(world: WorldState): void {
   clearEntities(world)
+  resetAnalytics(world)
+  world.visualEffects = []
   world.timeOfDay = 0.1
   world.activeLure = null
   // Center camera on the visual floor center, not the world origin corner.
