@@ -174,5 +174,8 @@ export function spawnBaby(parent: Creature, worldWidth: number, worldHeight: num
     pacerPauseTimer: 0,
     pacerPaused: false,
     reproductionCooldown: cooldown,
+    // A newborn must not inherit the parent's food coma or damage flash.
+    eatingTimer: 0,
+    hitTimer: 0,
   }
 }

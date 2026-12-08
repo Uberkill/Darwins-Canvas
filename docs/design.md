@@ -33,7 +33,7 @@ The environment transitions through three deterministic weather states:
 - **DROUGHT:** Little to no plant generation.
 
 ### Immigration (Anti-Extinction)
-To prevent irreversible environment collapse, if any species (Herbivore, Carnivore, Omnivore) population drops to exactly `0`, the system begins an immigration check. Every `120` seconds, there is a `5%` chance for a migrant of that species to wander onto the map. The system uses an IndexedDB async queue to load Darwinpedia assets without blocking the main physics thread.
+To prevent irreversible environment collapse, when a species (Herbivore, Carnivore, Omnivore) population drops to exactly `0`, the system checks every `60` seconds. Founding pairs are guaranteed rather than left to a 5% roll: herbivores arrive when carnivores are at most 3, carnivores only when at least 3 herbivores exist as prey, and omnivores when carnivores are at most 5. The system uses an IndexedDB async queue to load Darwinpedia assets without blocking the main physics thread.
 
 ### 2.5D World Constraints
 The entire world operates on a flat Cartesian plane for physics collisions, but is rendered in 2.5D via the **Camera Tilt** (usually `0.4` ratio). All visual effects—such as Z-axis elevation for Hoppers, shadow rendering offsets, wobble, and breathing—are calculated via pure stateless math functions. Visuals **never** mutate the underlying physics grid.

@@ -22,8 +22,8 @@ Darwin's Canvas is a 2.5D ecosystem simulation built with React and HTML5 Canvas
 
 ## Testing & Automation
 
-Run the UI visual audit suite via Playwright to verify layout integrity across all interactive modals:
+Run the UI visual audit suite via Playwright to verify layout integrity across all interactive modals. Start the dev server in one terminal (Vite is pinned to port 5180 by `web/vite.config.ts`) and the audit in another:
 ```bash
-npm run dev -- --port 5175 &
+npm run dev
 npm run audit:ui
 ```

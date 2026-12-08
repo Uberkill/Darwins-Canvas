@@ -8,11 +8,11 @@
  * timeOfDay cycle:
  * 0.0 - 0.5: Full daylight (alpha = 0)
  * 0.5 - 0.6: Dusk transition (alpha ramps 0 -> 0.6)
- * 0.6 - 0.9: Full night (alpha = 0.3)
- * 0.9 - 1.0: Dawn transition (alpha ramps 0.3 -> 0)
- * 
+ * 0.6 - 0.9: Full night (alpha = 0.6)
+ * 0.9 - 1.0: Dawn transition (alpha ramps 0.6 -> 0)
+ *
  * @param timeOfDay - Float between 0.0 and 1.0. If undefined, defaults to 0.
- * @returns An alpha value between 0.0 and 0.3.
+ * @returns An alpha value between 0.0 and 0.6.
  */
 export function getNightAlpha(timeOfDay: number | undefined): number {
   if (timeOfDay === undefined) return 0;

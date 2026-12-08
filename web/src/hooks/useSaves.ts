@@ -85,8 +85,12 @@ export function useSaves() {
   };
 
   const removeSave = async (slotId: string) => {
-    await deleteGame(slotId);
-    setSaves(prev => ({ ...prev, [slotId]: null }));
+    try {
+      await deleteGame(slotId);
+      setSaves(prev => ({ ...prev, [slotId]: null }));
+    } catch (err) {
+      console.error('Failed to delete save', err);
+    }
   };
 
   return {

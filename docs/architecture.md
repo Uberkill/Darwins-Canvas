@@ -1,13 +1,13 @@
 # Technical Architecture
 
-Darwin's Canvas uses React, Vite, and HTML5 Canvas. It implements a 3-Tier Separation and a modular 7-Pillar physics engine.
+Darwin's Canvas uses React, Vite, and HTML5 Canvas. It implements a 3-Tier Separation and a modular physics engine.
 
 ## 3-Tier Separation
 1. **Data Layer (Zustand & IndexedDB):** `useStore.ts` manages high-level UI state. `collectionDB.ts` interfaces with IndexedDB to persist saved creatures and generated lore across sessions. This layer DOES NOT store raw simulation arrays to prevent React re-render flooding.
 2. **Simulation Layer (Mutable Ref):** `worldRef.ts` holds the living arrays (`creatures`, `plants`). The game loop mutates these directly. The simulation's `worldWidth` and `worldHeight` are decoupled from `window.innerWidth/Height`, allowing for a scalable/pannable camera viewport over a fixed ecosystem grid.
 3. **Render Layer (HTML5 Canvas):** `Renderer.ts` reads from `worldRef` and draws entities to the DOM canvas. React has zero knowledge of the actual pixel positions of creatures. This layer implements an Isometric 2.5D Perspective by squishing the Y-axis using a `CAMERA_TILT` constant. Entities are dynamically depth-sorted based on their Y-coordinate to create a depth effect.
 
-## The 7-Pillar Physics Engine
+## The Modular Physics Engine
 The core simulation (`simulate.ts`) is strictly modularized into isolated systems:
 1. **NavigationSystem.ts:** Sensory perception and Boids flocking AI (Separation, Alignment, Cohesion). Leverages `SpatialGrid` for O(1) performance.
 2. **LifeSystem.ts:** Age, stamina, and hunger drain. Applies senescence (old age penalties).
@@ -25,7 +25,7 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 
 ## Save / Load System
 - Handled by `saveSystem.ts`.
-- Serializes the entire `WorldState` to `localStorage` (excluding transient states like UI overlays).
+- Serializes the entire `WorldState` to IndexedDB save slots (settings persist separately to `localStorage`).
 - Contains thorough versioning to migrate old saves.
 
 ## Performance Constraints

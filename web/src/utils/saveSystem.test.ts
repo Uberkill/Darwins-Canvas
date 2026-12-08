@@ -1,11 +1,37 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
-import { loadGame, saveGame } from './saveSystem'
+import { loadGame, saveGame, migrateSave, SAVE_VERSION } from './saveSystem'
 import { createMockWorld } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
   beforeEach(() => {
     localStorage.clear()
+  })
+
+  it('stamps new saves with the current schema version', async () => {
+    const world = createMockWorld()
+    await saveGame('slot_versioned', world, 'Versioned Ecosystem')
+    const loaded = await loadGame('slot_versioned')
+    expect(loaded?.version).toBe(SAVE_VERSION)
+  })
+
+  it('migrates legacy payloads missing the version and new fields', () => {
+    const migrated = migrateSave({
+      id: 'slot_legacy',
+      name: 'Legacy',
+      lastSaved: 1,
+      creatureCount: 0,
+      creatures: undefined,
+      plants: undefined,
+      timeOfDay: undefined,
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.mapSizeMultiplier).toBe(1)
+    expect(migrated.creatures).toEqual([])
+    expect(migrated.plants).toEqual([])
+    expect(migrated.timeOfDay).toBe(0.1)
+    expect(migrated.weather).toBe('CLEAR')
   })
 
   it('safely hydrates legacy save payloads missing new properties', async () => {

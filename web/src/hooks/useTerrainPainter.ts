@@ -36,6 +36,7 @@ export function useTerrainPainter({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
   const draftTerrainRef = useRef<Uint8Array | null>(null);
+  const draftDimsRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
   
   const [isDirty, setIsDirty] = useState(false);
   const isDirtyRef = useRef(false);
@@ -77,8 +78,12 @@ export function useTerrainPainter({
       console.warn("Terrain dimension mismatch on commit. Skipping inject.");
     }
     
-    setIsDirty(false);
-    isDirtyRef.current = false;
+    // Keep the draft marked dirty on failure: it is the user's only copy of
+    // their painting, and clearing the flag would silently discard it.
+    if (applied) {
+      setIsDirty(false);
+      isDirtyRef.current = false;
+    }
     return applied;
   }, [worldDims.w, worldDims.h]);
 
@@ -136,19 +141,39 @@ export function useTerrainPainter({
     if (!draftTerrainRef.current || draftTerrainRef.current.length !== totalCells) {
       const newTerrain = new Uint8Array(totalCells);
       newTerrain.fill(2); // Grass default
-      
-      const liveTerrain = worldRef.current.scratchpad.terrain;
-      const liveW = worldRef.current.scratchpad.terrainWidth;
-      const liveH = worldRef.current.scratchpad.terrainHeight;
-      
-      if (liveTerrain && liveTerrain.length === totalCells && liveW === tw && liveH === th) {
-        newTerrain.set(liveTerrain);
+
+      const oldTerrain = draftTerrainRef.current;
+      const oldDims = draftDimsRef.current;
+
+      if (oldTerrain && oldDims.w > 0 && oldDims.h > 0) {
+        // Window resized while painting: preserve as much of the draft as
+        // fits instead of throwing the user's work away.
+        const minW = Math.min(oldDims.w, tw);
+        const minH = Math.min(oldDims.h, th);
+        for (let y = 0; y < minH; y++) {
+          for (let x = 0; x < minW; x++) {
+            newTerrain[y * tw + x] = oldTerrain[y * oldDims.w + x];
+          }
+        }
+      } else {
+        const liveTerrain = worldRef.current.scratchpad.terrain;
+        const liveW = worldRef.current.scratchpad.terrainWidth;
+        const liveH = worldRef.current.scratchpad.terrainHeight;
+
+        if (liveTerrain && liveTerrain.length === totalCells && liveW === tw && liveH === th) {
+          newTerrain.set(liveTerrain);
+        }
       }
-      
+
       draftTerrainRef.current = newTerrain;
-      setIsDirty(false);
-      isDirtyRef.current = false;
+
+      // Keep the dirty flag if the preserved draft was unsaved work.
+      if (!isDirtyRef.current) {
+        setIsDirty(false);
+      }
     }
+
+    draftDimsRef.current = { w: tw, h: th };
     
     if (canvasRef.current) {
       const tw = Math.ceil(worldDims.w / TERRAIN_CELL_SIZE);
@@ -288,6 +313,9 @@ export function useTerrainPainter({
       if (newTerrain && currentId === generationIdRef.current) {
         draftTerrainRef.current = newTerrain;
         rowsReadyRef.current = 0; // 0 = render ALL rows (generation complete)
+        // The draft now reflects generated terrain, not user painting.
+        setIsDirty(false);
+        isDirtyRef.current = false;
         // *** Set isGeneratingRef to false BEFORE the final render ***
         // This guarantees the minimap render is never blocked by the old throttle logic.
         isGeneratingRef.current = false;

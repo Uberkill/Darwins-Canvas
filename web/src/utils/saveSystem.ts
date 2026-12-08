@@ -4,6 +4,12 @@ const DB_NAME = 'darwins-canvas-saves'
 const STORE_NAME = 'slots'
 const DB_VERSION = 1
 
+/**
+ * Version of the persisted SaveSlotData shape. Bump this whenever a field is
+ * removed or its meaning changes, and add a branch to migrateSave().
+ */
+export const SAVE_VERSION = 2
+
 export interface SaveSlotMetadata {
   id: string
   name: string
@@ -12,6 +18,7 @@ export interface SaveSlotMetadata {
 }
 
 export interface SaveSlotData extends SaveSlotMetadata {
+  version?: number;
   creatures: Creature[]
   plants: Plant[];
   timeOfDay: number;
@@ -28,22 +35,75 @@ export interface SaveSlotData extends SaveSlotMetadata {
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function getDB(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION)
-      
-      request.onerror = () => reject(request.error)
-      request.onsuccess = () => resolve(request.result)
-      
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: 'id' })
-        }
+  const cached = dbPromise
+  if (cached) return cached
+
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
+    
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => {
+      const db = request.result
+      // A future DB_VERSION bump in another tab needs this connection to
+      // close, otherwise its upgrade blocks forever.
+      db.onversionchange = () => {
+        db.close()
+        dbPromise = null
       }
-    })
+      resolve(db)
+    }
+    
+    request.onupgradeneeded = (event) => {
+      const db = (event.target as IDBOpenDBRequest).result
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' })
+      }
+    }
+  })
+
+  // Never cache a rejected open request: one transient failure would
+  // disable saves and loads for the rest of the session.
+  opening.catch(() => {
+    if (dbPromise === opening) dbPromise = null
+  })
+  dbPromise = opening
+  return opening
+}
+
+/** Closes the cached connection so the database can be deleted or upgraded. */
+export async function closeSaveDB(): Promise<void> {
+  const pending = dbPromise
+  dbPromise = null
+  if (!pending) return
+  try {
+    (await pending).close()
+  } catch {
+    // The open request already failed; nothing to close.
   }
-  return dbPromise
+}
+
+/**
+ * Upgrades older save payloads to the current shape. Legacy saves (version
+ * undefined) predate explicit world dimensions and map size tracking.
+ */
+export function migrateSave(data: SaveSlotData): SaveSlotData {
+  let migrated = data
+  const version = migrated.version ?? 1
+
+  if (version < 2) {
+    migrated = {
+      ...migrated,
+      version: 2,
+      mapSizeMultiplier: migrated.mapSizeMultiplier ?? 1,
+      creatures: migrated.creatures ?? [],
+      plants: migrated.plants ?? [],
+      timeOfDay: migrated.timeOfDay ?? 0.1,
+      weather: migrated.weather ?? 'CLEAR',
+      totalTime: migrated.totalTime ?? 0,
+    }
+  }
+
+  return migrated
 }
 
 export async function saveGame(slotId: string, world: WorldState, slotName: string): Promise<void> {
@@ -53,6 +113,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
   // We only extract the serializable core state, avoiding things like hoveredEntityId.
   const data: SaveSlotData = {
     id: slotId,
+    version: SAVE_VERSION,
     name: slotName,
     lastSaved: Date.now(),
     creatureCount: world.creatures.length,
@@ -70,25 +131,29 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
   }
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, 'readwrite')
+    // "strict" asks the browser to confirm the write hit persistent storage
+    // before reporting the transaction as committed.
+    const transaction = db.transaction(STORE_NAME, 'readwrite', { durability: 'strict' })
     const store = transaction.objectStore(STORE_NAME)
-    const request = store.put(data)
+    store.put(data)
 
-    request.onerror = () => reject(request.error)
-    request.onsuccess = () => resolve()
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error ?? new Error('Save transaction aborted'))
   })
 }
 
 export async function loadGame(slotId: string): Promise<SaveSlotData | null> {
   const db = await getDB()
-  return new Promise((resolve, reject) => {
+  const raw = await new Promise<SaveSlotData | null>((resolve, reject) => {
     const transaction = db.transaction(STORE_NAME, 'readonly')
     const store = transaction.objectStore(STORE_NAME)
     const request = store.get(slotId)
 
     request.onerror = () => reject(request.error)
-    request.onsuccess = () => resolve(request.result || null)
+    request.onsuccess = () => resolve((request.result as SaveSlotData) ?? null)
   })
+  return raw ? migrateSave(raw) : null
 }
 
 export async function listSaves(): Promise<SaveSlotMetadata[]> {

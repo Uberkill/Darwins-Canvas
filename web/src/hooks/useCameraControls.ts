@@ -3,9 +3,17 @@ import { useUIStore } from '../store/useUIStore';
 import { worldRef } from '../engine/worldRef';
 import { CAMERA_TILT } from '../constants';
 
+/** Keystrokes belong to the focused text control, not the camera. */
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT';
+}
+
 export function useCameraControls() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return;
       const { setKeys, cameraMode } = useUIStore.getState();
       
       // If we start panning with keyboard, break out of tracking
@@ -36,6 +44,7 @@ export function useCameraControls() {
     };
 
     const handleKeyUp = (e: KeyboardEvent) => {
+      if (isTypingTarget(e.target)) return;
       const { setKeys } = useUIStore.getState();
       switch (e.key) {
         case 'ArrowUp':

@@ -4,7 +4,7 @@ This document outlines the core math logic that drives the terrarium ecosystem, 
 
 ## 1. Carrying Capacity (K-Selection vs r-Selection)
 
-To avoid total ecosystem collapse (where prey overpopulates, consumes all food, and triggers a mass starvation event), populations are explicitly capped:
+To avoid total ecosystem collapse (where prey overpopulates, consumes all food, and triggers a mass starvation event), populations are explicitly capped. Caps scale with map area; the numbers below are for a standard-size map:
 *   **Herbivore Cap:** `100`
 *   **Carnivore Cap:** `25`
 *   **Omnivore Cap:** `25`
@@ -17,17 +17,17 @@ By separating the caps instead of using a single `GLOBAL_POPULATION_CAP`, we ens
 To sustain a maximum cap of 100 Herbivores, the ecosystem must passively generate enough energy:
 *   **Herbivore Hunger Drain:** `2.5` energy / second.
 *   **Required Global Energy:** `100 * 2.5 = 250` energy / second needed to sustain the cap.
-*   **Plant Generation:** Plants spawn every `0.4s` (2.5 plants/sec).
-*   **Plant Yield:** Fully grown plants give `80` energy.
-*   **Total Output:** `2.5 * 80 = 200` energy / second generated globally. 
+*   **Plant Generation:** At standard map area a plant spawns every `0.3s` (about 3.3 plants/sec).
+*   **Plant Yield:** Fully grown plants give `60` energy.
+*   **Total Output:** `3.3 * 60 = 200` energy / second generated globally. 
 
 *(This math intentionally sustains exactly ~80 herbivores on average, causing mild starvation at the hard cap of 100. This ensures dynamic fluctuation without immediate total extinction).*
 
 ## 3. Predator Sustenance
 
 Carnivores and Omnivores rely heavily on the success of their hunts.
-*   **Base Drain:** Both drain at `2.8` energy / second.
-*   **Meat Yield:** Carnivores extract `100` energy from a kill (~35 seconds of life). Omnivores extract `80` (~28 seconds).
+*   **Base Drain:** Carnivores drain `1.5` energy / second; Omnivores `2.3`.
+*   **Meat Yield:** Carnivores extract `100` energy from a kill (~66 seconds of life). Omnivores extract `80` (~35 seconds).
 
 ## 4. XP and Leveling (The Anti-Runaway System)
 
@@ -35,11 +35,11 @@ Leveling scales heavily affect the terrarium, giving max health, stamina, and cr
 If predators level up too quickly, they gain speed bonuses that make them un-kitable. If prey levels up too quickly, they become uncatchable.
 
 **Leveling Formulas (Diminishing Returns):**
-*   **Herbivore:** `1 + floor(sqrt(foodEaten / 3))` 
-    *(Takes 12 plants to reach Level 3)*
-*   **Carnivore:** `1 + floor(sqrt(kills))` 
-    *(Takes 4 kills to reach Level 3)*
-*   **Omnivore:** `1 + floor(sqrt((kills * 1.5) + (foodEaten / 6)))`
+*   **Herbivore:** `1 + floor(sqrt(foodEaten / 5))` 
+    *(Takes 20 plants to reach Level 3)*
+*   **Carnivore:** `1 + floor(sqrt(kills * 2))` 
+    *(Takes 2 kills to reach Level 3)*
+*   **Omnivore:** `1 + floor(sqrt((kills * 2) + (foodEaten / 10)))`
 
 **Stat Scaling per Level:**
 *   `+10%` Health & Stamina
@@ -65,17 +65,20 @@ Carnivores have an extreme burst speed (`LUNGE_SPEED_MULTIPLIER = 2.5`). However
 
 ## 8. Circadian Rhythms (Sleep Schedules)
 *   **Herbivores & Omnivores:** Diurnal. Sleep at night (`globalSightPenalty < 0.9`), unless they are starving (`hunger < 30`).
-*   **Carnivores:** Nocturnal. They hunt relentlessly at night. During the day, they take intermediate catnaps if they are well-fed (`hunger > 60`).
+*   **Carnivores:** Nocturnal. They hunt relentlessly at night. During the day, they take intermediate catnaps only if they are nearly full (`hunger > 95`).
 
 ## 9. Weather Systems & Plant Spawning
 *   **Clear:** `1.0x` Plant Spawn Rate
-*   **Rain:** `RAIN_PLANT_SPAWN_MULTIPLIER` (`2.5x`) Plant Spawn Rate
-*   **Drought:** `DROUGHT_PLANT_SPAWN_MULTIPLIER` (`0.2x`) Plant Spawn Rate
+*   **Rain:** `RAIN_PLANT_SPAWN_MULTIPLIER` (`2.0x`) Plant Spawn Rate
+*   **Drought:** `DROUGHT_PLANT_SPAWN_MULTIPLIER` (`0.5x`) Plant Spawn Rate
 
 ## 10. Immigration (Anti-Extinction Rule)
 *   **Condition:** Herbivore, Carnivore, or Omnivore population = 0.
-*   **Timer:** Checked every `120` seconds.
-*   **Chance:** `5%` chance to spawn 1 Migrant on the edge of the map.
+*   **Timer:** Checked every `60` seconds (only while below the global population cap).
+*   **Guaranteed founding pairs** (no RNG gate):
+    *   Herbivores: 2 guaranteed when carnivores ≤ 3 (50% chance of a third).
+    *   Omnivores: 1 guaranteed when carnivores ≤ 5 (50% chance of a second).
+*   **Carnivore:** 25% chance, only when at least 3 herbivores exist as prey.
 
 ---
 
@@ -93,7 +96,8 @@ If Carnivores wipe out the map in the first 2 minutes, you have likely increased
 
 ### Files Modified in this System
 *   `src/constants/index.ts` - All raw numerical values and caps.
-*   `src/engine/simulate.ts` - XP Math and Stat Leveling application.
+*   `src/engine/simulate.ts` - System orchestration and death attribution.
+*   `src/engine/systems/LifeSystem.ts` - XP formulas and per-level stat scaling.
 *   `src/engine/collision.ts` - Plant and Meat energy yields.
 *   `src/engine/reproduction.ts` - Separation of population caps.
-*   `src/__tests__/engine/balance.test.ts` - Automated math verification tests.
+*   `src/engine/balance.simulation.test.ts` - Automated balance probes.

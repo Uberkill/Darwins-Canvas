@@ -389,7 +389,7 @@ export class GameRenderer {
     const cx = creature.x - (barWidth * depthScale) / 2;
     const cy = (creature.y * CAMERA_TILT) - creature.z - scaledSize - 15 * depthScale;
     
-    const healthPercent = Math.max(0, creature.health / creature.maxHealth);
+    const healthPercent = Math.max(0, Math.min(1, creature.health / creature.maxHealth));
     const scaledBarW = barWidth * depthScale;
     const scaledBarH = barHeight * depthScale;
 
@@ -503,6 +503,9 @@ export class GameRenderer {
   private getGradient(key: string, createFn: () => CanvasGradient): CanvasGradient {
     let grad = this.lightGradientCache.get(key);
     if (!grad) {
+      // Radius-keyed entries change continuously as creatures grow; without a
+      // cap this map would grow for the entire session.
+      if (this.lightGradientCache.size > 128) this.lightGradientCache.clear();
       grad = createFn();
       this.lightGradientCache.set(key, grad);
     }

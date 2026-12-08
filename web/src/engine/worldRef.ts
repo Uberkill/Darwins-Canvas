@@ -63,7 +63,7 @@ function createInitialWorldState(): WorldState {
     scratchpad: {
       deletedCreatureIds: new Set(),
       deletedPlantIds: new Set(),
-      spatialGrid: new SpatialGrid(800, 600, 100),
+      spatialGrid: new SpatialGrid(800, 600, 150),
     },
     draggedEntityId: null,
     isPaused: false,

@@ -70,6 +70,14 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**'],
     coverage: {
       provider: 'v8',
+      // Regression floor, set just below the current measured coverage
+      // (81.5% statements). Raise these as gaps are filled.
+      thresholds: {
+        statements: 80,
+        branches: 75,
+        functions: 75,
+        lines: 80,
+      },
     },
   },
 })

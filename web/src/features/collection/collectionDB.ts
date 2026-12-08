@@ -37,25 +37,52 @@ export interface CollectionBlob {
 let dbPromise: Promise<IDBDatabase> | null = null;
 
 export function getCollectionDB(): Promise<IDBDatabase> {
-  if (!dbPromise) {
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
-      
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-      
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
-        if (!db.objectStoreNames.contains(STORE_META)) {
-          db.createObjectStore(STORE_META, { keyPath: 'id' });
-        }
-        if (!db.objectStoreNames.contains(STORE_BLOBS)) {
-          db.createObjectStore(STORE_BLOBS, { keyPath: 'id' });
-        }
+  const cached = dbPromise;
+  if (cached) return cached;
+
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
       };
-    });
+      resolve(db);
+    };
+    
+    request.onupgradeneeded = (event) => {
+      const db = (event.target as IDBOpenDBRequest).result;
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORE_BLOBS)) {
+        db.createObjectStore(STORE_BLOBS, { keyPath: 'id' });
+      }
+    };
+  });
+
+  // Never cache a rejected open request: one transient failure would
+  // disable the collection for the rest of the session.
+  opening.catch(() => {
+    if (dbPromise === opening) dbPromise = null;
+  });
+  dbPromise = opening;
+  return opening;
+}
+
+/** Closes the cached connection so the database can be deleted or upgraded. */
+export async function closeCollectionDB(): Promise<void> {
+  const pending = dbPromise;
+  dbPromise = null;
+  if (!pending) return;
+  try {
+    (await pending).close();
+  } catch {
+    // The open request already failed; nothing to close.
   }
-  return dbPromise;
 }
 
 export async function saveToCollection(creature: any, loreProfile?: LoreProfile): Promise<void> {

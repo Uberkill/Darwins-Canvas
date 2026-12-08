@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Trash2, Download } from 'lucide-react';
 import { useCollectionStore } from './useCollectionStore';
 import { getCollectionBlob } from './collectionDB';
@@ -6,6 +6,7 @@ import type { CollectionBlob, CollectionMeta } from './collectionDB';
 import { useEngineStore } from '../../store/useEngineStore';
 import { useUIStore } from '../../store/useUIStore';
 import { audio } from '../../engine/audioEngine';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import './CollectionModal.css';
 
 // Components
@@ -21,13 +22,18 @@ export const CollectionModal: React.FC = () => {
   const requestConfirm = useUIStore(s => s.requestConfirm);
   const [blob, setBlob] = useState<CollectionBlob | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(containerRef, isOpen);
 
   useEffect(() => {
     if (selectedId) {
       let isMounted = true;
-      getCollectionBlob(selectedId).then((b: CollectionBlob | null) => {
-        if (isMounted) setBlob(b);
-      });
+      getCollectionBlob(selectedId)
+        .then((b: CollectionBlob | null) => { if (isMounted) setBlob(b); })
+        .catch((err) => {
+          console.error('Failed to load creature blob', err);
+          if (isMounted) setBlob(null);
+        });
       return () => { isMounted = false; };
     } else {
       setBlob(null);
@@ -73,14 +79,15 @@ export const CollectionModal: React.FC = () => {
     e.stopPropagation();
     if (!selectedId) return;
     requestConfirm('Delete this creature from your collection?', () => {
-      removeCreature(selectedId);
-      audio.playUIPop();
+      removeCreature(selectedId)
+        .then(() => audio.playUIPop())
+        .catch((err) => console.error('Failed to delete creature from collection', err));
     });
   };
 
   return (
     <div className="collection-modal-overlay">
-      <div className="collection-modal-container" role="dialog" aria-modal="true" aria-label="Darwinpedia collection">
+      <div className="collection-modal-container" ref={containerRef} role="dialog" aria-modal="true" aria-label="Darwinpedia collection">
         <div className="collection-modal-header">
         <h1 className="collection-modal-title">Darwinpedia</h1>
         <button className="collection-close-btn" aria-label="Close Collection" onClick={() => { audio.playUIClick(); closeCollection(); }}>

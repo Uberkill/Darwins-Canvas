@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Settings, X, Power, FileText } from 'lucide-react'
 import { audio } from '../engine/audioEngine'
 import { useSaves } from '../hooks/useSaves'
@@ -7,12 +7,13 @@ import { SettingsModal } from './components/SettingsModal'
 import { SaveSlotsModal } from './components/SaveSlotsModal'
 import { PatchNotesModal } from './components/PatchNotesModal'
 import { WorldSetupModal } from './components/WorldSetupModal'
-import { worldRef, updateWorldDimensions, centerCamera, getAutoFitZoom } from '../engine/worldRef'
+import { worldRef, updateWorldDimensions, centerCamera, getAutoFitZoom, TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { useEngineStore } from '../store/useEngineStore'
 import { useUIStore } from '../store/useUIStore'
 import { type MapType } from '../utils/terrainGenerator'
 import './PauseMenuModal.css'
 import './TitleScreen.css'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 interface TitleScreenProps {
   onPlay: () => void
@@ -28,6 +29,8 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
   
   const requestConfirm = useUIStore(s => s.requestConfirm)
   const { saves, hasSaves, mostRecentSlot, executePlay, removeSave } = useSaves();
+  const menuRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(menuRef, menuState !== 'ROOT' && menuState !== 'WORLD_SETUP')
 
   useEffect(() => {
     // Attempt to start BGM immediately (may be blocked by browser autoplay policy)
@@ -67,8 +70,18 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
       startWorldSetup()
     } else {
       setIsLoading(true)
-      await executePlay(slotId, isNew)
-      setIsLoading(false)
+      try {
+        await executePlay(slotId, isNew)
+      } catch (err) {
+        console.error('Failed to load ecosystem:', err)
+        requestConfirm(
+          'Could not load this ecosystem. The save may be corrupted or browser storage is unavailable.',
+          () => {}
+        )
+        return
+      } finally {
+        setIsLoading(false)
+      }
       setIsHiding(true)
       setTimeout(() => {
         onPlay()
@@ -88,10 +101,19 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
     // If the WorldSetupModal generated or painted a terrain, it left it here for us
     const preGen = (worldRef.current as any).preGeneratedTerrain;
     if (preGen) {
-      worldRef.current.scratchpad.terrain = preGen.data;
-      worldRef.current.scratchpad.terrainWidth = preGen.tw;
-      worldRef.current.scratchpad.terrainHeight = preGen.th;
-      worldRef.current.flags.terrainChanged = true;
+      const expectedW = Math.ceil(worldRef.current.worldWidth / TERRAIN_CELL_SIZE);
+      const expectedH = Math.ceil(worldRef.current.worldHeight / TERRAIN_CELL_SIZE);
+      if (preGen.tw === expectedW && preGen.th === expectedH) {
+        worldRef.current.scratchpad.terrain = preGen.data;
+        worldRef.current.scratchpad.terrainWidth = preGen.tw;
+        worldRef.current.scratchpad.terrainHeight = preGen.th;
+        worldRef.current.flags.terrainChanged = true;
+      } else {
+        // A window resize between generation and start would leave the draft
+        // grid out of sync with the world; injecting it would stretch terrain
+        // visually while physics sampled a different cell size.
+        console.warn('Discarding pre-generated terrain: dimensions no longer match the world.', preGen, { expectedW, expectedH });
+      }
       delete (worldRef.current as any).preGeneratedTerrain;
     }
 
@@ -101,8 +123,15 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
     worldRef.current.camera.zoom = optimalZoom;
 
     setIsLoading(true)
-    await executePlay(pendingPlaySlot.slotId, pendingPlaySlot.isNew)
-    setIsLoading(false)
+    try {
+      await executePlay(pendingPlaySlot.slotId, pendingPlaySlot.isNew)
+    } catch (err) {
+      console.error('Failed to start ecosystem:', err)
+      requestConfirm('Could not start the simulation. Browser storage may be unavailable.', () => {})
+      return
+    } finally {
+      setIsLoading(false)
+    }
     setIsHiding(true)
     setMenuState('ROOT')
     setTimeout(() => {
@@ -203,7 +232,7 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
       {/* Save Slots / Settings / World Setup Modal */}
       {(menuState !== 'ROOT' && menuState !== 'WORLD_SETUP') && (
         <div className="slots-modal-overlay" role="dialog" aria-modal="true" aria-label="Game menu">
-          <div className="slots-modal-panel">
+          <div className="slots-modal-panel" ref={menuRef}>
             <button className="slots-modal-close" aria-label="Close Menu" onClick={() => setMenuState('ROOT')}>
               <X size={32} />
             </button>

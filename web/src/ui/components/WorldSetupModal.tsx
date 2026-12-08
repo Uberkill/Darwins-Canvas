@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices } from 'lucide-react';
 import { type MapType } from '../../utils/terrainGenerator';
 import { useTerrainPainter } from '../../hooks/useTerrainPainter';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { worldRef } from '../../engine/worldRef';
 import { TERRAIN_CELL_SIZE } from '../../engine/worldRef';
 import { getWorldWidth, getWorldHeight } from '../../constants';
@@ -22,13 +23,29 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   
   const [activeBrush, setActiveBrush] = useState<TerrainType>('GRASS');
   const [brushSize, setBrushSize] = useState<number>(3);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(containerRef, true);
 
-  // Compute dimensions based on multiplier — memoized so we don't create a new object
-  // reference on every render (which would cause an infinite generation loop via useCallback deps)
-  const worldDims = useMemo(() => ({
+  // Recompute dimensions when the window resizes: the draft grid must match
+  // the world that TitleScreen will build from the *current* window size,
+  // otherwise pre-generated terrain is injected against stale dimensions.
+  const [, setResizeTick] = useState(0);
+  const isResizingRef = useRef(false);
+  useEffect(() => {
+    const onResize = () => {
+      isResizingRef.current = true;
+      setResizeTick((t) => t + 1);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Recompute dimensions every render from the current window size. The
+  // object identity does not matter: consumers depend on worldDims.w/h.
+  const worldDims = {
     w: getWorldWidth() * multiplier,
     h: getWorldHeight() * multiplier,
-  }), [multiplier]);
+  };
   
   // Minimap scaling: epic maps shouldn't blow up the canvas element
   const minimapScale = 0.1 / multiplier; // keeps preview canvas size constant-ish
@@ -62,15 +79,20 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   const clearCanvasRef = useRef(clearCanvas);
   clearCanvasRef.current = clearCanvas;
 
-  // Re-generate procedural map on scale or type change (unless custom)
+  // Re-generate procedural map on scale, type or window-size change (unless custom)
   useEffect(() => {
+    const isResize = isResizingRef.current;
+    isResizingRef.current = false;
+
     if (mapType !== 'custom') {
       // Force clean generate so we don't prompt on scale change for procedural maps
       generateProceduralRef.current(mapType as MapType, true);
-    } else {
+    } else if (!isResize) {
+      // A resize must not erase hand-painted terrain; the painter hook
+      // preserves the draft across dimension changes.
       clearCanvasRef.current();
     }
-  }, [mapType, multiplier]);
+  }, [mapType, multiplier, worldDims.w, worldDims.h]);
 
   const handleStart = () => {
     // If painting, inject the custom map before starting
@@ -138,9 +160,9 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   return (
     <>
       <div className="world-setup-backdrop">
-        <div className="world-setup-modal" role="dialog" aria-modal="true" aria-label="World setup">
+        <div className="world-setup-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="World setup">
           
-          <button className="close-modal-btn" onClick={handleClose}>
+          <button className="close-modal-btn" onClick={handleClose} aria-label="Close world setup">
             <X size={24} />
           </button>
 

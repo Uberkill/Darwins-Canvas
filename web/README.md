@@ -11,7 +11,7 @@ Darwin's Canvas is a procedural ecosystem simulator where you can create, observ
 ## Core Technical Features
 
 - **7-Pillar Modular Physics:** The simulation engine is broken down into isolated, single-responsibility modules (`NavigationSystem`, `LifeSystem`, etc.) for boids flocking, senescence (aging), and combat.
-- **Save / Load System:** The entire `WorldState` serializes seamlessly to `localStorage` every 5 seconds.
+- **Save / Load System:** The entire `WorldState` serializes to IndexedDB save slots, with an autosave every 40 seconds and on page hide.
 - **Weather & Ecosystem Dynamics:** Deterministic `RAIN` and `DROUGHT` cycles affect plant yields, while an Immigration system prevents irreversible extinction spirals.
 - **Procedural VFX & SFX:** Mathematical presentation-layer visuals (e.g. Pillar of Light drop animations) and Web Audio API synthesized sounds (no bloated `.mp3` or `.wav` files).
 - **Bubbly Analytics UI:** A kid-friendly, highly saturated, top-middle-bottom dashboard tracks births, deaths, and calories over time without relying on generic emojis or dark glassmorphism.

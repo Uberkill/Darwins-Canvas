@@ -1,5 +1,33 @@
 import { useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { closeSaveDB } from '../../utils/saveSystem';
+import { closeCollectionDB } from '../../features/collection/collectionDB';
+
+// Only the databases owned by this app may be deleted. The site shares its
+// origin (uberkill.github.io) with other projects, and IndexedDB/LocalStorage
+// are origin-scoped: a blanket wipe would destroy their data too.
+const APP_DATABASES = ['darwins-canvas-saves', 'DarwinCollectionDB'] as const;
+const APP_STORAGE_PREFIX = 'darwins-canvas-';
+const APP_SCOPE = '/Darwins-Canvas/';
+const APP_CACHE_NAMES = ['audio-cache'];
+
+function deleteAppDatabase(name: string): Promise<void> {
+  return new Promise((resolve) => {
+    let request: IDBOpenDBRequest;
+    try {
+      request = indexedDB.deleteDatabase(name);
+    } catch {
+      resolve();
+      return;
+    }
+    // Best effort: a still-open connection in another tab blocks deletion,
+    // but that must never prevent the reload that drops this tab's own
+    // connections. The next launch will retry the delete.
+    request.onsuccess = () => resolve();
+    request.onerror = () => resolve();
+    request.onblocked = () => resolve();
+  });
+}
 
 export function EmergencyResetButton() {
   const [isConfirming, setIsConfirming] = useState(false);
@@ -8,50 +36,53 @@ export function EmergencyResetButton() {
   const handleEmergencyReset = async () => {
     setIsResetting(true);
 
-    // 1. Wipe IndexedDB databases (Saves & Custom Creatures)
-    try {
-      if (indexedDB.databases) {
-        const dbs = await indexedDB.databases();
-        for (const db of dbs) {
-          if (db.name) indexedDB.deleteDatabase(db.name);
-        }
-      } else {
-        // Names must match saveSystem.ts and collectionDB.ts exactly.
-        indexedDB.deleteDatabase('darwins-canvas-saves');
-        indexedDB.deleteDatabase('DarwinCollectionDB');
-      }
-    } catch (e) {
-      console.error(e);
-      // Fallback if databases() throws (e.g. security errors in some browsers)
-      try {
-        indexedDB.deleteDatabase('darwins-canvas-saves');
-        indexedDB.deleteDatabase('DarwinCollectionDB');
-      } catch {}
+    // 1. Close this tab's cached connections, otherwise the deletes block.
+    await closeSaveDB();
+    await closeCollectionDB();
+
+    // 2. Wipe only this app's IndexedDB databases (Saves & Darwinpedia).
+    for (const name of APP_DATABASES) {
+      await deleteAppDatabase(name);
     }
 
-    // 2. Clear Local Storage & Session Storage (Settings, UI states)
-    localStorage.clear();
-    sessionStorage.clear();
+    // 3. Clear only this app's persisted keys (settings), not the whole origin.
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith(APP_STORAGE_PREFIX)) keys.push(key);
+      }
+      for (const key of keys) localStorage.removeItem(key);
+    } catch (e) {
+      console.error(e);
+    }
 
-    // 3. Wipe PWA caches and unregister SW
+    // 4. Unregister only this app's service workers.
     if ('serviceWorker' in navigator) {
       try {
         const registrations = await navigator.serviceWorker.getRegistrations();
         for (const reg of registrations) {
-          await reg.unregister();
+          if (reg.scope.includes(APP_SCOPE)) await reg.unregister();
         }
       } catch (e) {
         console.error(e);
       }
     }
+
+    // 5. Delete only this app's caches (precache + runtime audio cache).
     try {
-      const cacheKeys = await caches.keys();
-      for (const key of cacheKeys) {
-        await caches.delete(key);
+      if (typeof caches !== 'undefined') {
+        const cacheKeys = await caches.keys();
+        for (const key of cacheKeys) {
+          if (key.includes(APP_SCOPE) || APP_CACHE_NAMES.includes(key)) {
+            await caches.delete(key);
+          }
+        }
       }
     } catch (e) {
       console.error(e);
     }
+
     window.location.reload();
   };
 
@@ -71,7 +102,7 @@ export function EmergencyResetButton() {
           FACTORY RESET APP?
         </div>
         <p style={{ fontSize: '0.85rem', color: 'var(--color-text)', marginBottom: '16px', lineHeight: '1.4' }}>
-          This completely wipes <b>ALL saved games, custom creatures, settings, and caches</b>. Only do this if your game is completely broken.
+          This wipes <b>Darwin's Canvas saved games, custom creatures, settings, and caches</b>. Other apps on this site are not affected. Only do this if your game is completely broken.
         </p>
         <div style={{ display: 'flex', gap: '8px' }}>
           <button 
@@ -104,7 +135,7 @@ export function EmergencyResetButton() {
               fontWeight: 'bold',
               opacity: isResetting ? 0.5 : 1
             }}>
-            {isResetting ? 'Saving...' : 'Yes, Hard Reset'}
+            {isResetting ? 'Resetting...' : 'Yes, Hard Reset'}
           </button>
         </div>
       </div>

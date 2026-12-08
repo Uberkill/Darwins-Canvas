@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Play, Save, Settings, LogOut, Check, Volume2 } from 'lucide-react'
 import { saveGame } from '../utils/saveSystem'
 import { worldRef } from '../engine/worldRef'
@@ -6,6 +6,7 @@ import './PauseMenuModal.css'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export function PauseMenuModal() {
   const isOpen = useUIStore((s) => s.isPauseMenuOpen)
@@ -21,7 +22,10 @@ export function PauseMenuModal() {
 
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [saveError, setSaveError] = useState(false)
   const [activeTab, setActiveTab] = useState<'main' | 'settings'>('main')
+  const containerRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(containerRef, isOpen)
 
   useEffect(() => {
     if (!isOpen) return
@@ -39,6 +43,7 @@ export function PauseMenuModal() {
     
     setIsSaving(true)
     setSaveSuccess(false)
+    setSaveError(false)
     
     try {
       await saveGame(activeSaveSlot, worldRef.current, pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`)
@@ -46,29 +51,36 @@ export function PauseMenuModal() {
       setTimeout(() => setSaveSuccess(false), 2000)
     } catch (e) {
       console.error('Manual save failed:', e)
+      setSaveError(true)
     } finally {
       setIsSaving(false)
     }
   }
 
   const handleSaveAndQuit = async () => {
-    if (activeSaveSlot && !isSaving) {
+    setSaveError(false)
+
+    if (activeSaveSlot) {
+      if (isSaving) return
       setIsSaving(true)
       try {
-      await saveGame(activeSaveSlot, worldRef.current, pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`)
-    } catch (e) {
-      console.error('Save and quit failed:', e)
+        await saveGame(activeSaveSlot, worldRef.current, pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`)
+      } catch (e) {
+        console.error('Save and quit failed:', e)
+        setSaveError(true)
+        setIsSaving(false)
+        return // Never quit on a failed save: that silently loses progress.
+      }
+      setIsSaving(false)
     }
-    setIsSaving(false)
-  }
-    
+
     window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
     close()
   }
 
   return (
     <div className="pause-backdrop">
-      <div className="pause-modal" role="dialog" aria-modal="true" aria-label="Pause menu">
+      <div className="pause-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="Pause menu">
         <div className="pause-header">
           <h2>{activeTab === 'settings' ? 'Settings' : 'Paused'}</h2>
         </div>
@@ -96,6 +108,12 @@ export function PauseMenuModal() {
               </button>
 
               <div style={{ height: '8px' }} />
+
+              {saveError && (
+                <div role="alert" style={{ color: '#ff4444', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
+                  Save failed. Your ecosystem is still open - try Manual Save.
+                </div>
+              )}
 
               <button 
                 className="pause-btn danger" 
