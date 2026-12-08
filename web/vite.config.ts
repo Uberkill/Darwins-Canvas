@@ -1,7 +1,40 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Locked down for the deployed static app. Inline styles are required because
+// React writes layout through style attributes; everything else is same-origin.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ')
+
+/**
+ * Injects the CSP meta tag into the production build only. Applying it in dev
+ * would block Vite's inline React-refresh preamble.
+ */
+function injectContentSecurityPolicy(): Plugin {
+  return {
+    name: 'inject-csp',
+    apply: 'build',
+    transformIndexHtml(html) {
+      return html.replace(
+        '</head>',
+        `    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />\n  </head>`
+      )
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -12,6 +45,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    injectContentSecurityPolicy(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg'],
@@ -55,6 +89,8 @@ export default defineConfig({
     })
   ],
   build: {
+    // Avoid Vite's inline modulepreload polyfill: it would violate script-src 'self'.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
         main: 'index.html',
