@@ -199,16 +199,20 @@ export function useDrawingCanvas(
     setDecals([])
   }, [brushSize, brushColor, clearHistory])
 
-  const undo = useCallback(() => {
+  const undo = useCallback(async () => {
     const canvas = canvasRef.current
     const ctx    = ctxRef.current
     if (!canvas || !ctx) return
-    
-    const snapshot = doUndo(canvas, ctx, setDecals)
-    if (snapshot) {
-      const empty = checkIsEmpty(ctx, canvas)
-      // If there are decals, it's technically not empty
-      setIsEmpty(empty && snapshot.decals.length === 0)
+
+    try {
+      const snapshot = await doUndo(canvas, ctx, setDecals)
+      if (snapshot) {
+        const empty = checkIsEmpty(ctx, canvas)
+        // If there are decals, it's technically not empty
+        setIsEmpty(empty && snapshot.decals.length === 0)
+      }
+    } catch (err) {
+      console.error('Undo failed', err)
     }
   }, [doUndo])
 

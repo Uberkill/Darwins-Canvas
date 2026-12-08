@@ -43,6 +43,7 @@ import {
   OMNIVORE_BASE_HUNGER_DRAIN, CARNIVORE_BASE_DAMAGE,
   HERBIVORE_REPRO_CHANCE, CARNIVORE_REPRO_CHANCE,
   HERBIVORE_REPRO_COOLDOWN, CARNIVORE_REPRO_COOLDOWN,
+  CARNIVORE_CATNAP_HUNGER, SLEEPING_HUNGER_DRAIN_MULTIPLIER,
   getPlantSpawnRate,
 } from '../constants'
 
@@ -128,33 +129,29 @@ function census(world: any) {
 describe('🔍 Diagnosis — Why Carnivores Outlive Their Prey', () => {
 
   it('PROBE: lone carnivore starvation timeline — how long does it actually take?', () => {
-    // Math expectation with current settings:
-    // catnap threshold = >40 hunger (I accidentally lowered this from >60)
-    // Sleep drain = baseDrain * 0.2 = 1.5 * 0.2 = 0.3/s
-    // Awake drain = 1.5/s
-    // Starting hunger = 80
-    // Sleeps from 80→40: (80-40) / 0.3 = 133s asleep
-    // Hunts from 40→0:   (40-0)  / 1.5 =  27s awake
-    // Starvation at 5hp/s: 100hp / 5 = 20s
-    // Expected total: ~180s — which matches the "200s" result!
-    const catnap_threshold = 40  // currently >40 means sleep
-    const sleepDrain = CARNIVORE_BASE_HUNGER_DRAIN * 0.2
+    // Catnapping only happens when nearly full (CARNIVORE_CATNAP_HUNGER),
+    // so a lone carnivore is awake and hunting almost the whole time.
+    // Sleeping drain = baseDrain * SLEEPING_HUNGER_DRAIN_MULTIPLIER.
+    const catnapThreshold = CARNIVORE_CATNAP_HUNGER
+    const sleepDrain = CARNIVORE_BASE_HUNGER_DRAIN * SLEEPING_HUNGER_DRAIN_MULTIPLIER
     const awakeDrain = CARNIVORE_BASE_HUNGER_DRAIN
     const startHunger = 80
-    const sleepTime = (startHunger - catnap_threshold) / sleepDrain
-    const huntTime  = catnap_threshold / awakeDrain
+
+    // A starving carnivore starts below the catnap threshold, so it never sleeps.
+    const sleepTime = Math.max(0, (startHunger - catnapThreshold) / sleepDrain)
+    const huntTime  = startHunger / awakeDrain
     const starvTime = 100 / 5  // 5 hp/s damage
+
     console.log('\n════ DIAGNOSIS: Lone Carnivore Starvation ════')
-    console.log(`  Catnap threshold: hunger > ${catnap_threshold}`)
+    console.log(`  Catnap threshold: hunger > ${catnapThreshold}`)
     console.log(`  Sleeping drain: ${sleepDrain}/s | Awake drain: ${awakeDrain}/s`)
-    console.log(`  Sleeps from 80→${catnap_threshold}: ${sleepTime.toFixed(0)}s`)
-    console.log(`  Hunts/wanders from ${catnap_threshold}→0: ${huntTime.toFixed(0)}s`)
+    console.log(`  Expected catnap time from 80 hunger: ${sleepTime.toFixed(0)}s`)
+    console.log(`  Hunts/wanders 80→0: ${huntTime.toFixed(0)}s`)
     console.log(`  Starvation (5hp/s): ${starvTime.toFixed(0)}s`)
-    console.log(`  ⚠️  TOTAL expected survival: ~${(sleepTime+huntTime+starvTime).toFixed(0)}s`)
-    console.log(`  ROOT CAUSE: catnap threshold >40 means carnivore sleeps for ${sleepTime.toFixed(0)}s!`)
-    console.log(`  With threshold >85: sleeps only ${((startHunger-85)/sleepDrain).toFixed(0)}s, total ~${((startHunger-85)/sleepDrain + 85/awakeDrain + starvTime).toFixed(0)}s`)
-    console.log(`  → FIXING: raise catnap threshold to >85 (only sleep when nearly full)`)
-    expect(sleepTime).toBeGreaterThan(80) // documents the bug
+    console.log(`  TOTAL expected survival: ~${(sleepTime + huntTime + starvTime).toFixed(0)}s`)
+    console.log(`  Catnaps only start above ${catnapThreshold} hunger, so a starving carnivore never sleeps.`)
+
+    expect(sleepTime).toBe(0)
   })
 
   it('PROBE: carnivore plant-eating fallback — can they survive on plants alone?', () => {

@@ -78,8 +78,10 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
         ctx.filter = 'contrast(0.8) brightness(1.2)';
       }
       if (creature.hitTimer && creature.hitTimer > 0) {
-        const shakeX = (Math.random() - 0.5) * 2;
-        const shakeY = (Math.random() - 0.5) * 2;
+        // Deterministic shake derived from age: no Math.random in the render
+        // path, so seeded replays and fuzz tests stay reproducible.
+        const shakeX = Math.sin(creature.age * 100) * 1.5;
+        const shakeY = Math.cos(creature.age * 130) * 1.5;
         ctx.translate(shakeX, shakeY);
       }
       

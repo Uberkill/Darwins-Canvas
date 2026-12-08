@@ -1,11 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useUIStore } from '../../store/useUIStore';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { AlertTriangle } from 'lucide-react';
 import './ConfirmModal.css';
 
 export function ConfirmModal() {
   const confirmDialog = useUIStore(s => s.confirmDialog);
   const closeConfirm = useUIStore(s => s.closeConfirm);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(containerRef, !!confirmDialog);
 
   useEffect(() => {
     if (!confirmDialog) return;
@@ -31,7 +34,7 @@ export function ConfirmModal() {
       confirmDialog.onCancel?.();
       closeConfirm();
     }}>
-      <div className="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-message" onClick={e => e.stopPropagation()}>
+      <div className="confirm-modal" ref={containerRef} role="alertdialog" aria-modal="true" aria-labelledby="confirm-message" onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px', color: '#E74C3C' }}>
           <AlertTriangle size={48} strokeWidth={2.5} />
         </div>

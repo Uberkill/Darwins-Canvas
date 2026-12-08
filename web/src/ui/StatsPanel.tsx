@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Drumstick, Utensils, Leaf, Sprout, Bone, X, Download, Egg, Ghost, Swords, FastForward } from 'lucide-react';
 
 import { worldRef } from '../engine/worldRef';
@@ -6,6 +6,7 @@ import { MetricsGraph, type GraphLine } from './MetricsGraph';
 import type { EcosystemDataPoint } from '../types';
 import './StatsPanel.css';
 import { useUIStore } from '../store/useUIStore';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const graphLines: Record<string, GraphLine[]> = {
   POPULATION: [
@@ -42,6 +43,8 @@ export function StatsPanel() {
   const closeStats = useUIStore((s) => s.closeStats);
   const [history, setHistory] = useState<EcosystemDataPoint[]>([]);
   const [activeTab, setActiveTab] = useState<string>('POPULATION');
+  const containerRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(containerRef, isStatsOpen);
 
   useEffect(() => {
     if (!isStatsOpen) return;
@@ -111,7 +114,7 @@ export function StatsPanel() {
 
   return (
     <div className="stats-panel-overlay" onClick={closeStats}>
-      <div className="stats-panel-content" role="dialog" aria-modal="true" aria-label="Ecosystem analytics" onClick={(e) => e.stopPropagation()}>
+      <div className="stats-panel-content" ref={containerRef} role="dialog" aria-modal="true" aria-label="Ecosystem analytics" onClick={(e) => e.stopPropagation()}>
         <button className="stats-close-btn" onClick={closeStats} aria-label="Close Analytics">
           <X size={24} />
         </button>

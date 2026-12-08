@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { 
   X, Brush, Eye, Zap, 
   Leaf, Drumstick, Utensils, 
@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import './TutorialModal.css'
 import { useUIStore } from '../store/useUIStore';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 type Tab = 'QUICKSTART' | 'GUIDE'
 type Chapter = 'DRAWING' | 'DIETS' | 'EVOLUTION' | 'TOOLS' | 'WEATHER' | 'COMBAT' | 'LIFECYCLE' | 'COLLECTION' | 'RESEARCH'
@@ -19,6 +20,8 @@ export function TutorialModal() {
   
   const [activeTab, setActiveTab] = useState<Tab>('QUICKSTART')
   const [activeChapter, setActiveChapter] = useState<Chapter>('DRAWING')
+  const containerRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(containerRef, isTutorialOpen)
 
   useEffect(() => {
     if (!isTutorialOpen) return
@@ -43,7 +46,7 @@ export function TutorialModal() {
 
   return (
     <div className="tutorial-backdrop" onPointerDown={handleBackdropClick} onPointerUp={(e) => e.stopPropagation()}>
-      <div className="tutorial-modal" role="dialog" aria-modal="true" aria-label="Help and controls" onPointerDown={handleModalClick} onPointerUp={handleModalClick}>
+      <div className="tutorial-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="Help and controls" onPointerDown={handleModalClick} onPointerUp={handleModalClick}>
         
         <div className="tutorial-header">
           <div className="tutorial-tabs">

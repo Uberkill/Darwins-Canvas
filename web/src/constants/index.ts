@@ -119,6 +119,11 @@ export const PACER_PAUSE_DURATION = 2.0; // seconds of pause
 
 
 
+// ─── Sleep & Circadian Rhythm ────────────────────────────────────────────────
+export const CARNIVORE_CATNAP_HUNGER = 95;      // carnivores only catnap when nearly full
+export const HERBIVORE_NIGHT_SLEEP_HUNGER = 30;  // starving creatures don't sleep
+export const SLEEPING_HUNGER_DRAIN_MULTIPLIER = 0.35;
+
 // ─── Stamina & Combat Dynamics ───────────────────────────────────────────────
 export const MAX_STAMINA = 100;
 export const STAMINA_DRAIN_RATE = 15; // 6.7 seconds of pursuit before exhaustion

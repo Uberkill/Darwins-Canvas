@@ -1,4 +1,5 @@
 import type { Creature, WorldState, Plant } from '../../types'
+import { isNightTime } from '../systems/EnvironmentSystem'
 
 export interface PerceptionResult {
   targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null;
@@ -211,7 +212,7 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
     c.behavior = 'FORAGING'; // Lure acts like foraging
   } else {
     // If no target, check sleep
-    const isNight = timeOfDay > 0.5 && timeOfDay < 1.0;
+    const isNight = isNightTime(timeOfDay);
     if (isNight && c.diet === 'HERBIVORE') {
       c.mood = 'SLEEPY';
       c.intent = 'Sleeping...';

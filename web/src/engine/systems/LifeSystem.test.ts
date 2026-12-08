@@ -98,15 +98,16 @@ describe('LifeSystem', () => {
     expect(c.lungeCooldownTimer).toBeGreaterThan(0)
   })
 
-  it('sleeping herbivore at night: hunger drains at 20% rate', () => {
+  it('sleeping herbivore at night: hunger drains at a reduced rate', () => {
     const c = createMockCreature({ diet: 'HERBIVORE', hunger: 80, health: 100 })
     c.behavior = 'SLEEPING' as any
     c.hunger = 80
     const world = makeWorld([c])
+    // "Night" is now defined by time-of-day (shared with the AI), not by the
+    // raw sight-penalty argument.
+    world.timeOfDay = 0.7
     const initialHunger = c.hunger
-    // globalSightPenalty < 0.9 = night
     LifeSystem.update(world, 1.0, 0.5)
-    // drain = baseDrainRate * 0.2 * dt
     const normalDrain = c.baseDrainRate * 1.0
     const actualDrain = initialHunger - c.hunger
     expect(actualDrain).toBeLessThan(normalDrain)

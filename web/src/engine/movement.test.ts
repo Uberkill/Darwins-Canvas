@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { moveCrawler, moveHopper } from './movement';
+import { moveCrawler, moveHopper, movePacer } from './movement';
 import { createMockCreature } from '../test/factories';
-import { BASE_RENDER_SIZE } from '../constants';
+import { BASE_RENDER_SIZE, PACER_MOVE_DURATION, PACER_PAUSE_DURATION } from '../constants';
 
 // Since movement.ts is not exporting applyWallBounds natively, we might need to test it implicitly through crawler/hopper.
 // Let's test the boundary conditions implicitly.
@@ -93,6 +93,60 @@ describe('movement.ts - Physics Edge Cases', () => {
       
       expect(c.hopPhase).toBe(0);
       expect(c.hopPauseTimer).toBeGreaterThan(0); // Pause triggered
+    });
+  });
+
+  describe('Pacer Movement', () => {
+    it('moves during a burst', () => {
+      const c = createMockCreature({ x: 500, y: 500, movement: 'PACER' });
+      c.speed = 100;
+      c.direction = { vx: 1, vy: 0 };
+      c.pacerPaused = false;
+      c.pacerMoveTimer = 1;
+
+      movePacer(c, 0.1, W, H);
+
+      expect(c.x).toBeGreaterThan(500);
+      expect(c.state).toBe('MOVING');
+    });
+
+    it('resumes with a fresh burst after the pause expires', () => {
+      const c = createMockCreature({ x: 500, y: 500, movement: 'PACER' });
+      c.speed = 100;
+      c.pacerPaused = true;
+      c.pacerPauseTimer = 0.05;
+      c.pacerMoveTimer = 0;
+
+      movePacer(c, 0.1, W, H);
+
+      expect(c.pacerPaused).toBe(false);
+      expect(c.pacerMoveTimer).toBe(PACER_MOVE_DURATION);
+      expect(c.state).toBe('PAUSED');
+    });
+
+    it('enters a pause at the end of a burst', () => {
+      const c = createMockCreature({ x: 500, y: 500, movement: 'PACER' });
+      c.speed = 100;
+      c.behavior = 'WANDERING';
+      c.pacerPaused = false;
+      c.pacerMoveTimer = 0.01;
+
+      movePacer(c, 0.1, W, H);
+
+      expect(c.pacerPaused).toBe(true);
+      expect(c.pacerPauseTimer).toBe(PACER_PAUSE_DURATION);
+    });
+
+    it('never pauses while fleeing', () => {
+      const c = createMockCreature({ x: 500, y: 500, movement: 'PACER' });
+      c.speed = 100;
+      c.behavior = 'FLEEING';
+      c.pacerPaused = true;
+      c.pacerPauseTimer = 1;
+
+      movePacer(c, 0.1, W, H);
+
+      expect(c.pacerPaused).toBe(false);
     });
   });
 });

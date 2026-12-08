@@ -1,4 +1,5 @@
 import { worldRef } from '../engine/worldRef';
+import { random } from '../engine/random';
 import { spawnCreature, spawnPlant, killCreature } from '../engine/entityManager';
 import { buildCreature } from '../engine/creatureFactory';
 import { spawnBaby } from '../engine/reproduction';
@@ -27,7 +28,7 @@ export function useGodTools() {
         y: pt.y,
         timer: 1.0,
         maxTimer: 1.0,
-        seed: Math.random()
+        seed: random()
       });
       
       useEngineStore.getState().clearQueue();
@@ -69,7 +70,7 @@ export function useGodTools() {
         x: pt.x,
         y: pt.y,
         growthStage: 1, // fully grown so it can be eaten immediately
-        wobblePhase: Math.random() * Math.PI * 2,
+        wobblePhase: random() * Math.PI * 2,
       });
     } else if (activeTool === 'LURE') {
       audio.playGodTool('LURE');
@@ -110,7 +111,7 @@ export function useGodTools() {
               y: baby.y,
               timer: 1.0,
               maxTimer: 1.0,
-              seed: Math.random()
+              seed: random()
             });
           }
         }

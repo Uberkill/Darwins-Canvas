@@ -4,15 +4,18 @@ import {
   FLEEING_HUNGER_MULTIPLIER, HUNTING_HUNGER_MULTIPLIER,
   PASSIVE_HEAL_RATE, STARVATION_DAMAGE,
   STAMINA_DRAIN_RATE, STAMINA_REGEN_RATE,
-  LUNGE_DURATION, LUNGE_COOLDOWN
+  LUNGE_DURATION, LUNGE_COOLDOWN,
+  CARNIVORE_CATNAP_HUNGER, HERBIVORE_NIGHT_SLEEP_HUNGER,
+  SLEEPING_HUNGER_DRAIN_MULTIPLIER,
 } from '../../constants'
 import { TERRAIN_CELL_SIZE } from '../worldRef'
+import { isNightTime } from './EnvironmentSystem'
 import { random } from '../random'
 
 const ADULT_AGE = 30; // 30 seconds to reach full size
 
 export const LifeSystem = {
-  update(world: WorldState, dt: number, globalSightPenalty: number) {
+  update(world: WorldState, dt: number, _globalSightPenalty: number) {
     // Hoist terrain constants outside the loop — they are frame-constants.
     const terrainTw = world.scratchpad.terrainWidth;
     const terrainTh = world.scratchpad.terrainHeight;
@@ -86,13 +89,13 @@ export const LifeSystem = {
       }
 
       // Sleep behavior
-      const isNight = globalSightPenalty < 0.9;
+      const isNight = isNightTime(world.timeOfDay);
       let shouldSleep = false;
       if (creature.behavior !== 'FLEEING' && creature.health > 50) {
-        if (isNight && creature.diet !== 'CARNIVORE' && creature.hunger > 30) {
+        if (isNight && creature.diet !== 'CARNIVORE' && creature.hunger > HERBIVORE_NIGHT_SLEEP_HUNGER) {
           shouldSleep = true; // Herbivores/Omnivores sleep at night (unless starving)
-        } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > 95) {
-          shouldSleep = true; // Carnivores only catnap when nearly full (>95) — forces active hunting when hungry
+        } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > CARNIVORE_CATNAP_HUNGER) {
+          shouldSleep = true; // Carnivores only catnap when nearly full — forces active hunting when hungry
         }
       }
       
@@ -146,7 +149,7 @@ export const LifeSystem = {
 
       let drainMultiplier = 1.0
       if (creature.behavior === 'SLEEPING' as any) {
-        drainMultiplier = 0.35;
+        drainMultiplier = SLEEPING_HUNGER_DRAIN_MULTIPLIER;
         creature.state = 'IDLE';
         audio.playCreatureEvent('SLEEP', creature.x, creature.y, creature.currentScale, creature.diet);
       }

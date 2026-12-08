@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import type { CreatureSize, MovementType, DietType } from '../types'
 import { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 import { generateRandomName } from '../utils/nameGenerator'
@@ -10,6 +10,7 @@ import { WorldBuilderTab } from './WorldBuilder'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useSettingsStore } from '../store/useSettingsStore';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export function CreationPanel() {
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
@@ -19,6 +20,8 @@ export function CreationPanel() {
 
   // Tab state
   const [activeTab, setActiveTab] = useState<'CREATURE' | 'WORLD'>('CREATURE')
+  const containerRef = useRef<HTMLDivElement>(null)
+  useFocusTrap(containerRef, isPanelOpen)
 
   // Settings state (creature canvas only)
   const [brushSize,  setBrushSize]  = useState(10)
@@ -67,7 +70,7 @@ export function CreationPanel() {
 
   return (
     <div className={`creation-modal-overlay ${isPanelOpen ? 'open' : ''}`} aria-hidden={!isPanelOpen} inert={!isPanelOpen}>
-      <div className="creation-modal-container">
+      <div className="creation-modal-container" ref={containerRef}>
         
         {/* Left Column: Creature Tools — hidden in World tab (it has its own sidebar) */}
         {activeTab !== 'WORLD' && (
