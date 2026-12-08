@@ -95,6 +95,54 @@ describe('worldRef', () => {
     expect(worldRef.current.scratchpad.terrainHeight).toBe(2);
   });
 
+  it('initializeTerrain preserves the top-left layout when resizing', () => {
+    worldRef.current.worldWidth = 200; // 2x2
+    worldRef.current.worldHeight = 200;
+    initializeTerrain(worldRef.current);
+    worldRef.current.scratchpad.terrain!.set([0, 2, 3, 4]);
+
+    worldRef.current.worldWidth = 300; // 3x3
+    worldRef.current.worldHeight = 300;
+    initializeTerrain(worldRef.current);
+
+    const terrain = worldRef.current.scratchpad.terrain!;
+    expect(terrain.length).toBe(9);
+    // Old cells survive at their original coordinates...
+    expect(terrain[0]).toBe(0);
+    expect(terrain[1]).toBe(2);
+    expect(terrain[3]).toBe(3);
+    expect(terrain[4]).toBe(4);
+    // ...and new cells default to Dirt.
+    expect(terrain[8]).toBe(1);
+  });
+
+  it('initializeTerrain keeps the same buffer when dimensions are unchanged', () => {
+    worldRef.current.worldWidth = 200;
+    worldRef.current.worldHeight = 200;
+    initializeTerrain(worldRef.current);
+    const buffer = worldRef.current.scratchpad.terrain;
+
+    initializeTerrain(worldRef.current);
+
+    expect(worldRef.current.scratchpad.terrain).toBe(buffer);
+  });
+
+  it('clampEntitiesToWorld clamps plants and drops an out-of-bounds dragged entity', () => {
+    worldRef.current.worldWidth = 100;
+    worldRef.current.worldHeight = 100;
+    const dragged = { id: 'd1', x: -20, y: 150, renderScale: 1, currentScale: 1 } as any;
+    const plant = { id: 'p1', x: -5, y: 500 } as any;
+    worldRef.current.creatures.push(dragged);
+    worldRef.current.plants.push(plant);
+    worldRef.current.draggedEntityId = 'd1';
+
+    clampEntitiesToWorld(worldRef.current);
+
+    expect(worldRef.current.draggedEntityId).toBeNull();
+    expect(plant.x).toBe(60); // 50 + 0.5 * 20
+    expect(plant.y).toBe(40); // 50 - 0.5 * 20
+  });
+
   it('resetAnalytics clears history, accumulators and the history timer', () => {
     worldRef.current.analytics.currentSecondAccumulator.birthsHerb = 12;
     worldRef.current.analytics.currentSecondAccumulator.starvationCarn = 3;
