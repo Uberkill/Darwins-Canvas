@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import 'fake-indexeddb/auto'
-import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave } from './saveSystem'
+import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB } from './saveSystem'
 import { createMockWorld } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
@@ -187,5 +187,33 @@ describe('saveSystem Compatibility', () => {
       creatures: [{ id: 'x', x: 'NaN', y: 0 }],
       plants: [],
     }))).toThrow(/invalid creature/)
+  })
+
+  it('rejects imports with unsupported world dimensions', () => {
+    expect(() => parseImportedSave(JSON.stringify({
+      creatures: [], plants: [], worldWidth: 1e9, worldHeight: 1000,
+    }))).toThrow(/unsupported world size/)
+  })
+
+  it('rejects imports whose terrain does not match its dimensions', () => {
+    expect(() => parseImportedSave(JSON.stringify({
+      creatures: [], plants: [],
+      terrain: [1, 2, 3, 4], terrainWidth: 3, terrainHeight: 3,
+    }))).toThrow(/invalid terrain/)
+  })
+
+  it('rejects imports over the entity cap', () => {
+    const creatures = Array.from({ length: 5001 }, (_, i) => ({ id: `c${i}`, x: 0, y: 0 }))
+    expect(() => parseImportedSave(JSON.stringify({ creatures, plants: [] }))).toThrow(/too large/)
+  })
+
+  it('requests persistent storage when the database opens', async () => {
+    const persist = vi.fn().mockResolvedValue(true)
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: { persist } })
+
+    await closeSaveDB()
+    await loadGame('slot_persist_probe')
+
+    expect(persist).toHaveBeenCalled()
   })
 })

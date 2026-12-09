@@ -46,6 +46,9 @@ function getDB(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error)
     request.onsuccess = () => {
       const db = request.result
+      // Best effort: without it the browser may evict saves under storage
+      // pressure. Ignored where the API does not exist (or is denied).
+      navigator.storage?.persist?.().catch(() => {})
       // A future DB_VERSION bump in another tab needs this connection to
       // close, otherwise its upgrade blocks forever.
       db.onversionchange = () => {
@@ -195,6 +198,13 @@ export async function loadGame(slotId: string): Promise<SaveSlotData | null> {
 
 export const SAVE_FILE_EXTENSION = '.darwin.json'
 
+// Import-side sanity limits: a corrupt or hostile file must not be able to
+// allocate an unbounded world or a million entities.
+const MAX_IMPORT_CREATURES = 5000
+const MAX_IMPORT_PLANTS = 5000
+const MIN_WORLD_DIMENSION = 500
+const MAX_WORLD_DIMENSION = 20000
+
 /** Serializes a slot into a downloadable JSON file. */
 export async function exportSave(slotId: string): Promise<Blob | null> {
   const save = await loadGame(slotId)
@@ -253,9 +263,33 @@ export function parseImportedSave(json: string): SaveSlotData {
     throw new Error('This save contains invalid creature data.')
   }
 
+  // Bound what a file can make the app allocate or render. The journal and
+  // lineage caps are enforced elsewhere; these are the import-side limits.
+  if (raw.creatures.length > MAX_IMPORT_CREATURES || raw.plants.length > MAX_IMPORT_PLANTS) {
+    throw new Error('This save is too large to import.')
+  }
+  for (const dimension of [raw.worldWidth, raw.worldHeight]) {
+    if (dimension === undefined) continue
+    if (typeof dimension !== 'number' || !Number.isFinite(dimension) ||
+        dimension < MIN_WORLD_DIMENSION || dimension > MAX_WORLD_DIMENSION) {
+      throw new Error('This save has an unsupported world size.')
+    }
+  }
+
+  const terrain = normalizeTerrain(raw.terrain)
+  if (terrain) {
+    const tw = raw.terrainWidth
+    const th = raw.terrainHeight
+    // Legacy saves can carry terrain without dimensions (the loader falls back
+    // to the world size). Only reject dimensions that contradict the data.
+    if (Number.isFinite(tw) && Number.isFinite(th) && terrain.length !== (tw as number) * (th as number)) {
+      throw new Error('This save contains invalid terrain data.')
+    }
+  }
+
   return migrateSave({
     ...(raw as unknown as SaveSlotData),
-    terrain: normalizeTerrain(raw.terrain),
+    terrain,
   })
 }
 

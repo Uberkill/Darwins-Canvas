@@ -79,4 +79,41 @@ describe('useAutosave', () => {
 
     consoleError.mockRestore()
   })
+
+  it('warns before unloading an expedition run that cannot be autosaved', () => {
+    useEngineStore.getState().setActiveSaveSlot(null)
+    renderHook(() => useAutosave(true))
+
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
+  it('does not warn when the world has a save slot', () => {
+    renderHook(() => useAutosave(true))
+
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('ignores an older save completing while a newer one is in flight', async () => {
+    const resolvers: Array<() => void> = []
+    ;(saveGame as any).mockImplementation(() => new Promise<void>((resolve) => resolvers.push(resolve)))
+
+    renderHook(() => useAutosave(true))
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+    expect(useEngineStore.getState().saveStatus).toBe('saving')
+
+    resolvers[0]() // stale completion
+    await Promise.resolve()
+    expect(useEngineStore.getState().saveStatus).toBe('saving')
+
+    resolvers[1]()
+    await Promise.resolve()
+    expect(useEngineStore.getState().saveStatus).toBe('saved')
+  })
 })

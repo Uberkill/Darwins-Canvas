@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: persistence guards and CI gate
+
+### Fixed
+- **Autosave status could lie when saves overlapped**: only the latest save updates the indicator now, and its reset timer is cleaned up.
+- **Expedition runs had no unload protection**: they have no save slot, so nothing can autosave them. Closing or reloading the tab now warns first.
+- **Imports were unbounded**: world dimensions are range-checked, terrain dimensions must agree with the data, and entity counts are capped - a corrupt or hostile file can no longer hang or OOM the tab.
+- **The save database now requests persistent storage**, so the browser is less likely to evict saves under pressure.
+
+### Changed
+- **CI gate**: deployment now depends on a `verify` job (lint, typecheck, unit tests, Playwright e2e, build) and uses `npm ci`. Previously every push to main deployed without running a single test.
+- Added the `typecheck` npm script.
+
+### Verified
+- Lint, typecheck, 488 unit tests across 88 files, 23 Playwright e2e tests, production build
+
 ## [Unreleased] - Audit fixes: shared picking, culling and lighting cache
 
 ### Fixed
