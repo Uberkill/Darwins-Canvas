@@ -278,8 +278,9 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
             <div className="world-setup-scroll">
               
               <div>
-                <div className="section-label">Ecosystem Name</div>
+                <label className="section-label" htmlFor="ecosystem-name-input">Ecosystem Name</label>
                 <input 
+                  id="ecosystem-name-input"
                   type="text" 
                   className="map-name-input"
                   value={mapName}

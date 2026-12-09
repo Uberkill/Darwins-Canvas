@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: accessibility sweep
+
+### Fixed
+- **Short screens**: the stats panel, title-screen menu panel and onboarding modal are now height-capped with scrollable content instead of being clipped - the style guide requires exactly this, and the Done/Next actions were unreachable on landscape phones.
+- **Touch scale floor**: the 0.8x UI scale is no longer offered on coarse pointers, where it shrinks every 44px target below the floor and 16px inputs below the iOS zoom threshold.
+- **Touch targets**: tutorial/inspector close buttons, tutorial tabs and stats tabs joined the 44px coarse-pointer floor.
+- **Ecosystem name input** now has a real label instead of a bare placeholder.
+- **Tabs** (design system) now expose `tablist`/`tab` semantics with roving tabindex and arrow/Home/End navigation.
+
+### Verified
+- Lint and strict TypeScript clean
+- 488 unit tests across 88 files
+- 26 Playwright e2e tests (new: short-viewport settings panel, touch scale floor)
+
 ## [Unreleased] - Audit fixes: persistence guards and CI gate
 
 ### Fixed

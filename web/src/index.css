@@ -729,8 +729,19 @@ body {
   border-radius: 32px;
   padding: 40px;
   width: 90%; max-width: 600px;
+  /* Short screens: the panel itself never exceeds the viewport; its content
+     scrolls inside .slots-modal-scroll so the close button stays reachable. */
+  max-height: 90cqh;
+  display: flex;
+  flex-direction: column;
   box-shadow: var(--shadow-panel);
   animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.slots-modal-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .slots-modal-close {
@@ -1581,6 +1592,12 @@ body {
    axes (Apple HIG; WCAG 2.5.8 requires 24px). These are unscaled CSS pixels, so
    the floor only holds while --ui-scale is 1.0. */
 @media (pointer: coarse) {
+  /* 0.8x shrinks every 44px target below the touch floor (and 16px inputs
+     below the iOS zoom threshold): not offered on touch devices. */
+  .scale-btn[data-scale="0.8"] {
+    display: none;
+  }
+
   .icon-btn-tertiary,
   .slots-modal-close,
   .close-modal-btn,
@@ -1600,7 +1617,11 @@ body {
   .settings-action-btn,
   .director-prompt-action,
   .director-prompt-close,
-  .milestone-toast-close {
+  .milestone-toast-close,
+  .tutorial-close,
+  .inspector-close,
+  .tutorial-tab,
+  .stats-tabs button {
     min-width: 44px;
     min-height: 44px;
   }

@@ -16,6 +16,8 @@
   border-radius: var(--radius-lg);
   width: 90%;
   max-width: 480px;
+  /* Short screens (landscape phones): the footer must stay reachable. */
+  max-height: 90cqh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -30,7 +32,9 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  min-height: 280px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .onboarding-icon-container {

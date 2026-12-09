@@ -295,26 +295,28 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
               <X size={32} />
             </button>
             
-            {menuState === 'SETTINGS' && (
-              <SettingsModal onClose={() => setMenuState('ROOT')} />
-            )}
+            <div className="slots-modal-scroll">
+              {menuState === 'SETTINGS' && (
+                <SettingsModal onClose={() => setMenuState('ROOT')} />
+              )}
 
-            {menuState === 'PATCH_NOTES' && (
-              <PatchNotesModal onClose={() => setMenuState('ROOT')} />
-            )}
+              {menuState === 'PATCH_NOTES' && (
+                <PatchNotesModal onClose={() => setMenuState('ROOT')} />
+              )}
 
-            {menuState === 'SCENARIOS' && (
-              <ScenarioPicker onStart={handleScenarioStart} />
-            )}
+              {menuState === 'SCENARIOS' && (
+                <ScenarioPicker onStart={handleScenarioStart} />
+              )}
 
-            {(menuState === 'SLOT_MODAL_NEW' || menuState === 'SLOT_MODAL_LOAD') && (
-              <SaveSlotsModal 
-                mode={menuState === 'SLOT_MODAL_NEW' ? 'NEW' : 'LOAD'} 
-                saves={saves} 
-                onPlay={handlePlayRequest} 
-                onDelete={handleDelete} 
-              />
-            )}
+              {(menuState === 'SLOT_MODAL_NEW' || menuState === 'SLOT_MODAL_LOAD') && (
+                <SaveSlotsModal 
+                  mode={menuState === 'SLOT_MODAL_NEW' ? 'NEW' : 'LOAD'} 
+                  saves={saves} 
+                  onPlay={handlePlayRequest} 
+                  onDelete={handleDelete} 
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

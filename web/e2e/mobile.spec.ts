@@ -72,6 +72,18 @@ test.describe('Touch devices', () => {
     expect(Math.abs(after!.height - before!.height), 'height').toBeLessThanOrEqual(2);
   });
 
+  test('does not offer the 0.8x UI scale on touch devices', async ({ page }) => {
+    await startGame(page);
+
+    await page.locator('.settings-btn-top-right').tap();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: /Audio & UI Scale/i }).tap();
+
+    // 0.8x would shrink every 44px target below the touch floor.
+    await expect(page.locator('.scale-btn[data-scale="0.8"]')).toBeHidden();
+    await expect(page.locator('.scale-btn[data-scale="1"]')).toBeVisible();
+  });
+
   test('layout survives the device matrix', async ({ page }) => {
     const sizes = [
       [568, 320], // tiny phone, landscape

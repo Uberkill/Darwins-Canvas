@@ -20,6 +20,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  /* Short screens: the content scrolls instead of being clipped outside the
+     modal (the style guide requires a capped modal with a scrollable child). */
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-shadow: var(--shadow-panel);
   color: var(--color-text);
   font-family: var(--font-body);
@@ -336,4 +340,11 @@
     padding: 8px 16px;
     font-size: 12px;
   }
+}
+
+/* Landscape phones / short windows: keep the graph small enough to stay useful. */
+@media (max-height: 500px) {
+  .stats-panel-content { padding: 1rem; }
+  .graph-container-styled { min-height: 120px; }
+  .stats-header { margin-bottom: 1rem; }
 }

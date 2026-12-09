@@ -63,6 +63,7 @@ export function SettingsControls() {
           <button
             key={scale}
             className={`scale-btn ${uiScale === scale ? 'active' : ''}`}
+            data-scale={scale}
             onClick={() => setSettings({ uiScale: scale })}
             aria-pressed={uiScale === scale}
           >

@@ -244,6 +244,20 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(readout).toHaveText('55%');
   });
 
+  test('the title-screen settings panel stays usable on a short viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    await page.getByRole('button', { name: 'Open Settings' }).click();
+    await expect(page.locator('.slots-modal-panel')).toBeVisible();
+
+    // The panel used to be clipped with no scroll, hiding the primary action.
+    const done = page.getByRole('button', { name: 'Done' });
+    await done.scrollIntoViewIfNeeded();
+    await expect(done).toBeInViewport();
+  });
+
   test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
