@@ -2,6 +2,18 @@ import type { CreatureSize } from '../types';
 
 export const CAMERA_TILT = 0.4; // 2.5D projection multiplier
 
+/**
+ * Upper bound for the canvas backing-store density.
+ * Phones commonly report DPR 3, which makes the main and lighting canvases
+ * nine times the CSS-pixel fill cost for no visible benefit.
+ */
+export const MAX_RENDER_DPR = 2;
+
+export const getRenderDpr = (): number => {
+  if (typeof window === 'undefined') return 1;
+  return Math.min(window.devicePixelRatio || 1, MAX_RENDER_DPR);
+};
+
 const BASE_WORLD_AREA = 1920 * (1080 / CAMERA_TILT);
 
 export const getWorldWidth = (): number => {

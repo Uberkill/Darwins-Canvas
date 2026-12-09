@@ -5,16 +5,42 @@ import { useUIStore } from '../store/useUIStore';
 import { useCameraControls } from './useCameraControls';
 import { useGodTools } from './useGodTools';
 import { BASE_RENDER_SIZE, CAMERA_TILT } from '../constants';
+import { distance, midpoint, pinchScale } from '../utils/gestureMath';
 
 export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const [isDragging, setIsDragging] = useState(false);
   const activePointersRef = useRef<Map<number, {x: number, y: number}>>(new Map());
+  // All touches currently down, tracked separately from the pan pointers so a
+  // two-finger gesture is recognized even when the first tap was a god tool.
+  const touchPointsRef = useRef<Map<number, {x: number, y: number}>>(new Map());
+  const pinchRef = useRef<{ distance: number; midpoint: { x: number; y: number } } | null>(null);
   
-  const { panCamera, zoomCamera } = useCameraControls();
+  const { panCamera, zoomCamera, zoomByFactor } = useCameraControls();
   const { handleGodToolClick, handleGrabStart, handleSummon } = useGodTools();
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current) return;
+
+    if (e.pointerType === 'touch' && touchPointsRef.current.has(e.pointerId)) {
+      touchPointsRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    // Two-finger gesture: pinch to zoom while panning with the midpoint.
+    if (pinchRef.current) {
+      const touches = [...touchPointsRef.current.values()];
+      if (touches.length >= 2) {
+        const nextDistance = distance(touches[0], touches[1]);
+        const nextMidpoint = midpoint(touches[0], touches[1]);
+        zoomByFactor(pinchScale(pinchRef.current.distance, nextDistance));
+        panCamera(
+          nextMidpoint.x - pinchRef.current.midpoint.x,
+          nextMidpoint.y - pinchRef.current.midpoint.y,
+          1
+        );
+        pinchRef.current = { distance: nextDistance, midpoint: nextMidpoint };
+        return;
+      }
+    }
     
     if (isDragging && activePointersRef.current.has(e.pointerId)) {
       const last = activePointersRef.current.get(e.pointerId)!;
@@ -45,6 +71,10 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch') {
+      touchPointsRef.current.delete(e.pointerId);
+      if (touchPointsRef.current.size < 2) pinchRef.current = null;
+    }
     activePointersRef.current.delete(e.pointerId);
     if (activePointersRef.current.size === 0) {
       setIsDragging(false);
@@ -62,6 +92,23 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!canvasRef.current) return;
+
+    // Two-finger gestures own the interaction: never fire a god tool for the
+    // second touch. Track every touch so pinch works with any active tool.
+    if (e.pointerType === 'touch') {
+      touchPointsRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const touches = [...touchPointsRef.current.values()];
+      if (touches.length >= 2) {
+        pinchRef.current = {
+          distance: distance(touches[0], touches[1]),
+          midpoint: midpoint(touches[0], touches[1]),
+        };
+        setIsDragging(true);
+        activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { (e.target as HTMLElement).setPointerCapture(e.pointerId); } catch {}
+        return;
+      }
+    }
     
     const activeTool = useUIStore.getState().activeTool;
     const canvasPt = getCanvasPoint(canvasRef.current, e.nativeEvent);

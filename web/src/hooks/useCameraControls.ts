@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useUIStore } from '../store/useUIStore';
 import { worldRef } from '../engine/worldRef';
 import { CAMERA_TILT } from '../constants';
+import { clampZoom } from '../utils/gestureMath';
 import { isTypingTarget } from '../utils/inputGuards';
 
 export function useCameraControls() {
@@ -79,13 +80,24 @@ export function useCameraControls() {
     }
   };
 
+  const clampCurrentZoom = (zoom: number): number => clampZoom(
+    zoom,
+    { width: window.innerWidth, height: window.innerHeight },
+    { width: worldRef.current.worldWidth, height: worldRef.current.worldHeight },
+    CAMERA_TILT
+  );
+
   const zoomCamera = (deltaY: number) => {
-    const minZoomX = window.innerWidth / worldRef.current.worldWidth;
-    const minZoomY = window.innerHeight / (worldRef.current.worldHeight * CAMERA_TILT);
-    const minZoom = Math.max(minZoomX, minZoomY);
-    const newZoom = Math.max(minZoom, Math.min(4.0, useUIStore.getState().targetZoom - deltaY * 0.001));
+    const newZoom = clampCurrentZoom(useUIStore.getState().targetZoom - deltaY * 0.001);
     useUIStore.getState().setTargetZoom(newZoom);
   };
 
-  return { panCamera, zoomCamera };
+  /** Multiplies the current zoom (pinch gestures). */
+  const zoomByFactor = (factor: number) => {
+    if (!Number.isFinite(factor) || factor <= 0) return;
+    const newZoom = clampCurrentZoom(useUIStore.getState().targetZoom * factor);
+    useUIStore.getState().setTargetZoom(newZoom);
+  };
+
+  return { panCamera, zoomCamera, zoomByFactor };
 }

@@ -36,3 +36,11 @@
   color: #7f8c8d;
   font-style: italic;
 }
+
+/* Touch devices cannot hover: the tooltip would flash and vanish. Tap-to-
+   inspect via the Creature Inspector is the touch path. */
+@media (hover: none) {
+  .hover-overlay-tooltip {
+    display: none;
+  }
+}

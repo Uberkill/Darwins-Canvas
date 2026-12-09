@@ -1,4 +1,4 @@
-import { CAMERA_TILT } from '../constants';
+import { CAMERA_TILT, getRenderDpr } from '../constants';
 /**
  * canvasUtils.ts
  *
@@ -62,7 +62,7 @@ export function getCanvasPoint(
   customDpr?: number
 ): { x: number; y: number } {
   const rect   = canvas.getBoundingClientRect();
-  const dpr    = customDpr || window.devicePixelRatio || 1;
+  const dpr    = customDpr || getRenderDpr();
 
   // How much the canvas CSS size differs from its natural buffer size
   const scaleX = (canvas.width  / dpr) / rect.width;
@@ -102,7 +102,7 @@ export function getWorldPoint(
   canvasWidth: number, // physical buffer width
   canvasHeight: number, // physical buffer height
   camera: { x: number; y: number; zoom: number },
-  dpr: number = window.devicePixelRatio || 1
+  dpr: number = getRenderDpr()
 ): { x: number; y: number } {
   // 1. Center offset based on logical size
   const logicalW = canvasWidth / dpr;

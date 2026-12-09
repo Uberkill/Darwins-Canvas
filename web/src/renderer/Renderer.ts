@@ -1,7 +1,7 @@
 import type { WorldState, Creature, Plant } from '../types'
 import { drawPlant } from './drawPlant'
 import { drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
-import { BASE_RENDER_SIZE, CAMERA_TILT } from '../constants'
+import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr } from '../constants'
 import { useEngineStore } from '../store/useEngineStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
@@ -58,7 +58,7 @@ export class GameRenderer {
   private vignetteGradCache: CanvasGradient | null = null;
   private noisePatternCache: CanvasPattern | null = null;
 
-  constructor(canvas: HTMLCanvasElement, dpr: number = window.devicePixelRatio || 1) {
+  constructor(canvas: HTMLCanvasElement, dpr: number = getRenderDpr()) {
     this.canvas = canvas
     this.dpr = dpr
     const ctx = canvas.getContext('2d')

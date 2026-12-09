@@ -21,7 +21,7 @@ export interface DrawingCanvasHandle {
   canUndo:       boolean
   onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => void
   onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => void
-  onPointerUp:   () => void
+  onPointerUp:   (e?: React.PointerEvent<HTMLCanvasElement>) => void
   decals:        Decal[]
 }
 
@@ -36,6 +36,7 @@ export function useDrawingCanvas(
   const ctxRef       = useRef<CanvasRenderingContext2D | null>(null)
   const isDrawing    = useRef(false)
   const isDirtyRef   = useRef(false) // tracks if pixels changed this stroke — avoids mid-stroke setState
+  const activePointerIdRef = useRef<number | null>(null) // palm rejection: one stroke at a time
   
   const { saveSnapshot, undo: doUndo, canUndo, clearHistory } = useCanvasHistory()
   
@@ -73,6 +74,10 @@ export function useDrawingCanvas(
     const canvas = canvasRef.current
     const ctx    = ctxRef.current
     if (!canvas || !ctx) return
+
+    // Palm rejection: while a stroke is active, ignore additional contacts.
+    if (activePointerIdRef.current !== null) return
+    activePointerIdRef.current = e.pointerId
 
     canvas.setPointerCapture(e.pointerId)
 
@@ -166,7 +171,11 @@ export function useDrawingCanvas(
   }, [activeTool, brushSize])
 
   // ─── Pointer: UP ─────────────────────────────────────────────────────────
-  const onPointerUp = useCallback(() => {
+  const onPointerUp = useCallback((e?: React.PointerEvent<HTMLCanvasElement>) => {
+    // A lifted palm/second finger must not end the active stroke.
+    if (e && activePointerIdRef.current !== e.pointerId) return
+    activePointerIdRef.current = null
+
     const ctx = ctxRef.current
     if (ctx) ctx.globalCompositeOperation = 'source-over'
     isDrawing.current = false

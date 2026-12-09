@@ -12,6 +12,7 @@ import { getCollectionMetadata, getCollectionBlob } from '../features/collection
 import { spawnCreature } from './entityManager'
 import { buildCreature } from './creatureFactory'
 import { findLandSpawnPoint } from './spawnPoint'
+import { getRenderDpr } from '../constants'
 
 const FIXED_TIME_STEP = 1000 / 60
 
@@ -170,7 +171,7 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
       const canvas = canvasRef.current;
       
       if (canvas) {
-        CameraSystem.update(world, store, dtRealSec, canvas.width, canvas.height, window.devicePixelRatio);
+        CameraSystem.update(world, store, dtRealSec, canvas.width, canvas.height, getRenderDpr());
       }
 
       // ── Hit Detection (Uncoupled from physics timestep) ──

@@ -54,6 +54,10 @@ export default defineConfig({
         short_name: 'Darwin',
         description: 'Draw your own creatures and watch them evolve!',
         theme_color: '#f5f0e8',
+        background_color: '#f5f0e8',
+        display: 'standalone',
+        // Tablet portrait is allowed, so don't force a rotation at install time.
+        orientation: 'any',
         icons: [
           {
             src: 'favicon.svg',

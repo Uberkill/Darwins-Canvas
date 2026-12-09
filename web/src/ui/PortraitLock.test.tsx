@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import { PortraitLock } from './PortraitLock';
 
 describe('PortraitLock Component', () => {
@@ -69,6 +69,26 @@ describe('PortraitLock Component', () => {
     });
 
     expect(screen.getByText('Please Rotate Your Device')).toBeInTheDocument();
+  });
+
+  it('lets tablets dismiss the portrait warning', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 768 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 1024 });
+
+    render(<PortraitLock />);
+    expect(screen.getByText('Landscape Recommended')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Play Anyway'));
+    expect(screen.queryByText('Landscape Recommended')).toBeNull();
+  });
+
+  it('does not offer a dismiss button on phones', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 812 });
+
+    render(<PortraitLock />);
+    expect(screen.getByText('Please Rotate Your Device')).toBeInTheDocument();
+    expect(screen.queryByText('Play Anyway')).toBeNull();
   });
 });
 
