@@ -2,13 +2,7 @@ import { useEffect } from 'react';
 import { useUIStore } from '../store/useUIStore';
 import { worldRef } from '../engine/worldRef';
 import { CAMERA_TILT } from '../constants';
-
-/** Keystrokes belong to the focused text control, not the camera. */
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
-  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT';
-}
+import { isTypingTarget } from '../utils/inputGuards';
 
 export function useCameraControls() {
   useEffect(() => {

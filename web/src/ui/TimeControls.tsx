@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Sun, Moon, Play, FastForward, Zap } from 'lucide-react'
+import { Sun, Moon, Play, Pause, FastForward, Zap } from 'lucide-react'
 import { worldRef } from '../engine/worldRef'
 import { audio } from '../engine/audioEngine'
 import { DAY_NIGHT_CYCLE_DURATION } from '../constants'
@@ -8,6 +8,7 @@ import { useEngineStore } from '../store/useEngineStore';
 
 export function TimeControls() {
   const timeScale = useEngineStore((s) => s.timeScale)
+  const previousTimeScale = useEngineStore((s) => s.previousTimeScale)
   const setTimeScale = useEngineStore((s) => s.setTimeScale)
 
   const [day, setDay] = useState(1)
@@ -47,6 +48,18 @@ export function TimeControls() {
       </div>
       <div className="media-divider"></div>
       
+      <button 
+        className={`media-btn ${timeScale === 0 ? 'active' : 'inactive'}`}
+        onClick={() => {
+          audio.playUIClick()
+          setTimeScale(timeScale === 0 ? previousTimeScale : 0)
+        }}
+        aria-label={timeScale === 0 ? 'Resume simulation (Space)' : 'Pause simulation (Space)'}
+      >
+        {timeScale === 0
+          ? <Play size={20} fill="currentColor" />
+          : <Pause size={20} fill="currentColor" />}
+      </button>
       <button 
         className={`media-btn ${timeScale === 1 ? 'active' : 'inactive'}`}
         onClick={() => {

@@ -24,6 +24,7 @@ import { PauseMenuModal } from './ui/PauseMenuModal'
 import { OnboardingModal } from './ui/OnboardingModal'
 import { useTerrariumInput } from './hooks/useTerrariumInput'
 import { useAutosave } from './hooks/useAutosave'
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { PortraitLock } from './ui/PortraitLock'
 import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
@@ -96,6 +97,7 @@ function App() {
 
   useGameLoop(canvasRef, isPlaying)
   useAutosave(isPlaying)
+  useKeyboardShortcuts(isPlaying)
 
   return (
     <div className="app-container" style={{ '--ui-scale': uiScale } as React.CSSProperties}>

@@ -7,13 +7,13 @@ import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 
 const TOOLS: { id: GodTool; icon: React.ReactNode; tooltip: string }[] = [
-  { id: 'POINTER', icon: <MousePointer2 size={24} />, tooltip: 'Pointer' },
-  { id: 'GRAB', icon: <Hand size={24} />, tooltip: 'Grab (Drag & Drop)' },
-  { id: 'SMITE', icon: <Zap size={24} />, tooltip: 'Smite (Delete)' },
-  { id: 'HEAL', icon: <Heart size={24} />, tooltip: 'Heal (Restore)' },
-  { id: 'FEED', icon: <Leaf size={24} />, tooltip: 'Feed (Spawn Plant)' },
-  { id: 'LURE', icon: <Magnet size={24} />, tooltip: 'Lure (Attract All)' },
-  { id: 'CLONE', icon: <Copy size={24} />, tooltip: 'Clone (Copy Creature)' },
+  { id: 'POINTER', icon: <MousePointer2 size={24} />, tooltip: 'Pointer (1)' },
+  { id: 'GRAB', icon: <Hand size={24} />, tooltip: 'Grab (2)' },
+  { id: 'SMITE', icon: <Zap size={24} />, tooltip: 'Smite (3)' },
+  { id: 'HEAL', icon: <Heart size={24} />, tooltip: 'Heal (4)' },
+  { id: 'FEED', icon: <Leaf size={24} />, tooltip: 'Feed (5)' },
+  { id: 'LURE', icon: <Magnet size={24} />, tooltip: 'Lure (6)' },
+  { id: 'CLONE', icon: <Copy size={24} />, tooltip: 'Clone (7)' },
 ]
 
 export function GodToolbar() {

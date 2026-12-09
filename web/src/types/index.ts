@@ -246,6 +246,7 @@ export interface UIStore {
 
 export interface EngineStore {
   timeScale:       number;
+  previousTimeScale: number;
   setTimeScale:    (scale: number) => void;
 
   // Save System

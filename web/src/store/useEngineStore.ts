@@ -3,7 +3,11 @@ import type { EngineStore } from '../types';
 
 export const useEngineStore = create<EngineStore>()((set) => ({
   timeScale: 1.0,
-  setTimeScale: (scale) => set({ timeScale: scale }),
+  previousTimeScale: 1.0,
+  setTimeScale: (scale) => set((state) => ({
+    timeScale: scale,
+    previousTimeScale: scale > 0 ? scale : state.previousTimeScale,
+  })),
 
   activeSaveSlot: null,
   setActiveSaveSlot: (slot) => set({ activeSaveSlot: slot }),
