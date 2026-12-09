@@ -144,6 +144,7 @@ export function EmergencyResetButton() {
 
   return (
     <button 
+      className="settings-action-btn"
       style={{ 
         fontFamily: 'var(--font-body)', fontSize: '0.8rem', fontWeight: 800, padding: '8px 16px', 
         borderRadius: '20px', background: 'transparent', color: '#ff4444', border: '2px solid #ff4444', 

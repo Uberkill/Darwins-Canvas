@@ -1,20 +1,21 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function startGame(page: Page) {
+  await page.goto('/Darwins-Canvas/');
+  await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+  await page.locator('.title-screen .btn-massive').tap();
+  await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+  await page.locator('.start-simulation-btn').tap();
+  await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+  await page.locator('.btn-skip').tap();
+  await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+}
 
 test.describe('Touch devices', () => {
   test('boots, starts a world and feeds by tap', async ({ page }) => {
-    await page.goto('/Darwins-Canvas/');
-    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
-
-    await page.locator('.title-screen .btn-massive').tap();
-    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
-    await page.locator('.start-simulation-btn').tap();
-
-    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
-    await page.locator('.btn-skip').tap();
+    await startGame(page);
 
     const canvas = page.locator('canvas[aria-label="Living terrarium ecosystem"]');
-    await expect(canvas).toBeVisible();
-
     const feed = page.getByRole('button', { name: /Feed/ });
     await feed.tap();
     await expect(feed).toHaveClass(/active/);
@@ -24,6 +25,52 @@ test.describe('Touch devices', () => {
 
     const plants = await page.evaluate(() => (window as any).worldRef.current.plants.length);
     expect(plants).toBeGreaterThan(0);
+  });
+
+  test('HUD touch targets meet the 44px floor', async ({ page }) => {
+    await startGame(page);
+
+    const undersized = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('.terrarium-overlay button, .terrarium-overlay [role=button]')];
+      return els
+        .filter((el) => {
+          if ((el as HTMLElement).tabIndex === -1) return false;
+          const r = el.getBoundingClientRect();
+          const s = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+        })
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            label: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+          };
+        })
+        .filter((t) => t.w < 44 || t.h < 44);
+    });
+
+    expect(undersized).toEqual([]);
+  });
+
+  test('layout survives the device matrix', async ({ page }) => {
+    const sizes = [
+      [568, 320], // tiny phone, landscape
+      [844, 390], // large phone, landscape
+      [1024, 768], // tablet, landscape
+      [1366, 1024], // large tablet / small laptop
+    ];
+
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await page.goto('/Darwins-Canvas/');
+      await expect(page.locator('.title-screen-container'), `${width}x${height} title`).toBeVisible({ timeout: 30000 });
+      await page.locator('.title-screen .btn-massive').tap();
+      await expect(page.locator('.world-setup-modal'), `${width}x${height} setup`).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('.start-simulation-btn'), `${width}x${height} start`).toBeVisible();
+      await page.evaluate(() => document.querySelector('.close-modal-btn')?.click());
+      await expect(page.locator('.world-setup-modal'), `${width}x${height} closed`).toBeHidden();
+    }
   });
 
   test('portrait policy matches the device class', async ({ page }) => {

@@ -49,6 +49,7 @@ export function CheckForUpdatesButton() {
 
   return (
     <button 
+      className="settings-action-btn"
       style={{ 
         fontFamily: 'var(--font-body)', fontSize: '0.8rem', fontWeight: 800, padding: '8px 16px', 
         borderRadius: '20px', background: 'transparent', color: 'var(--color-text)', border: '2px solid var(--color-border)', 
