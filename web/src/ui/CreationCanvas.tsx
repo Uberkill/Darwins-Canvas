@@ -107,6 +107,7 @@ export function CreationCanvas({
           }}
           onPointerDown={drawing.onPointerDown}
           onPointerUp={drawing.onPointerUp}
+          onPointerCancel={drawing.onPointerUp}
         >
           <canvas
             ref={drawing.canvasRef}

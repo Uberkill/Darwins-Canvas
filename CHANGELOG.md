@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: renderer DPR, pointer cancel and deterministic grain
+
+### Fixed
+- **Pointer drift after browser zoom**: the backing store kept the DPR captured at construction while pointer conversion read the live one. Resize now refreshes it, and `setupCanvas` uses the same capped DPR as the pointer math.
+- **Cancelled strokes stuck the drawing canvas**: there was no `pointercancel` path, so a cancelled touch/pen stroke left the palm-rejection latch and the eraser composite stuck. It now ends the stroke cleanly.
+- **Terrain grain was random**: the baked noise texture used `Math.random`, so the same world looked different after every reload. It is now a deterministic hash texture.
+
+### Performance
+- The sky/horizon gradient is cached instead of allocated once per frame.
+
+### Verified
+- Lint and strict TypeScript clean
+- 477 unit tests across 87 files
+- 23 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: progress data safety
 
 ### Fixed

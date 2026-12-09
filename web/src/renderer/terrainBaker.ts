@@ -1,5 +1,6 @@
 import type { WorldState } from '../types'
 import { getBakeScale } from './math2_5d'
+import { createNoiseTexture } from './noiseTexture'
 
 // Terrain is baked into offscreen canvases. Keeping the longest baked edge at
 // or below this bounds the memory those three canvases can ever use while the
@@ -178,13 +179,8 @@ export class TerrainBaker {
       const nCtx = noiseCanvas.getContext('2d');
       if (nCtx) {
         const nData = nCtx.createImageData(64, 64);
-        for (let i = 0; i < nData.data.length; i += 4) {
-          const val = Math.random() * 255;
-          nData.data[i] = val;
-          nData.data[i+1] = val;
-          nData.data[i+2] = val;
-          nData.data[i+3] = 15; // Extremely subtle 6% opacity
-        }
+        // Deterministic grain: the same world must bake to the same pixels.
+        nData.data.set(createNoiseTexture(64));
         nCtx.putImageData(nData, 0, 0);
         this.noisePattern = this.ctx.createPattern(noiseCanvas, 'repeat');
       }

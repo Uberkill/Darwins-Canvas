@@ -28,7 +28,9 @@ export function setupCanvas(
   height: number,
   customDpr?: number
 ): CanvasRenderingContext2D {
-  const dpr = customDpr || window.devicePixelRatio || 1;
+  // Same capped DPR that getCanvasPoint uses - a mismatch between the buffer
+  // and the pointer conversion is exactly the drift this file exists to stop.
+  const dpr = customDpr || getRenderDpr();
 
   // Set the actual pixel buffer to physical pixels
   canvas.width  = Math.round(width  * dpr);

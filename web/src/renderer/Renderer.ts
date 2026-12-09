@@ -43,6 +43,8 @@ export class GameRenderer {
 
   private fogGradCache: CanvasGradient | null = null;
   private vignetteGradCache: CanvasGradient | null = null;
+  private skyGradCache: CanvasGradient | null = null;
+  private skyGradHeight = 0;
 
   // Reused each frame so the shaken camera never allocates.
   private shakenCamera = { x: 0, y: 0, zoom: 1 }
@@ -84,6 +86,11 @@ export class GameRenderer {
    * Resizes the physical canvas while maintaining logical CSS bounds.
    */
   public resize(logicalWidth: number, logicalHeight: number) {
+    // Browser zoom changes devicePixelRatio and fires resize. The backing
+    // store must follow the live DPR, or every pointer coordinate (converted
+    // with the live DPR) drifts away from what is drawn.
+    this.dpr = getRenderDpr()
+
     this.canvas.style.width = `${logicalWidth}px`
     this.canvas.style.height = `${logicalHeight}px`
     this.canvas.width = logicalWidth * this.dpr
@@ -155,11 +162,17 @@ export class GameRenderer {
     // DST always has a pale sky visible above the top of the ground plane.
     // We draw it in the top 12% of the world, fading into the floor color.
     const skyH = worldHeight * 0.12;
-    const skyGrad = this.ctx.createLinearGradient(0, 0, 0, skyH);
-    skyGrad.addColorStop(0.0, 'rgba(180, 205, 220, 0.85)'); // sky blue
-    skyGrad.addColorStop(0.6, 'rgba(200, 215, 210, 0.35)');
-    skyGrad.addColorStop(1.0, 'rgba(204, 196, 176, 0.00)'); // fades to floor
-    this.ctx.fillStyle = skyGrad;
+    // Cached like the fog/vignette gradients: it only depends on worldHeight,
+    // and this used to allocate a native gradient every frame.
+    if (!this.skyGradCache || this.skyGradHeight !== skyH) {
+      const skyGrad = this.ctx.createLinearGradient(0, 0, 0, skyH);
+      skyGrad.addColorStop(0.0, 'rgba(180, 205, 220, 0.85)'); // sky blue
+      skyGrad.addColorStop(0.6, 'rgba(200, 215, 210, 0.35)');
+      skyGrad.addColorStop(1.0, 'rgba(204, 196, 176, 0.00)'); // fades to floor
+      this.skyGradCache = skyGrad;
+      this.skyGradHeight = skyH;
+    }
+    this.ctx.fillStyle = this.skyGradCache;
     this.ctx.fillRect(0, 0, worldWidth, skyH);
 
     this.ctx.restore();

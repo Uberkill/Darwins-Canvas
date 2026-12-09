@@ -12,6 +12,22 @@
 
 const cache = new Map<string, HTMLImageElement>()
 
+// Ids released while a tint was still decoding: the async completion must not
+// re-insert an image that nothing can ever release again. Bounded so the
+// tombstones themselves cannot grow forever.
+const releasedIds = new Set<string>()
+const releasedOrder: string[] = []
+const MAX_RELEASED_TOMBSTONES = 1000
+
+function markReleased(id: string): void {
+  if (releasedIds.has(id)) return
+  releasedIds.add(id)
+  releasedOrder.push(id)
+  if (releasedOrder.length > MAX_RELEASED_TOMBSTONES) {
+    releasedIds.delete(releasedOrder.shift()!)
+  }
+}
+
 /**
  * Returns the cached HTMLImageElement for a creature.
  * Creates and starts loading the image if not yet cached.
@@ -44,11 +60,10 @@ export function preloadImage(id: string, drawingData: string): Promise<void> {
  * Prevents the cache from growing unbounded over a long session.
  */
 export function releaseImage(id: string): void {
-  cache.delete(id);
-  cache.delete(`${id}_IDLE`);
-  cache.delete(`${id}_SLEEPING`);
-  cache.delete(`${id}_EATING`);
-  cache.delete(`${id}_FIGHTING`);
+  for (const key of [id, `${id}_IDLE`, `${id}_SLEEPING`, `${id}_EATING`, `${id}_FIGHTING`]) {
+    cache.delete(key)
+    markReleased(key)
+  }
 }
 
 /**
@@ -84,7 +99,8 @@ export async function generateTintedImage(id: string, originalData: string, hueS
       
       const tintedImg = new Image();
       tintedImg.src = tintedData;
-      cache.set(id, tintedImg);
+      // Drop the result if the creature was released while we were decoding.
+      if (!releasedIds.has(id)) cache.set(id, tintedImg);
       
       resolve(tintedData);
     };
