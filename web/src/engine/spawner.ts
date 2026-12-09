@@ -92,12 +92,27 @@ function createPlant(world: WorldState): Plant | null {
       }
     }
     
-    world.scratchpad.spatialGrid.getNearbyPlants(x, y, radius + 15, scratchNearbyPlants);
-    if (scratchNearbyPlants.length > 0) blocked = true;
+    // The grid returns whole cells, so filter candidates by exact distance:
+    // rejecting every plant in an intersecting 150px cell spaced vegetation
+    // up to ~180px apart instead of the intended 30px.
+    const plantClearance = radius + 15
+    world.scratchpad.spatialGrid.getNearbyPlants(x, y, plantClearance, scratchNearbyPlants);
+    for (const p of scratchNearbyPlants) {
+      if (world.scratchpad.deletedPlantIds.has(p.id)) continue
+      const dx = p.x - x
+      const dy = p.y - y
+      if (dx * dx + dy * dy < plantClearance * plantClearance) { blocked = true; break }
+    }
 
     if (!blocked) {
-      world.scratchpad.spatialGrid.getNearbyCreatures(x, y, radius + 40, scratchNearbyCreatures);
-      if (scratchNearbyCreatures.length > 0) blocked = true;
+      const creatureClearance = radius + 40
+      world.scratchpad.spatialGrid.getNearbyCreatures(x, y, creatureClearance, scratchNearbyCreatures);
+      for (const c of scratchNearbyCreatures) {
+        if (world.scratchpad.deletedCreatureIds.has(c.id)) continue
+        const dx = c.x - x
+        const dy = c.y - y
+        if (dx * dx + dy * dy < creatureClearance * creatureClearance) { blocked = true; break }
+      }
     }
 
     if (!blocked) {

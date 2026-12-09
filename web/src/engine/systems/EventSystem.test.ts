@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { EventSystem } from './EventSystem'
-import { createMockWorld, createMockCreature } from '../../test/factories'
+import { createMockWorld, createMockCreature, createMockPlant } from '../../test/factories'
+import { getPlantCap } from '../../constants'
 import { setRandomFn, resetRandom } from '../random'
 import type { WorldEventType, WorldState } from '../../types'
 
@@ -78,6 +79,17 @@ describe('EventSystem', () => {
     const world = createMockWorld()
     applyPending(world, 'BLOOM')
     expect(world.plants).toHaveLength(30)
+  })
+
+  it('bloom never pushes the ecosystem over the plant cap', () => {
+    setRandomFn(() => 0)
+    const world = createMockWorld()
+    const cap = getPlantCap(world.worldWidth, world.worldHeight)
+    world.plants = Array.from({ length: cap - 5 }, (_, i) => createMockPlant({ id: `p${i}` }))
+
+    applyPending(world, 'BLOOM')
+
+    expect(world.plants.filter(p => p.type === 'PLANT')).toHaveLength(cap)
   })
 
   it('migration queues immigrants unless immigration is disabled', () => {

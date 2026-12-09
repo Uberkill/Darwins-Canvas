@@ -69,4 +69,32 @@ describe('simulate integration (Marathon Test)', () => {
     expect(world.plants.some(p => p.type === 'MEAT')).toBe(true)
     expect(world.creatures.find(c => c.id === elder.id)).toBeUndefined()
   })
+
+  it('a creature that died this tick cannot attack before removal', () => {
+    // Deaths are resolved at the end of the frame, so a corpse used to get one
+    // more bite in (and could even kill and eat its victim).
+    const corpse = createMockCreature({ diet: 'CARNIVORE', health: -1, hunger: 80, damage: 100, x: 500, y: 500 })
+    const victim = createMockCreature({ diet: 'HERBIVORE', health: 100, x: 505, y: 500 })
+    const world = createMockWorld({ creatures: [corpse, victim] })
+
+    simulate(world, 1 / 60)
+
+    const alive = world.creatures.find(c => c.id === victim.id)
+    expect(alive?.health).toBe(100)
+  })
+
+  it('a sleeping hopper lands instead of staying airborne', () => {
+    // z > 30 makes a creature untargetable, so a hopper asleep mid-hop was
+    // invulnerable and floating for the whole nap.
+    const hopper = createMockCreature({
+      movement: 'HOPPER', behavior: 'SLEEPING', z: 60, hopPhase: Math.PI / 2,
+    })
+    const world = createMockWorld({ creatures: [hopper] })
+    world.timeOfDay = 0.8 // night: the resolver keeps it asleep
+
+    simulate(world, 1 / 60)
+
+    expect(hopper.behavior).toBe('SLEEPING') // guard: the nap must not have ended
+    expect(hopper.z).toBe(0)
+  })
 })

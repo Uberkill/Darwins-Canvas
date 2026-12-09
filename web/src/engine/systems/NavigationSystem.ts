@@ -31,7 +31,7 @@ export const NavigationSystem = {
         ? world.creatures.find((other) => other.id === c.mateId && other.health > 0)
         : undefined
 
-      if (courtshipMate) {
+      if (courtshipMate && !shore) {
         const facts = { drowning: false, herdSize: 0 }
         const mode = resolveMode(c, world, null, facts)
         applyMode(c, world, mode, null, facts)

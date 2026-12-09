@@ -91,7 +91,15 @@ export function simulate(world: WorldState, dt: number): void {
   const terrainData = world.scratchpad.terrain;
 
   for (const creature of world.creatures) {
-    if (creature.behavior === 'SLEEPING') continue;
+    // Died this tick (starvation, drowning, old age): no corpse movement.
+    if (creature.health <= 0) continue;
+    if (creature.behavior === 'SLEEPING') {
+      // A hopper that falls asleep mid-hop must land: z > 30 makes it
+      // untargetable (and visually floating) for the whole nap.
+      creature.z = 0;
+      creature.hopPhase = 0;
+      continue;
+    }
     if (creature.id === world.draggedEntityId) continue;
     let speedMult = 1.0;
     if (creature.stamina <= 0) {

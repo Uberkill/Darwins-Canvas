@@ -72,6 +72,14 @@ export function resetWorld(world: WorldState): void {
   world.scratchpad.lastDietCounts = undefined
   world.scratchpad.lastWeather = undefined
   world.scratchpad.maxGenerationSeen = 0
+  // Transient AI/pacing state keyed by creature id (or queued for the next
+  // drain) must not survive into a different world: stale locks hold old
+  // Creature objects and can target ghosts after loading a save.
+  world.scratchpad.targetLock = undefined
+  world.scratchpad.foodMemory = undefined
+  world.scratchpad.pendingImmigrations = []
+  world.scratchpad.immigrationTimer = 0
+  world.plantSpawnTimer = 0
   world.scratchpad.immigrationDisabled = false
   world.scratchpad.scenarioSubjectId = undefined
   world.scratchpad.eventsDisabled = false

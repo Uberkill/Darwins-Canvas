@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, clearEntities } from './entityManager'
+import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, clearEntities, resetWorld } from './entityManager'
 import { SpatialGrid } from './SpatialGrid'
 import type { WorldState, Creature, Plant } from '../types'
 
@@ -93,5 +93,24 @@ describe('entityManager', () => {
 
     expect(a.bondId).toBeNull()
     expect(a.griefTimer).toBeGreaterThan(0)
+  })
+
+  it('resetWorld clears transient AI state and queued migrations', () => {
+    world.journal = []
+    world.lineage = []
+    world.scratchpad.targetLock = new Map([['c1', { ref: { id: 'c1' }, kind: 'HUNTS_MEAT', until: 999 }]]) as never
+    world.scratchpad.foodMemory = new Map([['c1', { kind: 'HUNTS_MEAT', x: 1, y: 2 }]]) as never
+    world.scratchpad.pendingImmigrations = ['HERBIVORE']
+    world.scratchpad.immigrationTimer = 5
+    world.plantSpawnTimer = 5
+
+    resetWorld(world)
+
+    // Stale locks hold old Creature objects and can target ghosts after a reload.
+    expect(world.scratchpad.targetLock).toBeUndefined()
+    expect(world.scratchpad.foodMemory).toBeUndefined()
+    expect(world.scratchpad.pendingImmigrations).toEqual([])
+    expect(world.scratchpad.immigrationTimer).toBe(0)
+    expect(world.plantSpawnTimer).toBe(0)
   })
 })

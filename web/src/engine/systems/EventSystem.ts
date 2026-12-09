@@ -2,6 +2,7 @@ import { random } from '../random'
 import type { WorldEventType, WorldState } from '../../types'
 import { pushJournal } from '../journal'
 import { spawnPlant, nextPlantId } from '../entityManager'
+import { getPlantCap } from '../../constants'
 
 /**
  * EventSystem - "Acts of God": seeded, telegraphed world events.
@@ -125,7 +126,15 @@ export class EventSystem {
   }
 
   private static bloom(world: WorldState): void {
-    for (let i = 0; i < BLOOM_PLANTS; i++) {
+    // Respect the plant cap: this event used to push the ecosystem over its
+    // carrying capacity (the soak invariant caught 99 living plants vs a cap of 71).
+    const cap = getPlantCap(world.worldWidth, world.worldHeight)
+    let living = 0
+    for (const p of world.plants) {
+      if (p.type !== 'MEAT' && !world.scratchpad.deletedPlantIds.has(p.id)) living++
+    }
+    const count = Math.min(BLOOM_PLANTS, Math.max(0, cap - living))
+    for (let i = 0; i < count; i++) {
       spawnPlant(world, {
         id: nextPlantId(),
         type: 'PLANT',

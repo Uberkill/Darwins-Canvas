@@ -65,4 +65,31 @@ describe('tickPlantSpawner', () => {
 
     expect(world.scratchpad.deletedPlantIds.has('old_meat')).toBe(true)
   })
+
+  it('rejects only plants within the exact clearance, not the whole grid cell', () => {
+    setRandomFn(() => 0.5) // every attempt lands on (500, 500)
+    const world = worldWithTerrain(2)
+    const existing = createMockPlant({ id: 'near', x: 540, y: 500 }) // 40px away
+    world.plants.push(existing)
+    world.scratchpad.spatialGrid.insertPlant(existing)
+    world.plantSpawnTimer = 0
+
+    tickPlantSpawner(world, 1)
+
+    // The clearance is 30px; a whole 150px cell used to block this.
+    expect(world.plants.filter(p => p.type === 'PLANT').length).toBe(2)
+  })
+
+  it('still blocks a plant closer than the clearance', () => {
+    setRandomFn(() => 0.5)
+    const world = worldWithTerrain(2)
+    const existing = createMockPlant({ id: 'close', x: 520, y: 500 }) // 20px away
+    world.plants.push(existing)
+    world.scratchpad.spatialGrid.insertPlant(existing)
+    world.plantSpawnTimer = 0
+
+    tickPlantSpawner(world, 1)
+
+    expect(world.plants.filter(p => p.type === 'PLANT').length).toBe(1)
+  })
 })

@@ -44,7 +44,9 @@ export function checkReproduction(
   }
 
   for (const creature of world.creatures) {
-    if (excludeIds.has(creature.id)) continue
+    // A creature that died this tick must not court, bud or give birth:
+    // natural deaths are only resolved at the end of the frame.
+    if (excludeIds.has(creature.id) || creature.health <= 0) continue
 
     const isCarnivore = creature.diet === 'CARNIVORE'
     const isHerbivore = creature.diet === 'HERBIVORE'
@@ -285,9 +287,12 @@ export function spawnBaby(
     generateTintedImage(id, parent.drawingData, hueShift);
   }
 
-  // Parent pays biological cost for reproducing
-  parent.hunger = Math.max(0, parent.hunger - 40)
-  parent.health = Math.max(1, parent.health - 10)
+  // Parent pays biological cost for reproducing. Mated births already charge
+  // BOTH parents in the courtship branch, so only budding pays here.
+  if (!secondParent) {
+    parent.hunger = Math.max(0, parent.hunger - 40)
+    parent.health = Math.max(1, parent.health - 10)
+  }
 
   return {
     ...parent,

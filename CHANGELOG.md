@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: engine lifecycle and ecology
+
+### Fixed
+- **Corpses acted for one more turn**: creatures whose health hit 0 this tick still moved, attacked, ate and could give birth before the end-of-frame removal. Dead creatures are now skipped everywhere.
+- **Mated births double-charged one parent**: the courtship branch charges both parents 30 hunger / 5 HP, and `spawnBaby` charged the completing parent another 40 / 10. Both now pay the same.
+- **Sleeping hoppers floated**: a hopper asleep mid-hop kept its airborne z, making it untargetable for the whole nap. Sleeping now snaps it to the ground.
+- **Courting creatures drowned**: the mating dance bypassed the water escape. Courtship now yields to the swim-for-shore override.
+- **Damage analytics were inverted**: damage was credited to the victim's diet instead of the attacker's.
+- **Bloom bypassed the plant cap**: this was the intermittent soak failure (99 living plants vs a cap of 71). Bloom now trims to the cap.
+- **Plant spacing was cell-granular**: any plant in a 150px grid cell blocked a spawn, spacing vegetation up to ~180px instead of the intended 30px. Exact distance checks now.
+- **Stale AI state survived world reset**: target locks, food memory and queued immigrations are cleared on reset, so a new world cannot inherit ghosts from the previous one.
+
+### Verified
+- Lint and strict TypeScript clean
+- 470 unit tests across 84 files
+- 23 Playwright e2e tests
+
 ## [Unreleased] - Audit fixes: dialogs, saves, terrain cancel, drawing accuracy
 
 ### Fixed

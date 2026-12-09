@@ -21,7 +21,7 @@ export function runCollision(world: WorldState, _dt: number): void {
   const nearbyCreatures: Creature[] = [];
   for (let i = 0; i < world.creatures.length; i++) {
     const a = world.creatures[i]
-    if (deletedCreatureIds.has(a.id)) continue
+    if (deletedCreatureIds.has(a.id) || a.health <= 0) continue
 
     const aRadius = (BASE_RENDER_SIZE * a.currentScale * a.renderScale) / 2;
     const maxCombatSearchRadius = aRadius + 100 + CARNIVORE_EAT_RANGE; // Safe upper bound for any other creature's radius
@@ -31,7 +31,7 @@ export function runCollision(world: WorldState, _dt: number): void {
     for (let j = 0; j < nearbyCreatures.length; j++) {
       const b = nearbyCreatures[j]
       if (a.id >= b.id) continue; // Prevent self-collision and duplicate pair processing
-      if (deletedCreatureIds.has(b.id)) continue
+      if (deletedCreatureIds.has(b.id) || b.health <= 0) continue
 
       // Z-Gate Hitbox: strictly enforce absolute height. Airborne creatures cannot attack or be attacked.
       if (a.z > 30 || b.z > 30) continue
@@ -70,13 +70,14 @@ export function runCollision(world: WorldState, _dt: number): void {
           a.health -= aDmg;
           b.health -= bDmg;
           
-          if (a.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.damageCarn += aDmg;
-          else if (a.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.damageOmni += aDmg;
-          else if (a.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.damageHerb += aDmg;
+          // aDmg is the damage b dealt to a - credit the dealer, matching calories.
+          if (b.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.damageCarn += aDmg;
+          else if (b.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.damageOmni += aDmg;
+          else if (b.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.damageHerb += aDmg;
 
-          if (b.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.damageCarn += bDmg;
-          else if (b.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.damageOmni += bDmg;
-          else if (b.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.damageHerb += bDmg;
+          if (a.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.damageCarn += bDmg;
+          else if (a.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.damageOmni += bDmg;
+          else if (a.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.damageHerb += bDmg;
           
           if (b.damage > 0) {
             if (a.hitTimer <= 0) {
@@ -150,7 +151,7 @@ export function runCollision(world: WorldState, _dt: number): void {
   // Feeding loop (Plants & Meat)
   const nearbyPlants: Plant[] = [];
   for (const c of world.creatures) {
-    if (deletedCreatureIds.has(c.id) || c.z > 20) continue
+    if (deletedCreatureIds.has(c.id) || c.health <= 0 || c.z > 20) continue
     // A full creature must not destroy food it cannot use: the plant economy
     // is the ecosystem's carrying capacity and this wasted a third of all meals.
     if (c.hunger >= 95) continue

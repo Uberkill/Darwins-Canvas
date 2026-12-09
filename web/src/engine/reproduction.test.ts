@@ -48,8 +48,7 @@ describe('checkReproduction', () => {
     expect(b.reproductionCooldown).toBeGreaterThan(0)
   })
 
-  it('blends both parents into the baby stats', () => {
-    const a = adult('HERBIVORE', { id: 'a' })
+  it('blends both parents into the baby stats', () => {    const a = adult('HERBIVORE', { id: 'a' })
     const b = adult('HERBIVORE', { id: 'b', x: 1100 })
     a.baseStats.speed = 100
     b.baseStats.speed = 200
@@ -60,6 +59,31 @@ describe('checkReproduction', () => {
     // Average 150 with at most 5% mutation.
     expect(baby.baseStats.speed).toBeGreaterThan(150 * 0.9)
     expect(baby.baseStats.speed).toBeLessThan(150 * 1.1)
+  })
+
+  it('charges both parents equally for a mated birth', () => {
+    const a = adult('HERBIVORE', { id: 'a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100 })
+    const world = makeWorld([a, b])
+
+    const babies = dance(world)
+    expect(babies).toHaveLength(1)
+
+    // Courtship charges both parents; spawnBaby used to charge the parent
+    // that happened to finish the dance a second time.
+    expect(a.hunger).toBe(b.hunger)
+    expect(a.health).toBe(b.health)
+  })
+
+  it('a creature that died this tick cannot complete a birth', () => {
+    setRandomFn(() => 1) // budding never fires
+    const dead = adult('HERBIVORE', { id: 'dead', health: -1, courtshipTimer: 0.01, mateId: 'mate' })
+    const mate = adult('HERBIVORE', { id: 'mate', x: 1100 })
+    const world = makeWorld([dead, mate])
+
+    const babies = checkReproduction(world, 1 / 60)
+
+    expect(babies).toHaveLength(0)
   })
 
   it('does not court close kin', () => {
