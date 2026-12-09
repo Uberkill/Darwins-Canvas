@@ -122,7 +122,7 @@ export interface LineageNode {
 // ─── Event journal ───────────────────────────────────────────────────────────
 export type JournalEntryType =
   | 'KILL' | 'STARVED' | 'OLD_AGE' | 'PERISHED' | 'BORN'
-  | 'LEVEL_UP' | 'EXTINCTION' | 'IMMIGRATION' | 'WEATHER' | 'PLAYER_TOOL' | 'MILESTONE';
+  | 'LEVEL_UP' | 'EXTINCTION' | 'IMMIGRATION' | 'WEATHER' | 'PLAYER_TOOL' | 'MILESTONE' | 'EVENT';
 
 export interface JournalEntry {
   t:            number; // world.totalTime when recorded
@@ -131,6 +131,9 @@ export interface JournalEntry {
   creatureIds?: string[];
   data?:        Record<string, string | number>;
 }
+
+// ─── World events (Acts of God) ──────────────────────────────────────────────
+export type WorldEventType = 'METEOR' | 'PLAGUE' | 'BLOOM' | 'MIGRATION' | 'COLD_SNAP';
 
 // ─── Camera ───────────────────────────────────────────────────────────────────
 interface CameraState {
@@ -216,6 +219,13 @@ export interface WorldState {
     maxGenerationSeen?: number;
     immigrationDisabled?: boolean;
     scenarioSubjectId?: string;
+    eventsDisabled?: boolean;
+    nextEventAt?: number;
+    pendingEvent?: { type: WorldEventType; applyAt: number };
+    activeEvent?: { type: WorldEventType; endsAt: number };
+    plagueVictims?: Creature[];
+    lastEventType?: WorldEventType;
+    lastEventAt?: number;
   };
   // Drag and Drop
   draggedEntityId: string | null;

@@ -64,6 +64,7 @@ export async function startScenario(scenario: Scenario): Promise<void> {
   }
 
   world.scratchpad.immigrationDisabled = !scenario.setup.immigration
+  world.scratchpad.eventsDisabled = !scenario.setup.events
   world.scratchpad.scenarioSubjectId = undefined
 
   const spawned = scenario.setup.starters.map((starter) => {

@@ -54,6 +54,7 @@ export const SCENARIOS: Scenario[] = [
       mapType: 'great-lakes',
       mapSize: 1,
       immigration: false,
+      events: false,
       starters: [
         { diet: 'HERBIVORE', name: 'Grazer' },
         { diet: 'HERBIVORE', name: 'Grazer' },
@@ -80,6 +81,7 @@ export const SCENARIOS: Scenario[] = [
       mapType: 'pangaea',
       mapSize: 1,
       immigration: false,
+      events: false,
       trackSubject: true,
       starters: [
         { diet: 'CARNIVORE', size: 'LARGE', movement: 'PACER', name: 'Progenitor' },
@@ -111,6 +113,7 @@ export const SCENARIOS: Scenario[] = [
       mapType: 'archipelago',
       mapSize: 1,
       immigration: false,
+      events: false,
       starters: [
         { diet: 'HERBIVORE', name: 'Grazer' },
         { diet: 'HERBIVORE', name: 'Grazer' },

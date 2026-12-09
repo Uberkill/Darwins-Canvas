@@ -23,6 +23,24 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'acts-of-god',
+    type: 'feature',
+    title: 'Acts of God',
+    description: 'Meteors, plagues, blooms, migration waves and cold snaps now shake up long-running terrariums, always with a five-second warning. Every event is written to your Field Journal.'
+  },
+  {
+    id: 'director',
+    type: 'feature',
+    title: 'The Director',
+    description: 'A gentle narrator spots what matters - a starving creature, a collapsing food chain, a drought - and offers a tip. Tips never pause the game and can be dismissed.'
+  },
+  {
+    id: 'habitat-pressure',
+    type: 'feature',
+    title: 'Habitat Pressure',
+    description: 'Grass now feeds creatures slightly while they stand on it, and rock is exposed and costly. Where your creatures live now matters for survival.'
+  },
+  {
     id: 'collection-sets',
     type: 'feature',
     title: 'Darwinpedia Sets',

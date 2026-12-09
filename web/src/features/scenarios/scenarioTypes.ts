@@ -22,6 +22,8 @@ export interface ScenarioSetup {
   mapSize: number
   starters: StarterCreature[]
   immigration: boolean
+  /** Acts of God are off by default in expeditions. */
+  events?: boolean
   fixedSeed?: number
   /** Track the first starter as "your creature" (used by Apex). */
   trackSubject?: boolean

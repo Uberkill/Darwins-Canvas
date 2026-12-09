@@ -28,6 +28,8 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useEcosystemGrade } from './hooks/useEcosystemGrade'
 import { useMilestones } from './features/milestones/useMilestones'
 import { MilestoneToast } from './features/milestones/MilestoneToast'
+import { WorldEventBanner } from './features/events/WorldEventBanner'
+import { DirectorPrompt } from './features/director/DirectorPrompt'
 import { useScenarioRunner } from './features/scenarios/useScenarioRunner'
 import { ScenarioHUD } from './features/scenarios/ScenarioHUD'
 import { ScenarioResultModal } from './features/scenarios/ScenarioResultModal'
@@ -170,6 +172,9 @@ function App() {
         {/* Active expedition objective and clock */}
         {isPlaying && <ScenarioHUD />}
 
+        {/* Telegraphed Acts of God */}
+        {isPlaying && <WorldEventBanner />}
+
         {/* Autosave / persistence status */}
         {saveStatus !== 'idle' && (
           <div
@@ -240,8 +245,11 @@ function App() {
       {/* Global Confirmation Modal */}
       <ConfirmModal />
 
-      {/* Milestone unlock toast */}
-      <MilestoneToast />
+      {/* Transient notices: milestone unlocks and Director tips */}
+      <div className="notice-stack">
+        <MilestoneToast />
+        <DirectorPrompt isPlaying={isPlaying} />
+      </div>
 
       {/* Expedition result */}
       <ScenarioResultModal />

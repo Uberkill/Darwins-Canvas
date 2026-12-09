@@ -7,6 +7,7 @@ import {
   LUNGE_DURATION, LUNGE_COOLDOWN,
   CARNIVORE_CATNAP_HUNGER, HERBIVORE_NIGHT_SLEEP_HUNGER,
   SLEEPING_HUNGER_DRAIN_MULTIPLIER,
+  GRASS_GRAZE_HUNGER_GAIN, ROCK_EXPOSURE_HUNGER_DRAIN,
 } from '../../constants'
 import { TERRAIN_CELL_SIZE } from '../worldRef'
 import { isNightTime } from './EnvironmentSystem'
@@ -134,6 +135,12 @@ export const LifeSystem = {
              creature.health -= 5 * dt; // Take 5 DPS drowning damage
              creature.panicTimer = Math.max(creature.panicTimer, 1.0); // Stay panicked
              if (random() < 0.1) creature.hitTimer = 0.5; // Flash red occasionally (seeded for determinism)
+          } else if (val === 2) {
+             // Grass is a habitat: grazing offsets a little metabolism.
+             creature.hunger = Math.min(100, creature.hunger + GRASS_GRAZE_HUNGER_GAIN * dt);
+          } else if (val === 3) {
+             // Rock is exposed and costly: extra metabolism while crossing it.
+             creature.hunger -= ROCK_EXPOSURE_HUNGER_DRAIN * dt;
           }
         }
       }

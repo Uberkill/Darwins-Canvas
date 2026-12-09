@@ -130,3 +130,22 @@ Players can save individual creatures to a persistent catalog:
 ### Unlocks
 - Cosmetic only: four extra drawing colours in the creation palette, bought from the shown RP balance.
 - Unlocks never change creature stats - the sandbox stays identical.
+
+## World Drama
+
+### Acts of God
+- Seeded events on a 90-180 s cadence after a 2-minute warm-up (`EventSystem`), each telegraphed for 5 s and logged to the Field Journal.
+- **Meteor Strike:** radial damage and a lightning VFX at a random point.
+- **Plague:** 12 s of damage to ~25% of the population.
+- **Bloom:** 30 fully grown plants.
+- **Migration Wave:** immigrants queued through the normal pipeline.
+- **Cold Snap:** 30 s of extra hunger drain.
+- Effects are bounded and duration-limited; every random choice uses the seeded PRNG so a daily run replays identically.
+- Expeditions disable events by default.
+
+### The Director
+- Pure candidate generation in `director.ts`: starving creature, diet near extinction, drought, crowding, thriving.
+- Highest priority off cooldown wins; one tip at a time, auto-dismissed, never pauses or penalizes.
+
+### Habitat Pressure
+- Standing on grass restores a little hunger; crossing rock costs extra. Terrain therefore nudges survival (and who reproduces) beyond just movement speed.

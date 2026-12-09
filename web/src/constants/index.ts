@@ -150,6 +150,10 @@ export const LUNGE_SPEED_MULTIPLIER = 2.5;  // 150% faster burst
 export const DAY_NIGHT_CYCLE_DURATION = 120; // 120 real seconds for a full 24h cycle (1 min day, 1 min night)
 export const NIGHT_SIGHT_PENALTY = 0.4; // 60% reduction in sight radius
 
+// ─── Habitat pressure (grass feeds, rock costs) ──────────────────────────────
+export const GRASS_GRAZE_HUNGER_GAIN = 0.25;   // hunger/second recovered while on grass
+export const ROCK_EXPOSURE_HUNGER_DRAIN = 0.2; // extra hunger/second while on rock
+
 export const WEATHER_CYCLE_DURATION = 120; // 120 seconds per weather shift
 export const RAIN_PLANT_SPAWN_MULTIPLIER = 2.0; // 2x plants
 export const DROUGHT_PLANT_SPAWN_MULTIPLIER = 0.5; // half plants

@@ -38,6 +38,11 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   clone: (d) => `You cloned ${d.name}`,
   summon: (d) => `You released ${d.name}`,
   milestone: (d) => `Milestone unlocked: ${d.name}`,
+  eventMeteor: () => 'A meteor struck the terrarium',
+  eventPlague: () => 'A plague swept through the terrarium',
+  eventBloom: () => 'The plants bloomed',
+  eventMigration: () => 'Migrants arrived in a wave',
+  eventColdSnap: () => 'A cold snap settled in',
 }
 
 export function formatJournalEntry(entry: JournalEntry): string {

@@ -73,6 +73,13 @@ export function resetWorld(world: WorldState): void {
   world.scratchpad.maxGenerationSeen = 0
   world.scratchpad.immigrationDisabled = false
   world.scratchpad.scenarioSubjectId = undefined
+  world.scratchpad.eventsDisabled = false
+  world.scratchpad.nextEventAt = undefined
+  world.scratchpad.pendingEvent = undefined
+  world.scratchpad.activeEvent = undefined
+  world.scratchpad.plagueVictims = undefined
+  world.scratchpad.lastEventType = undefined
+  world.scratchpad.lastEventAt = undefined
   // Center camera on the visual floor center, not the world origin corner.
   // camera.y = worldHeight/2 * CAMERA_TILT puts the midpoint of the tilted floor in center screen.
   world.camera = {

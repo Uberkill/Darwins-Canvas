@@ -5,6 +5,7 @@ import { runCollision } from './collision'
 import { checkReproduction } from './reproduction'
 import { tickPlantSpawner } from './spawner'
 import { EnvironmentSystem } from './systems/EnvironmentSystem'
+import { EventSystem } from './systems/EventSystem'
 import { ImmigrationSystem } from './systems/ImmigrationSystem'
 import { NavigationSystem } from './systems/NavigationSystem'
 import { LifeSystem } from './systems/LifeSystem'
@@ -26,6 +27,9 @@ export function simulate(world: WorldState, dt: number): void {
   // ─── 0. Macro Clock ───
   const globalSightPenalty = EnvironmentSystem.update(world, dt);
   audio.updateTimeOfDay(world.timeOfDay);
+
+  // ─── 0. Acts of God ───
+  EventSystem.update(world, dt);
 
   // ─── 0. Corrupt Save Sanitization (Infinite Evolution Bug) ───
   for (const c of world.creatures) {

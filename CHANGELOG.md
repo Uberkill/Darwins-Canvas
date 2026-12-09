@@ -3,6 +3,25 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - World drama: Acts of God, habitat pressure and the Director
+
+Fifth and final milestone of the gameplay roadmap (Phase 5).
+
+### Added
+- **Acts of God** (`EventSystem`): seeded world events on a 90-180 s cadence with a 5 s warning banner - Meteor Strike (radial damage + VFX), Plague (12 s of damage on a quarter of the population), Bloom (+30 plants), Migration Wave (queued through the existing immigration pipeline), Cold Snap (30 s of extra hunger drain).
+- **Event HUD**: telegraphed warning, active duration and a short flash, with journal entries for every event.
+- **The Director** (`director.ts` + prompt): one situational tip at a time (starving creature, near-extinct diet, drought, crowding, thriving), priority-ranked with per-prompt cooldowns; tips can focus the mentioned creature and auto-dismiss.
+- **Habitat pressure**: grass now offsets a little metabolism while rock costs extra, so terrain acts as a gentle selection pressure.
+
+### Changed
+- Expeditions disable Acts of God by default (`setup.events`), keeping challenge runs deterministic and fair.
+- Milestone toasts and Director tips share a bottom notice stack instead of overlapping the header.
+
+### Verified
+- Lint and strict TypeScript clean
+- 385 unit tests across 72 files
+- 14 Playwright e2e tests pass
+
 ## [Unreleased] - Meta-progression: collection sets and Research Points
 
 Fourth milestone of the gameplay roadmap (Phase 4).

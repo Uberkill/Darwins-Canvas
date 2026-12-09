@@ -250,6 +250,25 @@ body {
   }
 }
 
+/* Stack for transient notices (milestones, Director tips) above the controls. */
+.notice-stack {
+  position: absolute;
+  bottom: max(110px, calc(env(safe-area-inset-bottom) + 100px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  width: min(92vw, 420px);
+}
+
+.notice-stack > * {
+  pointer-events: auto;
+}
+
 /* ─── FAB ────────────────────────────────────────────────────────────── */
 .fab {
   position: absolute;
@@ -1370,7 +1389,10 @@ body {
   .btn-secondary,
   .confirm-btn-cancel,
   .confirm-btn-danger,
-  .settings-action-btn {
+  .settings-action-btn,
+  .director-prompt-action,
+  .director-prompt-close,
+  .milestone-toast-close {
     min-width: 44px;
     min-height: 44px;
   }
