@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Event atmosphere and camera shake
+
+### Added
+- **Act of God atmosphere** (`renderer/eventAtmosphere.ts`): each world event now has a screen-space colour grade that fades in and out with the event, a coloured edge haze and an impact flash - ember-orange meteor, sickly green plague, blossom-pink bloom, sky-blue migration, icy cold snap.
+- **Camera shake**: an event kicks a decaying trauma that shakes the world (never the HUD) using a deterministic, squared-falloff offset (`getShakeOffset`). The lighting light-holes are counter-shaken so they stay aligned with the world. Both shake and flash are skipped under `prefers-reduced-motion`.
+
+### Changed
+- Elderly creatures fade with `globalAlpha` instead of a per-creature `ctx.filter`; canvas filters are re-applied for every creature and are a known mobile frame-time cliff.
+
+### Verified
+- Lint and strict TypeScript clean
+- 442 unit tests across 80 files
+- 17 Playwright e2e tests
+
 ## [Unreleased] - UI/UX audit: the surfaces that drifted behind the features
 
 ### Added

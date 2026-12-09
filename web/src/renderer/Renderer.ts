@@ -12,6 +12,7 @@ import { TerrainBaker } from './terrainBaker'
 import { LightingPass } from './lightingPass'
 import { DustField } from './dust'
 import { drawSpeechBubbles } from './speechBubbles'
+import { EventAtmosphere } from './eventAtmosphere'
 
 /**
  * GameRenderer strictly paints pixels. It does not mutate world state.
@@ -37,10 +38,20 @@ export class GameRenderer {
   private terrain: TerrainBaker
   private lighting: LightingPass
   private dust: DustField
+  private atmosphere: EventAtmosphere
   private lastTotalTime: number = 0
 
   private fogGradCache: CanvasGradient | null = null;
   private vignetteGradCache: CanvasGradient | null = null;
+
+  // Reused each frame so the shaken camera never allocates.
+  private shakenCamera = { x: 0, y: 0, zoom: 1 }
+  private reducedMotion = false
+  private motionQuery: MediaQueryList | null = null
+
+  private handleMotionPreference = (event: MediaQueryListEvent) => {
+    this.reducedMotion = event.matches
+  }
 
   constructor(canvas: HTMLCanvasElement, dpr: number = getRenderDpr()) {
     this.canvas = canvas
@@ -56,6 +67,14 @@ export class GameRenderer {
     this.terrain = new TerrainBaker()
     this.lighting = new LightingPass()
     this.dust = new DustField(this.dpr)
+    this.atmosphere = new EventAtmosphere()
+
+    // jsdom has no matchMedia; browsers do.
+    if (typeof window.matchMedia === 'function') {
+      this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+      this.reducedMotion = this.motionQuery.matches
+      this.motionQuery.addEventListener('change', this.handleMotionPreference)
+    }
 
     // Initial resize to setup context
     this.resize(window.innerWidth, window.innerHeight)
@@ -95,6 +114,11 @@ export class GameRenderer {
     const dt = Math.min(0.1, (world.totalTime - this.lastTotalTime) || 0);
     this.lastTotalTime = world.totalTime;
 
+    // Event atmosphere first: it owns the shake offset used by every world pass.
+    this.atmosphere.update(world, dt);
+    const shakeX = this.reducedMotion ? 0 : this.atmosphere.shake.x;
+    const shakeY = this.reducedMotion ? 0 : this.atmosphere.shake.y;
+
     // 1. Clear physical canvas background
     this.ctx.save();
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); // reset to physical
@@ -114,7 +138,7 @@ export class GameRenderer {
     const logicalW = this.canvas.width / this.dpr;
     const logicalH = this.canvas.height / this.dpr;
     this.ctx.scale(this.dpr, this.dpr); // Scale for high-DPI screens first
-    this.ctx.translate(logicalW / 2, logicalH / 2);
+    this.ctx.translate(logicalW / 2 + shakeX, logicalH / 2 + shakeY);
     this.ctx.scale(camera.zoom, camera.zoom);
     this.ctx.translate(-camera.x, -camera.y);
 
@@ -265,7 +289,7 @@ export class GameRenderer {
     // Re-apply camera matrix for the remaining effects that exist in world-space
     this.ctx.save();
     this.ctx.scale(this.dpr, this.dpr);
-    this.ctx.translate(logicalW / 2, logicalH / 2);
+    this.ctx.translate(logicalW / 2 + shakeX, logicalH / 2 + shakeY);
     this.ctx.scale(camera.zoom, camera.zoom);
     this.ctx.translate(-camera.x, -camera.y);
 
@@ -312,11 +336,19 @@ export class GameRenderer {
     // Restore context scaling and camera matrix
     this.ctx.restore()
 
-    // 10. Global Illumination Pass
+    // 10. Global Illumination Pass. The light holes are computed in screen
+    // space, so the camera handed to the pass is counter-shaken to stay
+    // aligned with the (shaken) world beneath it.
     const nightAlpha = getNightAlpha(world.timeOfDay);
     if (nightAlpha > 0.01) {
-      this.lighting.draw(this.ctx, world, nightAlpha, logicalW, logicalH, camera, this.dpr);
+      this.shakenCamera.x = camera.x - shakeX / camera.zoom;
+      this.shakenCamera.y = camera.y - shakeY / camera.zoom;
+      this.shakenCamera.zoom = camera.zoom;
+      this.lighting.draw(this.ctx, world, nightAlpha, logicalW, logicalH, this.shakenCamera, this.dpr);
     }
+
+    // 10.5 Event colour grade and impact flash (screen space, below the HUD).
+    this.atmosphere.draw(this.ctx, this.dpr, world, logicalW, logicalH, this.reducedMotion);
 
     // 11. Speech bubbles: HUD layer, above everything else.
     drawSpeechBubbles(this.ctx, this.dpr, world, camera, logicalW, logicalH);
@@ -356,6 +388,7 @@ export class GameRenderer {
   public dispose() {
     // The canvas and context are owned by the app; dropping this instance's
     // reference to them (rendererRef is cleared by the caller) is enough.
+    this.motionQuery?.removeEventListener('change', this.handleMotionPreference)
     this.renderBuffer = [];
     this.dust.dispose();
     this.lighting.dispose();

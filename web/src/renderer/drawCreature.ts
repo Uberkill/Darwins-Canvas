@@ -74,9 +74,6 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
     const img = getImage(imgId, base64Src)
     if (img.complete && img.naturalWidth > 0) {
       const isElderly = creature.age > creature.maxAge * 0.8;
-      if (isElderly) {
-        ctx.filter = 'contrast(0.8) brightness(1.2)';
-      }
       if (creature.hitTimer && creature.hitTimer > 0) {
         // Deterministic shake derived from age: no Math.random in the render
         // path, so seeded replays and fuzz tests stay reproducible.
@@ -108,11 +105,11 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
         }
       }
 
+      // Elderly creatures fade instead of using a per-draw ctx.filter:
+      // filters are re-applied for every creature and tank frame time on
+      // mobile. Alpha is free, and the surrounding save/restore resets it.
+      if (isElderly) ctx.globalAlpha = 0.72;
       ctx.drawImage(img, -size / 2, -size, size, size)
-      
-      if (isElderly) {
-        ctx.filter = 'none'; // reset filter immediately
-      }
     } else {
       drawFallback(ctx, size, creature)
     }

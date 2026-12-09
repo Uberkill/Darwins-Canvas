@@ -68,6 +68,31 @@ export function getProjectedY(worldY: number, z: number, cameraTilt: number, spa
 }
 
 /**
+ * getShakeOffset - deterministic camera shake for a given trauma level.
+ *
+ * Trauma decays in the caller; the offset uses its square so small knocks are
+ * subtle and big ones hit hard. There is no randomness: the same trauma and
+ * time always produce the same offset, which keeps visual replays reproducible.
+ * Writes into `out` to stay allocation-free in the render loop.
+ */
+export function getShakeOffset(
+  trauma: number,
+  time: number,
+  out: { x: number; y: number },
+  maxOffset: number = 8,
+): void {
+  if (!Number.isFinite(trauma) || !Number.isFinite(time) || trauma <= 0) {
+    out.x = 0;
+    out.y = 0;
+    return;
+  }
+  const amount = Math.min(1, trauma) ** 2;
+  const phase = time * 60;
+  out.x = maxOffset * amount * Math.sin(phase * 1.13 + 0.7);
+  out.y = maxOffset * amount * Math.cos(phase * 1.71 + 2.3);
+}
+
+/**
  * getBakeScale - resolution multiplier for offscreen terrain baking.
  *
  * The terrain bake used to allocate three canvases at full world resolution

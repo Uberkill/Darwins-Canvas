@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'event-atmosphere',
+    type: 'feature',
+    title: 'The World Reacts',
+    description: 'Acts of God now colour the world and shake the camera: ember-orange meteors, a sickly green plague, blossom-pink blooms, sky-blue migrations and an icy cold snap - each with an impact flash.'
+  },
+  {
+    id: 'elderly-render',
+    type: 'performance',
+    title: 'Smoother Old Age',
+    description: 'Elderly creatures are drawn with a cheaper fade, removing a per-creature canvas filter that could stutter on phones.'
+  },
+  {
     id: 'field-guide-expanded',
     type: 'feature',
     title: 'Field Guide, Rewritten',
