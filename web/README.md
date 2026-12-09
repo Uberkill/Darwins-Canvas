@@ -17,5 +17,5 @@ Darwin's Canvas is a procedural ecosystem simulator where you can create, observ
 - **Weather & Ecosystem Dynamics:** Deterministic `RAIN` and `DROUGHT` cycles affect plant yields, an Immigration system prevents irreversible extinction spirals, and telegraphed Acts of God (meteor, plague, bloom, migration, cold snap) can hit the sandbox.
 - **Story & Progress:** A capped event journal, a lineage registry, S-D biodiversity grading, milestones with a Trophy Shelf, Darwinpedia sets and a Research Point economy for cosmetic unlocks.
 - **Directed Play:** Expeditions with declared win/fail rules, a seeded Daily Terrarium, best-score records and a Director that offers situational tips.
-- **Procedural VFX & SFX:** Mathematical presentation-layer visuals (e.g. Pillar of Light drop animations) and Web Audio API synthesized sounds (no bloated `.mp3` or `.wav` files).
+- **Procedural VFX & SFX:** Mathematical presentation-layer visuals (e.g. Pillar of Light drop animations) and Web Audio API synthesized sounds, with optional recorded SFX/BGM files under `public/audio`.
 - **Bubbly Analytics UI:** A kid-friendly, highly saturated, top-middle-bottom dashboard tracks births, deaths, and calories over time, with a scrubbable graph and journal markers, without relying on generic emojis or dark glassmorphism.

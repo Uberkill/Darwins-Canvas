@@ -31,7 +31,7 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 
 ### Hunger & Starvation
 - Hunger drains continuously on every tick.
-- `metabolicCost` determines the drain rate. Larger, faster creatures burn more energy.
+- `hungerDrainRate` (derived from size, speed, sight, health and damage) determines the drain rate. Larger, faster creatures burn more energy.
 - When `hunger <= 0`, the creature dies and drops `meat` (food for scavengers).
 
 ### Terrain & Water

@@ -12,14 +12,14 @@ Darwin's Canvas relies on a warm, playful, and distinctly hand-crafted aesthetic
 - **System Fonts:** Never use default sans-serif (Arial, Roboto, Inter) unless `Nunito` fails to load.
 
 ## Colors
-- **Backgrounds:** Use warm cream/off-white (`var(--color-bg-base)` -> `#D4D0C8`). Do not use pure white `#FFFFFF` or generic gray `#F3F4F6` for main backgrounds.
-- **Panels/Modals:** `var(--color-panel)` (`#FFFDF8`).
+- **Backgrounds:** Use warm cream/off-white (`var(--color-bg-base)` -> `#FFF6E5`). Do not use pure white `#FFFFFF` or generic gray `#F3F4F6` for main backgrounds.
+- **Panels/Modals:** `var(--color-panel)` (`#FFFFFF`).
 - **Text:** `var(--color-text)` (`#4A3B32`) for high contrast, `var(--color-text-muted)` (`#7A6759`) for secondary text. Muted text must stay at 4.5:1 contrast or better against both the panel and the cream background.
 - **Accents:** Use lively, saturated colors for buttons and highlights:
-  - Primary (Green): `var(--color-primary)` (`#98C972`)
-  - Secondary (Yellow): `var(--color-secondary)` (`#F5D76E`)
-  - Tertiary (Pink): `var(--color-tertiary)` (`#FF8C9D`)
-  - Blue: `var(--color-blue)` (`#7CB9E8`)
+  - Primary (Pink): `var(--color-primary)` (`#FF6B9E`)
+  - Secondary (Green): `var(--color-secondary)` (`#00D8A1`)
+  - Tertiary (Yellow): `var(--color-tertiary)` (`#FFC837`)
+  - Blue: `var(--color-blue)` (`#36C5F0`)
 - **Terrain Colors (Strict Consistency):** If building UI related to the terrain or World Builder, use these exact hex codes to match the simulation engine. Do NOT use them with white text without checking accessibility contrast ratios:
   - Water: `#4CA8D1`
   - Dirt: `#D6A675`

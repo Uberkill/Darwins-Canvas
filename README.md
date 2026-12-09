@@ -22,7 +22,7 @@ Darwin's Canvas is a 2.5D ecosystem simulation built with React and HTML5 Canvas
 - **Weather & Ecosystem Dynamics:** Deterministic `RAIN` and `DROUGHT` cycles affect plant yields, while an Immigration system prevents irreversible extinction, and telegraphed Acts of God (meteor, plague, bloom, migration, cold snap) shake up the sandbox.
 - **Directed Play:** Expeditions with win/fail rules, a seeded Daily Terrarium and best-score records, plus a Director that surfaces situational tips.
 - **Progression:** S-D biodiversity grading, milestones with a Trophy Shelf, Darwinpedia completion sets, and Research Points for cosmetic unlocks.
-- **Presentation Layer:** Mathematical VFX offsets and Web Audio API synthesized sounds (no external asset files).
+- **Presentation Layer:** Mathematical VFX offsets and Web Audio API synthesized sounds, with optional recorded SFX/BGM files under `public/audio`.
 - **Analytics & Tracking:** Tracks ecosystem data at exactly 1Hz and supports real-time HUD pinning for up to 3 individual creatures.
 
 ## Testing & Automation

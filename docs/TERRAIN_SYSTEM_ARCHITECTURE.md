@@ -10,7 +10,7 @@ Atmosphere relies on low-opacity linear fog (`0.15`) and a radial vignette (`0.1
 ## 2. Terrain Generation (`terrainGenerator.ts`)
 The terrain generator runs on `simplex-noise` for continuous geological maps. 
 Available map types include Pangaea (radial falloff forces edges to Water), Archipelago (high scale noise with a high water threshold), Great Lakes (high elevation offsets), and Chaos (pure random noise).
-To maintain performance, procedural generation execution is chunked asynchronously using `requestAnimationFrame` to prevent the React UI thread from freezing.
+To maintain performance, procedural generation execution is chunked asynchronously, yielding to the event loop with `setTimeout(0)` between chunks so the React UI thread stays responsive.
 
 ## 3. Map Drawing (`WorldBuilder.tsx`)
 Map drafting relies on an offscreen `draftTerrainRef` to allow lag-free custom map painting before the user clicks "Apply Changes".

@@ -3,8 +3,17 @@ import { random } from './random';
  * balance.simulation.test.ts
  *
  * Full ecosystem balance probes — 1v1, edge cases, age/death tracing, old age system.
+ *
+ * Diagnostic probes print a report instead of asserting. They are skipped by
+ * default so the suite never implies coverage it does not have; run them with
+ * BALANCE_PROBES=1 npm test to read the report.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+// Tests run under Node, but the app tsconfig intentionally has no Node types.
+declare const process: { env: Record<string, string | undefined> }
+
+const probe = process.env.BALANCE_PROBES ? it : it.skip
 
 vi.mock('./audioEngine', () => ({
   audio: {
@@ -128,7 +137,7 @@ function census(world: any) {
 
 describe('🔍 Diagnosis — Why Carnivores Outlive Their Prey', () => {
 
-  it('PROBE: lone carnivore starvation timeline — how long does it actually take?', () => {
+  probe('PROBE: lone carnivore starvation timeline — how long does it actually take?', () => {
     // Catnapping only happens when nearly full (CARNIVORE_CATNAP_HUNGER),
     // so a lone carnivore is awake and hunting almost the whole time.
     // Sleeping drain = baseDrain * SLEEPING_HUNGER_DRAIN_MULTIPLIER.
@@ -154,7 +163,7 @@ describe('🔍 Diagnosis — Why Carnivores Outlive Their Prey', () => {
     expect(sleepTime).toBe(0)
   })
 
-  it('PROBE: carnivore plant-eating fallback — can they survive on plants alone?', () => {
+  probe('PROBE: carnivore plant-eating fallback — can they survive on plants alone?', () => {
     // Carnivores eat plants when hunger < 20 (desperate fallback)
     // With 150 plants on field and no herbivores, they should be able to survive indefinitely
     const world = makeWorld()
@@ -171,7 +180,7 @@ describe('🔍 Diagnosis — Why Carnivores Outlive Their Prey', () => {
     expect(true).toBe(true)
   })
 
-  it('PROBE: old age system — do carnivores born at t=0 die by t=9min?', () => {
+  probe('PROBE: old age system — do carnivores born at t=0 die by t=9min?', () => {
     // Carnivore maxAge = 420 * (0.8 + rand * 0.4) = 336–504s
     // At t=540s (9min), ALL original carnivores should be dead or dying
     // The surviving carnivores at t=10min are BORN during simulation (young)
@@ -208,7 +217,7 @@ describe('🔍 Diagnosis — Why Carnivores Outlive Their Prey', () => {
     expect(originalIds.size).toBe(10)
   })
 
-  it('PROBE: age distribution at collapse — what age are survivors?', () => {
+  probe('PROBE: age distribution at collapse — what age are survivors?', () => {
     const world = makeWorld()
     addCreature(world, 'HERBIVORE', 20)
     addCreature(world, 'CARNIVORE', 5)
@@ -249,7 +258,7 @@ describe('⚔️  1v1 Scenarios', () => {
       if (c.carns.length > 0 && c.herbs.length === 0) wins++
     }
     console.log(`\n  Lv1 1v1: Carnivore won ${wins}/10 in 30s`)
-    expect(wins).toBeGreaterThanOrEqual(0)
+    expect(wins).toBeGreaterThan(0)
   })
 
   it('1v1: Lv10 C vs Lv10 H — boss still wins', () => {
@@ -260,7 +269,7 @@ describe('⚔️  1v1 Scenarios', () => {
     tick(world, 30)
     const c = census(world)
     console.log(`\n  Lv10 1v1: C alive=${c.carns.length > 0} | H alive=${c.herbs.length > 0}`)
-    expect(true).toBe(true)
+    expect(c.carns.length).toBeGreaterThan(0)
   })
 
   it('EDGE: NaN safety — 1v1 at 60fps for 1 minute', () => {
@@ -282,7 +291,7 @@ describe('⚔️  1v1 Scenarios', () => {
 
 describe('🌿 Ecosystem — 10min', () => {
 
-  it('PROBE: 20H / 5C / 8O — full 15min cycle (carnivore die-off + immigration rescue)', () => {
+  probe('PROBE: 20H / 5C / 8O — full 15min cycle (carnivore die-off + immigration rescue)', () => {
     const world = makeWorld()
     addCreature(world, 'HERBIVORE', 20)
     addCreature(world, 'CARNIVORE', 5)

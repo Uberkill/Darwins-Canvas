@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: documentation truth and honest tests
+
+### Fixed
+- **Docs matched to the code**: `architecture.md` (store names, immigration queue, terrain-generator yielding via `setTimeout`, the hybrid audio asset model, the visual-audit claim), `design.md` (`hungerDrainRate`), `TERRAIN_SYSTEM_ARCHITECTURE.md` (chunking mechanism), both READMEs (audio files exist under `public/audio`), and the style-guide palette table (it listed stale token values that made contrast checks meaningless).
+- **Balance probes no longer masquerade as tests**: the five diagnostic `PROBE` cases are skipped unless `BALANCE_PROBES=1`, and two tautological assertions now assert what their names claim.
+- Removed the duplicate `serviceWorker.test.ts` that re-implemented the reset logic instead of testing it.
+
+### Added
+- `terrainGenerator.test.ts`: seeded determinism, forced water edges, abort, and progress reporting.
+
+### Verified
+- Lint and strict TypeScript clean
+- 487 unit tests passed, 5 probes skipped, across 88 files
+
 ## [Unreleased] - Audit fixes: CSP order, production preview and critical-flow e2e
 
 ### Fixed
