@@ -60,6 +60,54 @@ describe('saveSystem Compatibility', () => {
     expect(loaded?.lineage).toEqual(world.lineage)
   })
 
+  it('round-trips capped journal and lineage buffers', async () => {
+    const world = createMockWorld()
+    world.journal = Array.from({ length: 200 }, (_, i) => ({
+      t: i, type: 'WEATHER' as const, textKey: 'weather', data: { weather: 'rain' },
+    }))
+    world.lineage = Array.from({ length: 500 }, (_, i) => ({
+      id: `c${i}`, parentId: null, name: 'X', generation: 1, diet: 'HERBIVORE' as const,
+      movement: 'CRAWLER' as const, size: 'MEDIUM' as const, hueShift: 0, bornAt: 0,
+    }))
+
+    await saveGame('slot_caps', world, 'Caps')
+    const loaded = await loadGame('slot_caps')
+    expect(loaded?.journal).toHaveLength(200)
+    expect(loaded?.lineage).toHaveLength(500)
+  })
+
+  it('drops malformed journal and lineage data from imported saves', () => {
+    const migrated = migrateSave({
+      id: 'slot_bad', name: 'Bad', lastSaved: 1, creatureCount: 0,
+      version: 3, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      journal: [
+        { t: 1, type: 'KILL', textKey: 'kill' },
+        'not an entry',
+        { type: 'KILL', textKey: 'kill' }, // missing time
+        { t: 2, type: 'KILL' },             // missing template key
+      ],
+      lineage: [
+        { id: 'a', parentId: null, name: 'A', generation: 1 },
+        { id: 42, name: 'broken' },
+        null,
+      ],
+    } as any)
+
+    expect(migrated.journal).toHaveLength(1)
+    expect(migrated.lineage).toHaveLength(1)
+  })
+
+  it('treats non-array story data as empty', () => {
+    const migrated = migrateSave({
+      id: 'slot_junk', name: 'Junk', lastSaved: 1, creatureCount: 0,
+      version: 3, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      journal: 'nope',
+      lineage: 42,
+    } as any)
+    expect(migrated.journal).toEqual([])
+    expect(migrated.lineage).toEqual([])
+  })
+
   it('safely hydrates legacy save payloads missing new properties', async () => {
     const legacyState = {
       timeOfDay: 0.5,

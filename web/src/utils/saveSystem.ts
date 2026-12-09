@@ -114,7 +114,31 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
-  return migrated
+  // Always sanitize, even for current-version payloads: imports are
+  // user-supplied JSON and the simulation assumes these are real arrays of
+  // well-formed records (it pushes/splices/searches them directly).
+  return {
+    ...migrated,
+    journal: Array.isArray(migrated.journal) ? migrated.journal.filter(isJournalEntry) : [],
+    lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
+  }
+}
+
+const isJournalEntry = (entry: unknown): entry is JournalEntry => {
+  const e = entry as JournalEntry
+  return !!e && typeof e === 'object' &&
+    typeof e.type === 'string' &&
+    typeof e.textKey === 'string' &&
+    Number.isFinite(e.t)
+}
+
+const isLineageNode = (node: unknown): node is LineageNode => {
+  const n = node as LineageNode
+  return !!n && typeof n === 'object' &&
+    typeof n.id === 'string' &&
+    (n.parentId === null || n.parentId === undefined || typeof n.parentId === 'string') &&
+    typeof n.name === 'string' &&
+    Number.isFinite(n.generation)
 }
 
 function writeSave(data: SaveSlotData): Promise<void> {
