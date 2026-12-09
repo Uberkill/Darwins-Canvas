@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Dices, X, PaintBucket } from 'lucide-react'
+import { Dices, X, PaintBucket, ArrowRight, Trash2 } from 'lucide-react'
 import { generateRandomName } from '../utils/nameGenerator'
 import { getDecalDataUrl } from '../renderer/decals'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
@@ -24,22 +24,26 @@ export function CreationCanvas({
   const [showCursor, setShowCursor] = useState(false)
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100, scale: 1 })
 
+  const selectedDecal = drawing.selectedDecal !== null
+    ? drawing.decals[drawing.selectedDecal] ?? null
+    : null
+
   return (
     <div className="col-canvas-area">
-      
+
       <div className="canvas-header">
         <div className="canvas-header-input-row">
-          <input 
-            type="text" 
-            value={name} 
+          <input
+            type="text"
+            value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name your creature..." 
+            placeholder="Name your creature..."
             className="name-input"
             aria-label="Creature Name"
             style={{ textAlign: 'center', flex: 1 }}
           />
-          <button 
-            className="icon-btn" 
+          <button
+            className="icon-btn"
             onClick={() => setName(generateRandomName())}
             aria-label="Randomize Name"
             title="Randomize Name"
@@ -49,14 +53,14 @@ export function CreationCanvas({
           </button>
         </div>
         <div className="canvas-helper-text">
-          Draw your creature facing right! ➔
+          Draw your creature facing right <ArrowRight size={16} aria-hidden="true" />
         </div>
       </div>
-      
-      <button 
-        className="btn-close" 
-        onClick={closePanel} 
-        aria-label="Close Creation Modal" 
+
+      <button
+        className="btn-close"
+        onClick={closePanel}
+        aria-label="Close Creation Modal"
       >
         <X />
       </button>
@@ -66,11 +70,12 @@ export function CreationCanvas({
           CRITICAL UI RULE (DO NOT REMOVE OR CHANGE):
           We MUST use `containerType: 'size'` on the parent and `100cqmin` on the child.
           This mathematically forces this div to be a PERFECT SQUARE equal to the smallest dimension of the screen.
-          If this becomes a rectangle, `object-fit: contain` will letterbox the canvas, causing `getBoundingClientRect` 
+          If this becomes a rectangle, `object-fit: contain` will letterbox the canvas, causing `getBoundingClientRect`
           to be completely disjointed from the visual pixels, causing massive pointer drift when drawing.
           DO NOT USE `aspect-ratio: 1/1` here, it will fail due to flexbox rules.
         */}
         <div
+          className="canvas-square"
           style={{ position: 'relative', width: '100cqmin', height: '100cqmin' }}
           onPointerEnter={(e) => {
             if (e.pointerType === 'mouse') setShowCursor(true)
@@ -89,10 +94,10 @@ export function CreationCanvas({
               // (This is different from getCanvasPoint which maps directly to the
               // 1024-buffer and does not care about the CSS transform hierarchy.)
               const scale = (rect.width / uiScale) / 1024
-              setCursorPos({ 
-                x: (e.clientX - rect.left) / uiScale, 
-                y: (e.clientY - rect.top) / uiScale, 
-                scale 
+              setCursorPos({
+                x: (e.clientX - rect.left) / uiScale,
+                y: (e.clientY - rect.top) / uiScale,
+                scale
               })
               if (!showCursor) setShowCursor(true)
             } else {
@@ -100,20 +105,26 @@ export function CreationCanvas({
             }
             drawing.onPointerMove(e)
           }}
+          onPointerDown={drawing.onPointerDown}
+          onPointerUp={drawing.onPointerUp}
         >
           <canvas
             ref={drawing.canvasRef}
             className="drawing-canvas"
             style={{ cursor: 'none', display: 'block', width: '100%', height: '100%', touchAction: 'none' }}
-            onPointerDown={drawing.onPointerDown}
-            onPointerUp={drawing.onPointerUp}
             aria-label="Drawing space"
           />
+
+          {/* Symmetry guide: the invisible axis the strokes mirror across */}
+          {drawing.symmetry && (
+            <div className="symmetry-guide" aria-hidden="true" />
+          )}
 
           {/* Render Decals on top of canvas */}
           {drawing.decals.map((decal, i) => (
             <img
               key={i}
+              data-decal-index={i}
               src={getDecalDataUrl(decal.style, 'OPEN')}
               style={{
                 position: 'absolute',
@@ -125,9 +136,38 @@ export function CreationCanvas({
                 pointerEvents: 'none',
                 zIndex: 5
               }}
-              alt="decal"
+              alt=""
             />
           ))}
+
+          {/* Selection: outline + delete, so a misplaced eye is one tap from gone */}
+          {selectedDecal && (
+            <>
+              <div
+                className="decal-selection"
+                aria-hidden="true"
+                style={{
+                  top: `${((selectedDecal.y - selectedDecal.scale / 2) / 1024) * 100}%`,
+                  left: `${((selectedDecal.x - selectedDecal.scale / 2) / 1024) * 100}%`,
+                  width: `${(selectedDecal.scale / 1024) * 100}%`,
+                  height: `${(selectedDecal.scale / 1024) * 100}%`,
+                }}
+              />
+              <button
+                className="decal-delete-btn"
+                aria-label="Remove selected part"
+                title="Remove selected part"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={drawing.deleteSelectedDecal}
+                style={{
+                  top: `${Math.min(96, Math.max(4, ((selectedDecal.y - selectedDecal.scale / 2) / 1024) * 100))}%`,
+                  left: `${Math.min(96, Math.max(4, ((selectedDecal.x + selectedDecal.scale / 2) / 1024) * 100))}%`,
+                }}
+              >
+                <Trash2 size={16} />
+              </button>
+            </>
+          )}
 
           {/* Custom Brush Cursor */}
           {showCursor && (() => {
@@ -163,6 +203,28 @@ export function CreationCanvas({
             // If stamping, cursor should reflect stamp size
             const currentBrushSize = drawing.activeTool === 'STAMP' ? Math.max(120, brushSize * 6) : brushSize;
             const cssSize = currentBrushSize * cursorPos.scale;
+
+            // Ghost of the actual eye/mouth, so you see what you are placing.
+            if (drawing.activeTool === 'STAMP' && drawing.activeStamp) {
+              return (
+                <img
+                  src={getDecalDataUrl(drawing.activeStamp.style, 'OPEN')}
+                  alt=""
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    pointerEvents: 'none',
+                    transform: `translate(${cursorPos.x - cssSize / 2}px, ${cursorPos.y - cssSize / 2}px)`,
+                    width: cssSize,
+                    height: cssSize,
+                    opacity: 0.45,
+                    zIndex: 10,
+                  }}
+                />
+              );
+            }
+
             return (
               <div
                 style={{

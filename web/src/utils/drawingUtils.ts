@@ -119,6 +119,39 @@ export function floodFill(
   }
 }
 
+/**
+ * X positions for a stamp or a dot: the point itself, plus its mirror across
+ * the vertical axis when symmetry is on. Near the axis the two would overlap,
+ * so a single position is returned.
+ */
+export function mirrorXPositions(x: number, width: number, minSeparation = 12): number[] {
+  const mirrored = width - x
+  if (Math.abs(mirrored - x) < minSeparation) return [x]
+  return [x, mirrored]
+}
+
+/**
+ * Topmost decal under a canvas-space point, or -1.
+ *
+ * Decals are squares of side `scale` centered on (x, y) with rotation 0 (the
+ * creation tools never rotate them), so an axis-aligned box test is exact.
+ * `padding` widens the hit area - fingers are bigger than a 32px eye.
+ */
+export function hitTestDecal(decals: Decal[], x: number, y: number, padding = 0): number {
+  for (let i = decals.length - 1; i >= 0; i--) {
+    const d = decals[i]
+    const half = d.scale / 2 + padding
+    if (Math.abs(x - d.x) <= half && Math.abs(y - d.y) <= half) return i
+  }
+  return -1
+}
+
+/** Keeps a decal's square fully inside the canvas while dragging. */
+export function clampDecalCenter(value: number, scale: number, canvasSize: number): number {
+  const half = Math.min(scale / 2, canvasSize / 2)
+  return Math.max(half, Math.min(canvasSize - half, value))
+}
+
 export function checkIsEmpty(
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement

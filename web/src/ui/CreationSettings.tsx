@@ -4,7 +4,7 @@ import { BrushPicker } from './BrushPicker'
 import { TraitPicker } from './TraitPicker'
 import { SIZE_OPTIONS, MOVEMENT_OPTIONS, DIET_OPTIONS } from '../constants/traits'
 import { calculateCreatureStats } from '../engine/creatureFactory'
-import { Activity, ChevronDown, ChevronUp, Zap, Swords, Shield, Eye } from 'lucide-react'
+import { Activity, ChevronDown, ChevronUp, Zap, Swords, Shield, Eye, Smile } from 'lucide-react'
 import type { CreatureSize, MovementType, DietType } from '../types'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 
@@ -110,12 +110,26 @@ export function CreationSettings({
         </div>
       </div>
 
+      {/* Soft guidance, never a gate: a faceless blob is a valid creature. */}
+      {!drawing.isEmpty && !drawing.decals.some((d) => d.type === 'EYE') && (
+        <div className="face-hint">
+          <Eye size={16} />
+          <span>No eyes? It can still live - it just won&apos;t see as far.</span>
+        </div>
+      )}
+      {!drawing.isEmpty && drawing.decals.some((d) => d.type === 'EYE') && !drawing.decals.some((d) => d.type === 'MOUTH') && (
+        <div className="face-hint">
+          <Smile size={16} />
+          <span>No mouth? It can still eat - a jaw just changes how well.</span>
+        </div>
+      )}
+
       <button 
         className="btn-action" 
         onClick={handleRelease}
         disabled={drawing.isEmpty || isBaking || drawing.decals.length > 10}
       >
-        {isBaking ? 'Baking...' : drawing.decals.length > 10 ? 'Over DNA Budget!' : 'Release Creature'}
+        {isBaking ? 'Baking...' : drawing.decals.length > 10 ? 'Over DNA Budget!' : drawing.isEmpty ? 'Draw Something First' : 'Release Creature'}
       </button>
     </div>
   )

@@ -1136,6 +1136,185 @@ body {
 .stat-good svg { stroke: var(--color-secondary-shadow); }
 .stat-bad svg { stroke: var(--color-primary-shadow); }
 
+/* ─── Decal editing, details panel & mirror ───────────────────────────── */
+.flyout-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flyout-item {
+  position: relative;
+}
+
+.flyout-item.previewed {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 2px var(--color-blue);
+}
+
+.flyout-cost {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-secondary);
+  color: var(--color-text);
+  border: 2px solid white;
+  border-radius: var(--radius-full);
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.decal-details {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: white;
+  border: 3px solid #E2DDD5;
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.decal-details-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.decal-details-name {
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.decal-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.active-stamp-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+  padding: 4px 4px 4px 10px;
+  background: var(--color-secondary);
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.active-stamp-cancel {
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.category-stamp-dot {
+  width: 10px;
+  height: 10px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--color-tertiary);
+  border: 2px solid white;
+  flex-shrink: 0;
+}
+
+.decal-selection {
+  position: absolute;
+  border: 2px dashed var(--color-blue);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.decal-delete-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-tertiary);
+  color: white;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 0 var(--color-text);
+  cursor: pointer;
+  z-index: 8;
+}
+
+.decal-delete-btn:active {
+  transform: translate(-50%, -50%) translateY(3px);
+  box-shadow: none;
+}
+
+.symmetry-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 2px dashed rgba(74, 59, 50, 0.25);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.face-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+  padding: 10px 12px;
+  background: var(--color-panel);
+  border: 3px dashed #E2DDD5;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.face-hint svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+@media (pointer: coarse) {
+  .decal-delete-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .flyout-item {
+    min-width: 56px;
+    min-height: 56px;
+  }
+}
+
 @keyframes flyoutIn {
   from { opacity: 0; transform: translateX(-10px); }
   to { opacity: 1; transform: translateX(0); }

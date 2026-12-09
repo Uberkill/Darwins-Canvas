@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'hands-on-parts',
+    type: 'feature',
+    title: 'Hands-On Parts',
+    description: 'Eyes and mouths are now editable: tap a part to select it, drag to move it, and use the bin to remove it. The eraser erases parts too, and the details panel shows every part\'s stats and DNA cost before you place it.'
+  },
+  {
+    id: 'mirror-drawing',
+    type: 'feature',
+    title: 'Mirror Drawing',
+    description: 'Flip on Mirror in the drawing tools to paint, erase and stamp both sides of your creature at once.'
+  },
+  {
     id: 'steady-drawing-canvas',
     type: 'bugfix',
     title: 'Steady Drawing Canvas',

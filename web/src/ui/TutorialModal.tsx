@@ -50,7 +50,7 @@ const CHAPTERS: GuideChapter[] = [
       },
       {
         icon: Brush, title: 'Traits & Decals',
-        body: 'Size, movement and diet set your creature\'s base stats, and decals add bonuses on top - each costs DNA points, and you can spend at most 10. The Live Stats Preview shows the result before you release.',
+        body: 'Size, movement and diet set your creature\'s base stats, and decals add bonuses on top - each part costs 1 DNA point, and you can spend at most 10. Tap a part to grab it, drag to move it, and use the bin to remove it (the eraser works too). The details panel shows what each part does before you place it.',
       },
     ],
   },

@@ -3,6 +3,26 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Hands-on parts, mirror drawing and touch-friendly decal details
+
+### Added
+- **Decal editing**: stamped eyes/mouths are now selectable and draggable on the canvas; a selected part shows an outline and a delete button (Delete/Backspace also removes it), all captured by the existing undo snapshots.
+- **Mirror mode**: a Mirror toggle mirrors brush strokes, eraser strokes and stamps across the vertical axis (stamps near the axis collapse to one part). A dashed guide shows the axis.
+- **Persistent decal details**: the flyout now shows the part's description, stat effects and 1-DNA cost without hovering. On touch, the first tap previews a part and the second places it; on mouse, hover previews and click places.
+- **Active-stamp chip**: the armed eye/mouth is visible in the tools column with a cancel button.
+- **Stamp ghost preview**: the actual eye/mouth follows the cursor instead of a plain circle.
+- **Soft face hints**: releasing without eyes/mouth shows an informational hint (never a gate), and the disabled Release button now says why ("Draw Something First").
+
+### Fixed
+- **The eraser ignored decals**: erasing over a stamped eye left it untouched, because decals are a DOM layer over the pixel canvas. The eraser now removes decals under the pointer (one undo step covers both).
+- **Decal stat tooltips were unreadable on touch**: they were hover-only and the flyout closed on tap.
+- The "draw facing right" hint used a text arrow instead of a lucide icon.
+
+### Verified
+- Lint and strict TypeScript clean
+- 450 unit tests across 81 files
+- 21 Playwright e2e tests
+
 ## [Unreleased] - Creation-lab layout and shoreline oscillation
 
 ### Fixed

@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { hexToRgb, floodFill } from './drawingUtils';
+import { hexToRgb, floodFill, mirrorXPositions, hitTestDecal, clampDecalCenter } from './drawingUtils';
+import type { Decal } from '../types';
+
+function makeDecal(x: number, y: number, scale = 100): Decal {
+  return { type: 'EYE', style: 'CARNIVORE_EYE', x, y, scale, rotation: 0 };
+}
 
 describe('drawingUtils', () => {
   describe('hexToRgb', () => {
@@ -50,6 +55,39 @@ describe('drawingUtils', () => {
       expect(data[13]).toBe(0);
       expect(data[14]).toBe(0);
       expect(data[15]).toBe(0);
+    });
+  });
+
+  describe('mirrorXPositions', () => {
+    it('mirrors a point across the vertical axis', () => {
+      expect(mirrorXPositions(300, 1024)).toEqual([300, 724]);
+    });
+
+    it('collapses to one position near the axis to avoid overlap', () => {
+      expect(mirrorXPositions(510, 1024)).toEqual([510]);
+    });
+  });
+
+  describe('hitTestDecal', () => {
+    it('returns the topmost decal under a point', () => {
+      const decals = [makeDecal(100, 100), makeDecal(110, 100)];
+      expect(hitTestDecal(decals, 112, 100)).toBe(1); // overlap: later stamp wins
+      expect(hitTestDecal(decals, 55, 100)).toBe(0);
+      expect(hitTestDecal(decals, 400, 400)).toBe(-1);
+    });
+
+    it('honours padding for finger-sized targets', () => {
+      const decals = [makeDecal(100, 100, 40)];
+      expect(hitTestDecal(decals, 130, 100)).toBe(-1);
+      expect(hitTestDecal(decals, 130, 100, 10)).toBe(0);
+    });
+  });
+
+  describe('clampDecalCenter', () => {
+    it('keeps the whole decal square inside the canvas', () => {
+      expect(clampDecalCenter(-50, 100, 1024)).toBe(50);
+      expect(clampDecalCenter(1200, 100, 1024)).toBe(974);
+      expect(clampDecalCenter(512, 100, 1024)).toBe(512);
     });
   });
 });

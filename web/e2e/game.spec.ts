@@ -124,6 +124,63 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     }
   });
 
+  test('stamped parts can be dragged, deleted, erased and mirrored', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('#fab-create').click();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(800);
+
+    const canvas = page.locator('canvas[aria-label="Drawing space"]');
+    const box = (await canvas.boundingBox())!;
+    const decals = page.locator('[data-decal-index]');
+
+    // Arm an eye and stamp it mid-canvas.
+    await page.locator('.col-tools .tool-btn', { hasText: 'Eyes' }).click();
+    await page.locator('.flyout-item').first().click();
+    const stampX = box.x + box.width * 0.3;
+    const stampY = box.y + box.height * 0.5;
+    await page.mouse.click(stampX, stampY);
+
+    await expect(decals).toHaveCount(1);
+    // The new part is selected, so it can be deleted immediately.
+    await expect(page.locator('.decal-selection')).toBeVisible();
+    await expect(page.locator('.decal-delete-btn')).toBeVisible();
+
+    // Drag it: the decal's canvas position must change.
+    const leftBefore = await decals.first().evaluate((el) => (el as HTMLElement).style.left);
+    await page.mouse.move(stampX, stampY);
+    await page.mouse.down();
+    await page.mouse.move(stampX + 80, stampY + 40, { steps: 8 });
+    await page.mouse.up();
+    const leftAfter = await decals.first().evaluate((el) => (el as HTMLElement).style.left);
+    expect(leftAfter).not.toBe(leftBefore);
+
+    // Delete it.
+    await page.locator('.decal-delete-btn').click();
+    await expect(decals).toHaveCount(0);
+
+    // Stamp again, then erase over it: the eraser must remove decals too.
+    await page.mouse.click(stampX, stampY);
+    await expect(decals).toHaveCount(1);
+    await page.locator('.col-tools .tool-btn', { hasText: 'Erase' }).click();
+    await page.mouse.click(stampX, stampY);
+    await expect(decals).toHaveCount(0);
+
+    // Mirror: one stamp near the left edge produces two decals.
+    await page.locator('.col-tools .tool-btn', { hasText: 'Mirror' }).click();
+    await page.locator('.col-tools .tool-btn', { hasText: 'Eyes' }).click();
+    await page.locator('.flyout-item').first().click();
+    await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.5);
+    await expect(decals).toHaveCount(2);
+  });
+
   test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
