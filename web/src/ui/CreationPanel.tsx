@@ -103,6 +103,7 @@ export function CreationPanel() {
 
             {/* Right Column: Settings */}
             <CreationSettings 
+              isOpen={isPanelOpen}
               brushColor={brushColor} 
               setBrushColor={setBrushColor} 
               brushSize={brushSize} 

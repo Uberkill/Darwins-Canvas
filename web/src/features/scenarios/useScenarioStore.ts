@@ -3,6 +3,8 @@ import type { Scenario, ScenarioStatus } from './scenarioTypes'
 import { getScenarioBestScores, saveScenarioBestScores } from '../collection/collectionDB'
 import { useEngineStore } from '../../store/useEngineStore'
 import { worldRef } from '../../engine/worldRef'
+import { useRewardsStore } from '../rewards/useRewardsStore'
+import { SCENARIO_WIN_REWARD } from '../rewards/rewardsConfig'
 
 interface ScenarioState {
   activeScenario: Scenario | null
@@ -45,6 +47,9 @@ export const useScenarioStore = create<ScenarioState>((set, get) => ({
       saveScenarioBestScores(nextBest).catch((err) =>
         console.error('Failed to save scenario records', err),
       )
+    }
+    if (status === 'won') {
+      void useRewardsStore.getState().awardOnce(`scenario:${key}`, SCENARIO_WIN_REWARD)
     }
 
     // Freeze the world under the result modal; "Keep Watching" resumes it.

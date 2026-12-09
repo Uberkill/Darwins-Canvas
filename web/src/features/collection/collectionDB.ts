@@ -243,9 +243,7 @@ export interface ScenarioProgressRecord {
   id: 'scenarios';
   best: Record<string, number>;
   updatedAt: number;
-}
-
-/** Best score per scenario score key (daily runs are keyed by date). */
+}/** Best score per scenario score key (daily runs are keyed by date). */
 export async function getScenarioBestScores(): Promise<Record<string, number>> {
   const db = await getCollectionDB();
   return new Promise((resolve, reject) => {
@@ -262,6 +260,51 @@ export async function saveScenarioBestScores(best: Record<string, number>): Prom
   return new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
     const record: ScenarioProgressRecord = { id: 'scenarios', best, updatedAt: Date.now() };
+    transaction.objectStore(STORE_PROGRESS).put(record);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+}
+
+export interface RewardsRecord {
+  id: 'rewards';
+  points: number;      // total Research Points earned
+  spent: number;
+  unlocks: string[];   // purchased unlock ids
+  awarded: string[];   // one-time award keys already granted
+  updatedAt: number;
+}
+
+export interface RewardsData {
+  points: number;
+  spent: number;
+  unlocks: string[];
+  awarded: string[];
+}
+
+export async function getRewards(): Promise<RewardsData> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readonly');
+    const request = transaction.objectStore(STORE_PROGRESS).get('rewards');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const record = request.result as RewardsRecord | undefined;
+      resolve({
+        points: record?.points ?? 0,
+        spent: record?.spent ?? 0,
+        unlocks: record?.unlocks ?? [],
+        awarded: record?.awarded ?? [],
+      });
+    };
+  });
+}
+
+export async function saveRewards(data: RewardsData): Promise<void> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
+    const record: RewardsRecord = { id: 'rewards', ...data, updatedAt: Date.now() };
     transaction.objectStore(STORE_PROGRESS).put(record);
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);

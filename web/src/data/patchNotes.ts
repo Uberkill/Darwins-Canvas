@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'collection-sets',
+    type: 'feature',
+    title: 'Darwinpedia Sets',
+    description: 'Your collection now tracks completion sets for diets, movement types, sizes and all 27 species combinations. Complete a set to earn its badge.'
+  },
+  {
+    id: 'research-points',
+    type: 'feature',
+    title: 'Research Points',
+    description: 'Earn RP from milestones and expedition wins, then spend them in the drawing lab on new colours. Your balance is shown on the Trophy Shelf and the palette.'
+  },
+  {
     id: 'expeditions',
     type: 'feature',
     title: 'Expeditions',

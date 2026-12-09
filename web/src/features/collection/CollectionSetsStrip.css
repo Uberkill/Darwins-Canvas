@@ -1,0 +1,26 @@
+.collection-sets-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+
+.collection-set-chip {
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-muted);
+  background: white;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+}
+
+.collection-set-chip.complete {
+  color: white;
+  background: var(--color-secondary);
+  border: 2px solid var(--color-text);
+  box-shadow: 0 2px 0 var(--color-secondary-shadow);
+}

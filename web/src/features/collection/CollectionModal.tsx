@@ -17,6 +17,7 @@ import { CreatureStatsBadges } from './components/CreatureStatsBadges';
 import { CreatureLoreCard } from './components/CreatureLoreCard';
 import { Confetti } from './components/Confetti';
 import { TrophyShelf } from '../milestones/TrophyShelf';
+import { CollectionSetsStrip } from './CollectionSetsStrip';
 
 export const CollectionModal: React.FC = () => {
   const { isOpen, metadata, selectedId, closeCollection, selectCreature, removeCreature } = useCollectionStore();
@@ -158,6 +159,7 @@ export const CollectionModal: React.FC = () => {
 
             {/* Bottom Area (Catalog) */}
             <div className="collection-catalog-pane">
+              <CollectionSetsStrip metadata={metadata} />
               <CollectionList 
                 metadata={metadata} 
                 selectedId={selectedId} 

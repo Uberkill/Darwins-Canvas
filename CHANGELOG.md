@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Meta-progression: collection sets and Research Points
+
+Fourth milestone of the gameplay roadmap (Phase 4).
+
+### Added
+- **Darwinpedia sets**: derived completion goals for diets, movement, sizes and the full 27-species grid, shown above the catalog with completed sets badged.
+- **Research Points**: earned once per milestone (50) and once per expedition win (100), persisted in the `collection_progress` store with idempotent award keys.
+- **Cosmetic unlocks**: four extra drawing colours (Coral, Teal, Gold, Lavender) bought with RP from the creation palette, which shows the current balance.
+
+### Changed
+- The rewards balance is shown on the Trophy Shelf in the Darwinpedia.
+- The creation palette only touches the rewards database while the panel is open.
+
+### Verified
+- Lint and strict TypeScript clean
+- 373 unit tests across 70 files
+- 14 Playwright e2e tests pass
+
 ## [Unreleased] - Directed play: Expeditions and the Daily Terrarium
 
 Third milestone of the gameplay roadmap (Phase 3).

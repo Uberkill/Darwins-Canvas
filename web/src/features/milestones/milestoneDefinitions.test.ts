@@ -20,6 +20,10 @@ describe('milestone definitions', () => {
     }))).toBe(true)
   })
 
+  it('every milestone pays a reward', () => {
+    for (const entry of MILESTONES) expect(entry.reward).toBeGreaterThan(0)
+  })
+
   it('apex needs a level 10 event', () => {
     const levelUp = (level: number) => context({
       journal: [{ t: 1, type: 'LEVEL_UP', textKey: 'levelUp', data: { level } }],

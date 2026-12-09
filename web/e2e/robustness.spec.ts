@@ -23,10 +23,10 @@ test.describe('Runtime robustness', () => {
         };
       });
 
-      // DarwinCollectionDB is created by the app only when used, so open it
-      // with a version bump that creates the store if it does not exist yet.
+      // DarwinCollectionDB may already exist (the app opens it lazily), so
+      // open it without pinning a version and create the store only if needed.
       await new Promise<void>((resolve, reject) => {
-        const req = indexedDB.open('DarwinCollectionDB', 2);
+        const req = indexedDB.open('DarwinCollectionDB');
         req.onupgradeneeded = () => {
           const db = req.result;
           if (!db.objectStoreNames.contains('collection_meta')) db.createObjectStore('collection_meta', { keyPath: 'id' });

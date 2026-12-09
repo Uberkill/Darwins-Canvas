@@ -4,6 +4,7 @@ import { getUnlockedMilestones, saveUnlockedMilestones } from '../collection/col
 import { worldRef } from '../../engine/worldRef'
 import { pushJournal } from '../../engine/journal'
 import { audio } from '../../engine/audioEngine'
+import { useRewardsStore } from '../rewards/useRewardsStore'
 
 interface MilestoneState {
   unlocked: Set<string>
@@ -49,6 +50,7 @@ export const useMilestoneStore = create<MilestoneState>((set, get) => ({
         textKey: 'milestone',
         data: { name: milestone.name },
       })
+      void useRewardsStore.getState().awardOnce(`milestone:${milestone.id}`, milestone.reward)
     }
     audio.playUIPop()
   },

@@ -116,3 +116,17 @@ Players can save individual creatures to a persistent catalog:
 - **Drought Watch:** survive 4 minutes with every diet alive.
 - **Apex:** raise your starter creature to level 5 before it dies.
 - **Balance:** hold grade B+ for 5 minutes with every diet alive.
+
+## Meta-Progression
+
+### Collection Sets
+- Derivable from the catalog: diets (3), movements (3), sizes (3) and the full 27 species grid. Nothing is stored, so sets can never drift from collected data.
+- Completed sets are badged in the catalog strip.
+
+### Research Points
+- Earned once per milestone (50) and once per expedition win (100), keyed by award id so reloading never pays twice.
+- Balance persists in the `collection_progress` store next to milestones and expedition records.
+
+### Unlocks
+- Cosmetic only: four extra drawing colours in the creation palette, bought from the shown RP balance.
+- Unlocks never change creature stats - the sandbox stays identical.

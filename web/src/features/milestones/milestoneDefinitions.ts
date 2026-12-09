@@ -20,8 +20,12 @@ export interface Milestone {
   name: string
   description: string
   icon: MilestoneIconName
+  /** Research Points granted the first time this unlocks. */
+  reward: number
   check: (context: MilestoneContext) => boolean
 }
+
+const MILESTONE_REWARD = 50
 
 const hasEvent = (journal: JournalEntry[], type: JournalEntry['type']): boolean =>
   journal.some((entry) => entry.type === type)
@@ -32,6 +36,7 @@ export const MILESTONES: Milestone[] = [
     name: 'First Blood',
     description: 'Witness your first kill.',
     icon: 'Swords',
+    reward: MILESTONE_REWARD,
     check: ({ journal }) => hasEvent(journal, 'KILL'),
   },
   {
@@ -39,6 +44,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Apex',
     description: 'Raise a creature to level 10.',
     icon: 'Crown',
+    reward: MILESTONE_REWARD,
     check: ({ journal }) =>
       journal.some((entry) => entry.type === 'LEVEL_UP' && entry.data?.level === 10),
   },
@@ -47,6 +53,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Thriving',
     description: 'Have 100 creatures alive at once.',
     icon: 'Users',
+    reward: MILESTONE_REWARD,
     check: ({ digest }) => digest.total >= 100,
   },
   {
@@ -54,6 +61,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Dynasty',
     description: 'Reach generation 10.',
     icon: 'Dna',
+    reward: MILESTONE_REWARD,
     check: ({ digest }) => digest.maxGeneration >= 10,
   },
   {
@@ -61,6 +69,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Balanced World',
     description: 'Reach biodiversity grade B.',
     icon: 'Scale',
+    reward: MILESTONE_REWARD,
     check: ({ digest }) => digest.grade === 'S' || digest.grade === 'A' || digest.grade === 'B',
   },
   {
@@ -68,6 +77,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Drought Survivor',
     description: 'Outlast a drought with every diet still alive.',
     icon: 'Sun',
+    reward: MILESTONE_REWARD,
     check: ({ journal, digest, world }) => {
       const droughtStart = [...journal]
         .reverse()
@@ -83,6 +93,7 @@ export const MILESTONES: Milestone[] = [
     name: 'Circle of Life',
     description: 'Witness a population go extinct.',
     icon: 'Skull',
+    reward: MILESTONE_REWARD,
     check: ({ journal }) => hasEvent(journal, 'EXTINCTION'),
   },
 ]

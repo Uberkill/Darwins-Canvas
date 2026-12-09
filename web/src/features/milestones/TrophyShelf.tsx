@@ -2,15 +2,20 @@ import { useEffect } from 'react'
 import { MILESTONES } from './milestoneDefinitions'
 import { MilestoneIcon } from './MilestoneIcon'
 import { useMilestoneStore } from './useMilestoneStore'
+import { useRewardsStore } from '../rewards/useRewardsStore'
 import './TrophyShelf.css'
 
 export function TrophyShelf() {
   const unlocked = useMilestoneStore((s) => s.unlocked)
   const load = useMilestoneStore((s) => s.load)
+  const points = useRewardsStore((s) => s.points)
+  const spent = useRewardsStore((s) => s.spent)
+  const loadRewards = useRewardsStore((s) => s.load)
 
   useEffect(() => {
     load()
-  }, [load])
+    loadRewards()
+  }, [load, loadRewards])
 
   const earned = MILESTONES.filter((milestone) => unlocked.has(milestone.id)).length
 
@@ -19,6 +24,7 @@ export function TrophyShelf() {
       <div className="trophy-shelf-header">
         <span>Trophy Shelf</span>
         <span className="trophy-shelf-count">{earned}/{MILESTONES.length}</span>
+        <span className="trophy-shelf-points">{points - spent} RP</span>
       </div>
       <div className="trophy-shelf-row">
         {MILESTONES.map((milestone) => {

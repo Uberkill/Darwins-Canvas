@@ -9,6 +9,7 @@ import type { CreatureSize, MovementType, DietType } from '../types'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 
 interface CreationSettingsProps {
+  isOpen: boolean
   brushSize: number
   setBrushSize: (size: number) => void
   brushColor: string
@@ -25,6 +26,7 @@ interface CreationSettingsProps {
 }
 
 export function CreationSettings({
+  isOpen,
   brushSize, setBrushSize,
   brushColor, setBrushColor,
   size, setSize,
@@ -40,7 +42,7 @@ export function CreationSettings({
     <div className="modal-card col-settings">
       <div className="settings-scroll-area">
         <div className="section-title">Colors & Brush</div>
-        <ColorPalette selectedColor={brushColor} onColorChange={setBrushColor} />
+        <ColorPalette selectedColor={brushColor} onColorChange={setBrushColor} isOpen={isOpen} />
         <div style={{ marginTop: 'var(--space-lg)' }}>
           <BrushPicker brushSize={brushSize} onBrushChange={setBrushSize} />
         </div>
