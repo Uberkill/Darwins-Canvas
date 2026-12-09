@@ -7,7 +7,6 @@
   cursor: pointer;
   transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), filter 0.15s;
   user-select: none;
-  outline: none;
 }
 
 .ds-btn:active:not(:disabled) {

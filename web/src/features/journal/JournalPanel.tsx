@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import {
-  Skull, HeartCrack, Baby, ArrowUp, CloudRain, Leaf, Sparkles, Hand, Hourglass,
+  Skull, HeartCrack, Baby, ArrowUp, CloudRain, CloudLightning, Leaf, Sparkles, Hand, Hourglass,
 } from 'lucide-react'
 import type { JournalEntry, JournalEntryType } from '../../types'
 import { worldRef } from '../../engine/worldRef'
@@ -20,7 +20,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const FILTER_TYPES: Record<Exclude<Filter, 'ALL'>, JournalEntryType[]> = {
   LIFE: ['KILL', 'STARVED', 'OLD_AGE', 'PERISHED', 'BORN', 'LEVEL_UP', 'MILESTONE'],
-  ECOLOGY: ['EXTINCTION', 'IMMIGRATION', 'WEATHER'],
+  ECOLOGY: ['EXTINCTION', 'IMMIGRATION', 'WEATHER', 'EVENT'],
   YOU: ['PLAYER_TOOL'],
 }
 
@@ -35,6 +35,7 @@ function iconFor(type: JournalEntryType) {
     case 'EXTINCTION': return <Skull size={18} />
     case 'IMMIGRATION': return <Leaf size={18} />
     case 'WEATHER': return <CloudRain size={18} />
+    case 'EVENT': return <CloudLightning size={18} />
     case 'MILESTONE': return <Sparkles size={18} />
     case 'PLAYER_TOOL': return <Hand size={18} />
     default: return <Sparkles size={18} />

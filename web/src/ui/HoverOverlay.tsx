@@ -1,27 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Flame, AlertTriangle, Moon, Smile, Meh, Search } from 'lucide-react';
 import { worldRef } from '../engine/worldRef';
 import { BASE_RENDER_SIZE, CAMERA_TILT } from '../constants';
 import './HoverOverlay.css';
 import { useSettingsStore } from '../store/useSettingsStore';
-
-const getMoodIcon = (mood: string) => {
-  switch (mood) {
-    case 'HAPPY': return <Smile size={16} color="#2ecc71" />;
-    case 'SCARED': return <AlertTriangle size={16} color="#f1c40f" />;
-    case 'HUNGRY': return <Search size={16} color="#3498db" />;
-    case 'SLEEPY': return <Moon size={16} color="#9b59b6" />;
-    case 'ANGRY': return <Flame size={16} color="#e74c3c" />;
-    default: return <Meh size={16} color="#ccc" />;
-  }
-}
+import { MoodIcon } from './MoodIcon';
+import type { MoodType } from '../types';
 
 export const HoverOverlay: React.FC = () => {
   const [tooltipData, setTooltipData] = useState<{
     x: number;
     y: number;
     name: string;
-    mood: string;
+    mood: MoodType;
     intent: string;
     visible: boolean;
   } | null>(null);
@@ -103,7 +93,7 @@ export const HoverOverlay: React.FC = () => {
     >
       <div className="hover-header">
         <span className="hover-name">{tooltipData.name}</span>
-        {getMoodIcon(tooltipData.mood)}
+        <MoodIcon mood={tooltipData.mood} size={16} />
       </div>
       <div className="hover-intent">
         "{tooltipData.intent}"

@@ -52,7 +52,8 @@ export function SaveSlotsModal({ mode, saves, onPlay, onDelete }: SaveSlotsModal
               <button 
                 key={slotId} 
                 className={`save-slot empty ${mode === 'LOAD' ? 'disabled' : ''}`}
-                onClick={() => mode === 'NEW' && onPlay(slotId, true)}
+                onClick={() => onPlay(slotId, true)}
+                disabled={mode === 'LOAD'}
                 style={{ opacity: mode === 'LOAD' ? 0.5 : 1, cursor: mode === 'LOAD' ? 'default' : 'pointer' }}
               >
                 <Plus size={32} />

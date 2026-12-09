@@ -3,6 +3,33 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI/UX audit: the surfaces that drifted behind the features
+
+### Added
+- **Field Guide rewritten** as data-driven chapters (`CHAPTERS` array) with 14 sections covering the whole 2026 expansion - Social Life, Expeditions, Journal & Lineage, Milestones & Rewards, Weather & Events, Controls - plus updated Diets, Evolution, God Tools (all six tools), Combat and Collection chapters. A unit test walks every chapter so an empty section fails CI.
+- **Help everywhere**: the Field Guide opens from the title screen (a new help button) and the pause menu, not only the in-game header. `H` (or `?`) opens it in-game.
+- Shared `SettingsControls` used by both the title-screen Settings modal and the in-game pause settings, so they can no longer drift; the pause menu also gained the update check.
+- `MoodIcon` is the single source of truth for mood presentation.
+- `useEscapeKey` hook: one Escape policy for every modal.
+
+### Fixed
+- **Double UI scaling on the title screen**: the title container scaled itself *and* sat inside the globally scaled title screen (at 1.5x the logo was 1444 px wide and clipped off-screen; now 963 px and fully visible).
+- **Pause menu on short screens**: at 812x375 the menu grew past the viewport and Resume/Save & Quit could not be reached - the modal is now height-capped and its content scrolls.
+- **Escape stacking**: pressing Escape in a confirm dialog also closed the modal underneath it. Modals now defer while a confirm dialog is open; Escape also closes title menus and World Setup.
+- **Hover tooltip mood icons**: JOY, LOVE and GRIEF fell back to a generic face in the tooltip while the inspector showed them correctly.
+- **Journal `EVENT` entries** (Acts of God) were missing from the Ecology filter and had no icon/colour.
+- `var(--color-sand)` was never defined, so the patch-notes card silently had a transparent background.
+- Removed banned dark/blurred glassmorphism overlays (style guide rule) from the modals and warmed the two pure-black scrims.
+
+### Changed
+- Accessibility: range inputs are labelled, icon-only buttons have `aria-label`s, tooltips also open on keyboard focus, empty save slots are truly `disabled` in Load mode, focus outlines were restored on media/tab/design-system buttons, and the inspector close button is an icon button instead of a text glyph.
+
+### Verified
+- Lint and strict TypeScript clean
+- 437 unit tests across 79 files
+- 17 Playwright e2e tests (desktop, phone, tablet)
+- Visual audit (`npm run audit:ui`) completes all four passes; the mobile pass used to fail on the unreachable pause button
+
 ## [Unreleased] - Type hygiene: the last `any` escapes
 
 ### Changed

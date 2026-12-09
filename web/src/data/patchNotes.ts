@@ -23,6 +23,36 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'field-guide-expanded',
+    type: 'feature',
+    title: 'Field Guide, Rewritten',
+    description: 'The Field Guide now covers everything added this year: social life, Expeditions, the Field Journal and lineage, milestones and Research Points, world events and the Director - plus a Controls chapter and a help shortcut (H).'
+  },
+  {
+    id: 'help-everywhere',
+    type: 'feature',
+    title: 'Help Everywhere',
+    description: 'The Field Guide can be opened from the title screen and the pause menu, not just the in-game header.'
+  },
+  {
+    id: 'ui-scale-title',
+    type: 'bugfix',
+    title: 'UI Scale on the Title Screen',
+    description: 'At larger UI scales the title screen and its menus were scaled twice, overflowing the screen. They now scale exactly once, like the rest of the interface.'
+  },
+  {
+    id: 'mobile-pause-scroll',
+    type: 'bugfix',
+    title: 'Pause Menu on Short Screens',
+    description: 'On phones in landscape the pause menu could grow taller than the screen, hiding Resume and Save & Quit. Its content now scrolls.'
+  },
+  {
+    id: 'mood-icons',
+    type: 'bugfix',
+    title: 'Mood Icons',
+    description: 'The hover tooltip now shows icons for every mood - joy, love and grief were falling back to a generic face.'
+  },
+  {
     id: 'family-bonds',
     type: 'feature',
     title: 'Family Bonds',

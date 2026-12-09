@@ -67,6 +67,8 @@ export function Tooltip({ children, content, position = 'top', align = 'center',
       ref={containerRef}
       onMouseEnter={() => setShow(true)}
       onMouseLeave={() => setShow(false)}
+      onFocus={() => setShow(true)}
+      onBlur={() => setShow(false)}
       style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
     >
       {children}

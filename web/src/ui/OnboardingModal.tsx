@@ -3,6 +3,7 @@ import { Sprout, Brush, Dna, Zap, Target } from 'lucide-react'
 import './OnboardingModal.css'
 import { useUIStore } from '../store/useUIStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface OnboardingStep {
   id: string
@@ -63,14 +64,7 @@ export function OnboardingModal() {
     }
   }, [isOpen])
 
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, close])
+  useEscapeKey(isOpen, close)
 
   if (!isOpen) return null
 

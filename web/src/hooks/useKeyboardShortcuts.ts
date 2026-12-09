@@ -20,6 +20,7 @@ function isModalOpen(): boolean {
  * Global gameplay shortcuts:
  *   1-7    select god tool
  *   Space  pause / resume the simulation
+ *   H / ?  open the Field Guide
  *
  * Ignored while typing, while a modal is open, and on the title screen.
  */
@@ -39,6 +40,12 @@ export function useKeyboardShortcuts(isPlaying: boolean): void {
         if (isInteractiveTarget(e.target)) return;
         e.preventDefault();
         engine.setTimeScale(engine.timeScale === 0 ? engine.previousTimeScale : 0);
+        return;
+      }
+
+      if (e.key === 'h' || e.key === 'H' || e.key === '?') {
+        e.preventDefault();
+        ui.openTutorial();
         return;
       }
 

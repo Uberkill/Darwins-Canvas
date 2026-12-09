@@ -26,8 +26,7 @@ export function ActiveResearchHUD() {
         // Find creature in the engine
         const creature = worldRef.current.creatures.find(c => c.id === id);
 
-        // Subagent Fix: Ghost Eviction
-        // If the creature is gone (e.g., smited), untrack it to heal state
+        // Ghost eviction: if the creature is gone (e.g., smited), untrack it.
         if (!creature) {
           untrackCreature(id);
           return;

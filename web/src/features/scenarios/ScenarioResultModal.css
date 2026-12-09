@@ -1,8 +1,7 @@
 .scenario-result-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(43, 33, 24, 0.6);
-  backdrop-filter: blur(6px);
+  background: rgba(43, 33, 24, 0.55);
   z-index: 320;
   display: flex;
   align-items: center;

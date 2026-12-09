@@ -38,6 +38,8 @@ Darwin's Canvas relies on a warm, playful, and distinctly hand-crafted aesthetic
 - **NO `position: fixed` for Modals:** Global modals (e.g., PauseMenu, StatsPanel) must NOT use `position: fixed` if they are intended to respect the global `uiScale`.
 - Use `position: absolute; inset: 0;` inside the `.app-container` (which is `position: relative`).
 - **Stacking & Accessibility:** Because absolute positioning within a scaled container changes stacking contexts, the `.app-container` MUST NOT have `overflow: hidden` (to prevent clipping), and accessibility focus-trapping libraries must be configured to search within `.app-container` rather than `document.body`.
+- **Short screens:** every centered modal must cap its height (`max-height: 90%`) and let its content scroll (`overflow-y: auto; min-height: 0` on the scroll child). An unbounded modal clips both ends on phones in landscape, hiding its primary action.
+- **Escape:** only the topmost layer reacts to Escape. A confirm dialog always sits above the modal that opened it, so underlying modals must defer (see `useEscapeKey`).
 
 ## Icons & Graphics
 - **NO EMOJIS:** Absolutely no emojis allowed in the UI. 

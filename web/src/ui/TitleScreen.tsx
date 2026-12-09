@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Settings, X, Power, FileText } from 'lucide-react'
+import { Settings, X, Power, FileText, HelpCircle } from 'lucide-react'
 import { audio } from '../engine/audioEngine'
 import { useSaves } from '../hooks/useSaves'
 import { DoodleLayer } from './components/DoodleLayer'
@@ -17,6 +17,7 @@ import { type MapType } from '../utils/terrainGenerator'
 import './PauseMenuModal.css'
 import './TitleScreen.css'
 import { useFocusTrap } from '../hooks/useFocusTrap'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 
 interface TitleScreenProps {
   onPlay: () => void
@@ -35,6 +36,8 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
   const pendingTitleMenu = useEngineStore(s => s.pendingTitleMenu)
   const menuRef = useRef<HTMLDivElement>(null)
   useFocusTrap(menuRef, menuState !== 'ROOT' && menuState !== 'WORLD_SETUP')
+  // The world setup modal owns Escape itself (it has generation to cancel).
+  useEscapeKey(menuState !== 'ROOT' && menuState !== 'WORLD_SETUP', () => setMenuState('ROOT'))
 
   // The pause menu can send the player back to a specific title menu.
   useEffect(() => {
@@ -255,13 +258,16 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
       </div>
 
       <div className="bottom-corner-controls">
-        <button className="icon-btn-tertiary patch-btn" title="Patch Notes" onClick={() => setMenuState('PATCH_NOTES')}>
+        <button className="icon-btn-tertiary help-btn" title="Field Guide" aria-label="Open Field Guide" onClick={() => useUIStore.getState().openTutorial()}>
+          <HelpCircle size={24} />
+        </button>
+        <button className="icon-btn-tertiary patch-btn" title="Patch Notes" aria-label="Open Patch Notes" onClick={() => setMenuState('PATCH_NOTES')}>
           <FileText size={24} />
         </button>
-        <button className="icon-btn-tertiary settings-btn" title="Settings" onClick={() => setMenuState('SETTINGS')}>
+        <button className="icon-btn-tertiary settings-btn" title="Settings" aria-label="Open Settings" onClick={() => setMenuState('SETTINGS')}>
           <Settings size={24} />
         </button>
-        <button className="icon-btn-tertiary quit-btn" title="Quit" onClick={handleQuit}>
+        <button className="icon-btn-tertiary quit-btn" title="Quit" aria-label="Quit" onClick={handleQuit}>
           <Power size={24} />
         </button>
       </div>

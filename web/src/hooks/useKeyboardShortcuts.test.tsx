@@ -48,6 +48,12 @@ describe('useKeyboardShortcuts', () => {
     expect(useEngineStore.getState().timeScale).toBe(10);
   });
 
+  it('opens the Field Guide with H', () => {
+    renderHook(() => useKeyboardShortcuts(true));
+    fireEvent.keyDown(window, { key: 'h' });
+    expect(useUIStore.getState().isTutorialOpen).toBe(true);
+  });
+
   it('ignores shortcuts while typing', () => {
     renderHook(() => useKeyboardShortcuts(true));
     const input = document.createElement('input');

@@ -1,0 +1,69 @@
+import { useId } from 'react'
+import type { ReactNode } from 'react'
+import { Volume2 } from 'lucide-react'
+import { useSettingsStore } from '../../store/useSettingsStore'
+
+const UI_SCALES = [0.8, 1.0, 1.25, 1.5] as const
+
+/**
+ * Volume sliders and the UI scale picker.
+ *
+ * Shared by the title-screen Settings modal and the in-game pause menu so the
+ * two surfaces cannot drift apart. Each instance namespaces its input ids.
+ */
+export function SettingsControls() {
+  const idPrefix = useId()
+  const masterVolume = useSettingsStore((s) => s.masterVolume)
+  const sfxVolume = useSettingsStore((s) => s.sfxVolume)
+  const musicVolume = useSettingsStore((s) => s.musicVolume)
+  const uiScale = useSettingsStore((s) => s.uiScale)
+  const setSettings = useSettingsStore((s) => s.setSettings)
+
+  const slider = (
+    key: 'masterVolume' | 'sfxVolume' | 'musicVolume',
+    label: string,
+    value: number,
+    icon?: ReactNode,
+  ) => {
+    const id = `${idPrefix}-${key}`
+    return (
+      <div className="settings-group">
+        <label className="settings-label" htmlFor={id} style={icon ? { display: 'flex', alignItems: 'center', gap: '8px' } : undefined}>
+          {icon}
+          {label}
+        </label>
+        <input
+          id={id}
+          type="range"
+          min="0" max="1" step="0.05"
+          value={value}
+          aria-valuetext={`${Math.round(value * 100)}%`}
+          onChange={(e) => setSettings({ [key]: parseFloat(e.target.value) })}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {slider('masterVolume', 'Master Volume', masterVolume, <Volume2 size={20} />)}
+      {slider('sfxVolume', 'SFX Volume', sfxVolume)}
+      {slider('musicVolume', 'Music Volume', musicVolume)}
+
+      <div className="pause-section-title">UI Scale</div>
+
+      <div className="scale-buttons">
+        {UI_SCALES.map((scale) => (
+          <button
+            key={scale}
+            className={`scale-btn ${uiScale === scale ? 'active' : ''}`}
+            onClick={() => setSettings({ uiScale: scale })}
+            aria-pressed={uiScale === scale}
+          >
+            {scale}x
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}

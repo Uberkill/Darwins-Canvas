@@ -84,6 +84,36 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
   });
 
+  test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    // Help is reachable before entering a world, not only from the HUD.
+    await page.getByRole('button', { name: 'Open Field Guide' }).click();
+    await expect(page.locator('.tutorial-modal')).toBeVisible();
+    await page.getByRole('tab', { name: 'Field Guide' }).click();
+
+    // Every chapter added by the 2026 expansion is navigable.
+    await page.locator('.guide-nav-item', { hasText: 'Social Life' }).click();
+    await expect(page.locator('.guide-chapter-title')).toHaveText('Social Life');
+    await page.locator('.guide-nav-item', { hasText: 'Expeditions' }).click();
+    await expect(page.locator('.guide-chapter-title')).toHaveText('Expeditions');
+    await page.getByRole('button', { name: 'Close Tutorial' }).click();
+    await expect(page.locator('.tutorial-modal')).toBeHidden();
+
+    // And the pause menu links to the same guide while playing.
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: /Field Guide & Controls/i }).click();
+    await expect(page.locator('.tutorial-modal')).toBeVisible();
+  });
+
   test('jumps from the pause menu to Expeditions', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });

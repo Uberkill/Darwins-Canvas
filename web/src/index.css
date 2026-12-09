@@ -305,7 +305,6 @@ body {
   position: fixed;
   top: 0; left: 0; width: 100%; height: 100%;
   background: rgba(74, 59, 50, 0.4);
-  backdrop-filter: blur(8px);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -664,13 +663,8 @@ body {
 }
 .title-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-.title-screen-container {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  transform: scale(var(--ui-scale, 1));
-  width: calc(100% / var(--ui-scale, 1));
-  height: calc(100% / var(--ui-scale, 1));
-  transform-origin: center;
-}
+/* The whole title screen is scaled once by the ui-scale rule further down;
+   the container must not scale itself on top of that. */
 
 .title-logo {
   font-family: var(--font-heading); font-size: clamp(3rem, 8cqw, 5rem); font-weight: 900;
@@ -711,7 +705,7 @@ body {
 
 .slots-modal-overlay {
   position: absolute; inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(43, 33, 24, 0.6);
   display: flex; align-items: center; justify-content: center;
   z-index: 200;
   animation: fadeIn 0.2s ease;
@@ -821,17 +815,15 @@ body {
 /* ─── Engine overlay ───────────────────────────────────────────────────────── */
   /* Terrarium elements overlaying the engine canvas */
   .terrarium-overlay,
-  .slots-modal-overlay,
   .pause-backdrop,
   .onboarding-backdrop,
   .title-screen,
   .creation-modal-overlay,
   .tutorial-backdrop,
-  .pause-modal-overlay,
-  .stats-modal-overlay,
+  .stats-panel-overlay,
   .collection-modal-overlay,
-  .terrarium-overlay,
-  .onboarding-modal-overlay {
+  .confirm-backdrop,
+  .scenario-result-backdrop {
     transform: scale(var(--ui-scale, 1));
     width: calc(100% / var(--ui-scale, 1)) !important;
     height: calc(100% / var(--ui-scale, 1)) !important;

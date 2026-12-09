@@ -6,7 +6,7 @@ export type MovementType  = 'CRAWLER' | 'HOPPER' | 'PACER';
 export type DietType      = 'HERBIVORE' | 'CARNIVORE' | 'OMNIVORE';
 type CreatureState = 'IDLE' | 'MOVING' | 'EATING' | 'JUMPING' | 'PAUSED' | 'FIGHTING';
 type BehaviorState = 'WANDERING' | 'FORAGING' | 'FLEEING' | 'SLEEPING' | 'COURTING' | 'CARING';
-type MoodType = 'HAPPY' | 'SCARED' | 'HUNGRY' | 'SLEEPY' | 'ANGRY' | 'JOY' | 'LOVE' | 'GRIEF';
+export type MoodType = 'HAPPY' | 'SCARED' | 'HUNGRY' | 'SLEEPY' | 'ANGRY' | 'JOY' | 'LOVE' | 'GRIEF';
 
 // ─── Core entity: Creature ────────────────────────────────────────────────────
 export interface Creature {

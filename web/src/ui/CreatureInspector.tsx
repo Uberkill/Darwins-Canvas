@@ -2,26 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { worldRef } from '../engine/worldRef';
 import { getAncestry, getLivingDescendants } from '../engine/lineage';
 import type { Creature } from '../types';
-import { Flame, AlertTriangle, Moon, Smile, Meh, Search, Target, Heart, HeartCrack, PartyPopper } from 'lucide-react';
+import { Target, X } from 'lucide-react';
 import './CreatureInspector.css';
 import { useUIStore } from '../store/useUIStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { audio } from '../engine/audioEngine';
-
-
-const getMoodIcon = (mood: string) => {
-  switch (mood) {
-    case 'HAPPY': return <Smile size={24} color="#2ecc71" />;
-    case 'SCARED': return <AlertTriangle size={24} color="#f1c40f" />;
-    case 'HUNGRY': return <Search size={24} color="#3498db" />;
-    case 'SLEEPY': return <Moon size={24} color="#9b59b6" />;
-    case 'ANGRY': return <Flame size={24} color="#e74c3c" />;
-    case 'JOY': return <PartyPopper size={24} color="#ff6b9e" />;
-    case 'LOVE': return <Heart size={24} color="#e056a0" />;
-    case 'GRIEF': return <HeartCrack size={24} color="#8f7b6e" />;
-    default: return <Meh size={24} color="#ccc" />;
-  }
-}
+import { MoodIcon } from './MoodIcon';
 
 export const CreatureInspector: React.FC = () => {
   const selectedCreatureId = useUIStore((s) => s.selectedCreatureId);
@@ -141,8 +127,9 @@ export const CreatureInspector: React.FC = () => {
         <button 
           onClick={() => setSelectedCreatureId(null)}
           className="inspector-close"
+          aria-label="Close creature inspector"
         >
-          ✕
+          <X size={20} strokeWidth={3} />
         </button>
       </div>
 
@@ -157,7 +144,7 @@ export const CreatureInspector: React.FC = () => {
           }}
         />
         <div className="inspector-mood-icon">
-          {getMoodIcon(creature.mood)}
+          <MoodIcon mood={creature.mood} size={24} />
         </div>
       </div>
       

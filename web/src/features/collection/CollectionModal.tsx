@@ -7,6 +7,7 @@ import { useEngineStore } from '../../store/useEngineStore';
 import { useUIStore } from '../../store/useUIStore';
 import { audio } from '../../engine/audioEngine';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import './CollectionModal.css';
 
 // Components
@@ -42,14 +43,7 @@ export const CollectionModal: React.FC = () => {
     }
   }, [selectedId]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeCollection();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closeCollection]);
+  useEscapeKey(isOpen, closeCollection);
 
   if (!isOpen) return null;
 
@@ -117,7 +111,7 @@ export const CollectionModal: React.FC = () => {
                     <h2 className="collection-card-title">{selectedMeta.name}</h2>
                     
                     <div className="collection-card-actions" style={{ position: 'relative' }}>
-                      <button className="collection-delete-btn" onClick={handleRemove} title="Delete from Collection">
+                      <button className="collection-delete-btn" onClick={handleRemove} title="Delete from Collection" aria-label="Delete creature from collection">
                         <Trash2 size={28} strokeWidth={3} />
                       </button>
                       <button className="collection-spawn-btn" onClick={handleSpawn} disabled={showConfetti}>

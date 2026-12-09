@@ -12,7 +12,7 @@ export function PatchNotesModal({ onClose }: PatchNotesModalProps) {
       <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '2.5rem', marginBottom: '8px', textAlign: 'center', color: 'var(--color-text)' }}>Patch Notes</h2>
       <p style={{ textAlign: 'center', marginBottom: '24px', opacity: 0.7, fontWeight: 'bold' }}>Current Version: {GAME_VERSION}</p>
       
-      <div style={{ background: 'var(--color-sand)', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '2px solid rgba(0,0,0,0.1)' }}>
+      <div style={{ background: 'var(--color-bg-base)', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '2px solid var(--color-border)' }}>
         <h3 style={{ fontSize: '1.4rem', marginBottom: '12px', color: '#6A5ACD', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Zap size={20} /> Latest Updates
         </h3>

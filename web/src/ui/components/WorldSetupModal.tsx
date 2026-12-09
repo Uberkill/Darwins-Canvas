@@ -3,6 +3,7 @@ import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices } fro
 import { type MapType } from '../../utils/terrainGenerator';
 import { useTerrainPainter } from '../../hooks/useTerrainPainter';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { worldRef } from '../../engine/worldRef';
 import { TERRAIN_CELL_SIZE } from '../../engine/worldRef';
 import { getWorldWidth, getWorldHeight } from '../../constants';
@@ -119,6 +120,8 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
     cancelGeneration();
     onClose();
   };
+
+  useEscapeKey(true, handleClose);
 
   const requestConfirm = useUIStore(s => s.requestConfirm);
 
@@ -258,6 +261,7 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                   className="brush-slider" 
                   min="1" max="15" 
                   value={brushSize}
+                  aria-label="Brush size"
                   onChange={(e) => setBrushSize(parseInt(e.target.value))}
                 />
               </div>

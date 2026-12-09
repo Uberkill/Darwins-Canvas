@@ -8,6 +8,7 @@ import type { EcosystemDataPoint } from '../types';
 import './StatsPanel.css';
 import { useUIStore } from '../store/useUIStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 const graphLines: Record<string, GraphLine[]> = {
   POPULATION: [
@@ -64,14 +65,7 @@ export function StatsPanel() {
     return () => clearInterval(interval);
   }, [isStatsOpen]);
 
-  useEffect(() => {
-    if (!isStatsOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeStats();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isStatsOpen, closeStats]);
+  useEscapeKey(isStatsOpen, closeStats);
 
   const handleExport = () => {
     const fullHistory = worldRef.current.analytics.history;

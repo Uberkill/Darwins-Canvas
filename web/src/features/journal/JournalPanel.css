@@ -105,6 +105,8 @@
 .journal-icon.type-born { color: var(--color-secondary); }
 .journal-icon.type-level_up { color: var(--color-tertiary); }
 .journal-icon.type-weather { color: var(--color-blue); }
+.journal-icon.type-event { color: var(--color-blue); }
+.journal-icon.type-milestone { color: var(--color-tertiary); }
 .journal-icon.type-player_tool { color: var(--color-primary); }
 
 .journal-text {

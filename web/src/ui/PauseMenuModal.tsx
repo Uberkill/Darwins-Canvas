@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload, Camera, BookOpen, Compass } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -8,8 +8,10 @@ import './PauseMenuModal.css'
 import { JournalPanel } from '../features/journal/JournalPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
-import { useSettingsStore } from '../store/useSettingsStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useEscapeKey } from '../hooks/useEscapeKey';
+import { SettingsControls } from './components/SettingsControls';
+import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
 export function PauseMenuModal() {
   const isOpen = useUIStore((s) => s.isPauseMenuOpen)
@@ -18,12 +20,6 @@ export function PauseMenuModal() {
   const activeSaveSlot = useEngineStore((s) => s.activeSaveSlot)
   const pendingMapName = useEngineStore((s) => s.pendingMapName)
   
-  const masterVolume = useSettingsStore((s) => s.masterVolume)
-  const sfxVolume = useSettingsStore((s) => s.sfxVolume)
-  const musicVolume = useSettingsStore((s) => s.musicVolume)
-  const uiScale = useSettingsStore((s) => s.uiScale)
-  const setSettings = useSettingsStore((s) => s.setSettings)
-
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [saveError, setSaveError] = useState(false)
@@ -55,14 +51,7 @@ export function PauseMenuModal() {
     return () => { active = false }
   }, [isOpen, showSlotPicker])
 
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, close])
+  useEscapeKey(isOpen, close)
 
   if (!isOpen) return null
 
@@ -190,6 +179,11 @@ export function PauseMenuModal() {
     }
   }
 
+  const handleOpenFieldGuide = () => {
+    useUIStore.getState().openTutorial()
+    close()
+  }
+
   const handleBrowseExpeditions = () => {
     const message = activeSaveSlot
       ? 'Leave this terrarium and browse Expeditions? Your latest autosave is kept.'
@@ -201,7 +195,8 @@ export function PauseMenuModal() {
     })
   }
 
-  const handlePostcard = async () => {    try {
+  const handlePostcard = async () => {
+    try {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[aria-label="Living terrarium ecosystem"]')
       if (!canvas) return
       const name = pendingMapName || (activeSaveSlot ? `Ecosystem ${activeSaveSlot.replace('slot_', '')}` : "Darwin's Canvas")
@@ -264,7 +259,7 @@ export function PauseMenuModal() {
               />
 
               {transferError && (
-                <div role="alert" style={{ color: '#ff4444', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
+                <div role="alert" style={{ color: 'var(--color-danger)', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
                   {transferError}
                 </div>
               )}
@@ -326,10 +321,14 @@ export function PauseMenuModal() {
                 <Compass size={24} /> Expeditions
               </button>
 
+              <button className="pause-btn" onClick={handleOpenFieldGuide}>
+                <HelpCircle size={24} /> Field Guide & Controls
+              </button>
+
               <div style={{ height: '8px' }} />
 
               {saveError && (
-                <div role="alert" style={{ color: '#ff4444', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
+                <div role="alert" style={{ color: 'var(--color-danger)', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
                   Save failed. Your ecosystem is still open - try Manual Save.
                 </div>
               )}
@@ -351,53 +350,11 @@ export function PauseMenuModal() {
             </>
           ) : (
             <>
-              <div className="settings-group">
-                <div className="settings-label">
-                  <Volume2 size={20} /> Master Volume
-                </div>
-                <input 
-                  type="range" 
-                  min="0" max="1" step="0.05" 
-                  value={masterVolume} 
-                  onChange={(e) => setSettings({ masterVolume: parseFloat(e.target.value) })}
-                />
-              </div>
-
-              <div className="settings-group">
-                <div className="settings-label">SFX Volume</div>
-                <input 
-                  type="range" 
-                  min="0" max="1" step="0.05" 
-                  value={sfxVolume} 
-                  onChange={(e) => setSettings({ sfxVolume: parseFloat(e.target.value) })}
-                />
-              </div>
-
-              <div className="settings-group">
-                <div className="settings-label">Music Volume</div>
-                <input 
-                  type="range" 
-                  min="0" max="1" step="0.05" 
-                  value={musicVolume} 
-                  onChange={(e) => setSettings({ musicVolume: parseFloat(e.target.value) })}
-                />
-              </div>
-
-              <div className="pause-section-title">UI Scale</div>
-              
-              <div className="scale-buttons">
-                {[0.8, 1.0, 1.25, 1.5].map((scale) => (
-                  <button 
-                    key={scale}
-                    className={`scale-btn ${uiScale === scale ? 'active' : ''}`}
-                    onClick={() => setSettings({ uiScale: scale })}
-                  >
-                    {scale}x
-                  </button>
-                ))}
-              </div>
+              <SettingsControls />
 
               <div style={{ height: '16px' }} />
+
+              <CheckForUpdatesButton />
 
               <button className="pause-btn" onClick={() => setActiveTab('main')}>
                 <Check size={24} /> Apply & Back

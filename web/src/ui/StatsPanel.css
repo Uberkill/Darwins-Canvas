@@ -2,7 +2,6 @@
   position: absolute;
   inset: 0;
   background: rgba(74, 59, 50, 0.4);
-  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;

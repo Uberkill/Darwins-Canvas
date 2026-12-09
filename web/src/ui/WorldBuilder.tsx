@@ -146,6 +146,7 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
                 max={8}
                 value={brushSize}
                 onChange={e => setBrushSize(Number(e.target.value))}
+                aria-label="Brush size"
                 style={{ flex: 1, accentColor: '#4A3B32' }}
               />
               <span style={{
