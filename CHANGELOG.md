@@ -3,6 +3,27 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Directed play: Expeditions and the Daily Terrarium
+
+Third milestone of the gameplay roadmap (Phase 3).
+
+### Added
+- **Expeditions**: three self-contained challenges launched from the title screen (Drought Watch, Apex, Balance) with their own terrain, starter creatures and win/fail rules.
+- **Daily Terrarium**: one seeded expedition per day, rotating through the scenario set; the terrain, creature spawns and simulation PRNG are deterministic from the date, with per-day best scores.
+- **Scenario scoring and records**: score from survival time, biodiversity and generation, with best scores persisted in the `collection_progress` store.
+- **Expedition HUD**: objective and elapsed clock while a run is active.
+- **Result modal**: win/fail summary with score, personal best and options to keep watching (turns the world into a sandbox) or return to title.
+- **Seeded sessions** (`random.ts`): `seedSession`, `resetRandom` and `hashSeed` on top of a Mulberry32 PRNG; terrain generation accepts the seeded source.
+
+### Changed
+- Expeditions disable immigration so extinction is a real loss condition; the flag clears when the run ends.
+- Starting a normal game always resets the PRNG, so a daily seed never leaks into the sandbox.
+
+### Verified
+- Lint and strict TypeScript clean
+- 366 unit tests across 68 files
+- 14 Playwright e2e tests, including the expedition start journey
+
 ## [Unreleased] - Competence signals: milestones, grade and graph scrubber
 
 Second milestone of the gameplay roadmap (Phase 2).

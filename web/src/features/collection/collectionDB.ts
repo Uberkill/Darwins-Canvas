@@ -238,3 +238,32 @@ export async function saveUnlockedMilestones(unlocked: string[]): Promise<void> 
     transaction.onerror = () => reject(transaction.error);
   });
 }
+
+export interface ScenarioProgressRecord {
+  id: 'scenarios';
+  best: Record<string, number>;
+  updatedAt: number;
+}
+
+/** Best score per scenario score key (daily runs are keyed by date). */
+export async function getScenarioBestScores(): Promise<Record<string, number>> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readonly');
+    const request = transaction.objectStore(STORE_PROGRESS).get('scenarios');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () =>
+      resolve((request.result as ScenarioProgressRecord | undefined)?.best ?? {});
+  });
+}
+
+export async function saveScenarioBestScores(best: Record<string, number>): Promise<void> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
+    const record: ScenarioProgressRecord = { id: 'scenarios', best, updatedAt: Date.now() };
+    transaction.objectStore(STORE_PROGRESS).put(record);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+}

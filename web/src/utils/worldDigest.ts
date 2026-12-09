@@ -57,6 +57,13 @@ export function gradeForBiodiversity(entropy: number): BiodiversityGrade {
   return 'D'
 }
 
+const GRADE_RANK: Record<BiodiversityGrade, number> = { D: 0, C: 1, B: 2, A: 3, S: 4 }
+
+/** Numeric rank for comparing grades ("at least B"). */
+export function gradeRank(grade: BiodiversityGrade): number {
+  return GRADE_RANK[grade]
+}
+
 export function digestWorld(creatures: Creature[]): WorldDigest {
   let herbivores = 0
   let carnivores = 0

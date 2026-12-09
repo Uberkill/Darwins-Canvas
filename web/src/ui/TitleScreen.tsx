@@ -7,6 +7,9 @@ import { SettingsModal } from './components/SettingsModal'
 import { SaveSlotsModal } from './components/SaveSlotsModal'
 import { PatchNotesModal } from './components/PatchNotesModal'
 import { WorldSetupModal } from './components/WorldSetupModal'
+import { ScenarioPicker } from '../features/scenarios/ScenarioPicker'
+import { startScenario } from '../features/scenarios/startScenario'
+import type { Scenario } from '../features/scenarios/scenarioTypes'
 import { worldRef, updateWorldDimensions, centerCamera, getAutoFitZoom, TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { useEngineStore } from '../store/useEngineStore'
 import { useUIStore } from '../store/useUIStore'
@@ -19,7 +22,7 @@ interface TitleScreenProps {
   onPlay: () => void
 }
 
-type MenuState = 'ROOT' | 'SLOT_MODAL_NEW' | 'SLOT_MODAL_LOAD' | 'SETTINGS' | 'PATCH_NOTES' | 'WORLD_SETUP'
+type MenuState = 'ROOT' | 'SLOT_MODAL_NEW' | 'SLOT_MODAL_LOAD' | 'SETTINGS' | 'PATCH_NOTES' | 'WORLD_SETUP' | 'SCENARIOS'
 
 export function TitleScreen({ onPlay }: TitleScreenProps) {
   const [isHiding, setIsHiding] = useState(false)
@@ -146,6 +149,24 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
     })
   }
 
+  const handleScenarioStart = async (scenario: Scenario) => {
+    setIsLoading(true)
+    try {
+      await startScenario(scenario)
+    } catch (err) {
+      console.error('Failed to start expedition:', err)
+      requestConfirm('Could not start the expedition. Try again.', () => {})
+      return
+    } finally {
+      setIsLoading(false)
+    }
+    setIsHiding(true)
+    setMenuState('ROOT')
+    setTimeout(() => {
+      onPlay()
+    }, 600)
+  }
+
   const handleFrictionlessPlay = () => {
     // Pick the first empty slot, or slot_1 if all full (unlikely if they have no saves)
     let slotToUse = 'slot_1'
@@ -199,6 +220,11 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
             <button className="btn-massive" onClick={handleFrictionlessPlay}>
               Play
             </button>
+            <div className="secondary-button-row">
+              <button className="btn-secondary" onClick={() => setMenuState('SCENARIOS')}>
+                Expeditions
+              </button>
+            </div>
           </div>
         ) : (
           <div className="button-stack">
@@ -211,6 +237,9 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
               </button>
               <button className="btn-secondary" onClick={() => setMenuState('SLOT_MODAL_LOAD')}>
                 Load Game
+              </button>
+              <button className="btn-secondary" onClick={() => setMenuState('SCENARIOS')}>
+                Expeditions
               </button>
             </div>
           </div>
@@ -243,6 +272,10 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
 
             {menuState === 'PATCH_NOTES' && (
               <PatchNotesModal onClose={() => setMenuState('ROOT')} />
+            )}
+
+            {menuState === 'SCENARIOS' && (
+              <ScenarioPicker onStart={handleScenarioStart} />
             )}
 
             {(menuState === 'SLOT_MODAL_NEW' || menuState === 'SLOT_MODAL_LOAD') && (

@@ -4,6 +4,7 @@ import type { SaveSlotMetadata } from '../utils/saveSystem';
 import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalytics } from '../engine/worldRef';
 import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
+import { resetRandom } from '../engine/random';
 import { useEngineStore } from '../store/useEngineStore';
 import { useUIStore } from '../store/useUIStore';
 
@@ -43,6 +44,8 @@ export function useSaves() {
   const executePlay = async (slotId: string, isNew: boolean) => {
     useEngineStore.getState().setActiveSaveSlot(slotId);
     useEngineStore.getState().setTimeScale(1.0);
+    // A daily expedition seeds the PRNG; normal play must not inherit it.
+    resetRandom();
     // Analytics are not persisted; never let a previous ecosystem's graph
     // bleed into this one (especially when loading an older save).
     resetAnalytics(worldRef.current);

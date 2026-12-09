@@ -20,6 +20,10 @@ export class ImmigrationSystem {
     if (!world.scratchpad.pendingImmigrations) {
       world.scratchpad.pendingImmigrations = [];
     }
+
+    // Expeditions turn the anti-extinction safety net off so extinction is a
+    // real loss condition.
+    if (world.scratchpad.immigrationDisabled) return;
     
     world.scratchpad.immigrationTimer += dt;
     

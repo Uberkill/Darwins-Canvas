@@ -3,7 +3,8 @@
 Darwin's Canvas uses React, Vite, and HTML5 Canvas. It implements a 3-Tier Separation and a modular physics engine.
 
 ## 3-Tier Separation
-1. **Data Layer (Zustand & IndexedDB):** `useStore.ts` manages high-level UI state. `collectionDB.ts` interfaces with IndexedDB to persist saved creatures and generated lore across sessions, plus cross-save progress (milestones) in its own object store. This layer DOES NOT store raw simulation arrays to prevent React re-render flooding.
+## Core Architecture
+1. **Data Layer (Zustand & IndexedDB):** `useStore.ts` manages high-level UI state. `collectionDB.ts` interfaces with IndexedDB to persist saved creatures and generated lore across sessions, plus cross-save progress (milestones, expedition records) in its own object store. This layer DOES NOT store raw simulation arrays to prevent React re-render flooding.
 2. **Simulation Layer (Mutable Ref):** `worldRef.ts` holds the living arrays (`creatures`, `plants`). The game loop mutates these directly. The simulation's `worldWidth` and `worldHeight` are decoupled from `window.innerWidth/Height`, allowing for a scalable/pannable camera viewport over a fixed ecosystem grid.
 3. **Render Layer (HTML5 Canvas):** `Renderer.ts` reads from `worldRef` and draws entities to the DOM canvas. React has zero knowledge of the actual pixel positions of creatures. This layer implements an Isometric 2.5D Perspective by squishing the Y-axis using a `CAMERA_TILT` constant. Entities are dynamically depth-sorted based on their Y-coordinate to create a depth effect.
 

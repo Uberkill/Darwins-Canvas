@@ -214,6 +214,8 @@ export interface WorldState {
     lastDietCounts?:    { herbivore: number; carnivore: number; omnivore: number };
     lastWeather?:       'CLEAR' | 'RAIN' | 'DROUGHT';
     maxGenerationSeen?: number;
+    immigrationDisabled?: boolean;
+    scenarioSubjectId?: string;
   };
   // Drag and Drop
   draggedEntityId: string | null;

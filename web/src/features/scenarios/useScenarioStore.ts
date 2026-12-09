@@ -1,0 +1,60 @@
+import { create } from 'zustand'
+import type { Scenario, ScenarioStatus } from './scenarioTypes'
+import { getScenarioBestScores, saveScenarioBestScores } from '../collection/collectionDB'
+import { useEngineStore } from '../../store/useEngineStore'
+import { worldRef } from '../../engine/worldRef'
+
+interface ScenarioState {
+  activeScenario: Scenario | null
+  status: ScenarioStatus | null
+  resultScore: number | null
+  best: Record<string, number>
+  loadBest: () => Promise<void>
+  start: (scenario: Scenario) => void
+  finish: (status: 'won' | 'lost', score: number | null) => void
+  stop: () => void
+}
+
+export const useScenarioStore = create<ScenarioState>((set, get) => ({
+  activeScenario: null,
+  status: null,
+  resultScore: null,
+  best: {},
+
+  loadBest: async () => {
+    try {
+      set({ best: await getScenarioBestScores() })
+    } catch (err) {
+      console.error('Failed to load scenario records', err)
+    }
+  },
+
+  start: (scenario) => set({ activeScenario: scenario, status: 'running', resultScore: null }),
+
+  finish: (status, score) => {
+    const { activeScenario, best } = get()
+    if (!activeScenario) return
+
+    const nextBest = { ...best }
+    const key = activeScenario.scoreKey
+    const isRecord = status === 'won' && score !== null && score > (nextBest[key] ?? 0)
+    if (isRecord) nextBest[key] = score as number
+
+    set({ status, resultScore: score, best: nextBest })
+    if (isRecord) {
+      saveScenarioBestScores(nextBest).catch((err) =>
+        console.error('Failed to save scenario records', err),
+      )
+    }
+
+    // Freeze the world under the result modal; "Keep Watching" resumes it.
+    useEngineStore.getState().setTimeScale(0)
+  },
+
+  stop: () => {
+    set({ activeScenario: null, status: null, resultScore: null })
+    // The world continues as a sandbox: restore normal immigration and speed.
+    worldRef.current.scratchpad.immigrationDisabled = false
+    useEngineStore.getState().setTimeScale(1)
+  },
+}))

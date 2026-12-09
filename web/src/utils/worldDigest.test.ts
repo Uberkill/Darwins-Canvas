@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { digestWorld, biodiversityIndex, gradeForBiodiversity, clusterKey } from './worldDigest'
+import { digestWorld, biodiversityIndex, gradeForBiodiversity, clusterKey, gradeRank } from './worldDigest'
 import type { Creature, CreatureSize, DietType, MovementType } from '../types'
 
 const creature = (diet: DietType, movement: MovementType = 'CRAWLER', size: CreatureSize = 'MEDIUM', over: Partial<Creature> = {}): Creature => ({
@@ -64,5 +64,12 @@ describe('worldDigest', () => {
 
   it('builds a stable cluster key', () => {
     expect(clusterKey(creature('CARNIVORE', 'HOPPER', 'SMALL'))).toBe('CARNIVORE|HOPPER|SMALL')
+  })
+
+  it('ranks grades in order', () => {
+    expect(gradeRank('S')).toBeGreaterThan(gradeRank('A'))
+    expect(gradeRank('B')).toBeGreaterThan(gradeRank('C'))
+    expect(gradeRank('C')).toBeGreaterThan(gradeRank('D'))
+    expect(gradeRank('D')).toBe(0)
   })
 })

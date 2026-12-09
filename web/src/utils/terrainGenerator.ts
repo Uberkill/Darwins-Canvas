@@ -10,20 +10,22 @@ export class TerrainGenerator {
    * @param mapType The preset algorithm to use
    * @param onProgress Callback to update the drafting UI
    * @param checkAbort Function that returns true if generation should be killed (e.g. window resized)
+   * @param rng Optional seeded random source so expeditions and daily runs replay identically
    */
   static async generateAsync(
     tw: number,
     th: number,
     mapType: MapType,
     onProgress: (terrain: Uint8Array, rowsDone: number) => void,
-    checkAbort: () => boolean
+    checkAbort: () => boolean,
+    rng: () => number = Math.random
   ): Promise<Uint8Array | null> {
     const terrain = new Uint8Array(tw * th);
     
-    // For chaos, just do the fast Math.random loop synchronously
+    // For chaos, just do the fast random loop synchronously
     if (mapType === 'chaos') {
       for (let i = 0; i < terrain.length; i++) {
-        const r = Math.random();
+        const r = rng();
         if (r < 0.1) terrain[i] = 0; // Water
         else if (r < 0.2) terrain[i] = 3; // Rock
         else if (r < 0.6) terrain[i] = 2; // Grass
@@ -32,7 +34,7 @@ export class TerrainGenerator {
       return terrain;
     }
 
-    const noise2D = createNoise2D(); // Randomly seeded on call
+    const noise2D = createNoise2D(rng);
     
     // Yield every Y chunk to avoid blocking main thread
     const CHUNK_SIZE = 4; 

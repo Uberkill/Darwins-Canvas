@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'expeditions',
+    type: 'feature',
+    title: 'Expeditions',
+    description: 'Challenge runs from the title screen: survive a drought, raise an apex hunter, or hold a balanced ecosystem. Each has its own rules, score and best record.'
+  },
+  {
+    id: 'daily-terrarium',
+    type: 'feature',
+    title: 'Daily Terrarium',
+    description: 'One seeded expedition per day, the same world for everyone. Your terrain, spawns and creatures replay identically - chase your best score.'
+  },
+  {
     id: 'milestones',
     type: 'feature',
     title: 'Milestones & Trophy Shelf',

@@ -99,3 +99,20 @@ Players can save individual creatures to a persistent catalog:
 ### Analytics Scrubber
 - Hovering or dragging the graph reads exact values per second.
 - Journal events are drawn as marker ticks on the timeline (kills/extinctions, weather, milestones, player actions).
+
+## Expeditions (Directed Play)
+
+### Starting a Run
+- Launched from the title screen; a run is a fresh world with its own terrain, starter creatures and rules. Save slots are untouched.
+- Expeditions disable immigration, so extinction is a real loss.
+- The Daily Terrarium seeds terrain, spawns and the simulation PRNG from the date, so everyone gets the same world that day; best scores are kept per day.
+
+### Rules
+- Win/fail conditions are pure predicates over `{ world, digest, journal, elapsed }`, evaluated once per second (`features/scenarios`).
+- Fail conditions win ties - a dead ecosystem is never a victory.
+- Score = survived seconds + biodiversity x 100 + max generation x 50.
+
+### First Scenarios
+- **Drought Watch:** survive 4 minutes with every diet alive.
+- **Apex:** raise your starter creature to level 5 before it dies.
+- **Balance:** hold grade B+ for 5 minutes with every diet alive.

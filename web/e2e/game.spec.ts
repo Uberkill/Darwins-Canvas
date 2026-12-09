@@ -43,4 +43,20 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe('darwins-canvas-postcard.png');
   });
+
+  test('starts an expedition from the title screen', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    await page.getByRole('button', { name: 'Expeditions' }).click();
+    await expect(page.locator('.scenario-picker')).toBeVisible();
+    await expect(page.locator('.scenario-card').first()).toBeVisible();
+
+    await page.locator('.scenario-card').first().click();
+
+    // The expedition boots straight into the sandbox with its HUD active.
+    await expect(page.locator('.scenario-hud')).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+    await expect(page.locator('.title-screen')).toBeHidden();
+  });
 });

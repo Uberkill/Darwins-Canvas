@@ -28,6 +28,10 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useEcosystemGrade } from './hooks/useEcosystemGrade'
 import { useMilestones } from './features/milestones/useMilestones'
 import { MilestoneToast } from './features/milestones/MilestoneToast'
+import { useScenarioRunner } from './features/scenarios/useScenarioRunner'
+import { ScenarioHUD } from './features/scenarios/ScenarioHUD'
+import { ScenarioResultModal } from './features/scenarios/ScenarioResultModal'
+import { useScenarioStore } from './features/scenarios/useScenarioStore'
 import { PortraitLock } from './ui/PortraitLock'
 import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
@@ -70,6 +74,7 @@ function App() {
     const handleQuit = () => {
       setIsPlaying(false)
       useEngineStore.getState().setTimeScale(1.0)
+      useScenarioStore.getState().stop()
       resetWorld(worldRef.current)
       useEngineStore.getState().setActiveSaveSlot(null)
       audio.stopBGM()
@@ -103,6 +108,7 @@ function App() {
   useAutosave(isPlaying)
   useKeyboardShortcuts(isPlaying)
   useMilestones(isPlaying)
+  useScenarioRunner(isPlaying)
 
   return (
     <div className="app-container" style={{ '--ui-scale': uiScale } as React.CSSProperties}>
@@ -160,6 +166,9 @@ function App() {
 
         {/* Active Research HUD */}
         {isPlaying && <ActiveResearchHUD />}
+
+        {/* Active expedition objective and clock */}
+        {isPlaying && <ScenarioHUD />}
 
         {/* Autosave / persistence status */}
         {saveStatus !== 'idle' && (
@@ -233,6 +242,9 @@ function App() {
 
       {/* Milestone unlock toast */}
       <MilestoneToast />
+
+      {/* Expedition result */}
+      <ScenarioResultModal />
     </div>
   )
 }
