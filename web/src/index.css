@@ -13,7 +13,7 @@
   --color-blue:      #36C5F0;   
   --color-blue-shadow: #1F9BBF;
   --color-text:      #4A3B32;   
-  --color-text-muted:#8F7B6E;   
+  --color-text-muted:#7A6759;  /* 5.4:1 on white, 5.0:1 on the cream background (WCAG AA) */   
   --color-danger:    #E05555;
   --color-danger-shadow: #B03E3E;
   
@@ -1349,6 +1349,17 @@ body {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Respect the OS "reduce motion" setting for UI chrome. The terrarium itself
+   is gameplay rather than decoration, so its canvas animation keeps running. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media (max-width: 768px), (max-height: 500px) {

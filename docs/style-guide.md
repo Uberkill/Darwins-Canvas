@@ -14,7 +14,7 @@ Darwin's Canvas relies on a warm, playful, and distinctly hand-crafted aesthetic
 ## Colors
 - **Backgrounds:** Use warm cream/off-white (`var(--color-bg-base)` -> `#D4D0C8`). Do not use pure white `#FFFFFF` or generic gray `#F3F4F6` for main backgrounds.
 - **Panels/Modals:** `var(--color-panel)` (`#FFFDF8`).
-- **Text:** `var(--color-text)` (`#4A4640`) for high contrast, `var(--color-text-muted)` (`#8A857D`) for secondary text.
+- **Text:** `var(--color-text)` (`#4A3B32`) for high contrast, `var(--color-text-muted)` (`#7A6759`) for secondary text. Muted text must stay at 4.5:1 contrast or better against both the panel and the cream background.
 - **Accents:** Use lively, saturated colors for buttons and highlights:
   - Primary (Green): `var(--color-primary)` (`#98C972`)
   - Secondary (Yellow): `var(--color-secondary)` (`#F5D76E`)

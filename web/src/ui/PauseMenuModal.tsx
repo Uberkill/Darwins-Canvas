@@ -74,25 +74,34 @@ export function PauseMenuModal() {
     }
   }
 
+  const quitToTitle = () => {
+    window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
+    close()
+  }
+
   const handleSaveAndQuit = async () => {
     setSaveError(false)
 
-    if (activeSaveSlot) {
-      if (isSaving) return
-      setIsSaving(true)
-      try {
-        await saveGame(activeSaveSlot, worldRef.current, pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`)
-      } catch (e) {
-        console.error('Save and quit failed:', e)
-        setSaveError(true)
-        setIsSaving(false)
-        return // Never quit on a failed save: that silently loses progress.
-      }
-      setIsSaving(false)
+    if (!activeSaveSlot) {
+      // An expedition world has nowhere to autosave: quitting would discard
+      // the whole run silently. Offer "Save World to a Slot" as the way out.
+      requestConfirm('Leave this world? It is not saved to a slot, so this run will be lost.', quitToTitle)
+      return
     }
 
-    window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
-    close()
+    if (isSaving) return
+    setIsSaving(true)
+    try {
+      await saveGame(activeSaveSlot, worldRef.current, pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`)
+    } catch (e) {
+      console.error('Save and quit failed:', e)
+      setSaveError(true)
+      setIsSaving(false)
+      return // Never quit on a failed save: that silently loses progress.
+    }
+    setIsSaving(false)
+
+    quitToTitle()
   }
 
   const handleExport = async () => {

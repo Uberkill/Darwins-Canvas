@@ -45,7 +45,7 @@ export function PortraitLock() {
 
   return (
     <div className="portrait-lock-overlay">
-      <div className="portrait-lock-content">
+      <div className="portrait-lock-content" role="alertdialog" aria-modal="true" aria-label="Orientation notice">
         <Smartphone size={64} className="rotate-icon" />
         <h2>{isPhone ? 'Please Rotate Your Device' : 'Landscape Recommended'}</h2>
         <p>

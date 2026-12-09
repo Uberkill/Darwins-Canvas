@@ -11,6 +11,7 @@ import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 export function CreationPanel() {
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
@@ -22,6 +23,8 @@ export function CreationPanel() {
   const [activeTab, setActiveTab] = useState<'CREATURE' | 'WORLD'>('CREATURE')
   const containerRef = useRef<HTMLDivElement>(null)
   useFocusTrap(containerRef, isPanelOpen)
+  // The drawing survives a close, so Escape is safe (it is not a discard).
+  useEscapeKey(isPanelOpen, closePanel)
 
   // Settings state (creature canvas only)
   const [brushSize,  setBrushSize]  = useState(10)
@@ -70,7 +73,7 @@ export function CreationPanel() {
 
   return (
     <div className={`creation-modal-overlay ${isPanelOpen ? 'open' : ''}`} aria-hidden={!isPanelOpen} inert={!isPanelOpen}>
-      <div className="creation-modal-container" ref={containerRef}>
+      <div className="creation-modal-container" ref={containerRef} role="dialog" aria-modal="true" aria-label="Creation lab">
         
         {/* Left Column: Creature Tools — hidden in World tab (it has its own sidebar) */}
         {activeTab !== 'WORLD' && (

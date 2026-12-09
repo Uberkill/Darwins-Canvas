@@ -95,9 +95,10 @@ export class TerrainBaker {
     const colors = ['#4CA8D1', '#D6A675', '#84C270', '#979A9E'];
     const highlightColors = ['#45A3CC', '#CF6A48', '#2AB35B', '#42494F'];
 
-    // 1. Fill entire base with Water (index 0)
+    // 1. Fill entire base with Water (index 0). Use the baked dimensions: the
+    // canvas may be smaller than the world when the bake is downscaled.
     this.ctx.fillStyle = colors[0];
-    this.ctx.fillRect(0, 0, worldWidth, worldHeight);
+    this.ctx.fillRect(0, 0, bakeW, bakeH);
 
     // Filter fallback for older Safari
     const supportsFilter = typeof this.ctx.filter === 'string';

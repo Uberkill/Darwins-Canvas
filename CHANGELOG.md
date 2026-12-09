@@ -20,9 +20,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **Journal `EVENT` entries** (Acts of God) were missing from the Ecology filter and had no icon/colour.
 - `var(--color-sand)` was never defined, so the patch-notes card silently had a transparent background.
 - Removed banned dark/blurred glassmorphism overlays (style guide rule) from the modals and warmed the two pure-black scrims.
+- **Save & Quit in an expedition world** (no save slot) silently discarded the run; it now asks for confirmation first.
+- The terrain base layer filled with world dimensions instead of the baked canvas dimensions (latent bug at any bake scale other than 1).
 
 ### Changed
 - Accessibility: range inputs are labelled, icon-only buttons have `aria-label`s, tooltips also open on keyboard focus, empty save slots are truly `disabled` in Load mode, focus outlines were restored on media/tab/design-system buttons, and the inspector close button is an icon button instead of a text glyph.
+- `prefers-reduced-motion: reduce` now disables UI-chrome animation and transitions (the terrarium simulation keeps running - it is gameplay, not decoration).
+- `--color-text-muted` darkened from `#8F7B6E` to `#7A6759`: the old value was ~4.0:1 on white and failed WCAG AA for body text; the new one is 5.4:1 on white and 5.0:1 on the cream background.
+- The creation lab is a proper `dialog` and closes on Escape (the drawing survives, so it is not a discard); the portrait notice is an `alertdialog`.
+- Removed `aria-live` from the creature count badge and the scenario timer (both change constantly and would spam screen readers); the expedition objective keeps `role="status"`.
+- Deleted dead UI code: the unimported `App.css` and the unused `MapSizePromptModal`.
 
 ### Verified
 - Lint and strict TypeScript clean

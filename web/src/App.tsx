@@ -153,7 +153,7 @@ function App() {
           {isPlaying && <TimeControls />}
 
           {creatureCount > 0 && (
-            <div className="creature-badge" aria-live="polite" style={{ pointerEvents: 'auto' }}>
+            <div className="creature-badge" style={{ pointerEvents: 'auto' }}>
               {creatureCount} {creatureCount === 1 ? 'creature' : 'creatures'}
             </div>
           )}

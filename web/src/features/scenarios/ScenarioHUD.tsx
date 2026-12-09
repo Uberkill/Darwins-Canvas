@@ -26,12 +26,13 @@ export function ScenarioHUD() {
   if (!scenario || status !== 'running') return null
 
   return (
-    <div className="scenario-hud" role="status">
+    <div className="scenario-hud">
       <div className="scenario-hud-header">
         <span className="scenario-hud-name">{scenario.name}</span>
+        {/* The timer is not a live region: announcing every second is noise. */}
         <span className="scenario-hud-timer">{formatElapsed(elapsed)}</span>
       </div>
-      <div className="scenario-hud-objective">{scenario.rules.objective}</div>
+      <div className="scenario-hud-objective" role="status">{scenario.rules.objective}</div>
     </div>
   )
 }
