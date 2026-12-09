@@ -151,6 +151,9 @@ export function runCollision(world: WorldState, _dt: number): void {
   const nearbyPlants: Plant[] = [];
   for (const c of world.creatures) {
     if (deletedCreatureIds.has(c.id) || c.z > 20) continue
+    // A full creature must not destroy food it cannot use: the plant economy
+    // is the ecosystem's carrying capacity and this wasted a third of all meals.
+    if (c.hunger >= 95) continue
 
     const cRadius = (BASE_RENDER_SIZE * c.currentScale * c.renderScale) / 2;
     const maxSearchRadius = cRadius + Math.max(CARNIVORE_EAT_RANGE, HERBIVORE_EAT_RANGE);

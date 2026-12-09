@@ -95,6 +95,16 @@ describe('NavigationSystem', () => {
     expect(c.direction.vy).toBe(0)
   })
 
+  it('sharpens sight when starving', () => {
+    const fed = createMockCreature({ x: 100, y: 100, hunger: 100 })
+    const starving = createMockCreature({ x: 100, y: 100, hunger: 0 })
+    const world = makeWorld([fed, starving])
+
+    NavigationSystem.update(world, 0.016, 1.0)
+
+    expect(starving.sightRadius).toBeGreaterThan(fed.sightRadius)
+  })
+
 
   it('night carnivore gets 1.4x sight multiplier when globalSightPenalty < 0.9', () => {
     const c = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500 })

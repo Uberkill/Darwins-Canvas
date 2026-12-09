@@ -22,7 +22,7 @@ export const NavigationSystem = {
       // Drowning creatures abandon everything and swim for shore. Crawlers and
       // pacers take water damage (see LifeSystem); hoppers do not.
       if (c.movement !== 'HOPPER') {
-        const escape = findLandDirection(world, c.x, c.y)
+        const escape = findLandDirection(world, c.x, c.y, 12)
         if (escape) {
           c.direction.vx = escape.vx
           c.direction.vy = escape.vy
@@ -37,7 +37,10 @@ export const NavigationSystem = {
 
       // Carnivores get a 40% boost at night!
       const sightMult = c.diet === 'CARNIVORE' && globalSightPenalty < 0.9 ? 1.4 : globalSightPenalty;
-      c.sightRadius = c.baseStats.sightRadius * sightMult;
+      // Desperation sharpens the senses: up to +50% sight below 50 hunger.
+      const hunger = Math.max(0, Math.min(100, c.hunger));
+      const hungerSight = 1 + Math.max(0, (50 - hunger) / 50) * 0.5;
+      c.sightRadius = c.baseStats.sightRadius * sightMult * hungerSight;
 
       const perception = evaluateThoughts(c, world, world.timeOfDay);
       const boids = calculateBoids(c, world);
@@ -46,29 +49,34 @@ export const NavigationSystem = {
       let forceY = 0;
       let remainingBudget = MAX_STEERING_FORCE;
 
-      const accumulateForce = (fX: number, fY: number) => {
-        if (remainingBudget <= 0) return;
+      const accumulateForce = (fX: number, fY: number, cap: number = remainingBudget) => {
+        if (remainingBudget <= 0 || cap <= 0) return;
+        const budget = Math.min(remainingBudget, cap);
         const mag = Math.sqrt(fX*fX + fY*fY) || 1;
-        if (mag <= remainingBudget) {
+        if (mag <= budget) {
           forceX += fX;
           forceY += fY;
           remainingBudget -= mag;
         } else {
-          forceX += (fX / mag) * remainingBudget;
-          forceY += (fY / mag) * remainingBudget;
-          remainingBudget = 0;
+          forceX += (fX / mag) * budget;
+          forceY += (fY / mag) * budget;
+          remainingBudget -= budget;
         }
       };
 
-      // 1. Separation (Highest Priority: don't crash into others)
+      // 1. Separation (highest priority: don't crash into others), but never
+      // more than half the budget when there is a goal - in a dense herd the
+      // separation force used to starve fleeing and foraging completely.
+      const hasGoal = perception.targetId !== null;
+      const separationCap = hasGoal ? MAX_STEERING_FORCE * 0.5 : MAX_STEERING_FORCE;
       if (boids.sepX !== 0 || boids.sepY !== 0) {
         // We use the raw accumulated penetration vectors. 
         // Small overlaps = small force. Deep overlaps = massive force that eats the whole budget.
-        accumulateForce(boids.sepX * MAX_STEERING_FORCE, boids.sepY * MAX_STEERING_FORCE);
+        accumulateForce(boids.sepX * MAX_STEERING_FORCE, boids.sepY * MAX_STEERING_FORCE, separationCap);
       }
 
       // 2. Fleeing / Foraging / Lure
-      if (perception.targetId && perception.targetType) {
+      if (perception.targetType) {
         c.targetId = perception.targetId;
         if (perception.targetType === 'FLEE') {
           c.behavior = 'FLEEING';

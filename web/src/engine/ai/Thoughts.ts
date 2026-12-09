@@ -1,5 +1,4 @@
 import type { Creature, WorldState, Plant } from '../../types'
-import { isNightTime } from '../systems/EnvironmentSystem'
 
 export interface PerceptionResult {
   targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null;
@@ -46,12 +45,14 @@ export function hunts(hunter: Creature, prey: Creature): boolean {
   return false;
 }
 
-export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: number): PerceptionResult {
+export function evaluateThoughts(c: Creature, world: WorldState, _timeOfDay: number): PerceptionResult {
   let closestDistSq = Infinity
   let closestTargetX = 0
   let closestTargetY = 0
   let closestTargetId: string | null = null
   let targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null = null
+  // Creature target of the current FLEE/HUNTS_MEAT decision, for target locking.
+  let targetRef: Creature | null = null
 
   // 0. The Hand of God (Lure overrides all if very close)
   if (world.activeLure) {
@@ -92,11 +93,13 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
           closestTargetY = other.y
           closestTargetId = other.id
           targetType = 'FLEE'
+          targetRef = other
         } else if (dSq < closestDistSq) {
           closestDistSq = dSq
           closestTargetX = other.x
           closestTargetY = other.y
           closestTargetId = other.id
+          targetRef = other
         }
       }
     }
@@ -131,12 +134,14 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
             closestTargetY = other.y
             closestTargetId = other.id
             targetType = 'HUNTS_MEAT'
+            targetRef = other
           } else if (score < bestScore) {
             bestScore = score
             closestDistSq = dSq
             closestTargetX = other.x
             closestTargetY = other.y
             closestTargetId = other.id
+            targetRef = other
           }
         }
       }
@@ -189,6 +194,64 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
     }
   }
 
+  // Target commitment (hysteresis): keep chasing the same creature for a short
+  // window instead of re-deciding every tick. A panic always overrides.
+  const locks = world.scratchpad.targetLock ?? (world.scratchpad.targetLock = new Map())
+  const previous = locks.get(c.id)
+  if (previous && world.totalTime < previous.until && previous.ref.health > 0 &&
+      !world.scratchpad.deletedCreatureIds.has(previous.ref.id)) {
+    const dx = previous.ref.x - c.x
+    const dy = previous.ref.y - c.y
+    if (dx * dx + dy * dy < sightSq) {
+      const keepFlee = previous.kind === 'FLEE' && targetType !== 'FLEE'
+      const keepHunt = previous.kind === 'HUNTS_MEAT' && !isPanicking && c.hunger < 85 &&
+        targetType !== 'FLEE'
+      if (keepFlee || keepHunt) {
+        targetType = previous.kind
+        closestTargetX = previous.ref.x
+        closestTargetY = previous.ref.y
+        closestTargetId = previous.ref.id
+        targetRef = previous.ref
+      }
+    }
+  }
+
+  if (targetRef && (targetType === 'FLEE' || targetType === 'HUNTS_MEAT')) {
+    locks.set(c.id, {
+      ref: targetRef,
+      kind: targetType,
+      until: world.totalTime + (targetType === 'FLEE' ? 1.0 : 1.5),
+    })
+  } else {
+    locks.delete(c.id)
+  }
+
+  // Food memory: a hungry creature that sees nothing heads for where food was
+  // last seen instead of wandering at random. Expires after 10 seconds.
+  const foodMemory = world.scratchpad.foodMemory ?? (world.scratchpad.foodMemory = new Map())
+  if (targetType === 'HUNTS_PLANT' || targetType === 'HUNTS_SCAVENGE' || targetType === 'HUNTS_MEAT') {
+    foodMemory.set(c.id, {
+      x: closestTargetX, y: closestTargetY, kind: targetType,
+      until: world.totalTime + 10,
+    })
+  } else if (targetType === null && c.hunger < 60) {
+    const memory = foodMemory.get(c.id)
+    if (memory && world.totalTime < memory.until) {
+      const dx = memory.x - c.x
+      const dy = memory.y - c.y
+      if (dx * dx + dy * dy < 40 * 40) {
+        foodMemory.delete(c.id) // arrived, nothing here any more
+      } else {
+        targetType = memory.kind
+        closestTargetX = memory.x
+        closestTargetY = memory.y
+        closestTargetId = null
+      }
+    } else if (memory) {
+      foodMemory.delete(c.id)
+    }
+  }
+
   // Mutate mood and intent based on findings
   if (targetType === 'FLEE') {
     c.mood = 'SCARED';
@@ -211,17 +274,11 @@ export function evaluateThoughts(c: Creature, world: WorldState, timeOfDay: numb
     c.intent = 'Ooh, what is that?';
     c.behavior = 'FORAGING'; // Lure acts like foraging
   } else {
-    // If no target, check sleep
-    const isNight = isNightTime(timeOfDay);
-    if (isNight && c.diet === 'HERBIVORE') {
-      c.mood = 'SLEEPY';
-      c.intent = 'Sleeping...';
-      c.behavior = 'SLEEPING';
-    } else {
-      c.mood = 'HAPPY';
-      c.intent = 'Just wandering...';
-      c.behavior = 'WANDERING';
-    }
+    // Sleep is owned by LifeSystem (hunger, health and night in one place);
+    // Thoughts only describes the idle state.
+    c.mood = 'HAPPY';
+    c.intent = 'Just wandering...';
+    c.behavior = 'WANDERING';
   }
 
   sharedResult.targetType = targetType;

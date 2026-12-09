@@ -113,8 +113,10 @@ export const LifeSystem = {
       }
       
       if (shouldSleep) {
-        creature.behavior = 'SLEEPING' as any;
-      } else if (creature.behavior === 'SLEEPING' as any) {
+        creature.behavior = 'SLEEPING';
+        creature.mood = 'SLEEPY';
+        creature.intent = 'Sleeping...';
+      } else if (creature.behavior === 'SLEEPING') {
         creature.behavior = 'WANDERING';
       }
 

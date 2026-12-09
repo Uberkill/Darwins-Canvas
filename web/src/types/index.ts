@@ -226,6 +226,17 @@ export interface WorldState {
     plagueVictims?: Creature[];
     lastEventType?: WorldEventType;
     lastEventAt?: number;
+    targetLock?: Map<string, {
+      ref: Creature;
+      kind: 'FLEE' | 'HUNTS_MEAT';
+      until: number;
+    }>;
+    foodMemory?: Map<string, {
+      x: number;
+      y: number;
+      kind: 'HUNTS_PLANT' | 'HUNTS_SCAVENGE' | 'HUNTS_MEAT';
+      until: number;
+    }>;
   };
   // Drag and Drop
   draggedEntityId: string | null;

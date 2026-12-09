@@ -3,6 +3,30 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Creature AI: survival steering, memory and commitment
+
+Measured over 8 simulated minutes with the behavior harness.
+
+### Changed
+- **Goal-first steering budget**: separation can use at most half the budget when a creature has a goal, so a dense herd can no longer stop a creature from fleeing or chasing.
+- **Target commitment (hysteresis)**: hunts and escapes stay locked on the same creature for 1-1.5 s unless panic overrides, instead of re-deciding every tick.
+- **Single owner for sleep**: `LifeSystem` decides sleeping (hunger, health and night in one place); `Thoughts` only describes idle intent.
+- **Desperation sight**: below 50 hunger a creature's sight grows up to +50%.
+- **Food memory**: a hungry creature that sees nothing heads for where food was last seen (10 s memory) instead of wandering.
+- **Shore search widened** to 12 terrain cells for drowning creatures.
+
+### Fixed
+- A creature at hunger >= 95 no longer destroys food it cannot use (this wasted roughly a third of all meals).
+
+### Measured (8 simulated minutes, before -> after)
+- Hungry time spent aimlessly wandering: ~70% -> ~28%
+- Water exposure: trending down across runs (stochastic worlds vary)
+
+### Verified
+- Lint and strict TypeScript clean
+- 411 unit tests across 75 files
+- 16 Playwright e2e tests
+
 ## [Unreleased] - Live audit fixes: water escape and predator restoration
 
 Ten-minute playthrough audit at 30 s / 1 m / 5 m / 10 m with the speed controls.

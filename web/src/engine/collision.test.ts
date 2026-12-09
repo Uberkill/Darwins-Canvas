@@ -78,6 +78,18 @@ describe('Collision — Food Chain Logic', () => {
     expect(herb.hunger).toBeCloseTo(60) // 40 + 20
   })
 
+  it('a full creature leaves food untouched', () => {
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 98 })
+    const plant = createMockPlant({ x: 501, y: 501, type: 'PLANT', growthStage: 1.0 })
+    const world = makeWorld([herb], [plant])
+
+    runCollision(world, 1 / 60)
+
+    expect(world.scratchpad.deletedPlantIds.has(plant.id)).toBe(false)
+    expect(world.plants).toContain(plant)
+    expect(herb.hunger).toBe(98)
+  })
+
   it('herbivore eats seedling (growthStage=0.3): +15 hunger', () => {
     const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 40 })
     const plant = createMockPlant({ x: 501, y: 501, type: 'PLANT', growthStage: 0.3 })

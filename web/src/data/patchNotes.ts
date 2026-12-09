@@ -23,6 +23,12 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'smarter-creatures',
+    type: 'feature',
+    title: 'Smarter Creatures',
+    description: 'Hungry creatures remember where food was and see further when starving. They commit to a hunt, never waste a meal they cannot eat, and swim for shore when they fall in water.'
+  },
+  {
     id: 'water-escape',
     type: 'bugfix',
     title: 'Creatures Escape Water',

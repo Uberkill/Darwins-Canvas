@@ -111,6 +111,8 @@ export function flushDeadEntities(world: WorldState): void {
         // Tag & Track hook
         TrackingManager.checkDeath(c);
         markLineageDeath(world, c.id)
+        world.scratchpad.targetLock?.delete(c.id)
+        world.scratchpad.foodMemory?.delete(c.id)
         releaseImage(c.id)
         if (world.draggedEntityId === c.id) world.draggedEntityId = null
         if (world.hoveredEntityId === c.id) world.hoveredEntityId = null
