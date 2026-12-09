@@ -59,4 +59,28 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
     await expect(page.locator('.title-screen')).toBeHidden();
   });
+
+  test('adopts an expedition world into a save slot', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    await page.getByRole('button', { name: 'Expeditions' }).click();
+    await expect(page.locator('.scenario-picker')).toBeVisible();
+    await page.locator('.scenario-card:not(.daily)').first().click();
+    await expect(page.locator('.scenario-hud')).toBeVisible({ timeout: 20000 });
+
+    // Expedition worlds have no save slot; adopt one from the pause menu.
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: /Save World to a Slot/i }).click();
+    await expect(page.locator('.adopt-slot-btn').first()).toBeVisible();
+    await page.locator('.adopt-slot-btn').first().click();
+
+    // The world now has a slot, so the adopt controls disappear.
+    await expect(page.getByRole('button', { name: /Save World to a Slot/i })).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Save & Quit/i }).click();
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  });
 });

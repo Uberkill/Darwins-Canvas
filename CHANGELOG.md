@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Expedition worlds can become sandbox saves
+
+### Added
+- **Save World to a Slot** in the pause menu when no save slot is active (expeditions): pick one of the three slots and the running world is written there, becomes the active slot and keeps autosaving as a normal sandbox. Occupied slots ask before overwriting.
+
+### Verified
+- Lint and strict TypeScript clean
+- 388 unit tests across 72 files
+- 15 Playwright e2e tests, including the adopt-slot journey
+
 ## [Unreleased] - World drama: Acts of God, habitat pressure and the Director
 
 Fifth and final milestone of the gameplay roadmap (Phase 5).

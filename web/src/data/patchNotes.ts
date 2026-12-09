@@ -23,6 +23,12 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'continue-expeditions',
+    type: 'feature',
+    title: 'Continue Your Expeditions',
+    description: 'A running expedition can now be saved into one of your three slots from the pause menu, then reloaded later as a normal sandbox world.'
+  },
+  {
     id: 'acts-of-god',
     type: 'feature',
     title: 'Acts of God',

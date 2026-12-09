@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload, Camera, BookOpen } from 'lucide-react'
-import { saveGame, exportSave, importSave, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
+import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
+import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
 import { worldRef } from '../engine/worldRef'
 import './PauseMenuModal.css'
@@ -28,9 +29,31 @@ export function PauseMenuModal() {
   const [saveError, setSaveError] = useState(false)
   const [transferError, setTransferError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'main' | 'settings' | 'journal'>('main')
+  const [showSlotPicker, setShowSlotPicker] = useState(false)
+  const [slotSaves, setSlotSaves] = useState<Record<string, SaveSlotMetadata | null>>({})
   const containerRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   useFocusTrap(containerRef, isOpen)
+
+  useEffect(() => {
+    if (!isOpen) {
+      setShowSlotPicker(false)
+      return
+    }
+    if (!showSlotPicker) return
+    let active = true
+    listSaves()
+      .then((all) => {
+        if (!active) return
+        const map: Record<string, SaveSlotMetadata | null> = { slot_1: null, slot_2: null, slot_3: null }
+        for (const save of all) {
+          if (save.id in map) map[save.id] = save
+        }
+        setSlotSaves(map)
+      })
+      .catch((err) => console.error('Failed to list saves', err))
+    return () => { active = false }
+  }, [isOpen, showSlotPicker])
 
   useEffect(() => {
     if (!isOpen) return
@@ -139,8 +162,35 @@ export function PauseMenuModal() {
     )
   }
 
-  const handlePostcard = async () => {
-    try {
+  const handleAdoptSlot = async (slotId: string) => {
+    const existing = slotSaves[slotId]
+    const persistToSlot = async () => {
+      const name = `${pendingMapName || 'Expedition'} (Continued)`
+      setIsSaving(true)
+      setSaveError(false)
+      try {
+        await saveGame(slotId, worldRef.current, name)
+        useEngineStore.getState().setActiveSaveSlot(slotId)
+        useEngineStore.getState().setPendingMapName(name)
+        setSaveSuccess(true)
+        setShowSlotPicker(false)
+        window.setTimeout(() => setSaveSuccess(false), 2000)
+      } catch (e) {
+        console.error('Failed to save world to slot:', e)
+        setSaveError(true)
+      } finally {
+        setIsSaving(false)
+      }
+    }
+
+    if (existing) {
+      requestConfirm(`Overwrite "${existing.name}" with this world?`, () => { void persistToSlot() })
+    } else {
+      await persistToSlot()
+    }
+  }
+
+  const handlePostcard = async () => {    try {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[aria-label="Living terrarium ecosystem"]')
       if (!canvas) return
       const name = pendingMapName || (activeSaveSlot ? `Ecosystem ${activeSaveSlot.replace('slot_', '')}` : "Darwin's Canvas")
@@ -224,6 +274,36 @@ export function PauseMenuModal() {
                   <Camera size={20} /> Postcard
                 </button>
               </div>
+
+              {/* Expedition worlds run without a slot; let the player adopt one. */}
+              {!activeSaveSlot && (
+                <>
+                  <button
+                    className="pause-btn"
+                    onClick={() => setShowSlotPicker((visible) => !visible)}
+                    disabled={isSaving}
+                  >
+                    <Save size={24} /> {showSlotPicker ? 'Pick a Slot' : 'Save World to a Slot'}
+                  </button>
+                  {showSlotPicker && (
+                    <div className="adopt-slot-list">
+                      {(['slot_1', 'slot_2', 'slot_3'] as const).map((slotId) => (
+                        <button
+                          key={slotId}
+                          className="adopt-slot-btn"
+                          onClick={() => { void handleAdoptSlot(slotId) }}
+                          disabled={isSaving}
+                        >
+                          <span className="adopt-slot-name">{slotId.replace('_', ' ')}</span>
+                          <span className="adopt-slot-detail">
+                            {slotSaves[slotId] ? slotSaves[slotId]!.name : 'Empty'}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
 
               <div className="pause-section-title">Options</div>
               

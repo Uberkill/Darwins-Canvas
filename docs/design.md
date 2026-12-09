@@ -117,6 +117,10 @@ Players can save individual creatures to a persistent catalog:
 - **Apex:** raise your starter creature to level 5 before it dies.
 - **Balance:** hold grade B+ for 5 minutes with every diet alive.
 
+### Keeping a Run
+- A running expedition has no save slot. The pause menu offers **Save World to a Slot**: pick one of the three slots and the world is written there, becomes the active slot and autosaves like any sandbox game. Occupied slots ask before overwriting.
+- The saved world reloads as a plain sandbox (scenario state is not persisted).
+
 ## Meta-Progression
 
 ### Collection Sets
