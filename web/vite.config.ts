@@ -103,7 +103,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     globals: true,
-    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**'],
+    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'e2e-pwa/**'],
     coverage: {
       provider: 'v8',
       // Regression floor, set just below the current measured coverage
