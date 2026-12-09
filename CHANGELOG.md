@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Social creatures: expression, courtship and mating
+
+### Added
+- **Speech bubbles**: notable intents render above up to six creatures at a time (canvas pass in logical screen space).
+- **New moods**: JOY while eating, LOVE while courting, GRIEF for 10 seconds after a mate dies - with inspector icons.
+- **Alarm calls**: a creature that spots a predator warns same-diet creatures within 150 px.
+- **Courtship and mating**: eligible creatures pair up, dance around each other for 3 seconds, then produce one baby with stats blended from both parents (mutation unchanged) and a HEART burst. Creatures sharing an ancestor within two generations never pair. Budding remains the fallback when no partner exists.
+- Mated births are written to the Field Journal ("X was born to Y & Z").
+
+### Changed
+- Newborns never inherit a parent's courtship, grief or speech state.
+
+### Verified
+- Lint and strict TypeScript clean
+- 417 unit tests across 76 files
+- 16 Playwright e2e tests
+
 ## [Unreleased] - Creature AI: survival steering, memory and commitment
 
 Measured over 8 simulated minutes with the behavior harness.

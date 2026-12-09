@@ -4,6 +4,7 @@ import { CAMERA_TILT } from '../constants'
 import { TrackingManager } from '../features/tracking/trackingManager'
 import { resetAnalytics } from './worldRef'
 import { registerLineage, markLineageDeath } from './lineage'
+import { GRIEF_DURATION } from '../constants'
 
 // Fast monotonic counter for plant IDs.
 // Plants only exist within a single session — they are never written to
@@ -113,6 +114,13 @@ export function flushDeadEntities(world: WorldState): void {
         markLineageDeath(world, c.id)
         world.scratchpad.targetLock?.delete(c.id)
         world.scratchpad.foodMemory?.delete(c.id)
+        // A mate mourns the loss.
+        for (const other of world.creatures) {
+          if (other.id !== c.id && other.mateId === c.id) {
+            other.mateId = null
+            other.griefTimer = GRIEF_DURATION
+          }
+        }
         releaseImage(c.id)
         if (world.draggedEntityId === c.id) world.draggedEntityId = null
         if (world.hoveredEntityId === c.id) world.hoveredEntityId = null

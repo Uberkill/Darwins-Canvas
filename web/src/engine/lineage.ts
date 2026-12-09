@@ -89,3 +89,33 @@ export function getLivingDescendants(
 
   return creatures.filter((creature) => descendants.has(creature.id))
 }
+
+/**
+ * True when two creatures share an ancestor within `depth` steps (self
+ * included). Used to keep close kin from mating. An empty registry (old save)
+ * simply allows the pairing.
+ */
+export function sharesRecentAncestor(
+  lineage: LineageNode[] | undefined,
+  aId: string,
+  bId: string,
+  depth = 2,
+): boolean {
+  const ancestorsOf = (id: string): Set<string> => {
+    const ids = new Set<string>([id])
+    let cursor: string | null = id
+    for (let i = 0; i < depth && cursor; i++) {
+      const node: LineageNode | undefined = (lineage ?? []).find((entry) => entry.id === cursor)
+      cursor = node?.parentId ?? null
+      if (cursor) ids.add(cursor)
+    }
+    return ids
+  }
+
+  const a = ancestorsOf(aId)
+  const b = ancestorsOf(bId)
+  for (const id of a) {
+    if (b.has(id)) return true
+  }
+  return false
+}

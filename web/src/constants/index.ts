@@ -146,6 +146,14 @@ export const LUNGE_DURATION = 2.5;          // seconds — longer burst to close
 export const LUNGE_COOLDOWN = 3.5;          // seconds — shorter cooldown between attempts
 export const LUNGE_SPEED_MULTIPLIER = 2.5;  // 150% faster burst
 
+// ─── Courtship & Society ─────────────────────────────────────────────────────
+export const COURTSHIP_RADIUS = 250;        // px within which a mate can be found
+export const COURTSHIP_DURATION = 3.0;      // seconds of dancing before a birth
+export const GRIEF_DURATION = 10;           // seconds of mourning after a mate dies
+export const SPEECH_COOLDOWN = 10;          // seconds between a creature's speech bubbles
+export const SPEECH_DURATION = 3;           // seconds a speech bubble stays up
+export const ALARM_RADIUS = 150;            // px a predator alarm call reaches
+
 // ─── Macro Systems (Day/Night & Weather) ─────────────────────────────────────
 export const DAY_NIGHT_CYCLE_DURATION = 120; // 120 real seconds for a full 24h cycle (1 min day, 1 min night)
 export const NIGHT_SIGHT_PENALTY = 0.4; // 60% reduction in sight radius

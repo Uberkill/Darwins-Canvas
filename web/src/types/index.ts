@@ -5,8 +5,8 @@ export type CreatureSize  = 'SMALL' | 'MEDIUM' | 'LARGE';
 export type MovementType  = 'CRAWLER' | 'HOPPER' | 'PACER';
 export type DietType      = 'HERBIVORE' | 'CARNIVORE' | 'OMNIVORE';
 type CreatureState = 'IDLE' | 'MOVING' | 'EATING' | 'JUMPING' | 'PAUSED' | 'FIGHTING';
-type BehaviorState = 'WANDERING' | 'FORAGING' | 'FLEEING' | 'SLEEPING';
-type MoodType = 'HAPPY' | 'SCARED' | 'HUNGRY' | 'SLEEPY' | 'ANGRY';
+type BehaviorState = 'WANDERING' | 'FORAGING' | 'FLEEING' | 'SLEEPING' | 'COURTING';
+type MoodType = 'HAPPY' | 'SCARED' | 'HUNGRY' | 'SLEEPY' | 'ANGRY' | 'JOY' | 'LOVE' | 'GRIEF';
 
 // ─── Core entity: Creature ────────────────────────────────────────────────────
 export interface Creature {
@@ -63,6 +63,12 @@ export interface Creature {
 
   // Reproduction
   reproductionCooldown: number; // seconds until next reproduction allowed
+  mateId?: string | null;       // courtship partner / pair bond
+  courtshipTimer?: number;      // seconds left in the mating dance
+  griefTimer?: number;          // seconds of mourning after a mate dies
+  lastSpokenAt?: number;        // HUD speech bubble pacing
+  speechUntil?: number;
+  lastAlarmAt?: number;         // predator alarm-call pacing
 
   // Personality & Brain
   bravery:   number;        // 0.0 to 1.0 (0 = skittish, 1 = fearless)
@@ -173,7 +179,7 @@ export interface EcosystemAnalytics {
 // ─── World state (lives in worldRef — NOT in Zustand) ────────────────────────
 export interface VisualEffect {
   id: string;
-  type: 'LIGHTNING' | 'HEAL' | 'SPAWN';
+  type: 'LIGHTNING' | 'HEAL' | 'SPAWN' | 'HEART';
   x: number;
   y: number;
   timer: number;    // Current time remaining (in seconds or arbitrary units)

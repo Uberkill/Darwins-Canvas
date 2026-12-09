@@ -32,6 +32,29 @@ export const NavigationSystem = {
         }
       }
 
+      // Courting creatures dance around their partner instead of thinking.
+      if ((c.courtshipTimer ?? 0) > 0 && c.mateId) {
+        const mate = world.creatures.find((other) => other.id === c.mateId && other.health > 0)
+        if (mate) {
+          const dx = mate.x - c.x
+          const dy = mate.y - c.y
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1
+          const nx = dx / dist
+          const ny = dy / dist
+          const approach = dist > 90 ? 1 : dist < 50 ? -0.5 : 0
+          // Close in or hold distance, always with a swirl.
+          const vx = nx * approach - ny * 0.9
+          const vy = ny * approach + nx * 0.9
+          const mag = Math.sqrt(vx * vx + vy * vy) || 1
+          c.direction.vx = vx / mag
+          c.direction.vy = vy / mag
+          c.behavior = 'COURTING'
+          c.mood = 'LOVE'
+          c.intent = `Dancing with ${mate.name}!`
+          continue
+        }
+      }
+
       c.behavior = c.panicTimer > 0 ? 'FLEEING' : 'WANDERING'
       c.targetId = null
 

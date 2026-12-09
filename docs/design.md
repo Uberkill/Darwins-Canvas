@@ -45,6 +45,12 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 - Food memory: a hungry creature heads to the last seen food for up to 10 seconds; sight grows up to 50% below 50 hunger.
 - `LifeSystem` owns sleeping and metabolism; a creature only eats when the meal is useful (hunger < 95).
 
+### Social Behaviour
+- **Courtship:** two eligible adults (fed, adult, off cooldown, not sharing an ancestor within two generations) dance around each other for 3 seconds, then produce one baby with stats blended from both parents. Both parents pay hunger and get a cooldown; a HEART effect marks the birth. A creature without a partner still buds.
+- **Alarm calls:** a creature that spots a predator raises the panic of same-diet creatures within 150 px.
+- **Moods:** JOY while eating, LOVE while courting, GRIEF for 10 seconds after a mated partner dies.
+- **Speech bubbles:** notable intents render above up to six creatures at once.
+
 ## Environmental Systems
 
 ### Weather Cycles

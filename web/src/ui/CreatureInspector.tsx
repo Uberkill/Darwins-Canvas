@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { worldRef } from '../engine/worldRef';
 import { getAncestry, getLivingDescendants } from '../engine/lineage';
 import type { Creature } from '../types';
-import { Flame, AlertTriangle, Moon, Smile, Meh, Search, Target } from 'lucide-react';
+import { Flame, AlertTriangle, Moon, Smile, Meh, Search, Target, Heart, HeartCrack, PartyPopper } from 'lucide-react';
 import './CreatureInspector.css';
 import { useUIStore } from '../store/useUIStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
@@ -16,6 +16,9 @@ const getMoodIcon = (mood: string) => {
     case 'HUNGRY': return <Search size={24} color="#3498db" />;
     case 'SLEEPY': return <Moon size={24} color="#9b59b6" />;
     case 'ANGRY': return <Flame size={24} color="#e74c3c" />;
+    case 'JOY': return <PartyPopper size={24} color="#ff6b9e" />;
+    case 'LOVE': return <Heart size={24} color="#e056a0" />;
+    case 'GRIEF': return <HeartCrack size={24} color="#8f7b6e" />;
     default: return <Meh size={24} color="#ccc" />;
   }
 }

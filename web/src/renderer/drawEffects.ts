@@ -109,6 +109,34 @@ export function drawEffects(ctx: CanvasRenderingContext2D, visualEffects: Visual
       ctx.stroke();
 
       ctx.restore();
+    } else if (effect.type === 'HEART') {
+      ctx.save();
+      const alpha = Math.max(0, effect.timer / effect.maxTimer);
+      const progress = 1.0 - alpha;
+
+      let seed = effect.seed;
+      const random = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      ctx.fillStyle = `rgba(255, 107, 158, ${alpha})`;
+      for (let i = 0; i < 6; i++) {
+        const rx = (random() - 0.5) * 70;
+        const rise = progress * (60 + random() * 60);
+        const px = effect.x + rx;
+        const py = (effect.y * CAMERA_TILT) - 30 - rise + (random() - 0.5) * 20;
+        const size = 4 + random() * 5;
+
+        ctx.beginPath();
+        ctx.moveTo(px, py + size * 0.3);
+        ctx.bezierCurveTo(px, py, px - size, py, px - size, py + size * 0.6);
+        ctx.bezierCurveTo(px - size, py + size, px, py + size * 1.2, px, py + size * 1.4);
+        ctx.bezierCurveTo(px, py + size * 1.2, px + size, py + size, px + size, py + size * 0.6);
+        ctx.bezierCurveTo(px + size, py, px, py, px, py + size * 0.3);
+        ctx.fill();
+      }
+      ctx.restore();
     }
   }
 }

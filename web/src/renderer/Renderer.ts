@@ -1,7 +1,7 @@
 import type { WorldState, Creature, Plant } from '../types'
 import { drawPlant } from './drawPlant'
 import { drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
-import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr } from '../constants'
+import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr, DEPTH_SCALE_FAR, DEPTH_SCALE_NEAR } from '../constants'
 import { useEngineStore } from '../store/useEngineStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
@@ -147,6 +147,63 @@ export class GameRenderer {
     this.vignetteGradCache = this.ctx.createRadialGradient(cx, cy, radius * 0.4, cx, cy, radius);
     this.vignetteGradCache.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
     this.vignetteGradCache.addColorStop(1, 'rgba(20, 10, 0, 0.10)'); // Tuned down from 0.30 to 0.10
+  }
+
+  /**
+   * Paints short speech bubbles above a few creatures. Purely presentational:
+   * the engine decides who speaks (speechUntil), we cap how many show.
+   */
+  private drawSpeechBubbles(world: WorldState, camera: WorldState['camera'], logicalW: number, logicalH: number) {
+    const MAX_BUBBLES = 6;
+    const now = world.totalTime;
+    let shown = 0;
+
+    this.ctx.save();
+    // Set the transform explicitly: the world pass leaves the stack in an
+    // unknown state, and bubbles must always land in logical screen space.
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.ctx.font = '800 11px Nunito, sans-serif';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'middle';
+
+    for (const creature of world.creatures) {
+      if (shown >= MAX_BUBBLES) break;
+      if ((creature.speechUntil ?? 0) <= now || !creature.intent) continue;
+
+      const depthT = Math.max(0, Math.min(1, creature.y / world.worldHeight));
+      const depthScale = DEPTH_SCALE_FAR + (DEPTH_SCALE_NEAR - DEPTH_SCALE_FAR) * depthT;
+      const size = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1) * depthScale;
+
+      const screenX = (creature.x - camera.x) * camera.zoom + logicalW / 2;
+      const screenY = (creature.y * CAMERA_TILT - creature.z - camera.y) * camera.zoom + logicalH / 2
+        - size * camera.zoom - 14;
+
+      if (screenX < 70 || screenX > logicalW - 70 || screenY < 24 || screenY > logicalH - 48) continue;
+
+      const text = creature.intent.length > 28 ? creature.intent.slice(0, 27) + '…' : creature.intent;
+      const boxW = this.ctx.measureText(text).width + 14;
+      const boxH = 18;
+      const x0 = Math.round(screenX - boxW / 2);
+      const y0 = Math.round(screenY - boxH);
+
+      this.ctx.beginPath();
+      this.ctx.rect(x0, y0, boxW, boxH);
+      this.ctx.moveTo(screenX - 4, y0 + boxH);
+      this.ctx.lineTo(screenX + 4, y0 + boxH);
+      this.ctx.lineTo(screenX, y0 + boxH + 6);
+      this.ctx.closePath();
+      this.ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      this.ctx.strokeStyle = '#4A3B32';
+      this.ctx.lineWidth = 2;
+      this.ctx.fill();
+      this.ctx.stroke();
+
+      this.ctx.fillStyle = '#4A3B32';
+      this.ctx.fillText(text, screenX, y0 + boxH / 2);
+      shown++;
+    }
+
+    this.ctx.restore();
   }
 
   /**
@@ -301,6 +358,9 @@ export class GameRenderer {
     // Restore context scaling and camera matrix from the world space
     // So we can draw Screen-Space effects
     this.ctx.restore()
+
+    // 5.8 Speech bubbles: screen space, above the world transform.
+    this.drawSpeechBubbles(world, camera, logicalW, logicalH);
 
     // 6. Draw Screen-Space 3D Depth Cues (Fog & Vignette)
     // We draw this here so entities fade into the distance, but the Day/Night and UI overlays don't.

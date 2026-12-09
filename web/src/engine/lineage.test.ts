@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  registerLineage, markLineageDeath, getAncestry, getLivingDescendants, LINEAGE_CAP,
+  registerLineage, markLineageDeath, getAncestry, getLivingDescendants, sharesRecentAncestor, LINEAGE_CAP,
 } from './lineage'
 import type { Creature, LineageNode, WorldState } from '../types'
 
@@ -86,5 +86,15 @@ describe('lineage', () => {
     expect(getLivingDescendants(lineage, creatures, 'root').map((c) => c.id))
       .toEqual(['child', 'grandchild'])
     expect(getLivingDescendants(lineage, creatures, 'stranger')).toEqual([])
+  })
+
+  it('detects recent shared ancestry for mate choice', () => {
+    const lineage = [node('gp', null), node('p', 'gp'), node('child', 'p'), node('stranger', null)]
+
+    expect(sharesRecentAncestor(lineage, 'p', 'child', 2)).toBe(true)   // parent/child
+    expect(sharesRecentAncestor(lineage, 'gp', 'child', 2)).toBe(true)  // grandparent
+    expect(sharesRecentAncestor(lineage, 'child', 'stranger', 2)).toBe(false)
+    // An empty registry (old save) never blocks a pairing.
+    expect(sharesRecentAncestor(undefined, 'a', 'b')).toBe(false)
   })
 })

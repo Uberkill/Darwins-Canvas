@@ -119,6 +119,13 @@ export function simulate(world: WorldState, dt: number): void {
 
     const effectiveDt = dt * speedMult;
 
+    // The mating dance has its own locomotion: a steady swirl, whatever the
+    // creature's normal movement type (pacer pauses would freeze the dance).
+    if (creature.behavior === 'COURTING') {
+      moveCrawler(creature, effectiveDt, world.worldWidth, world.worldHeight);
+      continue;
+    }
+
     switch (creature.movement) {
       case 'CRAWLER': moveCrawler(creature, effectiveDt, world.worldWidth, world.worldHeight); break
       case 'HOPPER':  moveHopper(creature,  effectiveDt, world.worldWidth, world.worldHeight); break

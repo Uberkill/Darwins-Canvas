@@ -59,6 +59,19 @@ describe('evaluateThoughts', () => {
     expect(herb.behavior).toBe('WANDERING')
   })
 
+  it('spreads panic to nearby creatures of the same diet', () => {
+    const caller = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500 })
+    const friend = createMockCreature({ diet: 'HERBIVORE', x: 550, y: 500 })
+    const predator = createMockCreature({ diet: 'CARNIVORE', size: 'LARGE', x: 560, y: 500 })
+    const world = makeWorld([caller, friend, predator])
+    world.totalTime = 5
+
+    evaluateThoughts(caller, world, 0.1)
+
+    expect(caller.behavior).toBe('FLEEING')
+    expect(friend.panicTimer).toBeGreaterThan(0)
+  })
+
   it('heads to remembered food when nothing is in sight', () => {
     const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 40 })
     const world = makeWorld([herb])

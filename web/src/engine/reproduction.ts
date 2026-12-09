@@ -6,11 +6,25 @@ import {
   HERBIVORE_REPRO_THRESHOLD, HERBIVORE_REPRO_COOLDOWN, HERBIVORE_REPRO_CHANCE,
   CARNIVORE_REPRO_THRESHOLD, CARNIVORE_REPRO_COOLDOWN, CARNIVORE_REPRO_CHANCE,
   OMNIVORE_REPRO_THRESHOLD, OMNIVORE_REPRO_COOLDOWN, OMNIVORE_REPRO_CHANCE,
+  COURTSHIP_RADIUS, COURTSHIP_DURATION,
 } from '../constants'
+import { pushJournal } from './journal'
+import { sharesRecentAncestor } from './lineage'
 
 /**
- * reproduction.ts — simple asexual reproduction for ecosystem longevity.
+ * reproduction.ts - ecosystem longevity.
+ *
+ * Two paths: creatures that meet an eligible partner perform a short
+ * courtship dance and produce a baby with blended stats; creatures without a
+ * partner still bud asexually, so the ecosystem never depends on finding a
+ * mate.
  */
+const ADULT_AGE = 30
+const MATING_HUNGER_COST = 30
+
+// Zero-allocation buffer for mate searches.
+const nearbyMates: Creature[] = []
+
 export function checkReproduction(
   world: WorldState,
   dt: number,
@@ -32,19 +46,14 @@ export function checkReproduction(
   for (const creature of world.creatures) {
     if (excludeIds.has(creature.id)) continue
 
-    if (creature.reproductionCooldown > 0) {
-      creature.reproductionCooldown -= dt
-      continue
-    }
-
     const isCarnivore = creature.diet === 'CARNIVORE'
     const isHerbivore = creature.diet === 'HERBIVORE'
     const isOmnivore = creature.diet === 'OMNIVORE'
-    
+
     let threshold = HERBIVORE_REPRO_THRESHOLD
-    let cooldown  = HERBIVORE_REPRO_COOLDOWN
+    let cooldown = HERBIVORE_REPRO_COOLDOWN
     let reproChance = HERBIVORE_REPRO_CHANCE
-    
+
     if (isCarnivore) {
       threshold = CARNIVORE_REPRO_THRESHOLD
       cooldown = CARNIVORE_REPRO_COOLDOWN
@@ -53,6 +62,53 @@ export function checkReproduction(
       threshold = OMNIVORE_REPRO_THRESHOLD
       cooldown = OMNIVORE_REPRO_COOLDOWN
       reproChance = OMNIVORE_REPRO_CHANCE
+    }
+
+    // ── Courtship in progress: dance first, then give birth ──
+    if ((creature.courtshipTimer ?? 0) > 0) {
+      const mate = creature.mateId
+        ? world.creatures.find((other) => other.id === creature.mateId && other.health > 0)
+        : undefined
+
+      if (!mate) {
+        creature.courtshipTimer = 0
+        creature.mateId = null
+        continue
+      }
+
+      const remaining = (creature.courtshipTimer ?? 0) - dt
+      creature.courtshipTimer = remaining
+      if (remaining <= 0) {
+        // The first partner to finish completes the birth and immediately
+        // clears the pair, so a couple can never have twins.
+        if (world.creatures.length + babies.length < getGlobalPopulationCap(world.worldWidth, world.worldHeight)) {
+          const baby = spawnBaby(creature, world.worldWidth, world.worldHeight, cooldown, mate)
+          babies.push(baby)
+
+          pushJournal(world, {
+            type: 'BORN', textKey: 'matedBirth', creatureIds: [baby.id],
+            data: { name: baby.name, parents: `${creature.name} & ${mate.name}` },
+          })
+          addHeartEffect(world, (creature.x + mate.x) / 2, (creature.y + mate.y) / 2)
+
+          creature.reproductionCooldown = cooldown
+          mate.reproductionCooldown = cooldown
+          creature.hunger = Math.max(0, creature.hunger - MATING_HUNGER_COST)
+          mate.hunger = Math.max(0, mate.hunger - MATING_HUNGER_COST)
+          creature.health = Math.max(1, creature.health - 5)
+          mate.health = Math.max(1, mate.health - 5)
+        }
+        creature.courtshipTimer = 0
+        creature.mateId = null
+        mate.courtshipTimer = 0
+        mate.mateId = null
+      }
+      continue
+    }
+
+    if (creature.reproductionCooldown > 0) {
+      creature.reproductionCooldown -= dt
+      continue
     }
 
     if (creature.hunger < threshold) continue
@@ -66,8 +122,19 @@ export function checkReproduction(
     if (isOmnivore && currentOmnivores >= getOmnivorePopulationCap(world.worldWidth, world.worldHeight)) continue
 
     // Adult check (Wait 30s)
-    if (creature.age < 30) continue
+    if (creature.age < ADULT_AGE) continue
 
+    // ── Prefer a mate; the dance is the interesting path ──
+    const mate = findMate(world, creature, threshold)
+    if (mate) {
+      creature.mateId = mate.id
+      creature.courtshipTimer = COURTSHIP_DURATION
+      mate.mateId = creature.id
+      mate.courtshipTimer = COURTSHIP_DURATION
+      continue
+    }
+
+    // ── Budding fallback: no partner nearby ──
     // Probabilistic trigger
     if (random() > reproChance * dt) continue
 
@@ -83,10 +150,57 @@ export function checkReproduction(
   return babies
 }
 
+function findMate(world: WorldState, suitor: Creature, threshold: number): Creature | null {
+  world.scratchpad.spatialGrid.getNearbyCreatures(suitor.x, suitor.y, COURTSHIP_RADIUS, nearbyMates)
+
+  let best: Creature | null = null
+  let bestDistSq = Infinity
+
+  for (const other of nearbyMates) {
+    if (other.id === suitor.id) continue
+    if (other.diet !== suitor.diet) continue
+    if (other.health <= 0 || world.scratchpad.deletedCreatureIds.has(other.id)) continue
+    if ((other.courtshipTimer ?? 0) > 0 || other.mateId) continue
+    if (other.reproductionCooldown > 0) continue
+    if (other.age < ADULT_AGE) continue
+    if (other.hunger < threshold) continue
+    // Close kin make poor mates.
+    if (sharesRecentAncestor(world.lineage, suitor.id, other.id, 2)) continue
+
+    const dx = other.x - suitor.x
+    const dy = other.y - suitor.y
+    const distSq = dx * dx + dy * dy
+    if (distSq < bestDistSq) {
+      bestDistSq = distSq
+      best = other
+    }
+  }
+
+  return best
+}
+
+function addHeartEffect(world: WorldState, x: number, y: number): void {
+  if (!world.visualEffects) world.visualEffects = []
+  world.visualEffects.push({
+    id: crypto.randomUUID(),
+    type: 'HEART',
+    x, y,
+    timer: 1.2,
+    maxTimer: 1.2,
+    seed: random(),
+  })
+}
+
 import { generateTintedImage } from '../renderer/imageCache'
 import { calculateCreatureStats } from './creatureFactory'
 
-export function spawnBaby(parent: Creature, worldWidth: number, worldHeight: number, cooldown: number): Creature {
+export function spawnBaby(
+  parent: Creature,
+  worldWidth: number,
+  worldHeight: number,
+  cooldown: number,
+  secondParent?: Creature,
+): Creature {
   const rawX  = parent.x + parent.direction.vx * REPRO_SPAWN_OFFSET
   const rawY  = parent.y + parent.direction.vy * REPRO_SPAWN_OFFSET
   
@@ -101,20 +215,35 @@ export function spawnBaby(parent: Creature, worldWidth: number, worldHeight: num
   // because the lines below it strictly clamp everything with Math.max/Math.min.
   // It literally can't spit out NaNs or Infinite stats into the baby.
   const mutate = (base: number, maxPct: number) => base * (1 + (random() * maxPct * 2 - maxPct))
-  const speed = Math.min(baseline.speed * maxCap, Math.max(10, mutate(parent.baseStats.speed, 0.05)))
-  const sightRadius = Math.min(baseline.sight * maxCap, Math.max(50, mutate(parent.baseStats.sightRadius, 0.05)))
-  const maxHealth = Math.min(baseline.maxHealth * maxCap, Math.max(10, mutate(parent.baseStats.maxHealth, 0.05)))
-  const renderScale = Math.min(baseline.renderScale * maxCap, Math.max(0.2, mutate(parent.baseStats.renderScale, 0.02)))
-  const damage = Math.min(baseline.damage * maxCap, Math.max(1, mutate(parent.baseStats.damage, 0.05)))
-  const hueShift = Math.floor((parent.hueShift + (random() * 30 - 15)) + 360) % 360
-  const bravery = Math.min(1, Math.max(0, parent.bravery + (random() * 0.2 - 0.1)))
+
+  // With two parents, inherit the average of their stats before mutating.
+  const inherited = secondParent
+    ? {
+        speed: (parent.baseStats.speed + secondParent.baseStats.speed) / 2,
+        sightRadius: (parent.baseStats.sightRadius + secondParent.baseStats.sightRadius) / 2,
+        maxHealth: (parent.baseStats.maxHealth + secondParent.baseStats.maxHealth) / 2,
+        renderScale: (parent.baseStats.renderScale + secondParent.baseStats.renderScale) / 2,
+        damage: (parent.baseStats.damage + secondParent.baseStats.damage) / 2,
+      }
+    : parent.baseStats
+
+  const speed = Math.min(baseline.speed * maxCap, Math.max(10, mutate(inherited.speed, 0.05)))
+  const sightRadius = Math.min(baseline.sight * maxCap, Math.max(50, mutate(inherited.sightRadius, 0.05)))
+  const maxHealth = Math.min(baseline.maxHealth * maxCap, Math.max(10, mutate(inherited.maxHealth, 0.05)))
+  const renderScale = Math.min(baseline.renderScale * maxCap, Math.max(0.2, mutate(inherited.renderScale, 0.02)))
+  const damage = Math.min(baseline.damage * maxCap, Math.max(1, mutate(inherited.damage, 0.05)))
+
+  const baseHue = secondParent ? (parent.hueShift + secondParent.hueShift) / 2 : parent.hueShift
+  const hueShift = Math.floor((baseHue + (random() * 30 - 15)) + 360) % 360
+  const baseBravery = secondParent ? (parent.bravery + secondParent.bravery) / 2 : parent.bravery
+  const bravery = Math.min(1, Math.max(0, baseBravery + (random() * 0.2 - 0.1)))
 
   // Metabolic Cost Formula
-  const speedFactor = speed / parent.baseStats.speed
-  const sightFactor = sightRadius / parent.baseStats.sightRadius
-  const healthFactor = maxHealth / parent.baseStats.maxHealth
-  const scaleFactor = renderScale / parent.baseStats.renderScale
-  const damageFactor = damage / parent.baseStats.damage
+  const speedFactor = speed / inherited.speed
+  const sightFactor = sightRadius / inherited.sightRadius
+  const healthFactor = maxHealth / inherited.maxHealth
+  const scaleFactor = renderScale / inherited.renderScale
+  const damageFactor = damage / inherited.damage
   const hungerDrainRate = parent.baseDrainRate * (speedFactor * 0.3 + sightFactor * 0.2 + scaleFactor * 0.2 + healthFactor * 0.15 + damageFactor * 0.15)
 
   const id = crypto.randomUUID()
@@ -175,8 +304,15 @@ export function spawnBaby(parent: Creature, worldWidth: number, worldHeight: num
     pacerPauseTimer: 0,
     pacerPaused: false,
     reproductionCooldown: cooldown,
-    // A newborn must not inherit the parent's food coma or damage flash.
+    // A newborn must not inherit the parent's food coma, damage flash,
+    // courtship, grief or speech state.
     eatingTimer: 0,
     hitTimer: 0,
+    mateId: null,
+    courtshipTimer: 0,
+    griefTimer: 0,
+    lastSpokenAt: 0,
+    speechUntil: 0,
+    lastAlarmAt: 0,
   }
 }

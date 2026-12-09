@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'courtship',
+    type: 'feature',
+    title: 'Love in the Terrarium',
+    description: 'Well-fed adult creatures now court: they dance around each other and a baby carrying both parents\' traits is born. Close relatives never pair up, and lone creatures still bud.'
+  },
+  {
+    id: 'expression',
+    type: 'feature',
+    title: 'Talking Creatures',
+    description: 'Speech bubbles show what creatures are thinking, new moods (joy, love, grief) appear in the inspector, and a creature that spots a predator warns its herd.'
+  },
+  {
     id: 'smarter-creatures',
     type: 'feature',
     title: 'Smarter Creatures',

@@ -38,6 +38,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   clone: (d) => `You cloned ${d.name}`,
   summon: (d) => `You released ${d.name}`,
   milestone: (d) => `Milestone unlocked: ${d.name}`,
+  matedBirth: (d) => `${d.name} was born to ${d.parents}`,
   eventMeteor: () => 'A meteor struck the terrarium',
   eventPlague: () => 'A plague swept through the terrarium',
   eventBloom: () => 'The plants bloomed',

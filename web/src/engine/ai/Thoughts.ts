@@ -1,4 +1,5 @@
 import type { Creature, WorldState, Plant } from '../../types'
+import { ALARM_RADIUS, SPEECH_COOLDOWN, SPEECH_DURATION } from '../../constants'
 
 export interface PerceptionResult {
   targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null;
@@ -101,6 +102,20 @@ export function evaluateThoughts(c: Creature, world: WorldState, _timeOfDay: num
           closestTargetId = other.id
           targetRef = other
         }
+      }
+    }
+  }
+
+  // Alarm call: a creature that sees a predator warns its herd. Idempotent
+  // (panic is a max, not a sum), so it can't cascade out of control.
+  if (targetType === 'FLEE' && world.totalTime > (c.lastAlarmAt ?? 0) + 2) {
+    c.lastAlarmAt = world.totalTime
+    for (const other of nearbyCreatures) {
+      if (other.id === c.id || other.diet !== c.diet) continue
+      const dx = other.x - c.x
+      const dy = other.y - c.y
+      if (dx * dx + dy * dy <= ALARM_RADIUS * ALARM_RADIUS) {
+        other.panicTimer = Math.max(other.panicTimer, 1.5)
       }
     }
   }
@@ -279,6 +294,22 @@ export function evaluateThoughts(c: Creature, world: WorldState, _timeOfDay: num
     c.mood = 'HAPPY';
     c.intent = 'Just wandering...';
     c.behavior = 'WANDERING';
+  }
+
+  // Emotional colour on top of the base mood.
+  if (c.eatingTimer > 0 && targetType !== 'FLEE') {
+    c.mood = 'JOY';
+  }
+  if ((c.griefTimer ?? 0) > 0) {
+    c.mood = 'GRIEF';
+    if (targetType === null) c.intent = 'I miss my partner...';
+  }
+
+  // Speech: notable intent speaks occasionally; the HUD renders a few bubbles.
+  if (c.intent && c.intent !== 'Just wandering...' &&
+      world.totalTime > (c.lastSpokenAt ?? 0) + SPEECH_COOLDOWN) {
+    c.lastSpokenAt = world.totalTime;
+    c.speechUntil = world.totalTime + SPEECH_DURATION;
   }
 
   sharedResult.targetType = targetType;
