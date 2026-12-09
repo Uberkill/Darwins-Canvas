@@ -1,5 +1,7 @@
 # Future Features Blueprint: Darwin's Canvas
 
+> **Status:** the 2026 gameplay roadmap (Field Journal & lineage, milestones, Expeditions, meta-progression, Acts of God, social behaviour, AI architecture) has shipped - see `CHANGELOG.md`. The features below are the ones still open.
+
 This document outlines the architectural implementation plan for the three major game design pillars we plan to introduce. It breaks down exactly how they will integrate with our existing React, Zustand, and Canvas/Boids ecosystem.
 
 ---

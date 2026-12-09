@@ -6,7 +6,7 @@ Darwin's Canvas uses React, Vite, and HTML5 Canvas. It implements a 3-Tier Separ
 ## Core Architecture
 1. **Data Layer (Zustand & IndexedDB):** `useStore.ts` manages high-level UI state. `collectionDB.ts` interfaces with IndexedDB to persist saved creatures and generated lore across sessions, plus cross-save progress (milestones, expedition records) in its own object store. This layer DOES NOT store raw simulation arrays to prevent React re-render flooding.
 2. **Simulation Layer (Mutable Ref):** `worldRef.ts` holds the living arrays (`creatures`, `plants`). The game loop mutates these directly. The simulation's `worldWidth` and `worldHeight` are decoupled from `window.innerWidth/Height`, allowing for a scalable/pannable camera viewport over a fixed ecosystem grid.
-3. **Render Layer (HTML5 Canvas):** `Renderer.ts` reads from `worldRef` and draws entities to the DOM canvas. React has zero knowledge of the actual pixel positions of creatures. This layer implements an Isometric 2.5D Perspective by squishing the Y-axis using a `CAMERA_TILT` constant. Entities are dynamically depth-sorted based on their Y-coordinate to create a depth effect.
+3. **Render Layer (HTML5 Canvas):** `Renderer.ts` reads from `worldRef` and draws entities to the DOM canvas; it is an orchestrator over focused passes (`terrainBaker.ts`, `lightingPass.ts`, `dust.ts`, `speechBubbles.ts`). React has zero knowledge of the actual pixel positions of creatures. This layer implements an Isometric 2.5D Perspective by squishing the Y-axis using a `CAMERA_TILT` constant. Entities are dynamically depth-sorted based on their Y-coordinate to create a depth effect.
 
 ## The Modular Physics Engine
 The core simulation (`simulate.ts`) is strictly modularized into isolated systems:
@@ -19,6 +19,7 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 7. **entityManager.ts:** Zero-GC deferred deletion (using `scratchpad.deletedCreatureIds` and `flushDeadEntities`). Uses an O(1) swap-and-pop pattern to avoid O(N) array shifting.
 8. **ImmigrationSystem.ts (Async DB Queue):** Physics checks for extinction and pushes events to `scratchpad.pendingImmigrations`. The game loop asynchronously fetches new creatures from IndexedDB to prevent blocking the 60FPS simulation thread.
 9. **terrainGenerator.ts:** Asynchronous procedural map generation powered by the `simplex-noise` library. Uses radial falloff math to sculpt Pangaea and Archipelago continents. Yields execution via `requestAnimationFrame` to prevent UI thread freezing.
+10. **AI decision stack (`ai/`):** `perception.ts` (what can be seen, priority-ordered), `targeting.ts` (target commitment, food memory), and `creatureState.ts` (the single owner of behavior/mood/intent via a priority table with hysteresis). `Thoughts.ts` only composes them.
 
 ## Presentation Layer (Audio & VFX)
 - **VFX & 2.5D Math (`math2_5d.ts`):** All visual math (isometric camera tilt, shadows, wobble, and breathing scaling) is extracted into pure, stateless mathematical functions in `math2_5d.ts`. They NEVER mutate core physics (`creature.z` or `creature.y`). This separation ensures rendering remains stateless and safely fuzz-testable.
