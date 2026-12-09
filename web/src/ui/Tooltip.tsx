@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useId, useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useSettingsStore } from '../store/useSettingsStore';
 
@@ -16,6 +16,7 @@ export function Tooltip({ children, content, position = 'top', align = 'center',
   const [coords, setCoords] = useState({ top: 0, left: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
   const uiScale = useSettingsStore(s => s.uiScale);
+  const tooltipId = useId();
 
   const updatePosition = () => {
     if (!containerRef.current) return;
@@ -69,11 +70,16 @@ export function Tooltip({ children, content, position = 'top', align = 'center',
       onMouseLeave={() => setShow(false)}
       onFocus={() => setShow(true)}
       onBlur={() => setShow(false)}
+      // The description exists only while the tooltip is shown (focus/hover),
+      // which is exactly when a screen reader needs it.
+      aria-describedby={show ? tooltipId : undefined}
       style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
     >
       {children}
       {show && typeof document !== 'undefined' && createPortal(
         <div
+          id={tooltipId}
+          role="tooltip"
           className={`${variantClass} tooltip-${position} ${className}`}
           style={{
             position: 'fixed',

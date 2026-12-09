@@ -14,8 +14,8 @@ describe('PortraitLock Component', () => {
   });
 
   it('renders nothing when in landscape mode', () => {
-    const { container } = render(<PortraitLock />);
-    expect(container.firstChild).toBeNull();
+    render(<PortraitLock />);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('renders portrait lock overlay when in portrait mode', () => {
@@ -26,8 +26,8 @@ describe('PortraitLock Component', () => {
   });
 
   it('dynamically responds to window resize events', () => {
-    const { container } = render(<PortraitLock />);
-    expect(container.firstChild).toBeNull();
+    render(<PortraitLock />);
+    expect(screen.queryByRole('alertdialog')).toBeNull();
 
     act(() => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
@@ -43,14 +43,14 @@ describe('PortraitLock Component', () => {
       window.dispatchEvent(new Event('resize'));
     });
 
-    expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
   it('hides the lock screen if keyboard opens in portrait mode', () => {
     Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
     Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 812 });
     
-    const { container } = render(<PortraitLock />);
+    render(<PortraitLock />);
     expect(screen.getByText('Please Rotate Your Device')).toBeInTheDocument();
 
     act(() => {
@@ -60,7 +60,7 @@ describe('PortraitLock Component', () => {
       window.dispatchEvent(new Event('resize'));
     });
 
-    expect(container.firstChild).toBeNull();
+    expect(screen.queryByText('Please Rotate Your Device')).toBeNull();
 
     act(() => {
       (document.activeElement as HTMLElement)?.blur();
@@ -89,6 +89,24 @@ describe('PortraitLock Component', () => {
     render(<PortraitLock />);
     expect(screen.getByText('Please Rotate Your Device')).toBeInTheDocument();
     expect(screen.queryByText('Play Anyway')).toBeNull();
+  });
+
+  it('makes the app behind it inert and keeps focus in the notice', () => {
+    const app = document.createElement('div');
+    app.className = 'app-container';
+    document.body.appendChild(app);
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 812 });
+
+    const { unmount } = render(<PortraitLock />);
+
+    expect(app.inert).toBe(true);
+    // Keyboard focus must not be able to reach the invisible game behind it.
+    expect(document.activeElement).toBe(screen.getByRole('alertdialog'));
+
+    unmount();
+    expect(app.inert).toBe(false);
+    app.remove();
   });
 });
 

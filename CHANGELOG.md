@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: PWA reload safety, portrait lock and catalog fallbacks
+
+### Fixed
+- **PWA update reload could discard play**: when another tab updates the service worker, this tab reloads - it now flushes the active world to its slot first.
+- **Portrait lock was visual-only**: the app behind it stayed keyboard/screen-reader reachable. The notice is portaled outside the app, the app container is `inert` while it is up, and focus is trapped in the notice.
+- **Tooltips are associated with their trigger** (`aria-describedby` + `role="tooltip"`), so screen readers hear the stat explanations.
+- **A missing Darwinpedia blob left a thumbnail spinning forever**; it now shows a fallback, and the thumbnail resets when the selected entry changes.
+- Removed the unused ESLint toolchain (lint is oxlint), its legacy config, and the stale shadowed `public/design-system.html`.
+
+### Verified
+- Lint and strict TypeScript clean
+- 490 unit tests passed, 5 probes skipped, across 88 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: documentation truth and honest tests
 
 ### Fixed

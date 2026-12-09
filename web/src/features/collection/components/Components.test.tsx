@@ -1,7 +1,13 @@
 import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { CreatureStatsBadges } from './CreatureStatsBadges';
 import { CreatureLoreCard } from './CreatureLoreCard';
+import { CatalogThumbnail } from './CatalogThumbnail';
+import { getCollectionBlob } from '../collectionDB';
+
+vi.mock('../collectionDB', () => ({
+  getCollectionBlob: vi.fn(),
+}));
 
 describe('Collection Components', () => {
   it('CreatureStatsBadges falls back to HelpCircle on invalid data', () => {
@@ -49,5 +55,24 @@ describe('Collection Components', () => {
       <CreatureLoreCard id="creature_b" loreProfile={undefined} userNotes="notes for B" kills={0} foodEaten={0} />
     );
     expect((getByRole('textbox') as HTMLTextAreaElement).value).toBe('notes for B');
+  });
+
+  it('CatalogThumbnail shows a fallback instead of an endless spinner when the blob is missing', async () => {
+    (getCollectionBlob as any).mockResolvedValue(null);
+    const { container, findByTitle } = render(<CatalogThumbnail id="missing" name="Missing" />);
+
+    await findByTitle('Preview unavailable');
+    expect(container.querySelector('.spinner')).toBeNull();
+  });
+
+  it('CatalogThumbnail renders the creature image when the blob exists', async () => {
+    (getCollectionBlob as any).mockResolvedValue({
+      drawingData: 'data:image/png;base64,abc',
+      bakedSprites: { IDLE: 'data:image/png;base64,idle' },
+    });
+    const { findByAltText } = render(<CatalogThumbnail id="found" name="Found Creature" />);
+
+    const img = await findByAltText('Found Creature');
+    expect(img.getAttribute('src')).toBe('data:image/png;base64,idle');
   });
 });

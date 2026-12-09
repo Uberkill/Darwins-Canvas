@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ImageOff } from 'lucide-react';
 import { getCollectionBlob } from '../collectionDB';
 
 interface Props {
@@ -8,22 +9,40 @@ interface Props {
 
 export const CatalogThumbnail: React.FC<Props> = ({ id, name }) => {
   const [imgSrc, setImgSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
-    
+    // Entries switch in place in the modal: never show the previous creature.
+    setImgSrc(null);
+    setFailed(false);
+
     getCollectionBlob(id).then(blob => {
-      if (!isMounted || !blob) return;
-      
+      if (!isMounted) return;
+      if (!blob) {
+        // A missing blob used to leave the spinner running forever.
+        setFailed(true);
+        return;
+      }
+
       // Use bakedSprites for decals, fallback to base drawing
       const src = blob.bakedSprites?.IDLE || blob.drawingData;
       setImgSrc(src);
     }).catch(err => {
       console.error('Failed to load thumbnail:', err);
+      if (isMounted) setFailed(true);
     });
 
     return () => { isMounted = false; };
   }, [id]);
+
+  if (failed) {
+    return (
+      <span className="catalog-thumbnail-loading" title="Preview unavailable">
+        <ImageOff size={20} />
+      </span>
+    );
+  }
 
   if (!imgSrc) {
     return (

@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Smartphone } from 'lucide-react'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 /** Below this short-side length we treat the device as a phone. */
 const PHONE_SHORT_SIDE = 600
@@ -9,6 +11,10 @@ export function PortraitLock() {
   const [isPhone, setIsPhone] = useState(true)
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false)
   const [dismissed, setDismissed] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  const isLocked = isPortrait && !isKeyboardOpen && !dismissed
+  useFocusTrap(contentRef, isLocked)
 
   useEffect(() => {
     const handleResize = () => {
@@ -39,13 +45,28 @@ export function PortraitLock() {
     }
   }, [])
 
-  if (!isPortrait || isKeyboardOpen || dismissed) {
-    return null
-  }
+  // The notice is the only thing that should be reachable while it is up.
+  // The overlay is portaled to <body>, so the whole app container can be inert.
+  useEffect(() => {
+    if (!isLocked) return
+    const app = document.querySelector('.app-container')
+    if (!(app instanceof HTMLElement)) return
+    app.inert = true
+    return () => { app.inert = false }
+  }, [isLocked])
 
-  return (
+  if (!isLocked) return null
+
+  return createPortal(
     <div className="portrait-lock-overlay">
-      <div className="portrait-lock-content" role="alertdialog" aria-modal="true" aria-label="Orientation notice">
+      <div
+        className="portrait-lock-content"
+        ref={contentRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-label="Orientation notice"
+        tabIndex={-1}
+      >
         <Smartphone size={64} className="rotate-icon" />
         <h2>{isPhone ? 'Please Rotate Your Device' : 'Landscape Recommended'}</h2>
         <p>
@@ -63,6 +84,7 @@ export function PortraitLock() {
           </button>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
