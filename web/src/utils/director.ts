@@ -83,6 +83,17 @@ export function collectDirectorCandidates(context: DirectorContext): DirectorCan
     })
   }
 
+  // The grade drops when one species dominates; say so instead of leaving the
+  // player staring at a D with a full terrarium.
+  if (digest.grade === 'D' && digest.total >= 20) {
+    candidates.push({
+      id: 'low-diversity',
+      text: 'One species is taking over - the ecosystem is fragile.',
+      priority: 2,
+      cooldownSeconds: 150,
+    })
+  }
+
   // Point sandbox players at the directed modes once they have settled in.
   if (context.time >= 180) {
     candidates.push({

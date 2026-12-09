@@ -34,6 +34,11 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 - `metabolicCost` determines the drain rate. Larger, faster creatures burn more energy.
 - When `hunger <= 0`, the creature dies and drops `meat` (food for scavengers).
 
+### Terrain & Water
+- Water slows Crawlers and Pacers and drowns them at 5 DPS; Hoppers are unaffected.
+- Creatures that end up in water steer for the nearest shore (`terrainQuery.findLandDirection`) instead of wandering until they drown.
+- Grass slowly restores hunger and rock costs extra (habitat pressure) - see World Drama.
+
 ## Environmental Systems
 
 ### Weather Cycles
@@ -43,7 +48,7 @@ The environment transitions through three deterministic weather states:
 - **DROUGHT:** Little to no plant generation.
 
 ### Immigration (Anti-Extinction)
-To prevent irreversible environment collapse, when a species (Herbivore, Carnivore, Omnivore) population drops to exactly `0`, the system checks every `60` seconds. Founding pairs are guaranteed rather than left to a 5% roll: herbivores arrive when carnivores are at most 3, carnivores only when at least 3 herbivores exist as prey, and omnivores when carnivores are at most 5. The system uses an IndexedDB async queue to load Darwinpedia assets without blocking the main physics thread.
+To prevent irreversible environment collapse, when a species (Herbivore, Carnivore, Omnivore) population drops to exactly `0`, the system checks every `60` seconds. Founding pairs are guaranteed rather than left to a 5% roll: herbivores arrive when carnivores are at most 3, carnivores arrive as a guaranteed founder (plus a possible second) when at least 3 herbivores exist as prey, and omnivores when carnivores are at most 5. The system uses an IndexedDB async queue to load Darwinpedia assets without blocking the main physics thread.
 
 ### 2.5D World Constraints
 The entire world operates on a flat Cartesian plane for physics collisions, but is rendered in 2.5D via the **Camera Tilt** (usually `0.4` ratio). All visual effects—such as Z-axis elevation for Hoppers, shadow rendering offsets, wobble, and breathing—are calculated via pure stateless math functions. Visuals **never** mutate the underlying physics grid.

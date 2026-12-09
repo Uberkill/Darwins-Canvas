@@ -58,6 +58,43 @@ describe('NavigationSystem', () => {
     expect(c.panicTimer).toBeGreaterThan(0)
   })
 
+  it('steers drowning creatures toward land', () => {
+    const c = createMockCreature({ x: 250, y: 250, movement: 'CRAWLER' })
+    c.direction.vx = 0
+    c.direction.vy = 0
+    const world = makeWorld([c])
+    world.worldWidth = 500
+    world.worldHeight = 500
+    world.scratchpad.terrain = new Uint8Array(25).fill(0)
+    world.scratchpad.terrainWidth = 5
+    world.scratchpad.terrainHeight = 5
+    world.scratchpad.terrain[2 * 5 + 0] = 1 // land to the west
+
+    NavigationSystem.update(world, 0.016, 1.0)
+
+    expect(c.direction.vx).toBeLessThan(0)
+    expect(c.behavior).toBe('FLEEING')
+    expect(c.panicTimer).toBeGreaterThan(0)
+  })
+
+  it('does not steer hoppers, which cannot drown', () => {
+    const c = createMockCreature({ x: 250, y: 250, movement: 'HOPPER' })
+    c.direction.vx = 0
+    c.direction.vy = 0
+    const world = makeWorld([c])
+    world.worldWidth = 500
+    world.worldHeight = 500
+    world.scratchpad.terrain = new Uint8Array(25).fill(0)
+    world.scratchpad.terrainWidth = 5
+    world.scratchpad.terrainHeight = 5
+    world.scratchpad.terrain[2 * 5 + 0] = 1
+
+    NavigationSystem.update(world, 0.016, 1.0)
+
+    expect(c.direction.vx).toBe(0)
+    expect(c.direction.vy).toBe(0)
+  })
+
 
   it('night carnivore gets 1.4x sight multiplier when globalSightPenalty < 0.9', () => {
     const c = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500 })

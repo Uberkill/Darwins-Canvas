@@ -3,6 +3,7 @@ import type { WorldState } from '../../types'
 import { evaluateThoughts } from '../ai/Thoughts'
 import { calculateBoids } from '../ai/Boids'
 import { MAX_STEERING_FORCE } from '../../constants'
+import { findLandDirection } from '../terrainQuery'
 
 export const NavigationSystem = {
   update(world: WorldState, dt: number, globalSightPenalty: number) {
@@ -16,6 +17,19 @@ export const NavigationSystem = {
       
       if (c.panicTimer > 0) {
         c.panicTimer = Math.max(0, c.panicTimer - dt)
+      }
+
+      // Drowning creatures abandon everything and swim for shore. Crawlers and
+      // pacers take water damage (see LifeSystem); hoppers do not.
+      if (c.movement !== 'HOPPER') {
+        const escape = findLandDirection(world, c.x, c.y)
+        if (escape) {
+          c.direction.vx = escape.vx
+          c.direction.vy = escape.vy
+          c.behavior = 'FLEEING'
+          c.panicTimer = Math.max(c.panicTimer, 1.0)
+          continue
+        }
       }
 
       c.behavior = c.panicTimer > 0 ? 'FLEEING' : 'WANDERING'

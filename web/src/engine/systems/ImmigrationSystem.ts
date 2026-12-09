@@ -58,8 +58,12 @@ export class ImmigrationSystem {
         queueChance('HERBIVORE', 0.50); // 50% bonus third
       }
 
-      // ── Carnivore: apex migrant — only when prey exists to sustain it ──
-      if (carnivores === 0 && herbivores >= 3) queueChance('CARNIVORE');
+      // ── Carnivore: apex migrant — a lone carnivore cannot found a line, so the
+      //    first one is guaranteed once prey exists, with a 25% bonus second ──
+      if (carnivores === 0 && herbivores >= 3) {
+        queueAlways('CARNIVORE');
+        queueChance('CARNIVORE');
+      }
 
       // ── Omnivore: send pair when not too many carnivores around ──
       if (omnivores === 0 && carnivores <= 5) {

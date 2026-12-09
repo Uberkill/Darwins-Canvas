@@ -56,4 +56,12 @@ describe('director', () => {
     expect(pickDirectorPrompt(context({ time: 179 }))).toBeNull()
     expect(pickDirectorPrompt(context({ time: 180 }))?.id).toBe('try-expeditions')
   })
+
+  it('flags a low-diversity boom', () => {
+    const booming = { ...digestWorld([]), grade: 'D' as const, total: 30 }
+    expect(pickDirectorPrompt(context({ digest: booming }))?.id).toBe('low-diversity')
+
+    const tiny = { ...digestWorld([]), grade: 'D' as const, total: 5 }
+    expect(pickDirectorPrompt(context({ digest: tiny }))).toBeNull()
+  })
 })

@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Live audit fixes: water escape and predator restoration
+
+Ten-minute playthrough audit at 30 s / 1 m / 5 m / 10 m with the speed controls.
+
+### Fixed
+- **Creatures no longer drown helplessly**: `NavigationSystem` steers drowning-vulnerable creatures (Crawlers and Pacers) toward the nearest shore using the new `terrainQuery.findLandDirection`. Before this, the starter carnivore drowned within 90 seconds and whole species vanished by accident.
+
+### Changed
+- **Carnivore immigration guarantees a founder** (plus a 25% second) once 3 prey exist, instead of a lone 25% roll. A single carnivore could not found a line, so predators stayed permanently extinct after the first die-off.
+- **The Director flags a low-diversity boom**: when a full terrarium grades D, it now says "One species is taking over - the ecosystem is fragile."
+
+### Verified
+- Lint and strict TypeScript clean
+- 404 unit tests across 74 files, 81.27% statements / 83.93% lines
+- 16 Playwright e2e tests
+- Live 10-minute audit after the fixes: all diets alive at 30 s and 1 m, first birth at 1 m, first blood + drought at 3 m, level-ups at 5 m, carnivores persist (5 at 10 m) and generation 10 is reached
+
 ## [Unreleased] - First-session hook: a living start, early milestones, signposts
 
 ### Added

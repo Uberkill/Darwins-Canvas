@@ -23,6 +23,12 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'water-escape',
+    type: 'bugfix',
+    title: 'Creatures Escape Water',
+    description: 'Creatures that wandered into lakes used to drown helplessly. They now swim for the nearest shore, and extinct predators are replaced by a founding pair instead of a lone hunter.'
+  },
+  {
     id: 'living-start',
     type: 'feature',
     title: 'A Living Start',
