@@ -26,20 +26,26 @@ export function SettingsControls() {
     icon?: ReactNode,
   ) => {
     const id = `${idPrefix}-${key}`
+    const percent = Math.round(value * 100)
     return (
       <div className="settings-group">
         <label className="settings-label" htmlFor={id} style={icon ? { display: 'flex', alignItems: 'center', gap: '8px' } : undefined}>
           {icon}
           {label}
         </label>
-        <input
-          id={id}
-          type="range"
-          min="0" max="1" step="0.05"
-          value={value}
-          aria-valuetext={`${Math.round(value * 100)}%`}
-          onChange={(e) => setSettings({ [key]: parseFloat(e.target.value) })}
-        />
+        <div className="settings-slider-row">
+          <input
+            id={id}
+            type="range"
+            min="0" max="1" step="0.05"
+            value={value}
+            aria-valuetext={`${percent}%`}
+            onChange={(e) => setSettings({ [key]: parseFloat(e.target.value) })}
+          />
+          {/* The slider announces its value to screen readers already; this is
+              the visible readout the interface was missing. */}
+          <span className="settings-value" aria-hidden="true">{percent}%</span>
+        </div>
       </div>
     )
   }

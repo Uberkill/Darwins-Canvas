@@ -151,7 +151,7 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(decals).toHaveCount(1);
     // The new part is selected, so it can be deleted immediately.
     await expect(page.locator('.decal-selection')).toBeVisible();
-    await expect(page.locator('.decal-delete-btn')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove selected part' })).toBeVisible();
 
     // Drag it: the decal's canvas position must change.
     const leftBefore = await decals.first().evaluate((el) => (el as HTMLElement).style.left);
@@ -163,7 +163,7 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     expect(leftAfter).not.toBe(leftBefore);
 
     // Delete it.
-    await page.locator('.decal-delete-btn').click();
+    await page.getByRole('button', { name: 'Remove selected part' }).click();
     await expect(decals).toHaveCount(0);
 
     // Stamp again, then erase over it: the eraser must remove decals too.
@@ -179,6 +179,69 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await page.locator('.flyout-item').first().click();
     await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.5);
     await expect(decals).toHaveCount(2);
+  });
+
+  test('parts can be reordered in the layer stack', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('#fab-create').click();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(800);
+
+    const canvas = page.locator('canvas[aria-label="Drawing space"]');
+    const box = (await canvas.boundingBox())!;
+    const a = { x: box.x + box.width * 0.3, y: box.y + box.height * 0.4 };
+    const b = { x: box.x + box.width * 0.6, y: box.y + box.height * 0.7 };
+
+    // One eye and one mouth, at different spots.
+    await page.locator('.col-tools .tool-btn', { hasText: 'Eyes' }).click();
+    await page.locator('.flyout-item').first().click();
+    await page.mouse.click(a.x, a.y);
+    await page.locator('.col-tools .tool-btn', { hasText: 'Mouths' }).click();
+    await page.locator('.flyout-item').first().click();
+    await page.mouse.click(b.x, b.y);
+
+    const decals = page.locator('[data-decal-index]');
+    await expect(decals).toHaveCount(2);
+    const srcsBefore = await decals.evaluateAll((els) => els.map((el) => el.getAttribute('src')));
+
+    // Select the eye (first in the stack), bring it forward: the order flips.
+    await page.mouse.click(a.x, a.y);
+    await page.getByRole('button', { name: 'Bring part forward' }).click();
+    const srcsAfter = await decals.evaluateAll((els) => els.map((el) => el.getAttribute('src')));
+    expect(srcsAfter).toEqual([srcsBefore[1], srcsBefore[0]]);
+
+    // ...and sending it back restores the original stack.
+    await page.getByRole('button', { name: 'Send part backward' }).click();
+    const srcsRestored = await decals.evaluateAll((els) => els.map((el) => el.getAttribute('src')));
+    expect(srcsRestored).toEqual(srcsBefore);
+  });
+
+  test('settings show a live value for each slider', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: /Audio & UI Scale/i }).click();
+
+    const master = page.locator('.settings-slider-row input[type="range"]').first();
+    const readout = page.locator('.settings-value').first();
+    await expect(readout).toHaveText('50%');
+    await master.focus();
+    await master.press('ArrowRight');
+    await expect(readout).toHaveText('55%');
   });
 
   test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {

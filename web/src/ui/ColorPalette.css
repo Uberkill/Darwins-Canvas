@@ -33,9 +33,21 @@
   opacity: 0.85;
 }
 
-.color-chip.locked:disabled {
+.color-chip.locked[aria-disabled="true"] {
   cursor: not-allowed;
   filter: grayscale(0.6);
+}
+
+.palette-notice {
+  margin-top: 8px;
+  padding: 6px 10px;
+  background: var(--color-panel);
+  border: 2px dashed #E2DDD5;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-text-muted);
 }
 
 .color-chip-cost {

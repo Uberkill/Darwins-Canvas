@@ -151,6 +151,27 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.settings-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.settings-slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-value {
+  min-width: 52px;
+  text-align: right;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
 .scale-buttons {
   display: flex;
   gap: 8px;

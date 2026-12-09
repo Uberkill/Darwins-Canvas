@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Lock } from 'lucide-react'
 import { useRewardsStore } from '../features/rewards/useRewardsStore'
 import { UNLOCKABLE_COLORS } from '../features/rewards/rewardsConfig'
@@ -38,8 +38,25 @@ export function ColorPalette({ selectedColor, onColorChange, isOpen }: ColorPale
 
   const balance = points - spent
 
+  // Feedback for taps on colours you cannot afford yet. The chip used to be
+  // `disabled`, so on touch (where the title tooltip never shows) a tap did
+  // nothing at all and looked broken.
+  const [notice, setNotice] = useState<string | null>(null)
+  const noticeTimer = useRef<number | null>(null)
+  useEffect(() => () => {
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
+  }, [])
+  const showNotice = (message: string) => {
+    setNotice(message)
+    if (noticeTimer.current !== null) window.clearTimeout(noticeTimer.current)
+    noticeTimer.current = window.setTimeout(() => setNotice(null), 3500)
+  }
+
   const handleLocked = (id: string, name: string, cost: number) => {
-    if (balance < cost) return
+    if (balance < cost) {
+      showNotice(`${name} costs ${cost} RP - you have ${balance}. Earn more by playing!`)
+      return
+    }
     requestConfirm(`Unlock the ${name} colour for ${cost} RP?`, () => {
       void purchase(id, cost)
     })
@@ -89,7 +106,7 @@ export function ColorPalette({ selectedColor, onColorChange, isOpen }: ColorPale
               className="color-chip locked"
               style={{ backgroundColor: color.hex }}
               onClick={() => handleLocked(color.id, color.name, color.cost)}
-              disabled={!affordable}
+              aria-disabled={!affordable}
               aria-label={`Locked colour: ${color.name} (${color.cost} RP)`}
               title={affordable ? `Unlock ${color.name} for ${color.cost} RP` : `${color.name} - needs ${color.cost} RP`}
             >
@@ -99,6 +116,7 @@ export function ColorPalette({ selectedColor, onColorChange, isOpen }: ColorPale
           )
         })}
       </div>
+      {notice && <div className="palette-notice" role="status">{notice}</div>}
     </div>
   )
 }

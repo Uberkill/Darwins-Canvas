@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Dices, X, PaintBucket, ArrowRight, Trash2 } from 'lucide-react'
+import { Dices, X, PaintBucket, ArrowRight, Trash2, BringToFront, SendToBack } from 'lucide-react'
 import { generateRandomName } from '../utils/nameGenerator'
 import { getDecalDataUrl } from '../renderer/decals'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
@@ -140,7 +140,7 @@ export function CreationCanvas({
             />
           ))}
 
-          {/* Selection: outline + delete, so a misplaced eye is one tap from gone */}
+          {/* Selection: outline + edit bar, so a misplaced eye is one tap from fixed */}
           {selectedDecal && (
             <>
               <div
@@ -153,19 +153,43 @@ export function CreationCanvas({
                   height: `${(selectedDecal.scale / 1024) * 100}%`,
                 }}
               />
-              <button
-                className="decal-delete-btn"
-                aria-label="Remove selected part"
-                title="Remove selected part"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={drawing.deleteSelectedDecal}
+              <div
+                className="decal-edit-bar"
                 style={{
-                  top: `${Math.min(96, Math.max(4, ((selectedDecal.y - selectedDecal.scale / 2) / 1024) * 100))}%`,
-                  left: `${Math.min(96, Math.max(4, ((selectedDecal.x + selectedDecal.scale / 2) / 1024) * 100))}%`,
+                  top: `${Math.min(92, Math.max(8, ((selectedDecal.y - selectedDecal.scale / 2) / 1024) * 100))}%`,
+                  left: `${Math.min(88, Math.max(12, (selectedDecal.x / 1024) * 100))}%`,
                 }}
               >
-                <Trash2 size={16} />
-              </button>
+                <button
+                  className="decal-edit-btn"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => drawing.moveSelectedDecal(-1)}
+                  disabled={drawing.selectedDecal === 0}
+                  aria-label="Send part backward"
+                  title="Send backward"
+                >
+                  <SendToBack size={16} />
+                </button>
+                <button
+                  className="decal-edit-btn"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => drawing.moveSelectedDecal(1)}
+                  disabled={drawing.selectedDecal === drawing.decals.length - 1}
+                  aria-label="Bring part forward"
+                  title="Bring forward"
+                >
+                  <BringToFront size={16} />
+                </button>
+                <button
+                  className="decal-edit-btn decal-edit-delete"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={drawing.deleteSelectedDecal}
+                  aria-label="Remove selected part"
+                  title="Remove selected part"
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </>
           )}
 

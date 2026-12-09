@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'layer-controls',
+    type: 'feature',
+    title: 'Layer Controls',
+    description: 'Selected eyes and mouths can be sent backward or brought forward, and Mirror now mirrors fills as well as strokes.'
+  },
+  {
+    id: 'clearer-settings',
+    type: 'bugfix',
+    title: 'Clearer Settings',
+    description: 'Volume sliders show their percentage, and tapping a colour you cannot afford yet tells you how much RP it needs.'
+  },
+  {
     id: 'hands-on-parts',
     type: 'feature',
     title: 'Hands-On Parts',

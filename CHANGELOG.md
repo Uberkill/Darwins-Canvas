@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Mirrored fill, part layering and clearer settings
+
+### Added
+- **Mirror now mirrors flood fill** as well as brush, eraser and stamp strokes.
+- **Layer controls for parts**: the selected eye/mouth can be sent backward or brought forward from the selection toolbar (array order is z-order), with undo.
+- **Visible percentage readouts** next to every volume slider.
+
+### Fixed
+- **Tapping an unaffordable locked colour did nothing on touch**: the chip was `disabled` and its cost lived in a hover-only tooltip. It now explains the cost and your balance in a status line.
+
+### Verified
+- Lint and strict TypeScript clean
+- 453 unit tests across 82 files
+- 23 Playwright e2e tests
+
 ## [Unreleased] - Hands-on parts, mirror drawing and touch-friendly decal details
 
 ### Added

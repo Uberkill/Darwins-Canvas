@@ -43,6 +43,7 @@ export interface DrawingCanvasHandle {
   setSymmetry:   (on: boolean) => void
   selectedDecal: number | null
   deleteSelectedDecal: () => void
+  moveSelectedDecal: (direction: -1 | 1) => void
   exportBase64:  () => { image: string; adjustedDecals: Decal[] }
   clear:         () => void
   undo:          () => void
@@ -218,12 +219,18 @@ export function useDrawingCanvas(
     saveSnapshot(canvas, decals)
 
     if (activeTool === 'FILL') {
-      // ── Fill bucket: flood fill at tap point ──
+      // ── Fill bucket: flood fill at tap point (and its mirror) ──
       const physX     = Math.round(pt.x)
       const physY     = Math.round(pt.y)
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
       const [fr, fg, fb] = hexToRgb(brushColor)
       floodFill(imageData.data, physX, physY, fr, fg, fb, canvas.width, canvas.height)
+      if (symmetry) {
+        // Pixel index of the mirror: width - 1 - x. Running it on the already
+        // filled buffer is safe - floodFill no-ops if the point is now the
+        // fill colour, and fills the mirrored region otherwise.
+        floodFill(imageData.data, canvas.width - 1 - physX, physY, fr, fg, fb, canvas.width, canvas.height)
+      }
       ctx.putImageData(imageData, 0, 0)
       setIsEmpty(false)
       return
@@ -332,6 +339,25 @@ export function useDrawingCanvas(
       const ctx = ctxRef.current
       setIsEmpty(ctx ? checkIsEmpty(ctx, canvas) : true)
     }
+  }, [selectedDecal, decals, saveSnapshot])
+
+  /**
+   * Reorder the selected decal in the stack. Array order is z-order (later
+   * decals draw on top), so +1 brings it forward and -1 sends it back.
+   */
+  const moveSelectedDecal = useCallback((direction: -1 | 1) => {
+    const canvas = canvasRef.current
+    if (selectedDecal === null || !canvas) return
+    const target = selectedDecal + direction
+    if (target < 0 || target >= decals.length) return
+    saveSnapshot(canvas, decals)
+    setDecals(prev => {
+      const next = [...prev]
+      const [moved] = next.splice(selectedDecal, 1)
+      next.splice(target, 0, moved)
+      return next
+    })
+    setSelectedDecal(target)
   }, [selectedDecal, decals, saveSnapshot])
 
   useEffect(() => {
@@ -448,6 +474,7 @@ export function useDrawingCanvas(
     setSymmetry,
     selectedDecal,
     deleteSelectedDecal,
+    moveSelectedDecal,
     exportBase64,
     clear,
     undo,
