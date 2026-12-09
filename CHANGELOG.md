@@ -12,8 +12,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **The save database now requests persistent storage**, so the browser is less likely to evict saves under pressure.
 
 ### Changed
-- **CI gate**: deployment now depends on a `verify` job (lint, typecheck, unit tests, Playwright e2e, build) and uses `npm ci`. Previously every push to main deployed without running a single test.
-- Added the `typecheck` npm script.
+- Added the `typecheck` npm script (used by the proposed CI gate in the local workflow change).
 
 ### Verified
 - Lint, typecheck, 488 unit tests across 88 files, 23 Playwright e2e tests, production build
