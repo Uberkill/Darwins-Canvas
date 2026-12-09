@@ -23,6 +23,42 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'pinch-to-zoom',
+    type: 'feature',
+    title: 'Pinch to Zoom',
+    description: 'On phones and tablets, pinch with two fingers to zoom the terrarium and drag to pan. The camera buttons still work for precise control.'
+  },
+  {
+    id: 'keyboard-shortcuts',
+    type: 'feature',
+    title: 'Keyboard Shortcuts',
+    description: 'Press 1-7 to switch god tools and Space to pause or resume the simulation. Tooltips now show the matching key.'
+  },
+  {
+    id: 'save-backup',
+    type: 'feature',
+    title: 'Back Up Your Ecosystems',
+    description: 'The pause menu can export any save as a file and import it back, so you can move ecosystems between browsers or keep a backup.'
+  },
+  {
+    id: 'save-status',
+    type: 'bugfix',
+    title: 'Autosave Status',
+    description: 'A small indicator shows when the game is saving, when it succeeded, and - importantly - if autosave failed, so silent data loss is visible.'
+  },
+  {
+    id: 'tablet-play',
+    type: 'feature',
+    title: 'Tablet Portrait Play',
+    description: 'On tablets, rotating to portrait now offers a "Play Anyway" option instead of blocking the game. Phones still ask you to rotate.'
+  },
+  {
+    id: 'touch-targets',
+    type: 'bugfix',
+    title: 'Bigger Touch Targets',
+    description: 'Touch controls are now at least 44px on phones and tablets, and the browser\'s own zoom is no longer disabled.'
+  },
+  {
     id: 'super-fast-3x',
     type: 'performance',
     title: 'Super Fast 3x Speed',

@@ -26,12 +26,15 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 ## Save / Load System
 - Handled by `saveSystem.ts`.
 - Serializes the entire `WorldState` to IndexedDB save slots (settings persist separately to `localStorage`).
+- Saves are versioned (`SAVE_VERSION`) and migrated on load; writes resolve on transaction completion with strict durability.
+- Slots can be exported and re-imported as `.darwin.json` files (validated, terrain-normalized, migrated on import).
 - Contains thorough versioning to migrate old saves.
 
 ## Performance Constraints
 - NO React State for creature positions.
 - NO heavy object instantiation inside the fixed loop. Use Zero-GC module-level scratch arrays or `world.scratchpad` to prevent heap allocations.
 - USE `requestAnimationFrame` for all canvas mutations.
+- **Render Resolution Cap:** the canvas backing store uses `getRenderDpr()` (capped at `MAX_RENDER_DPR = 2`). Pointer mapping and the camera frustum use the same value, so coordinates stay in sync on 3x phones.
 - Analytics loops MUST use rolling caps (e.g., 3600 points) to prevent runaway memory usage during long simulations.
 - **Decoupled Analytics (Game Loop):** `AnalyticsSystem` must remain decoupled from the fixed-timestep physics `while` loop. It runs exactly once per `requestAnimationFrame` tick to prevent compounding overhead at 2x/3x simulation speeds. Note: This means analytics reads the state at the end of the frame; systems must ensure they don't leave the world in an inconsistent partial state between fixed ticks.
 - **GC-Free Transient IDs:** `crypto.randomUUID()` is strictly banned in the hot path. Transient entities (meat chunks, plants) must use the monotonic integer counter `nextPlantId()`. While JS `Number.MAX_SAFE_INTEGER` is 9 quadrillion (meaning it won't realistically overflow), using integer counters is safe solely because these entities are transient and never persisted to IndexedDB across sessions.

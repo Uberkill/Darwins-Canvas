@@ -156,8 +156,8 @@ export interface WorldState {
   plantSpawnTimer: number;   // countdown seconds to next plant spawn
   activeLure:      { x: number; y: number; timer: number } | null;
   totalTime:       number;   // total elapsed seconds
-  worldWidth:      number;   // updated on resize
-  worldHeight:     number;   // updated on resize
+  worldWidth:      number;   // fixed while a world is live; set on create/load
+  worldHeight:     number;   // fixed while a world is live; set on create/load
   mapSizeMultiplier: number; // 1x, 2x, 3x size
   mouseX:          number;   // logical cursor X (for hover detection)
   mouseY:          number;   // logical cursor Y (for hover detection)

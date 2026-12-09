@@ -12,6 +12,16 @@ Darwin's Canvas is a digital terrarium simulation focusing on observation and ec
 Because the game engine runs at 60 FPS, all Map Generation and Painting occurs in a detached **Draft Buffer**. The game engine does not calculate physical collisions for the new terrain until the user explicitly clicks **"Apply Changes"**.
 If a user is procedurally generating a massive map, the UI invokes a race-condition lock preventing them from painting, and implements an `AbortController` to safely kill the generator if the window is resized mid-calculation.
 
+## Controls
+### Keyboard
+- `1`-`7`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone)
+- `Space`: pause or resume the simulation (resumes at the previous speed)
+- `WASD` / arrow keys: pan the camera
+### Touch
+- Tap: select a creature or apply the active god tool
+- Drag: pan the camera
+- Pinch: zoom (the midpoint of the two fingers pans)
+
 ## Environment Mechanics
 
 ### Diets & The Food Chain

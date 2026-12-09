@@ -37,7 +37,7 @@ const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: 'godtools',
     title: "Play God",
-    description: "Use God Tools to zap, feed, or drag creatures around. (Tip: Use WASD or Arrow Keys to pan the camera!)",
+    description: "Use God Tools to zap, feed, or drag creatures around. (Tip: WASD or Arrow Keys pan the camera, and you can pinch to zoom on touch screens!)",
     icon: <Zap size={40} color="white" />,
     color: "#FBC02D" // Yellow/Gold
   },

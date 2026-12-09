@@ -103,9 +103,8 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
       // Actually, we must sync it to `worldRef` now so TitleScreen just sees it as "done".
       
       // We'll let TitleScreen do the formal updateWorldDimensions, but we'll stash the pre-generated terrain.
-      // Wait, updateWorldDimensions re-initializes terrain. We need to pass the draft back to `onStart` or store it in `worldRef`.
-      // Actually, in `TitleScreen`, it calls `updateWorldDimensions()` which creates a new `Uint8Array`.
-      // So we should attach `preGeneratedTerrain` to worldRef temporarily, and `updateWorldDimensions` will consume it.
+      // updateWorldDimensions re-initializes terrain, so TitleScreen injects this draft *after* it runs
+      // (and only if the draft grid still matches the world dimensions).
       
       (worldRef.current as any).preGeneratedTerrain = {
         data: draftTerrainRef.current,

@@ -47,6 +47,12 @@ Darwin's Canvas relies on a warm, playful, and distinctly hand-crafted aesthetic
 - **Hover/Active:** Instead of complex color transitions, interactive elements should "press down" physically.
   - Active state: `transform: translateY(4px); box-shadow: 0 0 0 transparent;`
 
+## Touch Targets
+- On coarse pointers (`@media (pointer: coarse)`), interactive controls must be at least `44x44` CSS px (Apple HIG; WCAG 2.5.8 asks for 24px minimum).
+- The floor is applied in unscaled CSS pixels. At `--ui-scale` below `1.0` every target shrinks, so do not lower the default scale to make a layout fit - fix the layout instead.
+- Text inputs need at least a 16px font on coarse pointers, otherwise iOS Safari zooms the page on focus.
+- Game surfaces own their gestures with `touch-action: none`; menus must not, so browser zoom keeps working elsewhere (WCAG 1.4.4).
+
 ## Canvas Layout Constraints
 - **Coordinate Drift Prevention:** When building UI canvases (like the Creature Lab or Map Painter), you MUST wrap the canvas in a strict `100cqmin` Container Query wrapper.
 - DO NOT use `object-fit: contain` on a canvas inside a responsive flexbox. If the canvas DOM element stretches into a rectangle, the browser will letterbox the rendering buffer. `getBoundingClientRect` and `offsetX` do not calculate this letterboxing, which completely destroys pointer coordinate mapping and causes brush drift.
