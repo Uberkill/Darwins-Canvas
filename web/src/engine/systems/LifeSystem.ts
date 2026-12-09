@@ -102,31 +102,39 @@ export const LifeSystem = {
       // Sleep is decided by the behaviour resolver (creatureState.ts); this
       // system only applies its metabolic consequences below.
 
-      if (creature.behavior === 'FLEEING' || (creature.behavior === 'FORAGING' && creature.diet !== 'HERBIVORE')) {
+      // Sample the terrain once: stamina, habitat and drowning rules all use it.
+      let terrainValue = -1;
+      if (terrainData && terrainTw && terrainTh) {
+        const px = Math.floor(creature.x / TERRAIN_CELL_SIZE);
+        const py = Math.floor(creature.y / TERRAIN_CELL_SIZE);
+        if (px >= 0 && px < terrainTw && py >= 0 && py < terrainTh) {
+          terrainValue = terrainData[py * terrainTw + px];
+        }
+      }
+      const isDrowning = terrainValue === 0 &&
+        (creature.movement === 'CRAWLER' || creature.movement === 'PACER');
+
+      if (isDrowning) {
+        // Swimming for your life must not also exhaust you into the 50% speed
+        // penalty: drowning damage is already the punishment. Recover slowly.
+        creature.stamina = Math.min(creature.maxStamina, creature.stamina + STAMINA_REGEN_RATE * 0.5 * dt);
+      } else if (creature.behavior === 'FLEEING' || (creature.behavior === 'FORAGING' && creature.diet !== 'HERBIVORE')) {
         creature.stamina = Math.max(0, creature.stamina - STAMINA_DRAIN_RATE * dt);
       } else {
         creature.stamina = Math.min(creature.maxStamina, creature.stamina + STAMINA_REGEN_RATE * dt);
       }
 
       // Terrain Traps (Drowning & Panic)
-      if (terrainData && terrainTw && terrainTh) {
-        const px = Math.floor(creature.x / TERRAIN_CELL_SIZE);
-        const py = Math.floor(creature.y / TERRAIN_CELL_SIZE);
-        if (px >= 0 && px < terrainTw && py >= 0 && py < terrainTh) {
-          const val = terrainData[py * terrainTw + px];
-          // Water (0) drowns Crawlers and Pacers
-          if (val === 0 && (creature.movement === 'CRAWLER' || creature.movement === 'PACER')) {
-             creature.health -= 5 * dt; // Take 5 DPS drowning damage
-             creature.panicTimer = Math.max(creature.panicTimer, 1.0); // Stay panicked
-             if (random() < 0.1) creature.hitTimer = 0.5; // Flash red occasionally (seeded for determinism)
-          } else if (val === 2) {
-             // Grass is a habitat: grazing offsets a little metabolism.
-             creature.hunger = Math.min(100, creature.hunger + GRASS_GRAZE_HUNGER_GAIN * dt);
-          } else if (val === 3) {
-             // Rock is exposed and costly: extra metabolism while crossing it.
-             creature.hunger -= ROCK_EXPOSURE_HUNGER_DRAIN * dt;
-          }
-        }
+      if (isDrowning) {
+        creature.health -= 5 * dt; // Take 5 DPS drowning damage
+        creature.panicTimer = Math.max(creature.panicTimer, 1.0); // Stay panicked
+        if (random() < 0.1) creature.hitTimer = 0.5; // Flash red occasionally (seeded for determinism)
+      } else if (terrainValue === 2) {
+        // Grass is a habitat: grazing offsets a little metabolism.
+        creature.hunger = Math.min(100, creature.hunger + GRASS_GRAZE_HUNGER_GAIN * dt);
+      } else if (terrainValue === 3) {
+        // Rock is exposed and costly: extra metabolism while crossing it.
+        creature.hunger -= ROCK_EXPOSURE_HUNGER_DRAIN * dt;
       }
 
       if (creature.lungeCooldownTimer > 0) {

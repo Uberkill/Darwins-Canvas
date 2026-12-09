@@ -1,6 +1,7 @@
 import type { Creature, WorldState } from '../../types'
 import type { PerceptionResult } from './perception'
 import { SPEECH_COOLDOWN, SPEECH_DURATION } from '../../constants'
+import { isPathBlockedByWater } from '../terrainQuery'
 
 /**
  * targeting.ts - memory on top of perception: target commitment, food memory
@@ -22,7 +23,8 @@ export function applyTargeting(c: Creature, world: WorldState, result: Perceptio
     if (dx * dx + dy * dy < sightSq) {
       const keepFlee = previous.kind === 'FLEE' && result.targetType !== 'FLEE'
       const keepHunt = previous.kind === 'HUNTS_MEAT' && !isPanicking && c.hunger < 85 &&
-        result.targetType !== 'FLEE'
+        result.targetType !== 'FLEE' &&
+        (c.movement === 'HOPPER' || !isPathBlockedByWater(world, c.x, c.y, previous.ref.x, previous.ref.y))
       if (keepFlee || keepHunt) {
         result.targetType = previous.kind
         result.targetX = previous.ref.x
@@ -58,6 +60,10 @@ export function applyTargeting(c: Creature, world: WorldState, result: Perceptio
       const dy = memory.y - c.y
       if (dx * dx + dy * dy < 40 * 40) {
         foodMemory.delete(c.id) // arrived, nothing here any more
+      } else if (c.movement !== 'HOPPER' && isPathBlockedByWater(world, c.x, c.y, memory.x, memory.y)) {
+        // The food is across a lake: chasing it would drag the creature into
+        // the water and back forever. Forget it instead.
+        foodMemory.delete(c.id)
       } else {
         result.targetType = memory.kind
         result.targetX = memory.x

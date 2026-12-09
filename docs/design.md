@@ -36,7 +36,8 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 
 ### Terrain & Water
 - Water slows Crawlers and Pacers and drowns them at 5 DPS; Hoppers are unaffected.
-- Creatures that end up in water steer for the nearest shore (`terrainQuery.findLandDirection`, up to 12 cells away) instead of wandering until they drown.
+- Creatures that end up in water steer for the nearest shore (`terrainQuery.findLandDirection`, up to 12 cells away) instead of wandering until they drown. While drowning they recover stamina slowly instead of draining it in FLEE, so the swim itself is survivable.
+- Non-hoppers never target prey, food or a lure whose straight path crosses water (`terrainQuery.isPathBlockedByWater`), and drop food memories that become unreachable - otherwise they wade in after it, get turned around by the water escape and loop at the shoreline until exhausted.
 - Grass slowly restores hunger and rock costs extra (habitat pressure) - see World Drama.
 
 ### Creature AI

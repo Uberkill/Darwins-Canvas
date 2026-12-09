@@ -351,8 +351,10 @@ body {
     padding: 24px;
     gap: 24px;
   }
-  .col-tools-panel { grid-area: tools; width: 100%; }
-  .col-settings { grid-area: settings; width: 100%; }
+  /* Cap both side panels so an open flyout scrolls instead of stealing the
+     canvas row's height. */
+  .col-tools-panel { grid-area: tools; width: 100%; max-height: 34cqh; overflow-y: auto; }
+  .col-settings { grid-area: settings; width: 100%; max-height: 34cqh; overflow-y: auto; }
   .col-canvas {
     grid-area: canvas;
     min-height: 400px;
@@ -386,6 +388,8 @@ body {
     grid-area: tools;
     gap: 8px;
     padding-top: 16px;
+    max-height: 26cqh;
+    overflow-y: auto;
   }
   .col-tools {
     flex-direction: row;
@@ -490,8 +494,10 @@ body {
   flex-direction: column;
   gap: var(--space-xl);
   align-self: stretch;
-  width: fit-content;
-  min-width: 220px;
+  /* Fill the pinned panel: a content-sized column would widen when a decal
+     category opens, shrinking the 100cqmin drawing canvas mid-session. */
+  width: 100%;
+  min-width: 0;
   height: 100%;
   max-height: 100%;
 }
@@ -510,6 +516,11 @@ body {
   flex-direction: column;
   gap: var(--space-xl);
   height: 100%;
+  /* Pinned width: the drawing canvas is sized from the leftover space, so the
+     tools column must not resize when its content does (decal flyouts, etc). */
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
 }
 .section-title {
   font-size: 13px; font-weight: 900; color: #9A9289; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: var(--space-md);

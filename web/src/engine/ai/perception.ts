@@ -1,5 +1,6 @@
 import type { Creature, WorldState, Plant } from '../../types'
 import { ALARM_RADIUS } from '../../constants'
+import { getTerrainAt, isPathBlockedByWater } from '../terrainQuery'
 
 /**
  * perception.ts - what a creature can see, in priority order.
@@ -29,6 +30,23 @@ const sharedResult: PerceptionResult = {
 
 function sizeValue(s: string) {
   return s === 'SMALL' ? 1 : s === 'MEDIUM' ? 2 : 3;
+}
+
+/**
+ * Whether a target position is worth walking to.
+ *
+ * Non-hoppers drown in water, so a target standing in a lake is a trap: the
+ * hunter wades in, the water escape turns it around, it steps out, re-acquires
+ * the target and wades back in - burning stamina on the shoreline forever.
+ * Hoppers cross water freely. Unknown terrain (legacy saves) stays reachable.
+ */
+function canReach(c: Creature, world: WorldState, x: number, y: number): boolean {
+  if (c.movement === 'HOPPER') return true
+  const terrain = getTerrainAt(world, x, y)
+  if (terrain === null) return true
+  if (terrain === 0) return false
+  // The target may be on the far shore: walking straight at it crosses water.
+  return !isPathBlockedByWater(world, c.x, c.y, x, y)
 }
 
 export function hunts(hunter: Creature, prey: Creature): boolean {
@@ -69,7 +87,8 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
     const lx = world.activeLure.x - c.x
     const ly = world.activeLure.y - c.y
     const ldSq = lx * lx + ly * ly
-    if (ldSq < c.sightRadius * c.sightRadius * 2.25) {
+    if (ldSq < c.sightRadius * c.sightRadius * 2.25 &&
+        canReach(c, world, world.activeLure.x, world.activeLure.y)) {
       closestDistSq = ldSq
       closestTargetX = world.activeLure.x
       closestTargetY = world.activeLure.y
@@ -144,7 +163,7 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
         const dx = other.x - c.x
         const dy = other.y - c.y
         const dSq = dx * dx + dy * dy
-        if (dSq < sightSq) {
+        if (dSq < sightSq && canReach(c, world, other.x, other.y)) {
           let score = dSq;
           if (c.diet === 'CARNIVORE') {
             const healthRatio = Math.max(0.1, other.health / other.maxHealth);
@@ -190,7 +209,7 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
       const dx = p.x - c.x;
       const dy = p.y - c.y;
       const dSq = dx * dx + dy * dy;
-      if (dSq < sightSq && dSq < closestDistSq) {
+      if (dSq < sightSq && dSq < closestDistSq && canReach(c, world, p.x, p.y)) {
         closestDistSq = dSq;
         closestTargetX = p.x;
         closestTargetY = p.y;
@@ -208,7 +227,7 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
       const dx = plant.x - c.x
       const dy = plant.y - c.y
       const dSq = dx * dx + dy * dy
-      if (dSq < sightSq && dSq < closestDistSq) {
+      if (dSq < sightSq && dSq < closestDistSq && canReach(c, world, plant.x, plant.y)) {
         closestDistSq = dSq
         closestTargetX = plant.x
         closestTargetY = plant.y

@@ -23,6 +23,35 @@ export function getTerrainAt(world: WorldState, x: number, y: number): number | 
 }
 
 /**
+ * True when the straight line from A to B crosses water.
+ *
+ * The AI has no pathfinding: a target on the far shore of a lake is "visible"
+ * but walking straight at it means wading in, getting turned around by the
+ * water escape and wading back - the shoreline oscillation. Sampling a few
+ * points is enough to reject those unreachable targets. Returns false when no
+ * terrain is available (legacy saves keep their old behaviour).
+ */
+export function isPathBlockedByWater(
+  world: WorldState,
+  fromX: number,
+  fromY: number,
+  toX: number,
+  toY: number,
+  samples: number = 5,
+): boolean {
+  const terrain = world.scratchpad.terrain
+  if (!terrain || !world.scratchpad.terrainWidth || !world.scratchpad.terrainHeight) return false
+
+  for (let i = 1; i <= samples; i++) {
+    const t = i / (samples + 1)
+    if (getTerrainAt(world, fromX + (toX - fromX) * t, fromY + (toY - fromY) * t) === WATER) {
+      return true
+    }
+  }
+  return false
+}
+
+/**
  * Normalized direction toward the nearest non-water cell center when the
  * position sits in water, otherwise null.
  *

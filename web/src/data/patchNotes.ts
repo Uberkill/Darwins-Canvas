@@ -23,6 +23,18 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'steady-drawing-canvas',
+    type: 'bugfix',
+    title: 'Steady Drawing Canvas',
+    description: 'Opening an eye or mouth style no longer resizes the drawing area - the tools column stays put while you browse.'
+  },
+  {
+    id: 'shoreline-escape',
+    type: 'bugfix',
+    title: 'No More Shoreline Loops',
+    description: 'Creatures no longer wade back and forth at the water edge chasing prey they cannot reach, and drowning creatures no longer exhaust themselves swimming for shore.'
+  },
+  {
     id: 'event-atmosphere',
     type: 'feature',
     title: 'The World Reacts',

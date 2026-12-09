@@ -53,6 +53,25 @@ test.describe('Touch devices', () => {
     expect(undersized).toEqual([]);
   });
 
+  test('the creation canvas keeps its size while toggling decal categories', async ({ page }) => {
+    await startGame(page);
+
+    await page.locator('#fab-create').tap();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(800);
+
+    const canvas = page.locator('canvas[aria-label="Drawing space"]');
+    const before = await canvas.boundingBox();
+    expect(before).not.toBeNull();
+
+    await page.locator('.col-tools .tool-btn', { hasText: 'Eyes' }).tap();
+    await page.waitForTimeout(300);
+    const after = await canvas.boundingBox();
+
+    expect(Math.abs(after!.width - before!.width), 'width').toBeLessThanOrEqual(2);
+    expect(Math.abs(after!.height - before!.height), 'height').toBeLessThanOrEqual(2);
+  });
+
   test('layout survives the device matrix', async ({ page }) => {
     const sizes = [
       [568, 320], // tiny phone, landscape

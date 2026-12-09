@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Creation-lab layout and shoreline oscillation
+
+### Fixed
+- **The creation-lab drawing canvas resized when a decal category opened**: the tools column was content-sized (`fit-content`), so opening Eyes/Mouth widened it and shrank the `100cqmin` drawing canvas. The column is now pinned (260px desktop; capped and scrollable on tablet/mobile), so toggling categories never resizes the canvas. Covered by Playwright tests on desktop, phone and tablet (verified to fail without the fix).
+- **Creatures oscillated at shorelines until they starved**: a target standing in water, or a food memory on the far shore of a lake, pulled a creature into the lake; the water escape turned it around; it stepped out and re-acquired the target. Non-hoppers now ignore targets whose straight path crosses water, forget food memories that become unreachable, and no longer chase a locked target across water.
+- **Drowning burned stamina**: a creature swimming for its life was in FLEE, which drains stamina, on top of drowning damage - guaranteeing exhaustion before it could reach land. It now recovers stamina slowly while drowning.
+
+### Added
+- `isPathBlockedByWater` in `terrainQuery.ts`, plus `waterEscape.test.ts` regression coverage (prey in water, prey across a lake, drowning stamina).
+
+### Verified
+- Lint and strict TypeScript clean
+- 445 unit tests across 81 files
+- 20 Playwright e2e tests
+
 ## [Unreleased] - Event atmosphere and camera shake
 
 ### Added

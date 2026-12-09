@@ -84,6 +84,46 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
   });
 
+  test('the drawing canvas keeps its size while toggling decal categories', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('#fab-create').click();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    // Let the open transition settle before measuring.
+    await page.waitForTimeout(800);
+
+    const canvas = page.locator('canvas[aria-label="Drawing space"]');
+    const before = await canvas.boundingBox();
+    expect(before).not.toBeNull();
+
+    const eyes = page.locator('.col-tools .tool-btn', { hasText: 'Eyes' });
+    const mouth = page.locator('.col-tools .tool-btn', { hasText: 'Mouth' });
+
+    await eyes.click();
+    await expect(page.locator('.feature-flyout').first()).toBeVisible();
+    await page.waitForTimeout(300);
+    const afterEyes = await canvas.boundingBox();
+
+    await mouth.click();
+    await page.waitForTimeout(300);
+    const afterMouth = await canvas.boundingBox();
+
+    await mouth.click(); // collapse
+    await page.waitForTimeout(300);
+    const afterClose = await canvas.boundingBox();
+
+    for (const [label, box] of [['eyes', afterEyes], ['mouth', afterMouth], ['closed', afterClose]] as const) {
+      expect(Math.abs(box!.width - before!.width), `${label} width`).toBeLessThanOrEqual(2);
+      expect(Math.abs(box!.height - before!.height), `${label} height`).toBeLessThanOrEqual(2);
+    }
+  });
+
   test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
