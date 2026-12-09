@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import 'fake-indexeddb/auto'
-import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB } from './saveSystem'
+import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB, listSaves } from './saveSystem'
 import { createMockWorld, createMockCreature } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
@@ -231,5 +231,14 @@ describe('saveSystem Compatibility', () => {
     await loadGame('slot_persist_probe')
 
     expect(persist).toHaveBeenCalled()
+  })
+
+  it('lists saves from the metadata mirror', async () => {
+    await saveGame('slot_meta_list', createMockWorld(), 'Metadata Ecosystem')
+
+    const saves = await listSaves()
+
+    const entry = saves.find((s) => s.id === 'slot_meta_list')
+    expect(entry).toMatchObject({ name: 'Metadata Ecosystem' })
   })
 })

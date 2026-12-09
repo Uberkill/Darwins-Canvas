@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: save slot metadata mirror
+
+### Fixed
+- **The title screen and slot picker materialized every full save** (terrain, baked sprites, lineage) into memory just to read four metadata fields - an avoidable OOM risk on phones with large ecosystems. The save database is now v2 with a `slot_meta` store written in the same transaction as each save; `listSaves` reads only that. Existing v1 databases upgrade in place and their slots are backfilled once.
+- Deleting a slot removes its metadata atomically too.
+
+### Tests
+- New upgrade test: seed a v1 database, then import the app module and assert the legacy slot is listed and backfilled into metadata.
+- The second-tab upgrade e2e now probes the live database version instead of hardcoding `2`, so it keeps exercising a real upgrade after every schema bump.
+
+### Verified
+- Lint and strict TypeScript clean
+- 499 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: entity record validation on load
 
 ### Fixed

@@ -3,7 +3,10 @@ import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
 const STORE_NAME = 'slots'
-const DB_VERSION = 1
+// Metadata mirror: lets the title screen list slots without materializing
+// every full save (terrain, baked sprites, lineage) into memory.
+const META_STORE_NAME = 'slot_meta'
+const DB_VERSION = 2
 
 /**
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
@@ -63,6 +66,9 @@ function getDB(): Promise<IDBDatabase> {
       const db = (event.target as IDBOpenDBRequest).result
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME, { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains(META_STORE_NAME)) {
+        db.createObjectStore(META_STORE_NAME, { keyPath: 'id' })
       }
     }
   })
@@ -155,12 +161,23 @@ const isLineageNode = (node: unknown): node is LineageNode => {
     Number.isFinite(n.generation)
 }
 
+function toMetadata(data: SaveSlotData): SaveSlotMetadata {
+  return {
+    id: data.id,
+    name: data.name,
+    lastSaved: data.lastSaved,
+    creatureCount: data.creatureCount,
+  }
+}
+
 function writeSave(data: SaveSlotData): Promise<void> {
   return getDB().then((db) => new Promise<void>((resolve, reject) => {
     // "strict" asks the browser to confirm the write hit persistent storage
-    // before reporting the transaction as committed.
-    const transaction = db.transaction(STORE_NAME, 'readwrite', { durability: 'strict' })
+    // before reporting the transaction as committed. The metadata mirror is
+    // written in the same transaction, so it can never disagree with the slot.
+    const transaction = db.transaction([STORE_NAME, META_STORE_NAME], 'readwrite', { durability: 'strict' })
     transaction.objectStore(STORE_NAME).put(data)
+    transaction.objectStore(META_STORE_NAME).put(toMetadata(data))
 
     transaction.oncomplete = () => resolve()
     transaction.onerror = () => reject(transaction.error)
@@ -320,34 +337,50 @@ export async function importSave(slotId: string, json: string): Promise<void> {
 
 export async function listSaves(): Promise<SaveSlotMetadata[]> {
   const db = await getDB()
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, 'readonly')
-    const store = transaction.objectStore(STORE_NAME)
-    const request = store.getAll()
 
+  const metadata = await new Promise<SaveSlotMetadata[]>((resolve, reject) => {
+    const transaction = db.transaction(META_STORE_NAME, 'readonly')
+    const request = transaction.objectStore(META_STORE_NAME).getAll()
     request.onerror = () => reject(request.error)
-    request.onsuccess = () => {
-      const saves = request.result as SaveSlotData[]
-      // Return only metadata to avoid loading massive arrays into memory just for the Title Screen
-      const metadata = saves.map(save => ({
-        id: save.id,
-        name: save.name,
-        lastSaved: save.lastSaved,
-        creatureCount: save.creatureCount,
-      }))
-      resolve(metadata)
-    }
+    request.onsuccess = () => resolve(request.result as SaveSlotMetadata[])
   })
+
+  // Slots written before the metadata store existed: read each full record
+  // once, backfill its metadata, and never touch it again.
+  const known = new Set(metadata.map((m) => m.id))
+  const keys = await new Promise<IDBValidKey[]>((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, 'readonly')
+    const request = transaction.objectStore(STORE_NAME).getAllKeys()
+    request.onerror = () => reject(request.error)
+    request.onsuccess = () => resolve(request.result)
+  })
+
+  for (const key of keys) {
+    if (typeof key !== 'string' || known.has(key)) continue
+    const save = await loadGame(key)
+    if (!save) continue
+    const entry = toMetadata(save)
+    metadata.push(entry)
+    await new Promise<void>((resolve) => {
+      const transaction = db.transaction(META_STORE_NAME, 'readwrite')
+      transaction.objectStore(META_STORE_NAME).put(entry)
+      transaction.oncomplete = () => resolve()
+      transaction.onerror = () => resolve() // best effort: it will retry next time
+    })
+  }
+
+  return metadata
 }
 
 export async function deleteGame(slotId: string): Promise<void> {
   const db = await getDB()
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction(STORE_NAME, 'readwrite')
-    const store = transaction.objectStore(STORE_NAME)
-    const request = store.delete(slotId)
+    const transaction = db.transaction([STORE_NAME, META_STORE_NAME], 'readwrite')
+    transaction.objectStore(STORE_NAME).delete(slotId)
+    transaction.objectStore(META_STORE_NAME).delete(slotId)
 
-    request.onerror = () => reject(request.error)
-    request.onsuccess = () => resolve()
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error ?? new Error('Delete transaction aborted'))
   })
 }

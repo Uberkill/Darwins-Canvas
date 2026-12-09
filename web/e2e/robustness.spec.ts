@@ -87,10 +87,18 @@ test.describe('Runtime robustness', () => {
     await second.goto('/Darwins-Canvas/');
 
     const outcome = await second.evaluate(() => new Promise<string>((resolve) => {
-      const req = indexedDB.open('darwins-canvas-saves', 2);
-      req.onupgradeneeded = () => { /* version bump runs */ };
-      req.onsuccess = () => { req.result.close(); resolve('upgraded'); };
-      req.onblocked = () => resolve('blocked');
+      // Probe the current version instead of hardcoding it, so this test keeps
+      // exercising a real upgrade after every schema bump.
+      const probe = indexedDB.open('darwins-canvas-saves');
+      probe.onerror = () => resolve('probe-failed');
+      probe.onsuccess = () => {
+        const current = probe.result.version;
+        probe.result.close();
+        const req = indexedDB.open('darwins-canvas-saves', current + 1);
+        req.onupgradeneeded = () => { /* version bump runs */ };
+        req.onsuccess = () => { req.result.close(); resolve('upgraded'); };
+        req.onblocked = () => resolve('blocked');
+      };
       setTimeout(() => resolve('timeout'), 5000);
     }));
 
