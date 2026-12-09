@@ -4,7 +4,7 @@ import { useGameLoop } from './engine/useGameLoop'
 import { worldRef } from './engine/worldRef'
 import { audio } from './engine/audioEngine'
 import { resetWorld } from './engine/entityManager'
-import { Settings } from 'lucide-react'
+import { Settings, Save, Check, AlertTriangle } from 'lucide-react'
 
 import { useSettingsStore } from './store/useSettingsStore';
 import { useEngineStore } from './store/useEngineStore';
@@ -50,6 +50,7 @@ function App() {
   const creatureCount = useCreatureCount()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
   const uiScale       = useSettingsStore((s) => s.uiScale)
+  const saveStatus    = useEngineStore((s) => s.saveStatus)
   
   const [isPlaying, setIsPlaying] = useState(false)
   const { handlePointerMove, handlePointerDown, handlePointerUp, handleWheel } = useTerrariumInput(canvasRef)
@@ -145,6 +146,23 @@ function App() {
 
         {/* Active Research HUD */}
         {isPlaying && <ActiveResearchHUD />}
+
+        {/* Autosave / persistence status */}
+        {saveStatus !== 'idle' && (
+          <div
+            className={`auto-save-indicator visible ${saveStatus === 'error' ? 'error' : ''}`}
+            role={saveStatus === 'error' ? 'alert' : 'status'}
+          >
+            {saveStatus === 'saving' && <Save size={16} />}
+            {saveStatus === 'saved' && <Check size={16} />}
+            {saveStatus === 'error' && <AlertTriangle size={16} />}
+            <span>
+              {saveStatus === 'saving' && 'Saving...'}
+              {saveStatus === 'saved' && 'Saved'}
+              {saveStatus === 'error' && 'Autosave failed - progress may be lost'}
+            </span>
+          </div>
+        )}
 
         {/* Top-Right Settings Button */}
         {isPlaying && (

@@ -14,11 +14,13 @@ describe('useAutosave', () => {
     vi.useFakeTimers()
     vi.clearAllMocks()
     useEngineStore.getState().setActiveSaveSlot('slot_2')
+    useEngineStore.getState().setSaveStatus('idle')
   })
 
   afterEach(() => {
     vi.useRealTimers()
     useEngineStore.getState().setActiveSaveSlot(null)
+    useEngineStore.getState().setSaveStatus('idle')
   })
 
   it('saves the active slot on every interval', () => {
@@ -61,5 +63,20 @@ describe('useAutosave', () => {
 
     vi.advanceTimersByTime(AUTOSAVE_INTERVAL_MS * 2)
     expect(saveGame).not.toHaveBeenCalled()
+  })
+
+  it('surfaces an autosave failure and recovers on the next successful save', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    ;(saveGame as any).mockRejectedValueOnce(new Error('QuotaExceededError'))
+
+    renderHook(() => useAutosave(true))
+
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+    expect(useEngineStore.getState().saveStatus).toBe('error')
+
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+    expect(useEngineStore.getState().saveStatus).toBe('saved')
+
+    consoleError.mockRestore()
   })
 })

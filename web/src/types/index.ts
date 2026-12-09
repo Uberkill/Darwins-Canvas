@@ -195,6 +195,8 @@ export interface WorldState {
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────
 export type GodTool = 'POINTER' | 'SMITE' | 'HEAL' | 'FEED' | 'LURE' | 'GRAB' | 'CLONE';
 
+export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+
 type CameraMode = 'FREE' | 'TRACKING';
 
 export interface UIStore {
@@ -251,6 +253,8 @@ export interface EngineStore {
   setActiveSaveSlot: (slot: string | null) => void;
   pendingMapName:  string | null;
   setPendingMapName: (name: string | null) => void;
+  saveStatus:      SaveStatus;
+  setSaveStatus:   (status: SaveStatus) => void;
 
 
   pendingCreature: PendingCreature | null;

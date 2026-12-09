@@ -11,6 +11,9 @@ export const useEngineStore = create<EngineStore>()((set) => ({
   pendingMapName: null,
   setPendingMapName: (name) => set({ pendingMapName: name }),
 
+  saveStatus: 'idle',
+  setSaveStatus: (status) => set({ saveStatus: status }),
+
   pendingCreature: null,
   queueCreature: (c) => set({ pendingCreature: c }),
   clearQueue: () => set({ pendingCreature: null }),

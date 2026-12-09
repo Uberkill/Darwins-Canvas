@@ -17,14 +17,26 @@ export function useAutosave(isPlaying: boolean, intervalMs: number = AUTOSAVE_IN
   useEffect(() => {
     if (!isPlaying) return
 
+    const { setSaveStatus } = useEngineStore.getState()
+
     const save = (): void => {
       const { activeSaveSlot, pendingMapName } = useEngineStore.getState()
       if (!activeSaveSlot) return
+      setSaveStatus('saving')
       saveGame(
         activeSaveSlot,
         worldRef.current,
         pendingMapName || `Ecosystem ${activeSaveSlot.replace('slot_', '')}`
-      ).catch((err) => console.error('Autosave failed:', err))
+      ).then(() => {
+        setSaveStatus('saved')
+        window.setTimeout(() => {
+          if (useEngineStore.getState().saveStatus === 'saved') setSaveStatus('idle')
+        }, 2000)
+      }).catch((err) => {
+        // A silent autosave failure is a silent data-loss bug: surface it.
+        console.error('Autosave failed:', err)
+        setSaveStatus('error')
+      })
     }
 
     const interval = window.setInterval(save, intervalMs)
