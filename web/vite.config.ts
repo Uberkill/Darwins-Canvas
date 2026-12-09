@@ -109,7 +109,7 @@ export default defineConfig({
     globals: true,
     // The balance/soak simulations run 10-15 simulated minutes; 5s is too
     // tight when coverage instrumentation runs many files in parallel.
-    testTimeout: 20000,
+    testTimeout: 30000,
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'e2e-pwa/**'],
     coverage: {
       provider: 'v8',

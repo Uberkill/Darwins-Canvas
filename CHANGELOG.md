@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Renderer split into focused passes
+
+### Changed
+- `Renderer.ts` is now an orchestrator: terrain baking (`terrainBaker.ts`), the night lighting pass (`lightingPass.ts`), the dust field (`dust.ts`) and speech bubbles (`speechBubbles.ts`) live in their own modules. The public `GameRenderer` API is unchanged.
+- Speech bubbles draw last (above lighting) with an explicit screen-space transform, since the world pass leaves the canvas transform stack dirty.
+
+### Verified
+- Lint and strict TypeScript clean
+- 430 unit tests across 77 files
+- 16 Playwright e2e tests
+
 ## [Unreleased] - AI architecture: one owner for creature state
 
 ### Changed

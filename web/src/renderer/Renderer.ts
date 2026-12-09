@@ -1,25 +1,25 @@
 import type { WorldState, Creature, Plant } from '../types'
 import { drawPlant } from './drawPlant'
 import { drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
-import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr, DEPTH_SCALE_FAR, DEPTH_SCALE_NEAR } from '../constants'
+import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr } from '../constants'
 import { useEngineStore } from '../store/useEngineStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
 import { drawEffects } from './drawEffects'
 import { getNightAlpha } from './lighting'
-import { getDepthScale, getBakeScale } from './math2_5d'
-
-const WIND_DIR = 0.3;
-
-// Terrain is baked into offscreen canvases. Keeping the longest baked edge at
-// or below this bounds the memory those three canvases can ever use while the
-// result is upscaled when drawn.
-const MAX_TERRAIN_BAKE_DIMENSION = 2560;
+import { getDepthScale } from './math2_5d'
+import { TerrainBaker } from './terrainBaker'
+import { LightingPass } from './lightingPass'
+import { DustField } from './dust'
+import { drawSpeechBubbles } from './speechBubbles'
 
 /**
  * GameRenderer strictly paints pixels. It does not mutate world state.
  * It uses a pre-allocated renderBuffer to prevent Garbage Collection (GC)
  * micro-stutters during the 60fps loop.
+ *
+ * Heavy passes live in their own modules: terrainBaker (floor), lightingPass
+ * (night), dust (atmosphere) and speechBubbles (HUD chatter).
  */
 export class GameRenderer {
   private canvas: HTMLCanvasElement
@@ -34,29 +34,13 @@ export class GameRenderer {
   private pendingGhostImg: HTMLImageElement | null = null;
   private pendingGhostDataSrc: string | null = null;
 
-  // Global Illumination
-  private lightingCanvas: HTMLCanvasElement;
-  private lightCtx: CanvasRenderingContext2D;
-  private lightGradientCache: Map<string, CanvasGradient> = new Map();
-
-  // Atmosphere
-  private dustCanvas: HTMLCanvasElement;
-  private dustCtx: CanvasRenderingContext2D;
-  private dustParticles: { sx: number, sy: number, speed: number, size: number, depth: number, alpha: number, phaseX: number, phaseY: number }[] = [];
-  private lastTotalTime: number = 0;
-
-  // Terrain Baking
-  private terrainCanvas: HTMLCanvasElement;
-  private terrainCtx: CanvasRenderingContext2D;
-  private offscreenCanvas: HTMLCanvasElement;
-  private offscreenCtx: CanvasRenderingContext2D;
-  private thresholdCanvas: HTMLCanvasElement;
-  private thresholdCtx: CanvasRenderingContext2D;
-  private isTerrainBaked: boolean = false;
+  private terrain: TerrainBaker
+  private lighting: LightingPass
+  private dust: DustField
+  private lastTotalTime: number = 0
 
   private fogGradCache: CanvasGradient | null = null;
   private vignetteGradCache: CanvasGradient | null = null;
-  private noisePatternCache: CanvasPattern | null = null;
 
   constructor(canvas: HTMLCanvasElement, dpr: number = getRenderDpr()) {
     this.canvas = canvas
@@ -69,55 +53,12 @@ export class GameRenderer {
     this.renderBuffer = new Array(10000)
     for (let i = 0; i < 10000; i++) this.renderBuffer[i] = null as any
 
-    this.lightingCanvas = document.createElement('canvas');
-    this.lightCtx = this.lightingCanvas.getContext('2d') as CanvasRenderingContext2D;
-
-    for (let i = 0; i < 150; i++) {
-      this.dustParticles.push({
-        sx: Math.random() * 2000,
-        sy: Math.random() * 2000,
-        speed: 20 + Math.random() * 30,
-        size: 1 + Math.random() * 3,
-        depth: Math.random(),
-        alpha: 0.12 + Math.random() * 0.13,
-        phaseX: Math.random() * Math.PI * 2,
-        phaseY: Math.random() * Math.PI * 2
-      });
-    }
-
-    // Initialize offscreen canvas for dust particles (DPR aware)
-    this.dustCanvas = document.createElement('canvas');
-    this.dustCanvas.width = 32 * this.dpr;
-    this.dustCanvas.height = 32 * this.dpr;
-    this.dustCtx = this.dustCanvas.getContext('2d') as CanvasRenderingContext2D;
-    this.dustCtx.scale(this.dpr, this.dpr);
-
-    // Initialize offscreen canvas for terrain
-    this.terrainCanvas = document.createElement('canvas');
-    this.terrainCtx = this.terrainCanvas.getContext('2d', { alpha: false }) as CanvasRenderingContext2D;
-    this.offscreenCanvas = document.createElement('canvas');
-    this.offscreenCtx = this.offscreenCanvas.getContext('2d', { alpha: true }) as CanvasRenderingContext2D;
-    this.thresholdCanvas = document.createElement('canvas');
-    this.thresholdCtx = this.thresholdCanvas.getContext('2d', { alpha: true }) as CanvasRenderingContext2D;
-
-    this._injectSVGFilter();
+    this.terrain = new TerrainBaker()
+    this.lighting = new LightingPass()
+    this.dust = new DustField(this.dpr)
 
     // Initial resize to setup context
     this.resize(window.innerWidth, window.innerHeight)
-  }
-
-  private _injectSVGFilter() {
-    if (document.getElementById('terrain-svg-filters')) return;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.id = 'terrain-svg-filters';
-    svg.setAttribute('style', 'position:absolute;width:0;height:0;overflow:hidden');
-    svg.innerHTML = `<filter id="terrain-metaball-filter">
-      <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur"/>
-      <feColorMatrix in="blur" type="matrix"
-        values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 50 -20"
-        result="threshold"/>
-    </filter>`;
-    document.body.appendChild(svg);
   }
 
   /**
@@ -128,11 +69,8 @@ export class GameRenderer {
     this.canvas.style.height = `${logicalHeight}px`
     this.canvas.width = logicalWidth * this.dpr
     this.canvas.height = logicalHeight * this.dpr
-    
-    this.lightingCanvas.width = logicalWidth * this.dpr;
-    this.lightingCanvas.height = logicalHeight * this.dpr;
-    this.lightCtx = this.lightingCanvas.getContext('2d') as CanvasRenderingContext2D;
-    this.lightGradientCache.clear();
+
+    this.lighting.resize(logicalWidth, logicalHeight, this.dpr)
 
     // Cache Screen-Space Atmospheric Fog (top 20% of screen)
     // Needs to multiply by dpr for Retina/High-DPI screens!
@@ -147,63 +85,6 @@ export class GameRenderer {
     this.vignetteGradCache = this.ctx.createRadialGradient(cx, cy, radius * 0.4, cx, cy, radius);
     this.vignetteGradCache.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
     this.vignetteGradCache.addColorStop(1, 'rgba(20, 10, 0, 0.10)'); // Tuned down from 0.30 to 0.10
-  }
-
-  /**
-   * Paints short speech bubbles above a few creatures. Purely presentational:
-   * the engine decides who speaks (speechUntil), we cap how many show.
-   */
-  private drawSpeechBubbles(world: WorldState, camera: WorldState['camera'], logicalW: number, logicalH: number) {
-    const MAX_BUBBLES = 6;
-    const now = world.totalTime;
-    let shown = 0;
-
-    this.ctx.save();
-    // Set the transform explicitly: the world pass leaves the stack in an
-    // unknown state, and bubbles must always land in logical screen space.
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.ctx.font = '800 11px Nunito, sans-serif';
-    this.ctx.textAlign = 'center';
-    this.ctx.textBaseline = 'middle';
-
-    for (const creature of world.creatures) {
-      if (shown >= MAX_BUBBLES) break;
-      if ((creature.speechUntil ?? 0) <= now || !creature.intent) continue;
-
-      const depthT = Math.max(0, Math.min(1, creature.y / world.worldHeight));
-      const depthScale = DEPTH_SCALE_FAR + (DEPTH_SCALE_NEAR - DEPTH_SCALE_FAR) * depthT;
-      const size = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1) * depthScale;
-
-      const screenX = (creature.x - camera.x) * camera.zoom + logicalW / 2;
-      const screenY = (creature.y * CAMERA_TILT - creature.z - camera.y) * camera.zoom + logicalH / 2
-        - size * camera.zoom - 14;
-
-      if (screenX < 70 || screenX > logicalW - 70 || screenY < 24 || screenY > logicalH - 48) continue;
-
-      const text = creature.intent.length > 28 ? creature.intent.slice(0, 27) + '…' : creature.intent;
-      const boxW = this.ctx.measureText(text).width + 14;
-      const boxH = 18;
-      const x0 = Math.round(screenX - boxW / 2);
-      const y0 = Math.round(screenY - boxH);
-
-      this.ctx.beginPath();
-      this.ctx.rect(x0, y0, boxW, boxH);
-      this.ctx.moveTo(screenX - 4, y0 + boxH);
-      this.ctx.lineTo(screenX + 4, y0 + boxH);
-      this.ctx.lineTo(screenX, y0 + boxH + 6);
-      this.ctx.closePath();
-      this.ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-      this.ctx.strokeStyle = '#4A3B32';
-      this.ctx.lineWidth = 2;
-      this.ctx.fill();
-      this.ctx.stroke();
-
-      this.ctx.fillStyle = '#4A3B32';
-      this.ctx.fillText(text, screenX, y0 + boxH / 2);
-      shown++;
-    }
-
-    this.ctx.restore();
   }
 
   /**
@@ -222,8 +103,8 @@ export class GameRenderer {
     this.ctx.restore();
 
     // Check if we need to bake terrain
-    if (!this.isTerrainBaked || world.flags.terrainChanged) {
-      this.bakeTerrain(world);
+    if (!this.terrain.baked || world.flags.terrainChanged) {
+      this.terrain.bake(world);
       world.flags.terrainChanged = false; // Safe: draw() now accepts mutable WorldState
     }
 
@@ -244,7 +125,7 @@ export class GameRenderer {
 
     // ── 2a. Floor Base Gradient & Terrain ───────────────────────────────────────
     // Draw the pre-baked terrain directly as the floor
-    this.ctx.drawImage(this.terrainCanvas, 0, 0, worldWidth, worldHeight);
+    this.terrain.drawTo(this.ctx, worldWidth, worldHeight);
 
     // ── 2b. Sky / Horizon Strip at the very top ───────────────────────────────
     // DST always has a pale sky visible above the top of the ground plane.
@@ -318,7 +199,7 @@ export class GameRenderer {
       this.ctx.restore()
     }
 
-    this.drawDust(dt, true, logicalW, logicalH, world);
+    this.dust.draw(this.ctx, this.dpr, dt, true, logicalW, logicalH, world);
 
     // 5. Draw Entities (Back to Front)
     for (let i = 0; i < this.entityCount; i++) {
@@ -337,7 +218,7 @@ export class GameRenderer {
       }
     }
     
-    this.drawDust(dt, false, logicalW, logicalH, world);
+    this.dust.draw(this.ctx, this.dpr, dt, false, logicalW, logicalH, world);
 
     // 5.5. Draw Tracking Markers (Two-Pass Render for Z-Index)
     // Hoist the timestamp and Zustand state exactly once per frame
@@ -359,8 +240,7 @@ export class GameRenderer {
     // So we can draw Screen-Space effects
     this.ctx.restore()
 
-    // 5.8 Speech bubbles: screen space, above the world transform.
-    this.drawSpeechBubbles(world, camera, logicalW, logicalH);
+    // 5.8 Speech bubbles are drawn last (they are HUD, above lighting).
 
     // 6. Draw Screen-Space 3D Depth Cues (Fog & Vignette)
     // We draw this here so entities fade into the distance, but the Day/Night and UI overlays don't.
@@ -435,8 +315,11 @@ export class GameRenderer {
     // 10. Global Illumination Pass
     const nightAlpha = getNightAlpha(world.timeOfDay);
     if (nightAlpha > 0.01) {
-      this.drawLightingPass(world, nightAlpha, logicalW, logicalH, camera);
+      this.lighting.draw(this.ctx, world, nightAlpha, logicalW, logicalH, camera, this.dpr);
     }
+
+    // 11. Speech bubbles: HUD layer, above everything else.
+    drawSpeechBubbles(this.ctx, this.dpr, world, camera, logicalW, logicalH);
   }
 
   private drawHealthBar(creature: Creature, worldHeight: number = 900) {
@@ -470,353 +353,12 @@ export class GameRenderer {
     this.ctx.restore();
   }
 
-
-
-  private drawDust(dt: number, isBackground: boolean, logicalW: number, logicalH: number, world: Readonly<WorldState>) {
-    this.ctx.save();
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); // Raw screen space
-    
-    // Time of day tint calculation (once per frame)
-    // Day = Golden Pollen, Sunset = Orange/Purple, Night = Blue
-    let r = 255, g = 235, b = 180; // Daytime
-    const t = world.timeOfDay;
-    
-    if (t >= 0.5 && t < 0.6) {
-      // Dusk
-      const mix = (t - 0.5) / 0.1;
-      r = 255 - (75 * mix);  // 255 -> 180
-      g = 235 - (55 * mix);  // 235 -> 180
-      b = 180 + (75 * mix);  // 180 -> 255
-    } else if (t >= 0.6 && t < 0.9) {
-      // Full Night
-      r = 180; g = 180; b = 255;
-    } else if (t >= 0.9 && t <= 1.0) {
-      // Dawn
-      const mix = (t - 0.9) / 0.1;
-      r = 180 + (75 * mix);
-      g = 180 + (55 * mix);
-      b = 255 - (75 * mix);
-    }
-
-    const rgb = `${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}`;
-
-    // Re-bake the dust sprite once per frame for the current color
-    // A 32x32 canvas bake is virtually free compared to drawing 150*3 arcs on the main canvas
-    this.dustCtx.clearRect(0, 0, 32, 32);
-    
-    // 1. Draw Tiny Drop Shadow
-    this.dustCtx.beginPath();
-    this.dustCtx.arc(16, 17.5, 3, 0, Math.PI * 2);
-    this.dustCtx.fillStyle = `rgba(0, 0, 0, 0.5)`;
-    this.dustCtx.fill();
-    
-    // 2. Draw Core Mote
-    this.dustCtx.beginPath();
-    this.dustCtx.arc(16, 16, 3, 0, Math.PI * 2);
-    this.dustCtx.fillStyle = `rgba(${rgb}, 1.0)`;
-    this.dustCtx.fill();
-    
-    // 3. Foreground soft blur effect
-    if (!isBackground) {
-      this.dustCtx.beginPath();
-      this.dustCtx.arc(16, 16, 9, 0, Math.PI * 2);
-      this.dustCtx.fillStyle = `rgba(${rgb}, 0.2)`;
-      this.dustCtx.fill();
-    }
-
-    for (let i = 0; i < this.dustParticles.length; i++) {
-      const p = this.dustParticles[i];
-      if (isBackground ? p.depth <= 0.5 : p.depth > 0.5) continue;
-      
-      // Update with Brownian motion
-      p.sx += (p.speed * WIND_DIR * dt) + Math.sin(world.totalTime * 2 + p.phaseX) * 0.5;
-      p.sy -= (p.speed * 0.3 * dt) + Math.cos(world.totalTime * 1.5 + p.phaseY) * 0.2;
-      
-      // Boundary wrap
-      if (p.sx > logicalW + 50) p.sx = -50;
-      else if (p.sx < -50) p.sx = logicalW + 50;
-      
-      if (p.sy < -50) p.sy = logicalH + 50;
-      else if (p.sy > logicalH + 50) p.sy = -50;
-      
-      // Parallax Scale
-      const parallaxScale = 0.5 + p.depth * 0.5;
-      const actualSize = p.size * parallaxScale;
-
-      // Twinkling alpha
-      const pulse = Math.abs(Math.sin(world.totalTime * 0.8 + p.phaseY));
-      const currentAlpha = p.alpha * pulse;
-      
-      this.ctx.globalAlpha = currentAlpha;
-      // actualSize is typically around 1 to 4. Our baked core radius is 3.
-      // We scale the 32x32 image to match actualSize.
-      const scale = actualSize / 3;
-      const renderSize = 32 * scale;
-      this.ctx.drawImage(this.dustCanvas, p.sx - renderSize / 2, p.sy - renderSize / 2, renderSize, renderSize);
-    }
-    
-    // Explicitly reset globalAlpha to prevent context state leaks
-    this.ctx.globalAlpha = 1.0;
-    this.ctx.restore();
-  }
-
-  private getGradient(key: string, createFn: () => CanvasGradient): CanvasGradient {
-    let grad = this.lightGradientCache.get(key);
-    if (!grad) {
-      // Radius-keyed entries change continuously as creatures grow; without a
-      // cap this map would grow for the entire session.
-      if (this.lightGradientCache.size > 128) this.lightGradientCache.clear();
-      grad = createFn();
-      this.lightGradientCache.set(key, grad);
-    }
-    return grad;
-  }
-
-  private drawLightingPass(world: Readonly<WorldState>, nightAlpha: number, logicalW: number, logicalH: number, camera: Readonly<WorldState['camera']>) {
-    // 1. Clear and fill darkness
-    this.lightCtx.clearRect(0, 0, this.lightingCanvas.width, this.lightingCanvas.height);
-    this.lightCtx.fillStyle = `rgba(10, 10, 40, ${nightAlpha})`;
-    this.lightCtx.fillRect(0, 0, this.lightingCanvas.width, this.lightingCanvas.height);
-    
-    this.lightCtx.save();
-    this.lightCtx.globalCompositeOperation = 'destination-out';
-    // We scale lightCtx by dpr so we can draw in logical coordinates
-    this.lightCtx.scale(this.dpr, this.dpr);
-    
-    // Draw Lure Glow
-    if (world.activeLure) {
-      const { x, y } = world.activeLure;
-      const screenX = (x - camera.x) * camera.zoom + logicalW / 2;
-      const screenY = (y * CAMERA_TILT - camera.y) * camera.zoom + logicalH / 2;
-      
-      const radius = 100 * camera.zoom;
-      const grad = this.getGradient(`lure_${radius.toFixed(1)}`, () => {
-        const g = this.lightCtx.createRadialGradient(0, 0, 0, 0, 0, radius);
-        g.addColorStop(0, 'rgba(255,255,255,1)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        return g;
-      });
-      this.lightCtx.translate(screenX, screenY);
-      this.lightCtx.fillStyle = grad;
-      this.lightCtx.beginPath();
-      this.lightCtx.arc(0, 0, radius, 0, Math.PI * 2);
-      this.lightCtx.fill();
-      this.lightCtx.translate(-screenX, -screenY);
-    }
-
-    // Draw Creature Glows
-    for (let i = 0; i < world.creatures.length; i++) {
-      const creature = world.creatures[i];
-      if (creature.level >= 5 || creature.diet === 'CARNIVORE') {
-        const screenX = (creature.x - camera.x) * camera.zoom + logicalW / 2;
-        const screenY = (creature.y * CAMERA_TILT - creature.z - camera.y) * camera.zoom + logicalH / 2;
-        const size = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1.0) * camera.zoom;
-        
-        if (creature.level >= 5) {
-          const radius = size * 2;
-          const grad = this.getGradient(`boss_${radius.toFixed(1)}`, () => {
-            const g = this.lightCtx.createRadialGradient(0, 0, 0, 0, 0, radius);
-            g.addColorStop(0, 'rgba(255,255,255,1)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
-            return g;
-          });
-          this.lightCtx.translate(screenX, screenY - size / 2);
-          this.lightCtx.fillStyle = grad;
-          this.lightCtx.beginPath();
-          this.lightCtx.arc(0, 0, radius, 0, Math.PI * 2);
-          this.lightCtx.fill();
-          this.lightCtx.translate(-screenX, -(screenY - size / 2));
-        } else if (creature.diet === 'CARNIVORE') {
-          const radius = size * 0.4;
-          const grad = this.getGradient(`carn_${radius.toFixed(1)}`, () => {
-            const g = this.lightCtx.createRadialGradient(0, 0, 0, 0, 0, radius);
-            g.addColorStop(0, 'rgba(255,255,255,0.8)');
-            g.addColorStop(1, 'rgba(255,255,255,0)');
-            return g;
-          });
-          const eyeOffset = size * 0.15;
-          const headY = screenY - size * 0.7;
-          
-          this.lightCtx.fillStyle = grad;
-          this.lightCtx.translate(screenX - eyeOffset, headY);
-          this.lightCtx.beginPath(); this.lightCtx.arc(0, 0, radius, 0, Math.PI*2); this.lightCtx.fill();
-          this.lightCtx.translate(eyeOffset * 2, 0);
-          this.lightCtx.beginPath(); this.lightCtx.arc(0, 0, radius, 0, Math.PI*2); this.lightCtx.fill();
-          this.lightCtx.translate(-(screenX + eyeOffset), -headY);
-        }
-      }
-    }
-    
-    this.lightCtx.restore();
-
-    this.ctx.save();
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0); // physical
-    this.ctx.drawImage(this.lightingCanvas, 0, 0);
-    this.ctx.restore();
-  }
-
   public dispose() {
     this.ctx = null as any;
     this.canvas = null as any;
     this.renderBuffer = [];
-    this.lightingCanvas = null as any;
-    this.lightCtx = null as any;
-    this.dustParticles = [];
-    this.lightGradientCache.clear();
-    this.terrainCanvas = null as any;
-    this.terrainCtx = null as any;
-    this.offscreenCanvas = null as any;
-    this.offscreenCtx = null as any;
-    this.thresholdCanvas = null as any;
-    this.thresholdCtx = null as any;
-    document.getElementById('terrain-svg-filters')?.remove();
-  }
-
-  /**
-   * Bakes the Uint8Array terrain data into a soft, blurred, painterly canvas.
-   * This runs O(N) where N is map cells, but only executes when terrain is updated.
-   */
-  private bakeTerrain(world: Readonly<WorldState>) {
-    const { worldWidth, worldHeight } = world;
-    const terrain = world.scratchpad.terrain;
-    const tw = world.scratchpad.terrainWidth;
-    const th = world.scratchpad.terrainHeight;
-    
-    const bakeScale = getBakeScale(worldWidth, worldHeight, MAX_TERRAIN_BAKE_DIMENSION);
-    const bakeW = Math.max(1, Math.round(worldWidth * bakeScale));
-    const bakeH = Math.max(1, Math.round(worldHeight * bakeScale));
-
-    // Bake at the capped resolution; the result is upscaled when drawn.
-    if (this.terrainCanvas.width !== bakeW || this.terrainCanvas.height !== bakeH) {
-      this.terrainCanvas.width = bakeW;
-      this.terrainCanvas.height = bakeH;
-      this.offscreenCanvas.width = bakeW;
-      this.offscreenCanvas.height = bakeH;
-      this.thresholdCanvas.width = bakeW;
-      this.thresholdCanvas.height = bakeH;
-    }
-
-    if (!terrain || !tw || !th) {
-      // Fallback if terrain is not initialized
-      const floorGrad = this.terrainCtx.createLinearGradient(0, 0, 0, bakeH);
-      floorGrad.addColorStop(0.0, '#ccc4aa');
-      floorGrad.addColorStop(0.4, '#d8d0ba');
-      floorGrad.addColorStop(1.0, '#ece6d8');
-      this.terrainCtx.fillStyle = floorGrad;
-      this.terrainCtx.fillRect(0, 0, bakeW, bakeH);
-      this.isTerrainBaked = true;
-      return;
-    }
-
-    // TERRAIN_COLORS mapping: 0=Water, 1=Dirt, 2=Grass, 3=Rock
-    const colors = ['#4CA8D1', '#D6A675', '#84C270', '#979A9E'];
-    const highlightColors = ['#45A3CC', '#CF6A48', '#2AB35B', '#42494F'];
-
-    // 1. Fill entire base with Water (index 0) 
-    this.terrainCtx.fillStyle = colors[0];
-    this.terrainCtx.fillRect(0, 0, worldWidth, worldHeight);
-
-    // Filter fallback for older Safari
-    const supportsFilter = typeof this.terrainCtx.filter === 'string';
-
-    const CELL_SIZE = (worldWidth / tw) * bakeScale;
-    const OVERLAP = 5 * bakeScale;
-
-    // Keep the metaball melt visually identical at any bake scale: the SVG
-    // blur is expressed in baked pixels, so it must shrink with the scale.
-    const blurEl = document.querySelector<SVGFEGaussianBlurElement>('#terrain-metaball-filter feGaussianBlur');
-    if (blurEl) blurEl.setAttribute('stdDeviation', String(15 * bakeScale));
-
-    // 2. Render Dirt, Grass, Rock
-    for (let layerIdx = 1; layerIdx <= 3; layerIdx++) {
-      this.offscreenCtx.clearRect(0, 0, bakeW, bakeH);
-      this.thresholdCtx.clearRect(0, 0, bakeW, bakeH);
-
-      this.offscreenCtx.fillStyle = '#FFFFFF';
-      
-      // Step A: Draw slightly oversized blocks so neighbors overlap
-      this.offscreenCtx.beginPath();
-      for (let y = 0; y < th; y++) {
-        for (let x = 0; x < tw; x++) {
-          if (terrain[y * tw + x] >= layerIdx) {
-            this.offscreenCtx.fillRect(
-              x * CELL_SIZE - OVERLAP,
-              y * CELL_SIZE - OVERLAP,
-              CELL_SIZE + OVERLAP * 2,
-              CELL_SIZE + OVERLAP * 2
-            );
-          }
-        }
-      }
-
-      // Step B: Melt & Snap using GPU
-      if (supportsFilter) {
-        this.thresholdCtx.filter = 'url(#terrain-metaball-filter)';
-      }
-      this.thresholdCtx.drawImage(this.offscreenCanvas, 0, 0);
-      if (supportsFilter) {
-        this.thresholdCtx.filter = 'none';
-      }
-
-      // Color the shape
-      this.thresholdCtx.globalCompositeOperation = 'source-in';
-      this.thresholdCtx.fillStyle = colors[layerIdx];
-      this.thresholdCtx.fillRect(0, 0, bakeW, bakeH);
-      this.thresholdCtx.globalCompositeOperation = 'source-over';
-      
-      // Step C & D: Draw to main canvas with GPU Bevels & Shadows!
-      // To maintain the 3D diorama pop WITHOUT drawing any jagged grid lines,
-      // we use a clever dual drop-shadow technique.
-      this.terrainCtx.save();
-      if (supportsFilter) {
-        // Pass 1: The Top-Edge Bevel Highlight
-        // We draw the shape with an upwards-pointing drop shadow in the highlight color.
-        this.terrainCtx.filter = `drop-shadow(0px ${-3 * bakeScale}px 0px ${highlightColors[layerIdx]})`;
-        this.terrainCtx.drawImage(this.thresholdCanvas, 0, 0);
-
-        // Pass 2: The Main Elevation Shadow
-        // We draw the shape AGAIN exactly on top, with a massive downwards drop shadow.
-        // This covers the main body of Pass 1, leaving only the top highlight exposed!
-        const shadowY = layerIdx * 10 * bakeScale;
-        this.terrainCtx.filter = `drop-shadow(0px ${shadowY}px 0px rgba(0,0,0,0.6))`;
-        this.terrainCtx.drawImage(this.thresholdCanvas, 0, 0);
-      } else {
-        this.terrainCtx.drawImage(this.thresholdCanvas, 0, 0);
-      }
-      this.terrainCtx.restore();
-    }
-
-    // Bake Global Noise Texture
-    if (!this.noisePatternCache) {
-      const noiseCanvas = document.createElement('canvas');
-      noiseCanvas.width = 64; 
-      noiseCanvas.height = 64;
-      const nCtx = noiseCanvas.getContext('2d');
-      if (nCtx) {
-        const nData = nCtx.createImageData(64, 64);
-        for (let i = 0; i < nData.data.length; i += 4) {
-          const val = Math.random() * 255;
-          nData.data[i] = val;
-          nData.data[i+1] = val;
-          nData.data[i+2] = val;
-          nData.data[i+3] = 15; // Extremely subtle 6% opacity
-        }
-        nCtx.putImageData(nData, 0, 0);
-        this.noisePatternCache = this.terrainCtx.createPattern(noiseCanvas, 'repeat');
-      }
-    }
-
-    if (this.noisePatternCache) {
-      this.terrainCtx.save();
-      try {
-        this.terrainCtx.globalCompositeOperation = 'multiply';
-        this.terrainCtx.fillStyle = this.noisePatternCache;
-        this.terrainCtx.fillRect(0, 0, bakeW, bakeH);
-      } finally {
-        this.terrainCtx.restore();
-      }
-    }
-
-    this.isTerrainBaked = true;
+    this.dust.dispose();
+    this.lighting.dispose();
+    this.terrain.dispose();
   }
 }
