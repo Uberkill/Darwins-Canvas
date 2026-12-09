@@ -106,7 +106,7 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
       // updateWorldDimensions re-initializes terrain, so TitleScreen injects this draft *after* it runs
       // (and only if the draft grid still matches the world dimensions).
       
-      (worldRef.current as any).preGeneratedTerrain = {
+      worldRef.current.scratchpad.preGeneratedTerrain = {
         data: draftTerrainRef.current,
         tw: Math.ceil(worldDims.w / TERRAIN_CELL_SIZE),
         th: Math.ceil(worldDims.h / TERRAIN_CELL_SIZE)

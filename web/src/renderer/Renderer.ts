@@ -27,7 +27,7 @@ export class GameRenderer {
   private dpr: number
 
   // Zero-GC buffer: Avoids allocating a new array via .filter() or .concat() every frame
-  private renderBuffer: (Creature | Plant)[]
+  private renderBuffer: ((Creature | Plant) | null)[]
   private entityCount: number = 0
 
   // Ghost image cache to prevent allocating 60 Image objects per second
@@ -51,7 +51,7 @@ export class GameRenderer {
 
     // Pre-allocate buffer for up to 10000 entities
     this.renderBuffer = new Array(10000)
-    for (let i = 0; i < 10000; i++) this.renderBuffer[i] = null as any
+    for (let i = 0; i < 10000; i++) this.renderBuffer[i] = null
 
     this.terrain = new TerrainBaker()
     this.lighting = new LightingPass()
@@ -161,14 +161,14 @@ export class GameRenderer {
     // Null trailing indices to release dead references
     for (let i = this.entityCount; i < this.renderBuffer.length; i++) {
       if (this.renderBuffer[i] === null) break // already clean
-      this.renderBuffer[i] = null as any
+      this.renderBuffer[i] = null
     }
 
     // 4. Zero-GC Insertion Sort by Y coordinate (O(N) for nearly sorted data)
     for (let i = 1; i < this.entityCount; i++) {
-      const current = this.renderBuffer[i]
+      const current = this.renderBuffer[i]!
       let j = i - 1
-      while (j >= 0 && this.renderBuffer[j].y > current.y) {
+      while (j >= 0 && this.renderBuffer[j]!.y > current.y) {
         this.renderBuffer[j + 1] = this.renderBuffer[j]
         j--
       }
@@ -203,7 +203,7 @@ export class GameRenderer {
 
     // 5. Draw Entities (Back to Front)
     for (let i = 0; i < this.entityCount; i++) {
-      const entity = this.renderBuffer[i]
+      const entity = this.renderBuffer[i]!
       if ('growthStage' in entity) {
         drawPlant(this.ctx, entity as Plant, worldHeight)
       } else {
@@ -226,7 +226,7 @@ export class GameRenderer {
     if (trackedIds.size > 0) {
       const now = performance.now();
       for (let i = 0; i < this.entityCount; i++) {
-        const entity = this.renderBuffer[i];
+        const entity = this.renderBuffer[i]!;
         if (!('growthStage' in entity)) {
           const creature = entity as Creature;
           if (trackedIds.has(creature.id)) {
@@ -354,8 +354,8 @@ export class GameRenderer {
   }
 
   public dispose() {
-    this.ctx = null as any;
-    this.canvas = null as any;
+    // The canvas and context are owned by the app; dropping this instance's
+    // reference to them (rendererRef is cleared by the caller) is enough.
     this.renderBuffer = [];
     this.dust.dispose();
     this.lighting.dispose();

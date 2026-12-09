@@ -4,6 +4,7 @@ import { useTrackingStore } from './useTrackingStore';
 import { saveToCollection } from '../collection/collectionDB';
 import { generateLore } from '../../utils/loreGenerator';
 import { audio } from '../../engine/audioEngine';
+import type { Creature } from '../../types';
 
 vi.mock('./useTrackingStore');
 vi.mock('../collection/collectionDB');
@@ -11,6 +12,8 @@ vi.mock('../../utils/loreGenerator');
 vi.mock('../../engine/audioEngine');
 
 describe('TrackingManager', () => {
+  const tracked = { id: 'tracked-1' } as Creature;
+  const untracked = { id: 'untracked-1' } as Creature;
   const mockUntrack = vi.fn();
   const mockIncrement = vi.fn();
 
@@ -26,16 +29,16 @@ describe('TrackingManager', () => {
   });
 
   it('ignores untracked creatures', () => {
-    TrackingManager.checkDeath({ id: 'untracked-1' });
+    TrackingManager.checkDeath(untracked);
     expect(generateLore).not.toHaveBeenCalled();
     expect(saveToCollection).not.toHaveBeenCalled();
     expect(mockUntrack).not.toHaveBeenCalled();
   });
 
   it('processes tracked creature death', () => {
-    TrackingManager.checkDeath({ id: 'tracked-1' });
-    expect(generateLore).toHaveBeenCalledWith({ id: 'tracked-1' });
-    expect(saveToCollection).toHaveBeenCalledWith({ id: 'tracked-1' }, 'Mock lore');
+    TrackingManager.checkDeath(tracked);
+    expect(generateLore).toHaveBeenCalledWith(tracked);
+    expect(saveToCollection).toHaveBeenCalledWith(tracked, 'Mock lore');
     expect(mockUntrack).toHaveBeenCalledWith('tracked-1');
     expect(mockIncrement).toHaveBeenCalled();
     expect(audio.playUIPop).toHaveBeenCalled();
@@ -45,7 +48,7 @@ describe('TrackingManager', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     (saveToCollection as any).mockRejectedValue(new Error('DB error'));
     
-    TrackingManager.checkDeath({ id: 'tracked-1' });
+    TrackingManager.checkDeath(tracked);
     
     // Wait a tick for the rejected promise to be caught
     await new Promise(r => setTimeout(r, 0));
@@ -56,6 +59,6 @@ describe('TrackingManager', () => {
 
   it('ignores audio errors', () => {
     (audio.playUIPop as any).mockImplementation(() => { throw new Error('Audio failed') });
-    expect(() => TrackingManager.checkDeath({ id: 'tracked-1' })).not.toThrow();
+    expect(() => TrackingManager.checkDeath(tracked)).not.toThrow();
   });
 });

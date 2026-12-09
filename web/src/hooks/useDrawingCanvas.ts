@@ -19,9 +19,9 @@ export interface DrawingCanvasHandle {
   clear:         () => void
   undo:          () => void
   canUndo:       boolean
-  onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => void
-  onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => void
-  onPointerUp:   (e?: React.PointerEvent<HTMLCanvasElement>) => void
+  onPointerDown: (e: React.PointerEvent<HTMLElement>) => void
+  onPointerMove: (e: React.PointerEvent<HTMLElement>) => void
+  onPointerUp:   (e?: React.PointerEvent<HTMLElement>) => void
   decals:        Decal[]
 }
 
@@ -70,7 +70,7 @@ export function useDrawingCanvas(
   }, [brushSize, brushColor])
 
   // ─── Pointer: DOWN ────────────────────────────────────────────────────────
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerDown = useCallback((e: React.PointerEvent<HTMLElement>) => {
     const canvas = canvasRef.current
     const ctx    = ctxRef.current
     if (!canvas || !ctx) return
@@ -149,7 +149,7 @@ export function useDrawingCanvas(
   }, [activeTool, activeStamp, brushSize, brushColor, decals, saveSnapshot])
 
   // ─── Pointer: MOVE ────────────────────────────────────────────────────────
-  const onPointerMove = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
     if (!isDrawing.current) return
     const canvas = canvasRef.current
     const ctx    = ctxRef.current
@@ -171,7 +171,7 @@ export function useDrawingCanvas(
   }, [activeTool, brushSize])
 
   // ─── Pointer: UP ─────────────────────────────────────────────────────────
-  const onPointerUp = useCallback((e?: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerUp = useCallback((e?: React.PointerEvent<HTMLElement>) => {
     // A lifted palm/second finger must not end the active stroke.
     if (e && activePointerIdRef.current !== e.pointerId) return
     activePointerIdRef.current = null

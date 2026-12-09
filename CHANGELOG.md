@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Type hygiene: the last `any` escapes
+
+### Changed
+- Zero `any` in non-test source (down from 21): the lore/epitaph generators take a structural `LoreInput`, the collection takes `CollectableCreature`, tracking takes `Creature`, save-import validation uses `unknown` with narrowing, the render buffer is honestly nullable, and the pre-generated terrain lives on the typed scratchpad instead of a cast.
+- `WorldScratchpad` is now a named interface documented as transient (never serialized by the save system).
+
+### Verified
+- Lint and strict TypeScript clean
+- 430 unit tests across 77 files
+- 16 Playwright e2e tests
+
 ## [Unreleased] - Renderer split into focused passes
 
 ### Changed

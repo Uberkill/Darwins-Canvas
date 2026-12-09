@@ -20,9 +20,9 @@ describe('useCollectionStore', () => {
   it('loads metadata when opened', async () => {
     const mockCreature = {
       name: 'StoreTest',
-      size: 'LARGE',
-      movement: 'HOPPER',
-      diet: 'OMNIVORE',
+      size: 'LARGE' as const,
+      movement: 'HOPPER' as const,
+      diet: 'OMNIVORE' as const,
       drawingData: 'data:image/png;base64,mock',
       decals: [],
     };
@@ -39,7 +39,7 @@ describe('useCollectionStore', () => {
 
   it('removes creature correctly', async () => {
     await saveToCollection({
-      name: 'ToRemove', size: 'SMALL', movement: 'PACER', diet: 'CARNIVORE', drawingData: 'x', decals: []
+      name: 'ToRemove', size: 'SMALL' as const, movement: 'PACER' as const, diet: 'CARNIVORE' as const, drawingData: 'x', decals: []
     });
 
     await useCollectionStore.getState().openCollection();

@@ -46,7 +46,13 @@ const DECAL_SVGS = {
 
 export type DecalStyle = keyof typeof DECAL_SVGS;
 
-export function getDecalDataUrl(style: DecalStyle, state: 'OPEN' | 'CLOSED'): string {
-  const svgString = DECAL_SVGS[style][state] || DECAL_SVGS[style].OPEN;
+/**
+ * URL for a decal artwork. Unknown styles (e.g. from an old save) yield an
+ * empty string instead of throwing.
+ */
+export function getDecalDataUrl(style: string, state: 'OPEN' | 'CLOSED'): string {
+  const entry = DECAL_SVGS[style as DecalStyle];
+  if (!entry) return '';
+  const svgString = entry[state] || entry.OPEN;
   return `data:image/svg+xml;base64,${btoa(svgString)}`;
 }

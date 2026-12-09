@@ -110,7 +110,7 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
     updateWorldDimensions();
     
     // If the WorldSetupModal generated or painted a terrain, it left it here for us
-    const preGen = (worldRef.current as any).preGeneratedTerrain;
+    const preGen = worldRef.current.scratchpad.preGeneratedTerrain;
     if (preGen) {
       const expectedW = Math.ceil(worldRef.current.worldWidth / TERRAIN_CELL_SIZE);
       const expectedH = Math.ceil(worldRef.current.worldHeight / TERRAIN_CELL_SIZE);
@@ -125,7 +125,7 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
         // visually while physics sampled a different cell size.
         console.warn('Discarding pre-generated terrain: dimensions no longer match the world.', preGen, { expectedW, expectedH });
       }
-      delete (worldRef.current as any).preGeneratedTerrain;
+      worldRef.current.scratchpad.preGeneratedTerrain = undefined;
     }
 
     centerCamera();

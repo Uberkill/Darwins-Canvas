@@ -98,7 +98,7 @@ function App() {
     window.addEventListener('QUIT_TO_TITLE', handleQuit)
     window.addEventListener('pointerover', handlePointerOver)
     window.addEventListener('pointerdown', handleGlobalPointerDown)
-    ;(window as any).worldRef = worldRef;
+    ;(window as Window & { worldRef?: typeof worldRef }).worldRef = worldRef;
     return () => {
       window.removeEventListener('QUIT_TO_TITLE', handleQuit)
       window.removeEventListener('pointerover', handlePointerOver)

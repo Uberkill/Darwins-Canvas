@@ -1,3 +1,18 @@
+import type { CreatureSize, DietType, MovementType } from '../types'
+import type { Creature } from '../types'
+/** Everything the lore/epitaph generators read, all optional. */
+export interface LoreInput {
+  diet?: DietType
+  movement?: MovementType
+  size?: CreatureSize
+  kills?: number
+  foodEaten?: number
+  age?: number
+  level?: number
+  generation?: number
+  baseStats?: Pick<Creature['baseStats'], 'speed' | 'renderScale'>
+}
+
 export interface LoreProfile {
   fieldNotes: string;
   insightTitle: string;
@@ -5,7 +20,7 @@ export interface LoreProfile {
   insightIcon: 'Flame' | 'Zap' | 'Shield' | 'Dna' | 'Activity';
 }
 
-export function generateLore(creature: any): LoreProfile {
+export function generateLore(creature: LoreInput): LoreProfile {
   const { diet, movement, kills = 0, foodEaten = 0, age = 0, baseStats, generation = 1 } = creature;
 
   // 1. Generate Field Notes (The Story)
@@ -68,7 +83,7 @@ export function generateLore(creature: any): LoreProfile {
 }
 
 /** One-line obituary shown for collected creatures. */
-export function generateEpitaph(creature: any): string {
+export function generateEpitaph(creature: LoreInput): string {
   const { kills = 0, foodEaten = 0, age = 0, level = 1 } = creature
   if (kills >= 10) return `A terror of the terrarium - ${kills} creatures fell to it.`
   if (kills >= 3) return `A seasoned hunter with ${kills} kills to its name.`

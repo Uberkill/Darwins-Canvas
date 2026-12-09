@@ -54,7 +54,10 @@ class AudioEngine {
   private init() {
     if (this.ctx) return;
     try {
-      this.ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const AudioCtor = window.AudioContext ??
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtor) return;
+      this.ctx = new AudioCtor();
       
       this.masterGain = this.ctx.createGain();
       this.sfxGain = this.ctx.createGain();

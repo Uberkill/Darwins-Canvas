@@ -2,9 +2,10 @@ import { useTrackingStore } from './useTrackingStore';
 import { saveToCollection } from '../collection/collectionDB';
 import { generateLore } from '../../utils/loreGenerator';
 import { audio } from '../../engine/audioEngine';
+import type { Creature } from '../../types';
 
 export class TrackingManager {
-  static checkDeath(creature: any) {
+  static checkDeath(creature: Creature) {
     const store = useTrackingStore.getState();
     if (store.trackedIds.has(creature.id)) {
       // 1. Generate educational lore from completed stats

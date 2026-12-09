@@ -106,7 +106,7 @@ export function CreationTools({ drawing, activeTab, setActiveTab }: CreationTool
                         </>
                       }
                     >
-                      <img src={getDecalDataUrl(style as any, 'OPEN')} width={32} height={32} alt={style} />
+                      <img src={getDecalDataUrl(style, 'OPEN')} width={32} height={32} alt={style} />
                     </Tooltip>
                   </button>
                 ))}
@@ -157,7 +157,7 @@ export function CreationTools({ drawing, activeTab, setActiveTab }: CreationTool
                         </>
                       }
                     >
-                      <img src={getDecalDataUrl(style as any, 'OPEN')} width={32} height={32} alt={style} />
+                      <img src={getDecalDataUrl(style, 'OPEN')} width={32} height={32} alt={style} />
                     </Tooltip>
                   </button>
                 ))}

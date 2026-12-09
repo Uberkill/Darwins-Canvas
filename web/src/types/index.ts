@@ -194,6 +194,49 @@ export interface VisualEffect {
   seed: number;     // Random seed for procedural effects
 }
 
+/**
+ * Transient per-world runtime state.
+ *
+ * NEVER serialized: saves only persist entities, terrain, the clock and the
+ * journal/lineage story data. Anything here can hold references, Sets or Maps
+ * that JSON could not round-trip.
+ */
+export interface WorldScratchpad {
+  deletedCreatureIds: Set<string>;
+  deletedPlantIds:    Set<string>;
+  spatialGrid:        SpatialGrid;
+  terrain?:           Uint8Array; // Grid-based biome terrain
+  terrainWidth?:      number;     // Grid width for 2D mapping
+  terrainHeight?:     number;     // Grid height for 2D mapping
+  preGeneratedTerrain?: { data: Uint8Array; tw: number; th: number }; // handed from the World Builder
+  immigrationTimer?:  number;
+  pendingImmigrations?: DietType[];
+  journalTimer?:      number;
+  lastDietCounts?:    { herbivore: number; carnivore: number; omnivore: number };
+  lastWeather?:       'CLEAR' | 'RAIN' | 'DROUGHT';
+  maxGenerationSeen?: number;
+  immigrationDisabled?: boolean;
+  scenarioSubjectId?: string;
+  eventsDisabled?: boolean;
+  nextEventAt?: number;
+  pendingEvent?: { type: WorldEventType; applyAt: number };
+  activeEvent?: { type: WorldEventType; endsAt: number };
+  plagueVictims?: Creature[];
+  lastEventType?: WorldEventType;
+  lastEventAt?: number;
+  targetLock?: Map<string, {
+    ref: Creature;
+    kind: 'FLEE' | 'HUNTS_MEAT';
+    until: number;
+  }>;
+  foodMemory?: Map<string, {
+    x: number;
+    y: number;
+    kind: 'HUNTS_PLANT' | 'HUNTS_SCAVENGE' | 'HUNTS_MEAT';
+    until: number;
+  }>;
+}
+
 export interface WorldState {
   creatures:       Creature[];
   plants:          Plant[];
@@ -216,41 +259,8 @@ export interface WorldState {
   // Camera Sub-system
   camera:          CameraState;
 
-  // Zero-GC execution scratchpad
-  scratchpad: {
-    deletedCreatureIds: Set<string>;
-    deletedPlantIds:    Set<string>;
-    spatialGrid:        SpatialGrid;
-    terrain?:           Uint8Array; // Grid-based biome terrain
-    terrainWidth?:      number;     // Grid width for 2D mapping
-    terrainHeight?:     number;     // Grid height for 2D mapping
-    immigrationTimer?:  number;
-    pendingImmigrations?: DietType[];
-    journalTimer?:      number;
-    lastDietCounts?:    { herbivore: number; carnivore: number; omnivore: number };
-    lastWeather?:       'CLEAR' | 'RAIN' | 'DROUGHT';
-    maxGenerationSeen?: number;
-    immigrationDisabled?: boolean;
-    scenarioSubjectId?: string;
-    eventsDisabled?: boolean;
-    nextEventAt?: number;
-    pendingEvent?: { type: WorldEventType; applyAt: number };
-    activeEvent?: { type: WorldEventType; endsAt: number };
-    plagueVictims?: Creature[];
-    lastEventType?: WorldEventType;
-    lastEventAt?: number;
-    targetLock?: Map<string, {
-      ref: Creature;
-      kind: 'FLEE' | 'HUNTS_MEAT';
-      until: number;
-    }>;
-    foodMemory?: Map<string, {
-      x: number;
-      y: number;
-      kind: 'HUNTS_PLANT' | 'HUNTS_SCAVENGE' | 'HUNTS_MEAT';
-      until: number;
-    }>;
-  };
+  // Zero-GC execution scratchpad (transient; see WorldScratchpad)
+  scratchpad: WorldScratchpad;
   // Drag and Drop
   draggedEntityId: string | null;
   // System State
@@ -260,9 +270,9 @@ export interface WorldState {
   analytics: EcosystemAnalytics;
   historyTimer: number;
 
-  // Story & Family
-  journal?: JournalEntry[];  // capped ring buffer, persisted with the save
-  lineage?: LineageNode[];   // capped ancestry registry, persisted with the save
+  // Story & Family (persisted with saves)
+  journal?: JournalEntry[];  // capped ring buffer
+  lineage?: LineageNode[];   // capped ancestry registry
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────

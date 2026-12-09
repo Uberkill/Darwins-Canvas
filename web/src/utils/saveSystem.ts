@@ -227,26 +227,36 @@ function normalizeTerrain(terrain: unknown): Uint8Array | undefined {
 
 /** Parses and validates an imported save file. Throws on bad input. */
 export function parseImportedSave(json: string): SaveSlotData {
-  let raw: any
+  let parsed: unknown
   try {
-    raw = JSON.parse(json)
+    parsed = JSON.parse(json)
   } catch {
     throw new Error('This file is not valid JSON.')
   }
 
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.creatures) || !Array.isArray(raw.plants)) {
+  if (!parsed || typeof parsed !== 'object') {
+    throw new Error("This file is not a Darwin's Canvas save.")
+  }
+  const raw = parsed as Record<string, unknown>
+
+  if (!Array.isArray(raw.creatures) || !Array.isArray(raw.plants)) {
     throw new Error("This file is not a Darwin's Canvas save.")
   }
 
-  const isCreatureLike = (c: any) =>
-    c && typeof c === 'object' &&
-    typeof c.id === 'string' &&
-    Number.isFinite(c.x) && Number.isFinite(c.y)
+  const isCreatureLike = (c: unknown): boolean => {
+    if (!c || typeof c !== 'object') return false
+    const record = c as Record<string, unknown>
+    return typeof record.id === 'string' &&
+      Number.isFinite(record.x) && Number.isFinite(record.y)
+  }
   if (!raw.creatures.every(isCreatureLike)) {
     throw new Error('This save contains invalid creature data.')
   }
 
-  return migrateSave({ ...raw, terrain: normalizeTerrain(raw.terrain) })
+  return migrateSave({
+    ...(raw as unknown as SaveSlotData),
+    terrain: normalizeTerrain(raw.terrain),
+  })
 }
 
 /** Replaces a slot with the contents of an imported save file. */

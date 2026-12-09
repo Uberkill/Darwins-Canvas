@@ -6,7 +6,7 @@ import { useUIStore } from '../../store/useUIStore';
 
 // Mocks
 vi.mock('../../engine/worldRef', () => ({
-  worldRef: { current: {} },
+  worldRef: { current: { scratchpad: {} } },
   TERRAIN_CELL_SIZE: 10
 }));
 

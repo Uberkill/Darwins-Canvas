@@ -6,7 +6,7 @@ const STORE_META = 'collection_meta';
 const STORE_BLOBS = 'collection_blobs';
 const STORE_PROGRESS = 'collection_progress';
 
-import type { LoreProfile } from '../../utils/loreGenerator';
+import type { LoreProfile, LoreInput } from '../../utils/loreGenerator';
 import { generateEpitaph } from '../../utils/loreGenerator';
 
 export interface CollectionMeta {
@@ -36,6 +36,18 @@ export interface CollectionBlob {
     FIGHTING: string;
   };
 }
+
+/** The subset of a creature the collection stores (structural, so saves and
+ *  live creatures both fit). */
+export type CollectableCreature = LoreInput & {
+  name: string;
+  size: CreatureSize;
+  movement: MovementType;
+  diet: DietType;
+  drawingData: string;
+  decals?: Decal[];
+  bakedSprites?: CollectionBlob['bakedSprites'];
+};
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -93,7 +105,7 @@ export async function closeCollectionDB(): Promise<void> {
   }
 }
 
-export async function saveToCollection(creature: any, loreProfile?: LoreProfile): Promise<void> {
+export async function saveToCollection(creature: CollectableCreature, loreProfile?: LoreProfile): Promise<void> {
   const db = await getCollectionDB();
 
   // Generate a unique ID so we can save the same creature multiple times if we want

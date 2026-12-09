@@ -98,7 +98,7 @@ export function CreationCanvas({
             } else {
               if (showCursor) setShowCursor(false)
             }
-            drawing.onPointerMove(e as any)
+            drawing.onPointerMove(e)
           }}
         >
           <canvas
@@ -114,7 +114,7 @@ export function CreationCanvas({
           {drawing.decals.map((decal, i) => (
             <img
               key={i}
-              src={getDecalDataUrl(decal.style as any, 'OPEN')}
+              src={getDecalDataUrl(decal.style, 'OPEN')}
               style={{
                 position: 'absolute',
                 top: `${(decal.y / 1024) * 100}%`,

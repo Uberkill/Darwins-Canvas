@@ -17,9 +17,9 @@ describe('collectionDB', () => {
   it('saves and retrieves metadata and blob correctly', async () => {
     const mockCreature = {
       name: 'TestCreature',
-      size: 'MEDIUM',
-      movement: 'CRAWLER',
-      diet: 'HERBIVORE',
+      size: 'MEDIUM' as const,
+      movement: 'CRAWLER' as const,
+      diet: 'HERBIVORE' as const,
       drawingData: 'data:image/png;base64,mock',
       decals: [],
     };
@@ -40,9 +40,9 @@ describe('collectionDB', () => {
   it('assigns unique catalog ids when saves race each other', async () => {
     const mockCreature = {
       name: 'Racer',
-      size: 'MEDIUM',
-      movement: 'CRAWLER',
-      diet: 'HERBIVORE',
+      size: 'MEDIUM' as const,
+      movement: 'CRAWLER' as const,
+      diet: 'HERBIVORE' as const,
       drawingData: 'data:image/png;base64,race',
       decals: [],
     };
@@ -57,9 +57,9 @@ describe('collectionDB', () => {
   it('handles legacy saves gracefully by providing defaults', async () => {
     const mockLegacyCreature = {
       name: 'LegacyCreature',
-      size: 'SMALL',
-      movement: 'CRAWLER',
-      diet: 'HERBIVORE',
+      size: 'SMALL' as const,
+      movement: 'CRAWLER' as const,
+      diet: 'HERBIVORE' as const,
       drawingData: 'data:image/png;base64,mock',
       // No kills, no foodEaten, no age
     };
@@ -78,9 +78,9 @@ describe('collectionDB', () => {
   it('deletes from collection correctly', async () => {
     const mockCreature = {
       name: 'ToDelete',
-      size: 'SMALL',
-      movement: 'PACER',
-      diet: 'CARNIVORE',
+      size: 'SMALL' as const,
+      movement: 'PACER' as const,
+      diet: 'CARNIVORE' as const,
       drawingData: 'data:image/png;base64,delete',
       decals: [],
     };
