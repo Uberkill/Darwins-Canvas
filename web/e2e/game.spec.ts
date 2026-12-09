@@ -28,5 +28,19 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     const feedTool = page.getByRole('button', { name: /Feed/i });
     await feedTool.click();
     await expect(feedTool).toHaveClass(/active/);
+
+    // A god-tool action on the world is written into the Field Journal.
+    await gameCanvas.click({ position: { x: 400, y: 300 } });
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: /Journal/i }).click();
+    await expect(page.locator('.journal-entry').first()).toContainText('planted food');
+    await page.getByRole('button', { name: /Back/i }).click();
+
+    // Postcard downloads a PNG (desktop Chromium has no share sheet for files).
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Postcard/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('darwins-canvas-postcard.png');
   });
 });

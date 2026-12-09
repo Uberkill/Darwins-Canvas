@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload, Camera, BookOpen } from 'lucide-react'
 import { saveGame, exportSave, importSave, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
+import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
 import { worldRef } from '../engine/worldRef'
 import './PauseMenuModal.css'
+import { JournalPanel } from '../features/journal/JournalPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useSettingsStore } from '../store/useSettingsStore';
@@ -25,7 +27,7 @@ export function PauseMenuModal() {
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const [transferError, setTransferError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'main' | 'settings'>('main')
+  const [activeTab, setActiveTab] = useState<'main' | 'settings' | 'journal'>('main')
   const containerRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   useFocusTrap(containerRef, isOpen)
@@ -137,11 +139,25 @@ export function PauseMenuModal() {
     )
   }
 
+  const handlePostcard = async () => {
+    try {
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas[aria-label="Living terrarium ecosystem"]')
+      if (!canvas) return
+      const name = pendingMapName || (activeSaveSlot ? `Ecosystem ${activeSaveSlot.replace('slot_', '')}` : "Darwin's Canvas")
+      const postcard = drawPostcard(canvas, worldRef.current, name)
+      const blob = await canvasToBlob(postcard)
+      if (!blob) return
+      await shareOrDownloadPostcard(blob, 'darwins-canvas-postcard.png', "Darwin's Canvas postcard")
+    } catch (e) {
+      console.error('Postcard failed:', e)
+    }
+  }
+
   return (
     <div className="pause-backdrop">
       <div className="pause-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="Pause menu">
         <div className="pause-header">
-          <h2>{activeTab === 'settings' ? 'Settings' : 'Paused'}</h2>
+          <h2>{activeTab === 'settings' ? 'Settings' : activeTab === 'journal' ? 'Field Journal' : 'Paused'}</h2>
         </div>
 
         <div className="pause-content">
@@ -192,6 +208,23 @@ export function PauseMenuModal() {
                 </div>
               )}
 
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className="pause-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => setActiveTab('journal')}
+                >
+                  <BookOpen size={20} /> Journal
+                </button>
+                <button
+                  className="pause-btn"
+                  style={{ flex: 1 }}
+                  onClick={handlePostcard}
+                >
+                  <Camera size={20} /> Postcard
+                </button>
+              </div>
+
               <div className="pause-section-title">Options</div>
               
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
@@ -212,6 +245,13 @@ export function PauseMenuModal() {
                 disabled={isSaving}
               >
                 <LogOut size={24} /> Save & Quit
+              </button>
+            </>
+          ) : activeTab === 'journal' ? (
+            <>
+              <JournalPanel />
+              <button className="pause-btn" onClick={() => setActiveTab('main')}>
+                <Check size={24} /> Back
               </button>
             </>
           ) : (

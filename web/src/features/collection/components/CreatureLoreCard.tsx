@@ -10,6 +10,7 @@ interface Props {
   userNotes: string | undefined;
   kills: number | undefined;
   foodEaten: number | undefined;
+  epitaph?: string;
 }
 
 const getInsightIcon = (iconName: LoreProfile['insightIcon']) => {
@@ -23,7 +24,7 @@ const getInsightIcon = (iconName: LoreProfile['insightIcon']) => {
   }
 };
 
-export const CreatureLoreCard: React.FC<Props> = ({ id, loreProfile, userNotes, kills, foodEaten }) => {
+export const CreatureLoreCard: React.FC<Props> = ({ id, loreProfile, userNotes, kills, foodEaten, epitaph }) => {
   const safeKills = kills || 0;
   const safeFood = foodEaten || 0;
 
@@ -104,6 +105,19 @@ export const CreatureLoreCard: React.FC<Props> = ({ id, loreProfile, userNotes, 
         }}>
           "{loreProfile ? loreProfile.fieldNotes : 'A mysterious ancient creature with unknown origins.'}"
         </div>
+        {epitaph && (
+          <div style={{
+            marginTop: '12px',
+            paddingTop: '8px',
+            borderTop: '2px dashed #E2DDD5',
+            fontWeight: 900,
+            color: 'var(--color-text-muted)',
+            fontSize: '0.8rem',
+            textAlign: 'center',
+          }}>
+            {epitaph}
+          </div>
+        )}
       </div>
 
       {/* Custom User Notes */}

@@ -23,6 +23,24 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'field-journal',
+    type: 'feature',
+    title: 'Field Journal',
+    description: 'The pause menu now keeps a journal of your terrarium: kills, extinctions, migrations, weather and your own god-tool actions. Tap an entry to jump to the creature if it is still alive.'
+  },
+  {
+    id: 'lineage',
+    type: 'feature',
+    title: 'Family Trees',
+    description: 'Selecting a creature now shows its ancestors and how many living descendants it has. Lineages survive in your save file.'
+  },
+  {
+    id: 'postcard',
+    type: 'feature',
+    title: 'Terrarium Postcards',
+    description: 'Turn your ecosystem into a shareable image from the pause menu, complete with its population counts and biodiversity grade.'
+  },
+  {
     id: 'pinch-to-zoom',
     type: 'feature',
     title: 'Pinch to Zoom',

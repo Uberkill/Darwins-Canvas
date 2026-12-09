@@ -4,6 +4,7 @@ import { CARNIVORE_EAT_RANGE, HERBIVORE_EAT_RANGE, BASE_RENDER_SIZE } from '../c
 import { audio } from './audioEngine'
 import { hunts } from './ai/Thoughts'
 import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManager'
+import { pushJournal } from './journal'
 
 /**
  * collision.ts — food-chain collision detection.
@@ -112,6 +113,9 @@ export function runCollision(world: WorldState, _dt: number): void {
               b.state = 'EATING'
               b.eatingTimer = b.diet === 'CARNIVORE' ? 15.0 : 0.5
               b.kills += 1
+              pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [b.id, a.id], data: { predator: b.name, prey: a.name } })
+            } else {
+              pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [a.id], data: { name: a.name } })
             }
           }
           if (b.health <= 0) {
@@ -132,6 +136,9 @@ export function runCollision(world: WorldState, _dt: number): void {
               a.state = 'EATING'
               a.eatingTimer = a.diet === 'CARNIVORE' ? 15.0 : 0.5
               a.kills += 1
+              pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [a.id, b.id], data: { predator: a.name, prey: b.name } })
+            } else {
+              pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [b.id], data: { name: b.name } })
             }
           }
           if (a.health <= 0) break;

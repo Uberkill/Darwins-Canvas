@@ -8,6 +8,8 @@ import { GameRenderer } from '../renderer/Renderer'
 import { CameraSystem } from './systems/CameraSystem'
 import { InteractionSystem } from './systems/InteractionSystem'
 import { AnalyticsSystem } from './systems/AnalyticsSystem'
+import { JournalSystem } from './systems/JournalSystem'
+import { pushJournal } from './journal'
 import { getCollectionMetadata, getCollectionBlob } from '../features/collection/collectionDB'
 import { spawnCreature } from './entityManager'
 import { buildCreature } from './creatureFactory'
@@ -90,7 +92,9 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
       // At 3x speed the while-loop above runs 3 steps; we pass the total
       // simulated time so the 1-second history-push timer stays accurate.
       if (steps > 0) {
-        AnalyticsSystem.update(world, (FIXED_TIME_STEP / 1000) * steps);
+        const dtSec = (FIXED_TIME_STEP / 1000) * steps
+        AnalyticsSystem.update(world, dtSec);
+        JournalSystem.update(world, dtSec);
       }
 
       // ─── Process Async Immigration Queue ───
@@ -153,6 +157,10 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
               migrant.y = spawnPoint.y;
               
               spawnCreature(world, migrant);
+              pushJournal(world, {
+                type: 'IMMIGRATION', textKey: 'immigration', creatureIds: [migrant.id],
+                data: { name: migrant.name, diet: migrant.diet.toLowerCase() },
+              });
 
               // Keep analytics in sync for accurate population graphs
               if (migrant.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.birthsCarn++;

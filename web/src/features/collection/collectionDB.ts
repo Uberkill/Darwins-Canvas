@@ -6,6 +6,7 @@ const STORE_META = 'collection_meta';
 const STORE_BLOBS = 'collection_blobs';
 
 import type { LoreProfile } from '../../utils/loreGenerator';
+import { generateEpitaph } from '../../utils/loreGenerator';
 
 export interface CollectionMeta {
   id: string;
@@ -19,6 +20,7 @@ export interface CollectionMeta {
   foodEaten?: number;
   ageAtSave?: number;
   loreProfile?: LoreProfile;
+  epitaph?: string;
   userNotes?: string;
 }
 
@@ -102,6 +104,7 @@ export async function saveToCollection(creature: any, loreProfile?: LoreProfile)
     foodEaten: creature.foodEaten || 0,
     ageAtSave: creature.age || 0,
     loreProfile: loreProfile,
+    epitaph: generateEpitaph(creature),
     userNotes: ''
   };
 

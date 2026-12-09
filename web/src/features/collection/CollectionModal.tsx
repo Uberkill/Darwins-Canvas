@@ -146,6 +146,7 @@ export const CollectionModal: React.FC = () => {
                       userNotes={selectedMeta.userNotes}
                       kills={selectedMeta.kills} 
                       foodEaten={selectedMeta.foodEaten} 
+                      epitaph={selectedMeta.epitaph}
                     />
                   </>
                 )}

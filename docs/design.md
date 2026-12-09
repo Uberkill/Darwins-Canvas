@@ -71,3 +71,22 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 Players can save individual creatures to a persistent catalog:
 - **Lore Generation:** Saving a creature generates a deterministic backstory based on its lifetime statistics (e.g., kills, food eaten).
 - **Spawning:** Saved creatures can be spawned back into any terrarium state.
+
+## Story & Lineage
+
+### Lineage Registry
+- Every creature is registered when it enters the world (`lineage.ts`), capped at 500 recent nodes.
+- Nodes store parent, generation, diet, movement, size and birth/death time.
+- The inspector shows the ancestry chain (up to 6 generations) and the count of living descendants.
+
+### Field Journal
+- A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
+- Entries store a template key plus data, so old saves stay readable when copy changes.
+- Record-breaking generations are logged; ordinary births are not, keeping the log a highlight reel.
+
+### Postcards
+- The pause menu composites the live canvas with a caption strip: save name, day, elapsed minutes, populations, max generation and the biodiversity grade.
+- Shared through the Web Share API where file sharing is supported, otherwise downloaded as a PNG.
+
+### Biodiversity Grade
+- Shannon entropy over the diet x movement x size clusters (27 possible), graded S/A/B/C/D in `worldDigest.ts`.

@@ -1,4 +1,4 @@
-import type { WorldState, Creature, Plant } from '../types'
+import type { WorldState, Creature, Plant, JournalEntry, LineageNode } from '../types'
 
 const DB_NAME = 'darwins-canvas-saves'
 const STORE_NAME = 'slots'
@@ -8,7 +8,7 @@ const DB_VERSION = 1
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 2
+export const SAVE_VERSION = 3
 
 export interface SaveSlotMetadata {
   id: string
@@ -30,6 +30,8 @@ export interface SaveSlotData extends SaveSlotMetadata {
   terrainHeight?: number;
   worldWidth?: number;
   worldHeight?: number;
+  journal?: JournalEntry[];
+  lineage?: LineageNode[];
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -103,6 +105,15 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
+  if (version < 3) {
+    migrated = {
+      ...migrated,
+      version: 3,
+      journal: migrated.journal ?? [],
+      lineage: migrated.lineage ?? [],
+    }
+  }
+
   return migrated
 }
 
@@ -138,6 +149,8 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     terrainHeight: world.scratchpad?.terrainHeight,
     worldWidth: world.worldWidth,
     worldHeight: world.worldHeight,
+    journal: world.journal ?? [],
+    lineage: world.lineage ?? [],
   }
 
   await writeSave(data)

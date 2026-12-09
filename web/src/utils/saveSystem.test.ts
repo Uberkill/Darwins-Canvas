@@ -32,6 +32,32 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.plants).toEqual([])
     expect(migrated.timeOfDay).toBe(0.1)
     expect(migrated.weather).toBe('CLEAR')
+    expect(migrated.journal).toEqual([])
+    expect(migrated.lineage).toEqual([])
+  })
+
+  it('upgrades a v2 payload with empty story data', () => {
+    const migrated = migrateSave({
+      id: 'slot_v2', name: 'V2', lastSaved: 1, creatureCount: 0,
+      version: 2, creatures: [], plants: [], timeOfDay: 0.2, weather: 'RAIN', totalTime: 5,
+    })
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.journal).toEqual([])
+    expect(migrated.lineage).toEqual([])
+  })
+
+  it('round-trips the journal and lineage', async () => {
+    const world = createMockWorld()
+    world.journal = [{ t: 3, type: 'KILL', textKey: 'kill', data: { predator: 'A', prey: 'B' } }]
+    world.lineage = [{
+      id: 'a', parentId: null, name: 'A', generation: 1, diet: 'HERBIVORE',
+      movement: 'CRAWLER', size: 'MEDIUM', hueShift: 0, bornAt: 0,
+    }]
+
+    await saveGame('slot_story', world, 'Story Ecosystem')
+    const loaded = await loadGame('slot_story')
+    expect(loaded?.journal).toEqual(world.journal)
+    expect(loaded?.lineage).toEqual(world.lineage)
   })
 
   it('safely hydrates legacy save payloads missing new properties', async () => {

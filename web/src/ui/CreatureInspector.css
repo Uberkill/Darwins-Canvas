@@ -335,3 +335,58 @@
   box-shadow: 0 0 0 var(--color-text);
 }
 
+.inspector-lineage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 4px dashed #E2DDD5;
+  padding-top: 16px;
+}
+
+.inspector-lineage-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.inspector-lineage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspector-lineage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--color-bg-base);
+  border: 3px solid #E2DDD5;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.inspector-lineage-name {
+  font-weight: 900;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-lineage-meta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.inspector-lineage-descendants {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--color-secondary-shadow);
+}
+

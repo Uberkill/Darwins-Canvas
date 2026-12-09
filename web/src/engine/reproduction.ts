@@ -135,6 +135,7 @@ export function spawnBaby(parent: Creature, worldWidth: number, worldHeight: num
   return {
     ...parent,
     id,
+    parentId: parent.id,
     x: babyX,
     y: babyY,
     z: 0,

@@ -13,6 +13,7 @@ export interface Creature {
   // Identity
   id:          string;
   name:        string;   // assigned at creation
+  parentId?:   string | null; // null for creatures created by the player
   drawingData: string;   // Base64 PNG — set once at creation, never changes
 
   // Position
@@ -104,6 +105,33 @@ export interface Plant {
 }
 
 
+// ─── Lineage registry ────────────────────────────────────────────────────────
+export interface LineageNode {
+  id:         string;
+  parentId:   string | null;
+  name:       string;
+  generation: number;
+  diet:       DietType;
+  movement:   MovementType;
+  size:       CreatureSize;
+  hueShift:   number;
+  bornAt:     number;
+  diedAt?:    number;
+}
+
+// ─── Event journal ───────────────────────────────────────────────────────────
+export type JournalEntryType =
+  | 'KILL' | 'STARVED' | 'OLD_AGE' | 'PERISHED' | 'BORN'
+  | 'LEVEL_UP' | 'EXTINCTION' | 'IMMIGRATION' | 'WEATHER' | 'PLAYER_TOOL';
+
+export interface JournalEntry {
+  t:            number; // world.totalTime when recorded
+  type:         JournalEntryType;
+  textKey:      string; // template key; `data` supplies the values
+  creatureIds?: string[];
+  data?:        Record<string, string | number>;
+}
+
 // ─── Camera ───────────────────────────────────────────────────────────────────
 interface CameraState {
   x: number;
@@ -181,6 +209,10 @@ export interface WorldState {
     terrainHeight?:     number;     // Grid height for 2D mapping
     immigrationTimer?:  number;
     pendingImmigrations?: DietType[];
+    journalTimer?:      number;
+    lastDietCounts?:    { herbivore: number; carnivore: number; omnivore: number };
+    lastWeather?:       'CLEAR' | 'RAIN' | 'DROUGHT';
+    maxGenerationSeen?: number;
   };
   // Drag and Drop
   draggedEntityId: string | null;
@@ -190,6 +222,10 @@ export interface WorldState {
   // Statistics & History
   analytics: EcosystemAnalytics;
   historyTimer: number;
+
+  // Story & Family
+  journal?: JournalEntry[];  // capped ring buffer, persisted with the save
+  lineage?: LineageNode[];   // capped ancestry registry, persisted with the save
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────

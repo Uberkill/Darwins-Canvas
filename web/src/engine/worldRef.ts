@@ -72,6 +72,8 @@ function createInitialWorldState(): WorldState {
       history: []
     },
     historyTimer: 0,
+    journal: [],
+    lineage: [],
   }
 }
 

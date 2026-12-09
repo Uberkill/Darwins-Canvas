@@ -3,6 +3,7 @@ import { releaseImage } from '../renderer/imageCache'
 import { CAMERA_TILT } from '../constants'
 import { TrackingManager } from '../features/tracking/trackingManager'
 import { resetAnalytics } from './worldRef'
+import { registerLineage, markLineageDeath } from './lineage'
 
 // Fast monotonic counter for plant IDs.
 // Plants only exist within a single session — they are never written to
@@ -15,6 +16,7 @@ export function nextPlantId(): string { return 'p' + (++_plantIdCounter) }
  * Safely adds a creature to the world.
  */
 export function spawnCreature(world: WorldState, creature: Creature): void {
+  registerLineage(world, creature)
   world.creatures.push(creature)
 }
 
@@ -63,6 +65,12 @@ export function resetWorld(world: WorldState): void {
   world.visualEffects = []
   world.timeOfDay = 0.1
   world.activeLure = null
+  world.journal = []
+  world.lineage = []
+  world.scratchpad.journalTimer = 0
+  world.scratchpad.lastDietCounts = undefined
+  world.scratchpad.lastWeather = undefined
+  world.scratchpad.maxGenerationSeen = 0
   // Center camera on the visual floor center, not the world origin corner.
   // camera.y = worldHeight/2 * CAMERA_TILT puts the midpoint of the tilted floor in center screen.
   world.camera = {
@@ -93,6 +101,7 @@ export function flushDeadEntities(world: WorldState): void {
       if (world.scratchpad.deletedCreatureIds.has(c.id)) {
         // Tag & Track hook
         TrackingManager.checkDeath(c);
+        markLineageDeath(world, c.id)
         releaseImage(c.id)
         if (world.draggedEntityId === c.id) world.draggedEntityId = null
         if (world.hoveredEntityId === c.id) world.hoveredEntityId = null

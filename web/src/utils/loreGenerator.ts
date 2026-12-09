@@ -66,3 +66,14 @@ export function generateLore(creature: any): LoreProfile {
     insightIcon
   };
 }
+
+/** One-line obituary shown for collected creatures. */
+export function generateEpitaph(creature: any): string {
+  const { kills = 0, foodEaten = 0, age = 0, level = 1 } = creature
+  if (kills >= 10) return `A terror of the terrarium - ${kills} creatures fell to it.`
+  if (kills >= 3) return `A seasoned hunter with ${kills} kills to its name.`
+  if (foodEaten >= 20) return `It ate ${foodEaten} meals and lived to tell the tale.`
+  if (age >= 200) return `Against all odds, it saw ${Math.round(age)} seconds of this world.`
+  if (level >= 5) return `It clawed its way to level ${level} before the end.`
+  return `Gone too soon - only ${Math.round(age)} seconds old.`
+}

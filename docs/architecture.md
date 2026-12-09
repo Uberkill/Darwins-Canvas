@@ -28,6 +28,7 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 - Serializes the entire `WorldState` to IndexedDB save slots (settings persist separately to `localStorage`).
 - Saves are versioned (`SAVE_VERSION`) and migrated on load; writes resolve on transaction completion with strict durability.
 - Slots can be exported and re-imported as `.darwin.json` files (validated, terrain-normalized, migrated on import).
+- The event journal (200 entries) and lineage registry (500 nodes) are persisted with each slot; both are hard-capped so save size stays bounded.
 - Contains thorough versioning to migrate old saves.
 
 ## Performance Constraints

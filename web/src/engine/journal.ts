@@ -1,0 +1,46 @@
+import type { JournalEntry, WorldState } from '../types'
+
+/**
+ * journal.ts - bounded, save-friendly event log.
+ *
+ * Entries store a template key plus raw data instead of final prose, so copy
+ * can change without invalidating old saves. The log is capped and evicted
+ * oldest-first; it is a highlight reel, not an audit trail.
+ */
+export const JOURNAL_CAP = 200
+
+export type JournalDraft = Omit<JournalEntry, 't'>
+
+export function pushJournal(world: WorldState, draft: JournalDraft): void {
+  if (!world.journal) world.journal = []
+  world.journal.push({ t: world.totalTime ?? 0, ...draft })
+  if (world.journal.length > JOURNAL_CAP) {
+    world.journal.splice(0, world.journal.length - JOURNAL_CAP)
+  }
+}
+
+type JournalData = Record<string, string | number>
+
+const TEMPLATES: Record<string, (data: JournalData) => string> = {
+  kill: (d) => `${d.predator} hunted ${d.prey}`,
+  starved: (d) => `${d.name} starved`,
+  oldAge: (d) => `${d.name} died of old age`,
+  perished: (d) => `${d.name} perished`,
+  newGeneration: (d) => `Generation ${d.generation} was born - ${d.name}'s offspring`,
+  levelUp: (d) => `${d.name} reached level ${d.level}`,
+  extinction: (d) => `The ${d.diet} population went extinct`,
+  immigration: (d) => `${d.name} migrated in as a ${d.diet}`,
+  weather: (d) => `Weather turned to ${d.weather}`,
+  smite: (d) => `You smote ${d.name}`,
+  heal: (d) => `You healed ${d.name}`,
+  feed: () => 'You planted food',
+  lure: () => 'You lured the creatures',
+  clone: (d) => `You cloned ${d.name}`,
+  summon: (d) => `You released ${d.name}`,
+}
+
+export function formatJournalEntry(entry: JournalEntry): string {
+  const template = TEMPLATES[entry.textKey]
+  if (!template) return entry.textKey
+  return template(entry.data ?? {})
+}

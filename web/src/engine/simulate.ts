@@ -10,6 +10,7 @@ import { NavigationSystem } from './systems/NavigationSystem'
 import { LifeSystem } from './systems/LifeSystem'
 import { clampEntitiesToWorld, TERRAIN_CELL_SIZE } from './worldRef'
 import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, nextPlantId } from './entityManager'
+import { pushJournal } from './journal'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -149,6 +150,11 @@ export function simulate(world: WorldState, dt: number): void {
         if (c.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.starvationCarn++;
         else if (c.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.starvationOmni++;
         else if (c.diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.starvationHerb++;
+        pushJournal(world, { type: 'STARVED', textKey: 'starved', creatureIds: [c.id], data: { name: c.name } });
+      } else if (c.age >= c.maxAge) {
+        pushJournal(world, { type: 'OLD_AGE', textKey: 'oldAge', creatureIds: [c.id], data: { name: c.name } });
+      } else {
+        pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [c.id], data: { name: c.name } });
       }
       spawnPlant(world, {
         id: nextPlantId(),
@@ -167,6 +173,17 @@ export function simulate(world: WorldState, dt: number): void {
       if (babies[i].diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.birthsCarn++;
       else if (babies[i].diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.birthsOmni++;
       else if (babies[i].diet === 'HERBIVORE') world.analytics.currentSecondAccumulator.birthsHerb++;
+
+      // Journal only record-breaking generations; logging every birth would
+      // bury the interesting events within seconds.
+      const generation = babies[i].generation;
+      if (generation >= 2 && generation > (world.scratchpad.maxGenerationSeen ?? 0)) {
+        world.scratchpad.maxGenerationSeen = generation;
+        pushJournal(world, {
+          type: 'BORN', textKey: 'newGeneration', creatureIds: [babies[i].id],
+          data: { name: babies[i].name, generation },
+        });
+      }
     }
   }
 

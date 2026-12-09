@@ -11,6 +11,7 @@ import {
 import { TERRAIN_CELL_SIZE } from '../worldRef'
 import { isNightTime } from './EnvironmentSystem'
 import { random } from '../random'
+import { pushJournal } from '../journal'
 
 const ADULT_AGE = 30; // 30 seconds to reach full size
 
@@ -40,6 +41,17 @@ export const LifeSystem = {
       if (creature.level > oldLevel) {
         // Trigger spatial level up sound
         audio.playLevelUp(creature.x, creature.y);
+
+        // Only the boss and apex thresholds are notable; every level would flood the journal.
+        const milestone = creature.level >= 10 && oldLevel < 10 ? 10
+          : creature.level >= 5 && oldLevel < 5 ? 5
+          : 0;
+        if (milestone > 0) {
+          pushJournal(world, {
+            type: 'LEVEL_UP', textKey: 'levelUp', creatureIds: [creature.id],
+            data: { name: creature.name, level: milestone },
+          });
+        }
         
         // God-tier lifespan bonus: +60 seconds per level past 10, capped at 600s
         if (creature.level > 10) {

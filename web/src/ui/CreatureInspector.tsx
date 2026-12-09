@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { worldRef } from '../engine/worldRef';
+import { getAncestry, getLivingDescendants } from '../engine/lineage';
 import type { Creature } from '../types';
 import { Flame, AlertTriangle, Moon, Smile, Meh, Search, Target } from 'lucide-react';
 import './CreatureInspector.css';
@@ -57,6 +58,11 @@ export const CreatureInspector: React.FC = () => {
       cancelAnimationFrame(frame);
     };
   }, [selectedCreatureId, setSelectedCreatureId]);
+
+  // Lineage is cheap to walk at panel scale (registry capped at 500) and the
+  // inspector already re-renders per frame while a creature is selected.
+  const ancestry = getAncestry(worldRef.current.lineage, creature?.id ?? '', 6);
+  const descendants = getLivingDescendants(worldRef.current.lineage, worldRef.current.creatures, creature?.id ?? '');
 
   if (!creature) return null;
 
@@ -172,6 +178,30 @@ export const CreatureInspector: React.FC = () => {
       <div className="inspector-intent">
         "{creature.intent}"
       </div>
+
+      {/* Lineage */}
+      {(ancestry.length > 0 || descendants.length > 0) && (
+        <div className="inspector-lineage">
+          <h3 className="inspector-lineage-title">Lineage</h3>
+          {ancestry.length > 0 && (
+            <div className="inspector-lineage-list">
+              {ancestry.map((node) => (
+                <div key={node.id} className="inspector-lineage-row">
+                  <span className="inspector-lineage-name">{node.name}</span>
+                  <span className="inspector-lineage-meta">
+                    Gen {node.generation} - {node.diet.toLowerCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="inspector-lineage-descendants">
+            {descendants.length > 0
+              ? `${descendants.length} living descendant${descendants.length === 1 ? '' : 's'}`
+              : 'No living descendants'}
+          </div>
+        </div>
+      )}
 
       {/* Stats */}
       <div className="inspector-stats">

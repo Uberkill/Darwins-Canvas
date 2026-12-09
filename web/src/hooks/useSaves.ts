@@ -52,6 +52,11 @@ export function useSaves() {
       if (save) {
         useEngineStore.getState().setPendingMapName(save.name || `Ecosystem ${slotId.replace('slot_', '')}`);
         setEntities(worldRef.current, save.creatures || [], save.plants || []);
+        worldRef.current.journal = save.journal ?? [];
+        worldRef.current.lineage = save.lineage ?? [];
+        worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
+          (max, node) => Math.max(max, node.generation), 0,
+        );
         worldRef.current.timeOfDay = save.timeOfDay || 0.1;
         worldRef.current.weather = save.weather || 'CLEAR';
         worldRef.current.totalTime = save.totalTime || 0;

@@ -6,6 +6,7 @@ import { spawnBaby } from '../engine/reproduction';
 import { getGlobalPopulationCap } from '../constants';
 import { preloadImage } from '../renderer/imageCache';
 import { audio } from '../engine/audioEngine';
+import { pushJournal } from '../engine/journal';
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 
@@ -18,6 +19,10 @@ export function useGodTools() {
       creature.y = pt.y;
       preloadImage(creature.id, creature.drawingData);
       spawnCreature(worldRef.current, creature);
+      pushJournal(worldRef.current, {
+        type: 'PLAYER_TOOL', textKey: 'summon', creatureIds: [creature.id],
+        data: { name: creature.name },
+      });
       
       audio.playSpawn();
       if (!worldRef.current.visualEffects) worldRef.current.visualEffects = [];
@@ -49,8 +54,13 @@ export function useGodTools() {
     } else if (activeTool === 'SMITE') {
       if (hitId) {
         audio.playGodTool('SMITE');
+        const target = worldRef.current.creatures.find(c => c.id === hitId);
         killCreature(worldRef.current, hitId);
         worldRef.current.hoveredEntityId = null;
+        pushJournal(worldRef.current, {
+          type: 'PLAYER_TOOL', textKey: 'smite', creatureIds: [hitId],
+          data: { name: target?.name ?? 'a creature' },
+        });
       }
     } else if (activeTool === 'HEAL') {
       if (hitId) {
@@ -60,6 +70,10 @@ export function useGodTools() {
           target.health = target.maxHealth;
           target.stamina = target.maxStamina;
           target.hunger = Math.max(target.hunger, 80);
+          pushJournal(worldRef.current, {
+            type: 'PLAYER_TOOL', textKey: 'heal', creatureIds: [target.id],
+            data: { name: target.name },
+          });
         }
       }
     } else if (activeTool === 'FEED') {
@@ -72,9 +86,11 @@ export function useGodTools() {
         growthStage: 1, // fully grown so it can be eaten immediately
         wobblePhase: random() * Math.PI * 2,
       });
+      pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'feed' });
     } else if (activeTool === 'LURE') {
       audio.playGodTool('LURE');
       worldRef.current.activeLure = { x: pt.x, y: pt.y, timer: 2 };
+      pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'lure' });
     } else if (activeTool === 'CLONE') {
       if (hitId) {
         if (worldRef.current.creatures.length >= getGlobalPopulationCap(worldRef.current.worldWidth, worldRef.current.worldHeight)) {
@@ -96,6 +112,10 @@ export function useGodTools() {
             baby.hunger = 100;
             
             spawnCreature(worldRef.current, baby);
+            pushJournal(worldRef.current, {
+              type: 'PLAYER_TOOL', textKey: 'clone', creatureIds: [baby.id],
+              data: { name: target.name },
+            });
             
             const accum = worldRef.current.analytics.currentSecondAccumulator;
             if (baby.diet === 'CARNIVORE') accum.birthsCarn++;

@@ -3,6 +3,28 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Gameplay expansion: Field Journal & Lineage
+
+First milestone of the gameplay roadmap (foundations + narrative surfacing).
+
+### Added
+- **Lineage registry** (`lineage.ts`): capped at 500 nodes, recording parent, generation, diet and death time for every creature; persisted with the save.
+- **Event journal** (`journal.ts`): a capped 200-entry log of notable events (kills, extinctions, weather, migrations, level milestones, god-tool actions) stored as template keys plus data.
+- **Field Journal panel**: pause menu tab with category filters, grouped by minute; entries for living creatures jump the camera to them.
+- **Lineage panel** in the creature inspector: ancestors up to six generations and the count of living descendants.
+- **Terrarium postcard**: pause menu button that composites the live canvas with a caption (save name, day, populations, biodiversity grade) and shares or downloads it as a PNG.
+- **Obituaries**: collected creatures store a one-line epitaph generated from their lifetime stats.
+- **Biodiversity digest** (`worldDigest.ts`): Shannon entropy over diet x movement x size clusters with an S-D grade.
+
+### Changed
+- Save schema is now version 3; journal and lineage are optional fields migrated to empty arrays on older saves.
+- Creatures carry an optional `parentId`; newborns set it to the parent.
+
+### Verified
+- Lint and strict TypeScript clean
+- 336 unit tests across 60 files, 81.48% statements / 84.65% lines
+- 13 Playwright e2e tests, including the journal and postcard journey
+
 ## [Unreleased] - 2026-12-09
 
 Audit and hardening pass. Every item below is on `main`.

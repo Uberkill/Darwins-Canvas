@@ -71,6 +71,7 @@ export function buildCreature(
   return {
     id:          crypto.randomUUID(),
     name:        pending.name || 'Unknown',
+    parentId:    null,
     drawingData: pending.drawingData,
     decals:      decals,
     bakedSprites: pending.bakedSprites,

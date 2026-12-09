@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest'
+import { pushJournal, formatJournalEntry, JOURNAL_CAP } from './journal'
+import type { WorldState } from '../types'
+
+const asWorld = (): WorldState => ({ totalTime: 12 } as WorldState)
+
+describe('journal', () => {
+  it('stamps the world time and caps entries', () => {
+    const world = asWorld()
+    for (let i = 0; i < JOURNAL_CAP + 3; i++) {
+      pushJournal(world, { type: 'WEATHER', textKey: 'weather', data: { weather: 'rain' } })
+    }
+    expect(world.journal).toHaveLength(JOURNAL_CAP)
+    expect(world.journal![0].t).toBe(12)
+  })
+
+  it('formats templates with their data', () => {
+    expect(formatJournalEntry({
+      t: 1, type: 'KILL', textKey: 'kill',
+      data: { predator: 'Fang', prey: 'Hopper' },
+    })).toBe('Fang hunted Hopper')
+
+    expect(formatJournalEntry({
+      t: 1, type: 'EXTINCTION', textKey: 'extinction', data: { diet: 'carnivore' },
+    })).toBe('The carnivore population went extinct')
+
+    expect(formatJournalEntry({ t: 1, type: 'PLAYER_TOOL', textKey: 'feed' }))
+      .toBe('You planted food')
+  })
+
+  it('falls back to the template key when unknown', () => {
+    expect(formatJournalEntry({ t: 1, type: 'PERISHED', textKey: 'mysteryEvent' }))
+      .toBe('mysteryEvent')
+  })
+})
