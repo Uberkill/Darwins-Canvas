@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: progress data safety
+
+### Fixed
+- **A failed progress read could wipe all rewards**: after an IndexedDB error the rewards store marked itself loaded with zeroed arrays, and the next award persisted that over every RP, purchased colour and one-time award key. It now stays unloaded and drops the award instead.
+- **The same wipe for milestones**: a failed read was followed by saving only the newly unlocked ids, erasing the trophy shelf. The store now loads-then-merges, shares one in-flight load, and never writes without a successful read.
+
+### Verified
+- Lint and strict TypeScript clean
+- 474 unit tests across 86 files
+
 ## [Unreleased] - Audit fixes: engine lifecycle and ecology
 
 ### Fixed

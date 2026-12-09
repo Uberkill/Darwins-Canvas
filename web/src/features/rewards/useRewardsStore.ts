@@ -46,8 +46,9 @@ export const useRewardsStore = create<RewardsState>((set, get) => ({
         const data = await getRewards()
         set({ ...data, loaded: true })
       } catch (err) {
+        // Keep `loaded` false: persisting the zeroed store over the real record
+        // would wipe every point, unlock and one-time award key.
         console.error('Failed to load rewards', err)
-        set({ loaded: true })
       } finally {
         loadPromise = null
       }
@@ -57,6 +58,7 @@ export const useRewardsStore = create<RewardsState>((set, get) => ({
 
   awardOnce: async (key, amount) => {
     if (!get().loaded) await get().load()
+    if (!get().loaded) return
     const state = get()
     if (state.awarded.includes(key)) return
     set({ points: state.points + amount, awarded: [...state.awarded, key] })
@@ -65,6 +67,7 @@ export const useRewardsStore = create<RewardsState>((set, get) => ({
 
   purchase: async (id, cost) => {
     if (!get().loaded) await get().load()
+    if (!get().loaded) return false
     const state = get()
     if (state.unlocks.includes(id)) return false
     if (state.points - state.spent < cost) return false

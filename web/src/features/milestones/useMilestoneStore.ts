@@ -15,6 +15,9 @@ interface MilestoneState {
   dismissToast: () => void
 }
 
+// One shared in-flight load, same as the rewards store.
+let loadPromise: Promise<void> | null = null
+
 export const useMilestoneStore = create<MilestoneState>((set, get) => ({
   unlocked: new Set(),
   loaded: false,
@@ -22,13 +25,22 @@ export const useMilestoneStore = create<MilestoneState>((set, get) => ({
 
   load: async () => {
     if (get().loaded) return
-    try {
-      const ids = await getUnlockedMilestones()
-      set({ unlocked: new Set(ids), loaded: true })
-    } catch (err) {
-      console.error('Failed to load milestones', err)
-      set({ loaded: true })
-    }
+    if (loadPromise) return loadPromise
+    loadPromise = (async () => {
+      try {
+        const ids = await getUnlockedMilestones()
+        // Merge, don't replace: an unlock can land while the read is in flight,
+        // and replacing the set would drop it.
+        set((state) => ({ unlocked: new Set([...ids, ...state.unlocked]), loaded: true }))
+      } catch (err) {
+        // Keep `loaded` false: unlocking on top of an unread record would
+        // persist only the new ids and wipe the whole trophy shelf.
+        console.error('Failed to load milestones', err)
+      } finally {
+        loadPromise = null
+      }
+    })()
+    return loadPromise
   },
 
   unlock: (milestones) => {
@@ -40,9 +52,21 @@ export const useMilestoneStore = create<MilestoneState>((set, get) => ({
     for (const milestone of fresh) next.add(milestone.id)
 
     set((state) => ({ unlocked: next, toastQueue: [...state.toastQueue, ...fresh] }))
-    saveUnlockedMilestones([...next]).catch((err) =>
-      console.error('Failed to save milestones', err),
-    )
+    if (get().loaded) {
+      saveUnlockedMilestones([...next]).catch((err) =>
+        console.error('Failed to save milestones', err),
+      )
+    } else {
+      // Never write without having read first: load, then merge the in-memory
+      // set (which now includes the fresh unlocks) and save that.
+      void get().load().then(() => {
+        if (get().loaded) {
+          saveUnlockedMilestones([...get().unlocked]).catch((err) =>
+            console.error('Failed to save milestones', err),
+          )
+        }
+      })
+    }
 
     for (const milestone of fresh) {
       pushJournal(worldRef.current, {
