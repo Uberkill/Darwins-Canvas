@@ -23,6 +23,24 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'milestones',
+    type: 'feature',
+    title: 'Milestones & Trophy Shelf',
+    description: 'Earn achievements for the big moments - first kill, an apex creature, a balanced world, surviving a drought - and collect them on a shelf in the Darwinpedia.'
+  },
+  {
+    id: 'biodiversity-grade',
+    type: 'feature',
+    title: 'Biodiversity Grade',
+    description: 'A live S-D grade in the HUD shows how varied your ecosystem is. Mix diets, movement types and sizes to raise it, and watch the new Diversity graph.'
+  },
+  {
+    id: 'graph-scrubber',
+    type: 'feature',
+    title: 'Graph Scrubbing',
+    description: 'Hover or drag across the analytics graph to read exact values for any second, with your journal events marked on the timeline.'
+  },
+  {
     id: 'field-journal',
     type: 'feature',
     title: 'Field Journal',

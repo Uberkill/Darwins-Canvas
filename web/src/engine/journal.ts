@@ -37,6 +37,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   lure: () => 'You lured the creatures',
   clone: (d) => `You cloned ${d.name}`,
   summon: (d) => `You released ${d.name}`,
+  milestone: (d) => `Milestone unlocked: ${d.name}`,
 }
 
 export function formatJournalEntry(entry: JournalEntry): string {

@@ -1,4 +1,5 @@
 import type { WorldState } from '../../types';
+import { biodiversityIndex } from '../../utils/worldDigest';
 
 export class AnalyticsSystem {
   /**
@@ -50,7 +51,8 @@ export class AnalyticsSystem {
         caloriesCarn: world.analytics.currentSecondAccumulator.caloriesCarn,
         caloriesOmni: world.analytics.currentSecondAccumulator.caloriesOmni,
         caloriesHerb: world.analytics.currentSecondAccumulator.caloriesHerb,
-        maxGeneration
+        maxGeneration,
+        biodiversity: biodiversityIndex(world.creatures),
       });
       
       // Zero out the interval accumulators

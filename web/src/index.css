@@ -211,6 +211,45 @@ body {
   gap: var(--space-sm);
 }
 
+.ecosystem-grade-badge {
+  background: white;
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: 6px 14px 6px 6px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  box-shadow: var(--shadow-btn-neutral);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.grade-disc {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--color-text);
+  color: white;
+  font-family: var(--font-heading);
+  font-weight: 900;
+}
+
+.grade-disc.grade-s { background: var(--color-tertiary); }
+.grade-disc.grade-a { background: var(--color-secondary); }
+.grade-disc.grade-b { background: var(--color-blue); }
+.grade-disc.grade-c { background: var(--color-primary); }
+.grade-disc.grade-d { background: var(--color-text-muted); }
+
+@media (max-width: 768px) {
+  .ecosystem-grade-badge .grade-text {
+    display: none;
+  }
+}
+
 /* ─── FAB ────────────────────────────────────────────────────────────── */
 .fab {
   position: absolute;

@@ -25,6 +25,9 @@ import { OnboardingModal } from './ui/OnboardingModal'
 import { useTerrariumInput } from './hooks/useTerrariumInput'
 import { useAutosave } from './hooks/useAutosave'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { useEcosystemGrade } from './hooks/useEcosystemGrade'
+import { useMilestones } from './features/milestones/useMilestones'
+import { MilestoneToast } from './features/milestones/MilestoneToast'
 import { PortraitLock } from './ui/PortraitLock'
 import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
@@ -49,6 +52,7 @@ function useCreatureCount(): number {
 function App() {
   const canvasRef     = useRef<HTMLCanvasElement>(null)
   const creatureCount = useCreatureCount()
+  const ecosystemGrade = useEcosystemGrade()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
   const uiScale       = useSettingsStore((s) => s.uiScale)
   const saveStatus    = useEngineStore((s) => s.saveStatus)
@@ -98,6 +102,7 @@ function App() {
   useGameLoop(canvasRef, isPlaying)
   useAutosave(isPlaying)
   useKeyboardShortcuts(isPlaying)
+  useMilestones(isPlaying)
 
   return (
     <div className="app-container" style={{ '--ui-scale': uiScale } as React.CSSProperties}>
@@ -142,6 +147,13 @@ function App() {
           {creatureCount > 0 && (
             <div className="creature-badge" aria-live="polite" style={{ pointerEvents: 'auto' }}>
               {creatureCount} {creatureCount === 1 ? 'creature' : 'creatures'}
+            </div>
+          )}
+
+          {creatureCount > 0 && (
+            <div className="ecosystem-grade-badge" title="Biodiversity grade - balance diets, movement and sizes">
+              <span className={`grade-disc grade-${ecosystemGrade.toLowerCase()}`}>{ecosystemGrade}</span>
+              <span className="grade-text">Diversity</span>
             </div>
           )}
         </div>
@@ -218,6 +230,9 @@ function App() {
       
       {/* Global Confirmation Modal */}
       <ConfirmModal />
+
+      {/* Milestone unlock toast */}
+      <MilestoneToast />
     </div>
   )
 }

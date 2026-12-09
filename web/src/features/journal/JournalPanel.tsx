@@ -19,7 +19,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ]
 
 const FILTER_TYPES: Record<Exclude<Filter, 'ALL'>, JournalEntryType[]> = {
-  LIFE: ['KILL', 'STARVED', 'OLD_AGE', 'PERISHED', 'BORN', 'LEVEL_UP'],
+  LIFE: ['KILL', 'STARVED', 'OLD_AGE', 'PERISHED', 'BORN', 'LEVEL_UP', 'MILESTONE'],
   ECOLOGY: ['EXTINCTION', 'IMMIGRATION', 'WEATHER'],
   YOU: ['PLAYER_TOOL'],
 }
@@ -35,6 +35,7 @@ function iconFor(type: JournalEntryType) {
     case 'EXTINCTION': return <Skull size={18} />
     case 'IMMIGRATION': return <Leaf size={18} />
     case 'WEATHER': return <CloudRain size={18} />
+    case 'MILESTONE': return <Sparkles size={18} />
     case 'PLAYER_TOOL': return <Hand size={18} />
     default: return <Sparkles size={18} />
   }

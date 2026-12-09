@@ -3,6 +3,26 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Competence signals: milestones, grade and graph scrubber
+
+Second milestone of the gameplay roadmap (Phase 2).
+
+### Added
+- **Biodiversity grade in the HUD**: the S-D diversity grade sits next to the creature counter; the digest is also stored per analytics sample.
+- **Diversity tab** in the ecosystem analytics, with the grade and Shannon value in the pulse row and a Biodiversity column in the CSV export.
+- **Milestone engine** (`features/milestones`): seven declarative achievements evaluated at 1 Hz (first kill, level 10, 100 creatures, generation 10, grade B, drought survived, first extinction).
+- **Trophy Shelf** in the Darwinpedia: unlocked/locked badges with a completion count.
+- **Milestone toasts**: a dismissible popup when a milestone unlocks, also written to the Field Journal.
+- **Graph scrubber**: hover or drag the analytics graph to read exact values per second; journal events appear as marker ticks along the timeline.
+
+### Changed
+- `DarwinCollectionDB` is now version 3 with a `collection_progress` store for cross-save progress; existing collection data upgrades in place.
+
+### Verified
+- Lint and strict TypeScript clean
+- 350 unit tests across 64 files, 81.76% statements / 84.82% lines
+- 13 Playwright e2e tests pass
+
 ## [Unreleased] - Gameplay expansion: Field Journal & Lineage
 
 First milestone of the gameplay roadmap (foundations + narrative surfacing).

@@ -122,7 +122,7 @@ export interface LineageNode {
 // ─── Event journal ───────────────────────────────────────────────────────────
 export type JournalEntryType =
   | 'KILL' | 'STARVED' | 'OLD_AGE' | 'PERISHED' | 'BORN'
-  | 'LEVEL_UP' | 'EXTINCTION' | 'IMMIGRATION' | 'WEATHER' | 'PLAYER_TOOL';
+  | 'LEVEL_UP' | 'EXTINCTION' | 'IMMIGRATION' | 'WEATHER' | 'PLAYER_TOOL' | 'MILESTONE';
 
 export interface JournalEntry {
   t:            number; // world.totalTime when recorded
@@ -153,6 +153,7 @@ export interface EcosystemDataPoint {
   damageCarn: number; damageOmni: number; damageHerb: number;
   caloriesCarn: number; caloriesOmni: number; caloriesHerb: number;
   maxGeneration: number;
+  biodiversity?: number; // Shannon entropy over creature clusters (added in v3 saves)
 }
 
 export interface EcosystemAnalytics {

@@ -1,9 +1,10 @@
 import type { CreatureSize, MovementType, DietType, Decal } from '../../types';
 
 const DB_NAME = 'DarwinCollectionDB';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE_META = 'collection_meta';
 const STORE_BLOBS = 'collection_blobs';
+const STORE_PROGRESS = 'collection_progress';
 
 import type { LoreProfile } from '../../utils/loreGenerator';
 import { generateEpitaph } from '../../utils/loreGenerator';
@@ -62,6 +63,11 @@ export function getCollectionDB(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_BLOBS)) {
         db.createObjectStore(STORE_BLOBS, { keyPath: 'id' });
+      }
+      // v3: cross-save progress (milestones, later unlocks). The upgrade only
+      // adds the store; existing collection data is untouched.
+      if (!db.objectStoreNames.contains(STORE_PROGRESS)) {
+        db.createObjectStore(STORE_PROGRESS, { keyPath: 'id' });
       }
     };
   });
@@ -199,5 +205,36 @@ export async function updateUserNotes(id: string, notes: string): Promise<void> 
         reject(new Error('Record not found'));
       }
     };
+  });
+}
+
+// ─── Cross-save progress ─────────────────────────────────────────────────────
+
+export interface ProgressRecord {
+  id: string;
+  unlocked: string[];
+  updatedAt: number;
+}
+
+/** Returns the milestone ids unlocked on this device. */
+export async function getUnlockedMilestones(): Promise<string[]> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readonly');
+    const request = transaction.objectStore(STORE_PROGRESS).get('milestones');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () =>
+      resolve((request.result as ProgressRecord | undefined)?.unlocked ?? []);
+  });
+}
+
+export async function saveUnlockedMilestones(unlocked: string[]): Promise<void> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
+    const record: ProgressRecord = { id: 'milestones', unlocked, updatedAt: Date.now() };
+    transaction.objectStore(STORE_PROGRESS).put(record);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
   });
 }

@@ -1,0 +1,54 @@
+.trophy-shelf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  border-bottom: 2px dashed var(--color-border);
+  background: var(--color-bg-base);
+}
+
+.trophy-shelf-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-text-muted);
+}
+
+.trophy-shelf-count {
+  color: var(--color-text);
+}
+
+.trophy-shelf-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trophy-chip {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid var(--color-border);
+}
+
+.trophy-chip.locked {
+  background: white;
+  color: var(--color-border);
+  border-style: dashed;
+}
+
+.trophy-chip.unlocked {
+  background: var(--color-tertiary);
+  border-color: var(--color-text);
+  color: white;
+  box-shadow: 0 3px 0 var(--color-tertiary-shadow);
+}

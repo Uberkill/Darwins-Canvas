@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from 'react';
-import { Drumstick, Utensils, Leaf, Sprout, Bone, X, Download, Egg, Ghost, Swords, FastForward } from 'lucide-react';
+import { Drumstick, Utensils, Leaf, Sprout, Bone, X, Download, Egg, Ghost, Swords, FastForward, Dna } from 'lucide-react';
 
 import { worldRef } from '../engine/worldRef';
 import { MetricsGraph, type GraphLine } from './MetricsGraph';
+import { gradeForBiodiversity } from '../utils/worldDigest';
 import type { EcosystemDataPoint } from '../types';
 import './StatsPanel.css';
 import { useUIStore } from '../store/useUIStore';
@@ -10,31 +11,34 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const graphLines: Record<string, GraphLine[]> = {
   POPULATION: [
-    { key: 'plant', className: 'line-plant' },
-    { key: 'meat', className: 'line-meat' },
-    { key: 'herbivore', className: 'line-herbivore' },
-    { key: 'omnivore', className: 'line-omnivore' },
-    { key: 'carnivore', className: 'line-carnivore' },
+    { key: 'plant', className: 'line-plant', label: 'Plants' },
+    { key: 'meat', className: 'line-meat', label: 'Meat' },
+    { key: 'herbivore', className: 'line-herbivore', label: 'Herbivores' },
+    { key: 'omnivore', className: 'line-omnivore', label: 'Omnivores' },
+    { key: 'carnivore', className: 'line-carnivore', label: 'Carnivores' },
   ],
   BIRTHS: [
-    { key: 'birthsHerb', className: 'line-herbivore' },
-    { key: 'birthsOmni', className: 'line-omnivore' },
-    { key: 'birthsCarn', className: 'line-carnivore' },
+    { key: 'birthsHerb', className: 'line-herbivore', label: 'Herbivores' },
+    { key: 'birthsOmni', className: 'line-omnivore', label: 'Omnivores' },
+    { key: 'birthsCarn', className: 'line-carnivore', label: 'Carnivores' },
   ],
   STARVATIONS: [
-    { key: 'starvationHerb', className: 'line-herbivore' },
-    { key: 'starvationOmni', className: 'line-omnivore' },
-    { key: 'starvationCarn', className: 'line-carnivore' },
+    { key: 'starvationHerb', className: 'line-herbivore', label: 'Herbivores' },
+    { key: 'starvationOmni', className: 'line-omnivore', label: 'Omnivores' },
+    { key: 'starvationCarn', className: 'line-carnivore', label: 'Carnivores' },
   ],
   HUNTED: [
-    { key: 'huntedHerb', className: 'line-herbivore' },
-    { key: 'huntedOmni', className: 'line-omnivore' },
-    { key: 'huntedCarn', className: 'line-carnivore' },
+    { key: 'huntedHerb', className: 'line-herbivore', label: 'Herbivores' },
+    { key: 'huntedOmni', className: 'line-omnivore', label: 'Omnivores' },
+    { key: 'huntedCarn', className: 'line-carnivore', label: 'Carnivores' },
   ],
   ENERGY: [
-    { key: 'caloriesHerb', className: 'line-herbivore' },
-    { key: 'caloriesOmni', className: 'line-omnivore' },
-    { key: 'caloriesCarn', className: 'line-carnivore' },
+    { key: 'caloriesHerb', className: 'line-herbivore', label: 'Herbivores' },
+    { key: 'caloriesOmni', className: 'line-omnivore', label: 'Omnivores' },
+    { key: 'caloriesCarn', className: 'line-carnivore', label: 'Carnivores' },
+  ],
+  DIVERSITY: [
+    { key: 'biodiversity', className: 'line-diversity', label: 'Biodiversity' },
   ],
 };
 
@@ -80,7 +84,7 @@ export function StatsPanel() {
       "HuntedCarn", "HuntedOmni", "HuntedHerb",
       "DamageCarn", "DamageOmni", "DamageHerb",
       "CaloriesCarn", "CaloriesOmni", "CaloriesHerb",
-      "MaxGeneration"
+      "MaxGeneration", "Biodiversity"
     ];
     
     const rows = fullHistory.map(d => 
@@ -91,7 +95,8 @@ export function StatsPanel() {
         d.huntedCarn, d.huntedOmni, d.huntedHerb,
         Math.floor(d.damageCarn), Math.floor(d.damageOmni), Math.floor(d.damageHerb),
         Math.floor(d.caloriesCarn), Math.floor(d.caloriesOmni), Math.floor(d.caloriesHerb),
-        d.maxGeneration
+        d.maxGeneration,
+        d.biodiversity !== undefined ? d.biodiversity.toFixed(3) : ''
       ].join(",")
     );
     
@@ -108,9 +113,9 @@ export function StatsPanel() {
 
   if (!isStatsOpen) return null;
 
-  const current = history.length > 0 
+  const current: EcosystemDataPoint = history.length > 0 
     ? history[history.length - 1] 
-    : { carnivore: 0, omnivore: 0, herbivore: 0, plant: 0, meat: 0, birthsCarn: 0, birthsOmni: 0, birthsHerb: 0, starvationCarn: 0, starvationOmni: 0, starvationHerb: 0, huntedCarn: 0, huntedOmni: 0, huntedHerb: 0, damageCarn: 0, damageOmni: 0, damageHerb: 0, caloriesCarn: 0, caloriesOmni: 0, caloriesHerb: 0, maxGeneration: 1 };
+    : { time: 0, carnivore: 0, omnivore: 0, herbivore: 0, plant: 0, meat: 0, birthsCarn: 0, birthsOmni: 0, birthsHerb: 0, starvationCarn: 0, starvationOmni: 0, starvationHerb: 0, huntedCarn: 0, huntedOmni: 0, huntedHerb: 0, damageCarn: 0, damageOmni: 0, damageHerb: 0, caloriesCarn: 0, caloriesOmni: 0, caloriesHerb: 0, maxGeneration: 1, biodiversity: undefined };
 
   return (
     <div className="stats-panel-overlay" onClick={closeStats}>
@@ -160,9 +165,14 @@ export function StatsPanel() {
               <button className={activeTab === 'STARVATIONS' ? 'active' : ''} onClick={() => setActiveTab('STARVATIONS')}>Starvations</button>
               <button className={activeTab === 'HUNTED' ? 'active' : ''} onClick={() => setActiveTab('HUNTED')}>Hunted</button>
               <button className={activeTab === 'ENERGY' ? 'active' : ''} onClick={() => setActiveTab('ENERGY')}>Calories</button>
+              <button className={activeTab === 'DIVERSITY' ? 'active' : ''} onClick={() => setActiveTab('DIVERSITY')}>Diversity</button>
             </div>
             <div className="graph-container-styled">
-              <MetricsGraph history={history} lines={graphLines[activeTab]} />
+              <MetricsGraph
+                history={history}
+                lines={graphLines[activeTab]}
+                markers={(worldRef.current.journal ?? []).map((entry) => ({ t: entry.t, type: entry.type }))}
+              />
             </div>
           </div>
 
@@ -174,6 +184,7 @@ export function StatsPanel() {
             <div className="pulse-badge"><Ghost size={16}/> {current.starvationCarn + current.starvationOmni + current.starvationHerb}/s Starved</div>
             <div className="pulse-badge"><Swords size={16}/> {current.huntedCarn + current.huntedOmni + current.huntedHerb}/s Hunted</div>
             <div className="pulse-badge"><FastForward size={16}/> Gen {current.maxGeneration}</div>
+            <div className="pulse-badge"><Dna size={16}/> {current.biodiversity !== undefined ? `Grade ${gradeForBiodiversity(current.biodiversity)} (${current.biodiversity.toFixed(2)})` : 'Grade -'}</div>
           </div>
         </div>
       </div>

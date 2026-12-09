@@ -16,6 +16,7 @@ import { TradingCard } from './components/TradingCard';
 import { CreatureStatsBadges } from './components/CreatureStatsBadges';
 import { CreatureLoreCard } from './components/CreatureLoreCard';
 import { Confetti } from './components/Confetti';
+import { TrophyShelf } from '../milestones/TrophyShelf';
 
 export const CollectionModal: React.FC = () => {
   const { isOpen, metadata, selectedId, closeCollection, selectCreature, removeCreature } = useCollectionStore();
@@ -94,6 +95,8 @@ export const CollectionModal: React.FC = () => {
           <X size={32} strokeWidth={3} />
         </button>
       </div>
+
+      <TrophyShelf />
 
       <div className="collection-modal-content">
         {metadata.length === 0 ? (

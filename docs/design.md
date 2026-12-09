@@ -90,3 +90,12 @@ Players can save individual creatures to a persistent catalog:
 
 ### Biodiversity Grade
 - Shannon entropy over the diet x movement x size clusters (27 possible), graded S/A/B/C/D in `worldDigest.ts`.
+- Shown live in the HUD next to the creature counter and in the analytics panel (Diversity tab, CSV export).
+
+### Milestones & Trophies
+- Seven declarative achievements in `features/milestones`: first kill, level 10, 100 creatures, generation 10, grade B, drought survived with every diet alive, first extinction.
+- Evaluated once per second against the world digest and journal; unlocking shows a toast, writes to the Field Journal and persists in the `collection_progress` IndexedDB store (cross-save).
+
+### Analytics Scrubber
+- Hovering or dragging the graph reads exact values per second.
+- Journal events are drawn as marker ticks on the timeline (kills/extinctions, weather, milestones, player actions).
