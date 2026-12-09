@@ -15,19 +15,33 @@ export function useSaves() {
     'slot_2': null,
     'slot_3': null,
   });
+  // The slot list is async: until it settles we do not know which slots are
+  // occupied. Starting a "new" world before then would silently overwrite one.
+  const [savesLoaded, setSavesLoaded] = useState(false);
+  const [savesError, setSavesError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     async function fetchSaves() {
-      const allSaves = await listSaves();
-      const newSaves: Record<string, SaveSlotMetadata | null> = { 'slot_1': null, 'slot_2': null, 'slot_3': null };
-      for (const save of allSaves) {
-        if (newSaves[save.id] !== undefined) {
-          newSaves[save.id] = save;
+      try {
+        const allSaves = await listSaves();
+        if (cancelled) return;
+        const newSaves: Record<string, SaveSlotMetadata | null> = { 'slot_1': null, 'slot_2': null, 'slot_3': null };
+        for (const save of allSaves) {
+          if (newSaves[save.id] !== undefined) {
+            newSaves[save.id] = save;
+          }
         }
+        setSaves(newSaves);
+      } catch (err) {
+        console.error('Failed to list saves', err);
+        if (!cancelled) setSavesError(true);
+      } finally {
+        if (!cancelled) setSavesLoaded(true);
       }
-      setSaves(newSaves);
     }
     fetchSaves();
+    return () => { cancelled = true; };
   }, []);
 
   const hasSaves = Object.values(saves).some(s => s !== null);
@@ -42,49 +56,59 @@ export function useSaves() {
     return recent;
   }, null);
 
-  const executePlay = async (slotId: string, isNew: boolean) => {
-    useEngineStore.getState().setActiveSaveSlot(slotId);
-    useEngineStore.getState().setTimeScale(1.0);
+  /**
+   * Loads or creates the world for a save slot.
+   *
+   * Returns false when the slot could not be loaded: the caller must not
+   * enter the game, otherwise autosave would overwrite the slot with a blank
+   * world the player never asked for.
+   */
+  const executePlay = async (slotId: string, isNew: boolean): Promise<boolean> => {
     // A daily expedition seeds the PRNG; normal play must not inherit it.
     resetRandom();
     // Analytics are not persisted; never let a previous ecosystem's graph
     // bleed into this one (especially when loading an older save).
     resetAnalytics(worldRef.current);
-    
+
     if (!isNew) {
       const save = await loadGame(slotId);
-      if (save) {
-        useEngineStore.getState().setPendingMapName(save.name || `Ecosystem ${slotId.replace('slot_', '')}`);
-        setEntities(worldRef.current, save.creatures || [], save.plants || []);
-        worldRef.current.journal = save.journal ?? [];
-        worldRef.current.lineage = save.lineage ?? [];
-        worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
-          (max, node) => Math.max(max, node.generation), 0,
-        );
-        worldRef.current.timeOfDay = save.timeOfDay || 0.1;
-        worldRef.current.weather = save.weather || 'CLEAR';
-        worldRef.current.totalTime = save.totalTime || 0;
-        const saveMult = save.mapSizeMultiplier || 1;
-        worldRef.current.mapSizeMultiplier = saveMult;
-        
-        // Use explicitly saved dimensions, or fallback to constants for older saves
-        const w = save.worldWidth || getWorldWidth() * saveMult;
-        const h = save.worldHeight || getWorldHeight() * saveMult;
-        setWorldDimensions(w, h);
-        
-        if (save.terrain) {
-          worldRef.current.scratchpad.terrain = save.terrain;
-          worldRef.current.scratchpad.terrainWidth = save.terrainWidth;
-          worldRef.current.scratchpad.terrainHeight = save.terrainHeight;
-          worldRef.current.flags.terrainChanged = true;
-        }
+      if (!save) return false;
 
-        centerCamera();
-        const optimalZoom = getAutoFitZoom();
-        useUIStore.getState().setTargetZoom(optimalZoom);
-        worldRef.current.camera.zoom = optimalZoom;
+      useEngineStore.getState().setActiveSaveSlot(slotId);
+      useEngineStore.getState().setTimeScale(1.0);
+
+      useEngineStore.getState().setPendingMapName(save.name || `Ecosystem ${slotId.replace('slot_', '')}`);
+      setEntities(worldRef.current, save.creatures || [], save.plants || []);
+      worldRef.current.journal = save.journal ?? [];
+      worldRef.current.lineage = save.lineage ?? [];
+      worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
+        (max, node) => Math.max(max, node.generation), 0,
+      );
+      worldRef.current.timeOfDay = save.timeOfDay ?? 0.1;
+      worldRef.current.weather = save.weather || 'CLEAR';
+      worldRef.current.totalTime = save.totalTime || 0;
+      const saveMult = save.mapSizeMultiplier || 1;
+      worldRef.current.mapSizeMultiplier = saveMult;
+
+      // Use explicitly saved dimensions, or fallback to constants for older saves
+      const w = save.worldWidth || getWorldWidth() * saveMult;
+      const h = save.worldHeight || getWorldHeight() * saveMult;
+      setWorldDimensions(w, h);
+
+      if (save.terrain) {
+        worldRef.current.scratchpad.terrain = save.terrain;
+        worldRef.current.scratchpad.terrainWidth = save.terrainWidth;
+        worldRef.current.scratchpad.terrainHeight = save.terrainHeight;
+        worldRef.current.flags.terrainChanged = true;
       }
+
+      centerCamera();
+      const optimalZoom = getAutoFitZoom();
+      useUIStore.getState().setTargetZoom(optimalZoom);
+      worldRef.current.camera.zoom = optimalZoom;
     } else {
+      useEngineStore.getState().setActiveSaveSlot(slotId);
+      useEngineStore.getState().setTimeScale(1.0);
       clearEntities(worldRef.current);
       worldRef.current.timeOfDay = 0.1;
       worldRef.current.totalTime = 0;
@@ -93,6 +117,8 @@ export function useSaves() {
       // mapSizeMultiplier is set BEFORE executePlay is called via TitleScreen
       useUIStore.getState().openOnboarding();
     }
+
+    return true;
   };
 
   const removeSave = async (slotId: string) => {
@@ -108,6 +134,8 @@ export function useSaves() {
     saves,
     hasSaves,
     mostRecentSlot,
+    savesLoaded,
+    savesError,
     executePlay,
     removeSave
   };

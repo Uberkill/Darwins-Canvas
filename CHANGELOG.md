@@ -3,6 +3,27 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: dialogs, saves, terrain cancel, drawing accuracy
+
+### Fixed
+- **Confirm dialog**: Enter no longer confirms while Cancel is focused, and no longer double-fires when Confirm is focused.
+- **Terrain generation cancel**: cancelling no longer leaves the world builder stuck (the Cancel button, map picker and painting stayed blocked because the generating flags were never cleared).
+- **Failed save load**: a slot that fails to load is now reported instead of entering a blank world with the slot marked active - autosave would then have overwritten the original save.
+- **Title screen**: starting a new world now waits for the save list, and shows a warning when saves cannot be read; previously an early tap could overwrite slot 1 without the overwrite confirmation.
+- **Midnight**: `timeOfDay: 0` is preserved on load instead of being coerced to morning.
+- **Sprite bake failure**: Release no longer stays stuck on "Baking..." (the drawing is kept for a retry).
+- **PWA update**: the update is aborted when the pre-update save fails, and the prompt shows a pending state.
+- **Small marks**: `checkIsEmpty` scans every pixel now, so Release no longer stays disabled with ink on the canvas.
+- **Squash/stretch**: no longer allocates an object per creature per frame.
+
+### Removed
+- Dead `PopulationGraph` component and an empty effect in the creature inspector.
+
+### Verified
+- Lint and strict TypeScript clean
+- 462 unit tests across 84 files
+- 23 Playwright e2e tests
+
 ## [Unreleased] - Mirrored fill, part layering and clearer settings
 
 ### Added

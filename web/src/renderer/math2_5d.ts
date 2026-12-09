@@ -38,16 +38,22 @@ export function getWobbleRotation(state: string, vx: number): number {
   return (5 * Math.PI / 180) * wobbleDir;
 }
 
-export function getSquashStretch(movement: string, state: string, hopPhase: number): { scaleX: number, scaleY: number } {
+export function getSquashStretch(
+  movement: string,
+  state: string,
+  hopPhase: number,
+  out: { scaleX: number, scaleY: number } = { scaleX: 1, scaleY: 1 },
+): { scaleX: number, scaleY: number } {
   if (movement === 'HOPPER' && state === 'JUMPING' && Number.isFinite(hopPhase)) {
     const phase = ((hopPhase % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     const ascending = phase < Math.PI / 2;
-    return {
-      scaleY: ascending ? 1.3 : 0.75,
-      scaleX: ascending ? 0.85 : 1.2
-    };
+    out.scaleY = ascending ? 1.3 : 0.75;
+    out.scaleX = ascending ? 0.85 : 1.2;
+    return out;
   }
-  return { scaleX: 1, scaleY: 1 };
+  out.scaleX = 1;
+  out.scaleY = 1;
+  return out;
 }
 
 export function getBreatheScale(age: number): number {

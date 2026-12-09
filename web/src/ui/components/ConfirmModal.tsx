@@ -18,6 +18,10 @@ export function ConfirmModal() {
         confirmDialog.onCancel?.();
         closeConfirm();
       } else if (e.key === 'Enter') {
+        // A focused button handles Enter natively. Handling it here as well
+        // confirmed even when Cancel was focused, and double-fired on Confirm.
+        const active = document.activeElement;
+        if (active instanceof HTMLButtonElement && containerRef.current?.contains(active)) return;
         confirmDialog.onConfirm();
         closeConfirm();
       }

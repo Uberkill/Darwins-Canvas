@@ -283,6 +283,11 @@ export function useTerrainPainter({
 
   const cancelGeneration = useCallback(() => {
     generationIdRef.current++;
+    // The aborted run's finally block is skipped (its id no longer matches),
+    // so the cancel path must clear the generating flags itself - otherwise
+    // the Cancel button, the disabled map picker and painting stay blocked.
+    setIsGenerating(false);
+    isGeneratingRef.current = false;
   }, []);
 
   const generateProcedural = useCallback(async (mapType: MapType, _forceClean = false) => {

@@ -4,6 +4,9 @@ import { getImage } from './imageCache'
 
 import { getDepthScale, getSpawnOffsetY, getWobbleRotation, getSquashStretch, getBreatheScale, getProjectedY, getBossAuraRadius } from './math2_5d'
 
+/** Reused by getSquashStretch so drawing N creatures allocates nothing. */
+const squashStretch = { scaleX: 1, scaleY: 1 }
+
 /**
  * drawCreature.ts — renders a single creature on the canvas.
  *
@@ -42,7 +45,8 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
   ctx.rotate(getWobbleRotation(creature.state, creature.direction.vx));
 
   // ── Squash / Stretch (hoppers only) ──
-  let { scaleX, scaleY } = getSquashStretch(creature.movement, creature.state, creature.hopPhase || 0);
+  // Module-level scratch: the render loop must not allocate per creature.
+  let { scaleX, scaleY } = getSquashStretch(creature.movement, creature.state, creature.hopPhase || 0, squashStretch);
 
   // ── Breathing idle animation ──
   const breathe = getBreatheScale(creature.age);

@@ -45,30 +45,37 @@ export function CreationPanel() {
   async function handleRelease() {
     if (drawing.isEmpty || isBaking) return
     setIsBaking(true)
-    const { image: dataURL, adjustedDecals } = drawing.exportBase64()
-    
-    // Auto-generate name if left blank
-    const finalName = name.trim() || generateRandomName()
-    
-    // Pre-bake the SVG decals onto the 4 state frames
-    const bakedSprites = await bakeCreatureSprites(dataURL, adjustedDecals)
-    
-    queueCreature({ 
-      drawingData: dataURL, 
-      size, 
-      movement, 
-      diet, 
-      name: finalName,
-      // Must be the CROPPED decals: bakedSprites were rendered against the
-      // cropped body image, so the originals would be offset on re-use.
-      decals: adjustedDecals,
-      bakedSprites 
-    })
-    
-    drawing.clear()
-    setName('') // reset name for next creature
-    setIsBaking(false)
-    closePanel()
+    try {
+      const { image: dataURL, adjustedDecals } = drawing.exportBase64()
+      
+      // Auto-generate name if left blank
+      const finalName = name.trim() || generateRandomName()
+      
+      // Pre-bake the SVG decals onto the 4 state frames
+      const bakedSprites = await bakeCreatureSprites(dataURL, adjustedDecals)
+      
+      queueCreature({ 
+        drawingData: dataURL, 
+        size, 
+        movement, 
+        diet, 
+        name: finalName,
+        // Must be the CROPPED decals: bakedSprites were rendered against the
+        // cropped body image, so the originals would be offset on re-use.
+        decals: adjustedDecals,
+        bakedSprites 
+      })
+      
+      drawing.clear()
+      setName('') // reset name for next creature
+      closePanel()
+    } catch (err) {
+      // Sprite baking can fail (e.g. a decode error). The drawing is kept so
+      // the player can retry instead of losing the creature to a stuck button.
+      console.error('Failed to bake creature sprites', err)
+    } finally {
+      setIsBaking(false)
+    }
   }
 
   return (

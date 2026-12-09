@@ -157,7 +157,9 @@ export function checkIsEmpty(
   canvas: HTMLCanvasElement
 ): boolean {
   const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-  for (let i = 3; i < data.length; i += 4 * 17) {
+  // Exact scan with early exit: the previous stride of 17 pixels missed small
+  // marks, so Release stayed disabled ("Draw Something First") with ink on screen.
+  for (let i = 3; i < data.length; i += 4) {
     if (data[i] > 0) return false;
   }
   return true;

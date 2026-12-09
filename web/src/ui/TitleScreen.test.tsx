@@ -97,8 +97,9 @@ describe('TitleScreen', () => {
     (useSaves as any).mockReturnValue({
       saves: { slot_1: { name: 'Save 1' }, slot_2: null, slot_3: null },
       hasSaves: true,
+      savesLoaded: true,
       mostRecentSlot: 'slot_1',
-      executePlay: vi.fn(),
+      executePlay: vi.fn().mockResolvedValue(true),
       removeSave: vi.fn(),
     });
   });
@@ -114,8 +115,9 @@ describe('TitleScreen', () => {
     (useSaves as any).mockReturnValue({
       saves: { slot_1: null, slot_2: null, slot_3: null },
       hasSaves: false,
+      savesLoaded: true,
       mostRecentSlot: null,
-      executePlay: vi.fn(),
+      executePlay: vi.fn().mockResolvedValue(true),
       removeSave: vi.fn(),
     });
     render(<TitleScreen onPlay={mockOnPlay} />);
@@ -210,8 +212,9 @@ describe('TitleScreen', () => {
     (useSaves as any).mockReturnValue({
       saves: { slot_1: null, slot_2: null, slot_3: null },
       hasSaves: false,
+      savesLoaded: true,
       mostRecentSlot: null,
-      executePlay: vi.fn(),
+      executePlay: vi.fn().mockResolvedValue(true),
       removeSave: vi.fn(),
     });
     render(<TitleScreen onPlay={mockOnPlay} />);
@@ -239,7 +242,8 @@ describe('TitleScreen', () => {
     (useSaves as any).mockReturnValue({
       saves: { slot_1: { name: 'Save 1' } },
       hasSaves: true,
-      executePlay: vi.fn(),
+      savesLoaded: true,
+      executePlay: vi.fn().mockResolvedValue(true),
       removeSave: mockRemoveSave,
     });
     render(<TitleScreen onPlay={mockOnPlay} />);

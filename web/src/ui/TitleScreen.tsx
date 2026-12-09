@@ -32,7 +32,7 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
   const [pendingPlaySlot, setPendingPlaySlot] = useState<{ slotId: string, isNew: boolean } | null>(null)
   
   const requestConfirm = useUIStore(s => s.requestConfirm)
-  const { saves, hasSaves, mostRecentSlot, executePlay, removeSave } = useSaves();
+  const { saves, hasSaves, mostRecentSlot, savesLoaded, savesError, executePlay, removeSave } = useSaves();
   const pendingTitleMenu = useEngineStore(s => s.pendingTitleMenu)
   const menuRef = useRef<HTMLDivElement>(null)
   useFocusTrap(menuRef, menuState !== 'ROOT' && menuState !== 'WORLD_SETUP')
@@ -85,7 +85,14 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
     } else {
       setIsLoading(true)
       try {
-        await executePlay(slotId, isNew)
+        const loaded = await executePlay(slotId, isNew)
+        if (!loaded) {
+          requestConfirm(
+            'Could not load this ecosystem. The save may be missing or corrupted.',
+            () => {}
+          )
+          return
+        }
       } catch (err) {
         console.error('Failed to load ecosystem:', err)
         requestConfirm(
@@ -179,6 +186,9 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
   }
 
   const handleFrictionlessPlay = () => {
+    // Until the slot list has loaded, an occupied slot looks empty and the
+    // overwrite confirmation would be skipped - never start before then.
+    if (!savesLoaded) return
     // Pick the first empty slot, or slot_1 if all full (unlikely if they have no saves)
     let slotToUse = 'slot_1'
     for (const id of ['slot_1', 'slot_2', 'slot_3']) {
@@ -228,9 +238,14 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
         
         {!hasSaves ? (
           <div className="button-stack">
-            <button className="btn-massive" onClick={handleFrictionlessPlay}>
+            <button className="btn-massive" onClick={handleFrictionlessPlay} disabled={!savesLoaded}>
               Play
             </button>
+            {savesError && (
+              <div className="title-saves-warning" role="status">
+                Could not read your saved worlds. Starting a new one may overwrite an existing ecosystem.
+              </div>
+            )}
             <div className="secondary-button-row">
               <button className="btn-secondary" onClick={() => setMenuState('SCENARIOS')}>
                 Expeditions

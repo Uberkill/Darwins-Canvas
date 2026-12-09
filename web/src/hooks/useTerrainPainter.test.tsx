@@ -74,8 +74,34 @@ describe('useTerrainPainter', () => {
     unmount();
   });
 
-  it('handles procedural generation error', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+  it('clears the generating state when generation is cancelled', async () => {
+    let resolveGeneration: (value: null) => void = () => {};
+    (TerrainGenerator.generateAsync as any).mockImplementation(() => new Promise((resolve) => {
+      resolveGeneration = resolve;
+    }));
+
+    const { result } = renderHook(() => useTerrainPainter(defaultProps));
+
+    let pending: Promise<void> = Promise.resolve();
+    act(() => {
+      pending = result.current.generateProcedural('pangaea');
+    });
+    expect(result.current.isGenerating).toBe(true);
+
+    act(() => {
+      result.current.cancelGeneration();
+    });
+    // The aborted run's finally block is skipped, so cancel itself must clear it.
+    expect(result.current.isGenerating).toBe(false);
+
+    await act(async () => {
+      resolveGeneration(null);
+      await pending;
+    });
+    expect(result.current.isGenerating).toBe(false);
+  });
+
+  it('handles procedural generation error', async () => {    vi.spyOn(console, 'error').mockImplementation(() => {});
     (TerrainGenerator.generateAsync as any).mockRejectedValue(new Error('Generation failed'));
     
     const { result } = renderHook(() => useTerrainPainter(defaultProps));

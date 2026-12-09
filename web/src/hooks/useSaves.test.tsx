@@ -4,6 +4,7 @@ import { useSaves } from './useSaves';
 import { listSaves, loadGame, deleteGame } from '../utils/saveSystem';
 import { useEngineStore } from '../store/useEngineStore';
 import { useUIStore } from '../store/useUIStore';
+import { worldRef } from '../engine/worldRef';
 
 vi.mock('../utils/saveSystem', () => ({
   listSaves: vi.fn(),
@@ -161,16 +162,46 @@ describe('useSaves', () => {
     expect(useEngineStore.getState().pendingMapName).toBe('Ecosystem 1');
   });
 
-  it('executes play for a loaded game that fails to load', async () => {
-    (loadGame as any).mockResolvedValue(null);
+  it('keeps a midnight timeOfDay of exactly 0', async () => {
+    (loadGame as any).mockResolvedValue({ timeOfDay: 0 });
+    worldRef.current.timeOfDay = 0.5;
 
     const { result } = renderHook(() => useSaves());
-    
     await act(async () => {
       await result.current.executePlay('slot_1', false);
     });
-    
-    expect(useEngineStore.getState().activeSaveSlot).toBe('slot_1');
+
+    // `|| 0.1` used to turn midnight into morning.
+    expect(worldRef.current.timeOfDay).toBe(0);
+  });
+
+  it('surfaces a save-list failure instead of pretending there are no saves', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    (listSaves as any).mockRejectedValue(new Error('IndexedDB blocked'));
+
+    const { result } = renderHook(() => useSaves());
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    });
+
+    expect(result.current.savesLoaded).toBe(true);
+    expect(result.current.savesError).toBe(true);
+  });
+
+  it('reports a failed load instead of entering a blank world', async () => {    (loadGame as any).mockResolvedValue(null);
+    useEngineStore.setState({ activeSaveSlot: null });
+
+    const { result } = renderHook(() => useSaves());
+
+    let loaded: boolean | undefined;
+    await act(async () => {
+      loaded = await result.current.executePlay('slot_1', false);
+    });
+
+    expect(loaded).toBe(false);
+    // If the slot were marked active, the next autosave would overwrite it
+    // with the blank world the player never asked for.
+    expect(useEngineStore.getState().activeSaveSlot).toBeNull();
   });
 
   it('ignores invalid save slots in listSaves', async () => {

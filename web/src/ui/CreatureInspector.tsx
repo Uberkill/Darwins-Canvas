@@ -20,10 +20,6 @@ export const CreatureInspector: React.FC = () => {
   const tagCreature = useTrackingStore((s) => s.tagCreature);
 
   useEffect(() => {
-    // setIsSaved removed
-  }, [selectedCreatureId]);
-
-  useEffect(() => {
     if (!selectedCreatureId) {
       setCreature(null);
       return;

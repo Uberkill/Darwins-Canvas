@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hexToRgb, floodFill, mirrorXPositions, hitTestDecal, clampDecalCenter } from './drawingUtils';
+import { hexToRgb, floodFill, mirrorXPositions, hitTestDecal, clampDecalCenter, checkIsEmpty } from './drawingUtils';
 import type { Decal } from '../types';
 
 function makeDecal(x: number, y: number, scale = 100): Decal {
@@ -88,6 +88,22 @@ describe('drawingUtils', () => {
       expect(clampDecalCenter(-50, 100, 1024)).toBe(50);
       expect(clampDecalCenter(1200, 100, 1024)).toBe(974);
       expect(clampDecalCenter(512, 100, 1024)).toBe(512);
+    });
+  });
+
+  describe('checkIsEmpty', () => {
+    const canvas = { width: 2, height: 2 } as HTMLCanvasElement;
+    const ctxWith = (data: Uint8ClampedArray) =>
+      ({ getImageData: () => ({ data }) }) as unknown as CanvasRenderingContext2D;
+
+    it('detects a single small mark (the old 17-pixel stride missed these)', () => {
+      const data = new Uint8ClampedArray(2 * 2 * 4);
+      data[4 + 3] = 255; // second pixel only
+      expect(checkIsEmpty(ctxWith(data), canvas)).toBe(false);
+    });
+
+    it('reports a fully transparent canvas as empty', () => {
+      expect(checkIsEmpty(ctxWith(new Uint8ClampedArray(2 * 2 * 4)), canvas)).toBe(true);
     });
   });
 });

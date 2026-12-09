@@ -92,3 +92,14 @@
   transform: translateY(0);
   box-shadow: 0 0 0 rgba(74, 59, 50, 0.2);
 }
+
+.update-prompt-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 2px dashed #E74C3C;
+  border-radius: var(--radius-sm);
+  color: #B03A2E;
+  font-weight: 800;
+  font-size: 13px;
+}
+
