@@ -81,4 +81,17 @@ describe('entityManager', () => {
     expect(world.creatures).toHaveLength(0)
     expect(world.draggedEntityId).toBeNull()
   })
+
+  it('mourns a dead bonded partner on flush', () => {
+    const a = { id: 'a', x: 0, y: 0, bondId: 'b' } as Creature
+    const b = { id: 'b', x: 0, y: 0, bondId: 'a' } as Creature
+    spawnCreature(world, a)
+    spawnCreature(world, b)
+
+    killCreature(world, 'b')
+    flushDeadEntities(world)
+
+    expect(a.bondId).toBeNull()
+    expect(a.griefTimer).toBeGreaterThan(0)
+  })
 })

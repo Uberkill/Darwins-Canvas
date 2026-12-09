@@ -5,7 +5,7 @@ export type CreatureSize  = 'SMALL' | 'MEDIUM' | 'LARGE';
 export type MovementType  = 'CRAWLER' | 'HOPPER' | 'PACER';
 export type DietType      = 'HERBIVORE' | 'CARNIVORE' | 'OMNIVORE';
 type CreatureState = 'IDLE' | 'MOVING' | 'EATING' | 'JUMPING' | 'PAUSED' | 'FIGHTING';
-type BehaviorState = 'WANDERING' | 'FORAGING' | 'FLEEING' | 'SLEEPING' | 'COURTING';
+type BehaviorState = 'WANDERING' | 'FORAGING' | 'FLEEING' | 'SLEEPING' | 'COURTING' | 'CARING';
 type MoodType = 'HAPPY' | 'SCARED' | 'HUNGRY' | 'SLEEPY' | 'ANGRY' | 'JOY' | 'LOVE' | 'GRIEF';
 
 // ─── Core entity: Creature ────────────────────────────────────────────────────
@@ -66,6 +66,9 @@ export interface Creature {
   mateId?: string | null;       // courtship partner / pair bond
   courtshipTimer?: number;      // seconds left in the mating dance
   griefTimer?: number;          // seconds of mourning after a mate dies
+  bondId?: string | null;       // long-term partner, preferred for mating
+  careTimer?: number;           // seconds left of parental care
+  careTargetId?: string | null; // the baby being watched over
   lastSpokenAt?: number;        // HUD speech bubble pacing
   speechUntil?: number;
   lastAlarmAt?: number;         // predator alarm-call pacing

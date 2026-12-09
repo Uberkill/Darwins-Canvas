@@ -72,6 +72,20 @@ describe('evaluateThoughts', () => {
     expect(friend.panicTimer).toBeGreaterThan(0)
   })
 
+  it('idle parents drift toward their newborn', () => {
+    const parent = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500 })
+    const baby = createMockCreature({ id: 'baby', x: 560, y: 500 })
+    parent.careTimer = 10
+    parent.careTargetId = 'baby'
+    const world = makeWorld([parent, baby])
+
+    const result = evaluateThoughts(parent, world, 0.1)
+
+    expect(result.targetType).toBe('CARE')
+    expect(result.targetId).toBe('baby')
+    expect(parent.behavior).toBe('CARING')
+  })
+
   it('heads to remembered food when nothing is in sight', () => {
     const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 40 })
     const world = makeWorld([herb])

@@ -106,6 +106,7 @@ export const NavigationSystem = {
           c.panicTimer = 3.0; // Stay panicked for 3 seconds even if sight is lost
         }
         else if (perception.targetType === 'LURE') c.behavior = 'WANDERING';
+        else if (perception.targetType === 'CARE') c.behavior = 'CARING';
         else c.behavior = 'FORAGING';
 
         let dX = c.x - perception.targetX;
@@ -125,6 +126,7 @@ export const NavigationSystem = {
           const desiredY = -dY / dist;
           let force = MAX_STEERING_FORCE;
           if (perception.targetType === 'LURE') force = MAX_STEERING_FORCE * 2; // Strong lure pull
+          else if (perception.targetType === 'CARE') force = MAX_STEERING_FORCE * 0.6; // Gentle hover
           accumulateForce(desiredX * force, desiredY * force);
         }
       }

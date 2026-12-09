@@ -89,4 +89,30 @@ describe('checkReproduction', () => {
 
     expect(babies).toHaveLength(1)
   })
+
+  it('bonds the pair and starts parental care after a mated birth', () => {
+    const a = adult('HERBIVORE', { id: 'a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100 })
+    const world = makeWorld([a, b])
+
+    dance(world)
+
+    expect(a.bondId).toBe('b')
+    expect(b.bondId).toBe('a')
+    expect(a.careTimer).toBeGreaterThan(0)
+    expect(b.careTimer).toBeGreaterThan(0)
+    expect(a.careTargetId).toBeTruthy()
+    expect(a.careTargetId).toBe(b.careTargetId)
+  })
+
+  it('prefers a bonded partner over a closer stranger', () => {
+    const a = adult('HERBIVORE', { id: 'a', bondId: 'b' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1350 }) // 350px away, within the bond radius
+    const c = adult('HERBIVORE', { id: 'c', x: 1050 }) // 50px away
+    const world = makeWorld([a, b, c])
+
+    checkReproduction(world, 1 / 60)
+
+    expect(a.mateId).toBe('b')
+  })
 })

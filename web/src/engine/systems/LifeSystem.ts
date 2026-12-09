@@ -104,7 +104,8 @@ export const LifeSystem = {
       // Sleep behavior
       const isNight = isNightTime(world.timeOfDay);
       let shouldSleep = false;
-      if (creature.behavior !== 'FLEEING' && creature.behavior !== 'COURTING' && creature.health > 50) {
+      if (creature.behavior !== 'FLEEING' && creature.behavior !== 'COURTING' &&
+          creature.behavior !== 'CARING' && creature.health > 50) {
         if (isNight && creature.diet !== 'CARNIVORE' && creature.hunger > HERBIVORE_NIGHT_SLEEP_HUNGER) {
           shouldSleep = true; // Herbivores/Omnivores sleep at night (unless starving)
         } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > CARNIVORE_CATNAP_HUNGER) {
@@ -160,6 +161,9 @@ export const LifeSystem = {
       }
       if ((creature.griefTimer ?? 0) > 0) {
         creature.griefTimer = Math.max(0, (creature.griefTimer ?? 0) - dt);
+      }
+      if ((creature.careTimer ?? 0) > 0) {
+        creature.careTimer = Math.max(0, (creature.careTimer ?? 0) - dt);
       }
 
       if (creature.diet === 'CARNIVORE' && creature.behavior === 'FORAGING') {

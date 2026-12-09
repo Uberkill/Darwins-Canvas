@@ -114,10 +114,11 @@ export function flushDeadEntities(world: WorldState): void {
         markLineageDeath(world, c.id)
         world.scratchpad.targetLock?.delete(c.id)
         world.scratchpad.foodMemory?.delete(c.id)
-        // A mate mourns the loss.
+        // A bonded mate mourns the loss.
         for (const other of world.creatures) {
-          if (other.id !== c.id && other.mateId === c.id) {
+          if (other.id !== c.id && (other.mateId === c.id || other.bondId === c.id)) {
             other.mateId = null
+            other.bondId = null
             other.griefTimer = GRIEF_DURATION
           }
         }

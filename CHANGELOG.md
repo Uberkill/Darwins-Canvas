@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Bonds and parental care
+
+### Added
+- **Pair bonds**: after a mated birth both parents remember each other (`bondId`), prefer each other when mating again, and can reunite from further away (500 px). A bond survives saves; losing a bonded partner clears it and triggers grief.
+- **Parental care**: new parents follow their baby for 20 seconds when idle (`CARING` behavior) and never sleep while caring.
+
+### Verified
+- Lint and strict TypeScript clean
+- 421 unit tests across 76 files
+- 16 Playwright e2e tests
+
 ## [Unreleased] - Social creatures: expression, courtship and mating
 
 ### Added

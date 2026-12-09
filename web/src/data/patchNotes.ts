@@ -23,6 +23,12 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'family-bonds',
+    type: 'feature',
+    title: 'Family Bonds',
+    description: 'Mated pairs stay bonded and prefer each other, and new parents hover around their baby for a while. Losing a partner leaves a visible grief.'
+  },
+  {
     id: 'courtship',
     type: 'feature',
     title: 'Love in the Terrarium',

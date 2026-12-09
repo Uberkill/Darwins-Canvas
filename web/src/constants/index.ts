@@ -149,6 +149,8 @@ export const LUNGE_SPEED_MULTIPLIER = 2.5;  // 150% faster burst
 // ─── Courtship & Society ─────────────────────────────────────────────────────
 export const COURTSHIP_RADIUS = 250;        // px within which a mate can be found
 export const COURTSHIP_DURATION = 3.0;      // seconds of dancing before a birth
+export const BOND_REUNION_RADIUS = 500;     // bonded partners find each other further out
+export const CARE_DURATION = 20;            // seconds a parent watches its newborn
 export const GRIEF_DURATION = 10;           // seconds of mourning after a mate dies
 export const SPEECH_COOLDOWN = 10;          // seconds between a creature's speech bubbles
 export const SPEECH_DURATION = 3;           // seconds a speech bubble stays up

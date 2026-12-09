@@ -2,7 +2,7 @@ import type { Creature, WorldState, Plant } from '../../types'
 import { ALARM_RADIUS, SPEECH_COOLDOWN, SPEECH_DURATION } from '../../constants'
 
 export interface PerceptionResult {
-  targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null;
+  targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | 'CARE' | null;
   targetX: number;
   targetY: number;
   targetId: string | null;
@@ -51,7 +51,7 @@ export function evaluateThoughts(c: Creature, world: WorldState, _timeOfDay: num
   let closestTargetX = 0
   let closestTargetY = 0
   let closestTargetId: string | null = null
-  let targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | null = null
+  let targetType: 'FLEE' | 'HUNTS_PLANT' | 'HUNTS_MEAT' | 'HUNTS_SCAVENGE' | 'LURE' | 'CARE' | null = null
   // Creature target of the current FLEE/HUNTS_MEAT decision, for target locking.
   let targetRef: Creature | null = null
 
@@ -267,8 +267,27 @@ export function evaluateThoughts(c: Creature, world: WorldState, _timeOfDay: num
     }
   }
 
+  // Parental care: idle parents drift toward their newborn.
+  if (targetType === null && (c.careTimer ?? 0) > 0 && c.careTargetId) {
+    const baby = world.creatures.find((other) => other.id === c.careTargetId && other.health > 0)
+    if (baby) {
+      const dx = baby.x - c.x
+      const dy = baby.y - c.y
+      if (dx * dx + dy * dy < 400 * 400) {
+        targetType = 'CARE'
+        closestTargetX = baby.x
+        closestTargetY = baby.y
+        closestTargetId = baby.id
+      }
+    }
+  }
+
   // Mutate mood and intent based on findings
-  if (targetType === 'FLEE') {
+  if (targetType === 'CARE') {
+    c.mood = 'HAPPY';
+    c.intent = 'Watching over my baby...';
+    c.behavior = 'CARING';
+  } else if (targetType === 'FLEE') {
     c.mood = 'SCARED';
     c.intent = 'Panicking! Running for my life!';
     c.behavior = 'FLEEING';

@@ -6,7 +6,7 @@ import {
   HERBIVORE_REPRO_THRESHOLD, HERBIVORE_REPRO_COOLDOWN, HERBIVORE_REPRO_CHANCE,
   CARNIVORE_REPRO_THRESHOLD, CARNIVORE_REPRO_COOLDOWN, CARNIVORE_REPRO_CHANCE,
   OMNIVORE_REPRO_THRESHOLD, OMNIVORE_REPRO_COOLDOWN, OMNIVORE_REPRO_CHANCE,
-  COURTSHIP_RADIUS, COURTSHIP_DURATION,
+  COURTSHIP_RADIUS, COURTSHIP_DURATION, BOND_REUNION_RADIUS, CARE_DURATION,
 } from '../constants'
 import { pushJournal } from './journal'
 import { sharesRecentAncestor } from './lineage'
@@ -97,6 +97,14 @@ export function checkReproduction(
           mate.hunger = Math.max(0, mate.hunger - MATING_HUNGER_COST)
           creature.health = Math.max(1, creature.health - 5)
           mate.health = Math.max(1, mate.health - 5)
+
+          // The pair stays bonded and both parents watch over the newborn.
+          creature.bondId = mate.id
+          mate.bondId = creature.id
+          creature.careTimer = CARE_DURATION
+          creature.careTargetId = baby.id
+          mate.careTimer = CARE_DURATION
+          mate.careTargetId = baby.id
         }
         creature.courtshipTimer = 0
         creature.mateId = null
@@ -145,27 +153,47 @@ export function checkReproduction(
     else if (isOmnivore) currentOmnivores++
 
     creature.reproductionCooldown = cooldown
+    creature.careTimer = CARE_DURATION
+    creature.careTargetId = baby.id
   }
 
   return babies
 }
 
+function canCourt(world: WorldState, suitor: Creature, other: Creature, threshold: number): boolean {
+  if (other.id === suitor.id) return false
+  if (other.diet !== suitor.diet) return false
+  if (other.health <= 0 || world.scratchpad.deletedCreatureIds.has(other.id)) return false
+  if ((other.courtshipTimer ?? 0) > 0 || other.mateId) return false
+  if (other.reproductionCooldown > 0) return false
+  if (other.age < ADULT_AGE) return false
+  if (other.hunger < threshold) return false
+  // Close kin make poor mates.
+  if (sharesRecentAncestor(world.lineage, suitor.id, other.id, 2)) return false
+  return true
+}
+
 function findMate(world: WorldState, suitor: Creature, threshold: number): Creature | null {
+  // A bonded partner comes first, and can be reunited with from further away.
+  if (suitor.bondId) {
+    const bond = world.creatures.find((other) => other.id === suitor.bondId)
+    if (bond) {
+      const dx = bond.x - suitor.x
+      const dy = bond.y - suitor.y
+      if (dx * dx + dy * dy <= BOND_REUNION_RADIUS * BOND_REUNION_RADIUS &&
+          canCourt(world, suitor, bond, threshold)) {
+        return bond
+      }
+    }
+  }
+
   world.scratchpad.spatialGrid.getNearbyCreatures(suitor.x, suitor.y, COURTSHIP_RADIUS, nearbyMates)
 
   let best: Creature | null = null
   let bestDistSq = Infinity
 
   for (const other of nearbyMates) {
-    if (other.id === suitor.id) continue
-    if (other.diet !== suitor.diet) continue
-    if (other.health <= 0 || world.scratchpad.deletedCreatureIds.has(other.id)) continue
-    if ((other.courtshipTimer ?? 0) > 0 || other.mateId) continue
-    if (other.reproductionCooldown > 0) continue
-    if (other.age < ADULT_AGE) continue
-    if (other.hunger < threshold) continue
-    // Close kin make poor mates.
-    if (sharesRecentAncestor(world.lineage, suitor.id, other.id, 2)) continue
+    if (!canCourt(world, suitor, other, threshold)) continue
 
     const dx = other.x - suitor.x
     const dy = other.y - suitor.y
@@ -311,6 +339,9 @@ export function spawnBaby(
     mateId: null,
     courtshipTimer: 0,
     griefTimer: 0,
+    bondId: null,
+    careTimer: 0,
+    careTargetId: null,
     lastSpokenAt: 0,
     speechUntil: 0,
     lastAlarmAt: 0,
