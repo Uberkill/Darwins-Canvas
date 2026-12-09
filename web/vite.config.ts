@@ -27,11 +27,17 @@ function injectContentSecurityPolicy(): Plugin {
   return {
     name: 'inject-csp',
     apply: 'build',
-    transformIndexHtml(html) {
-      return html.replace(
-        '</head>',
-        `    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />\n  </head>`
-      )
+    transformIndexHtml() {
+      // A meta CSP only governs content that follows it, so it must be the
+      // first thing in <head> - not appended after Vite's script/style tags.
+      return [{
+        tag: 'meta',
+        attrs: {
+          'http-equiv': 'Content-Security-Policy',
+          content: CONTENT_SECURITY_POLICY,
+        },
+        injectTo: 'head-prepend' as const,
+      }]
     },
   }
 }
@@ -99,7 +105,6 @@ export default defineConfig({
       input: {
         main: 'index.html',
         design: 'design-system.html',
-        preview: 'refactor-preview.html'
       }
     }
   },

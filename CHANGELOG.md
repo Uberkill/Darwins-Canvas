@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: CSP order, production preview and critical-flow e2e
+
+### Fixed
+- **CSP was injected after the scripts and styles it governs** - a meta CSP only applies to what follows it. It is now the first element in `<head>` (verified in `dist/index.html`).
+- **The refactor-preview page shipped to every user**: a duplicate pause-menu mockup with a broken asset path was built and precached by the service worker. It is no longer a build input, and the dead mockup components are deleted.
+
+### Tests
+- New e2e coverage for the two critical flows that had none: **draw → Release → summon a creature**, and **save → reload → Continue** restoring the saved population from IndexedDB.
+
+### Verified
+- Lint and strict TypeScript clean
+- 488 unit tests across 88 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: accessibility sweep
 
 ### Fixed

@@ -258,6 +258,71 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(done).toBeInViewport();
   });
 
+  test('draws, releases and summons a creature into the world', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    const badge = page.locator('.creature-badge');
+    const before = parseInt(await badge.innerText(), 10);
+
+    await page.locator('#fab-create').click();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(800);
+
+    // Draw a stroke - Release stays disabled until the canvas has ink.
+    const drawCanvas = page.locator('canvas[aria-label="Drawing space"]');
+    const box = (await drawCanvas.boundingBox())!;
+    await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.55, { steps: 8 });
+    await page.mouse.up();
+
+    await page.getByRole('button', { name: 'Release Creature' }).click();
+    await expect(page.locator('.creation-modal-overlay')).not.toHaveClass(/open/);
+
+    // The released creature is pending: one tap on the world summons it.
+    await page.locator('canvas[aria-label="Living terrarium ecosystem"]').click({ position: { x: 500, y: 350 } });
+
+    await expect.poll(
+      async () => parseInt(await badge.innerText(), 10),
+      { timeout: 5000 },
+    ).toBe(before + 1);
+  });
+
+  test('a world saved to a slot survives a reload and Continue', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    // Pause first: the simulation stops, so the population is stable while we save.
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    const savedCount = parseInt(await page.locator('.creature-badge').innerText(), 10);
+
+    await page.getByRole('button', { name: /Save & Quit/i }).click();
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 20000 });
+
+    // A real reload: the world must come back from IndexedDB, not memory.
+    await page.reload();
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible({ timeout: 20000 });
+    await expect.poll(
+      async () => parseInt(await page.locator('.creature-badge').innerText(), 10),
+      { timeout: 10000 },
+    ).toBe(savedCount);
+  });
+
   test('opens the Field Guide from the title screen and the pause menu', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
