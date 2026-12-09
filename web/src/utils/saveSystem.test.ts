@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import 'fake-indexeddb/auto'
 import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB } from './saveSystem'
-import { createMockWorld } from '../test/factories'
+import { createMockWorld, createMockCreature } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
   beforeEach(() => {
@@ -34,6 +34,22 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.weather).toBe('CLEAR')
     expect(migrated.journal).toEqual([])
     expect(migrated.lineage).toEqual([])
+  })
+
+  it('drops unusable entity records on load instead of crashing the simulation', () => {
+    const migrated = migrateSave({
+      id: 'slot_bad', name: 'Bad', lastSaved: 1, creatureCount: 2,
+      creatures: [
+        { id: 'broken', x: 1, y: 1 }, // no baseStats: would throw in LifeSystem
+        createMockCreature({ id: 'good' }),
+      ],
+      plants: [{ id: 'p1', x: 1, y: 1 }],
+      timeOfDay: 0.2, weather: 'CLEAR', totalTime: 1,
+    } as any)
+
+    expect(migrated.creatures.map((c) => c.id)).toEqual(['good'])
+    expect(migrated.creatureCount).toBe(1)
+    expect(migrated.plants).toHaveLength(1)
   })
 
   it('upgrades a v2 payload with empty story data', () => {

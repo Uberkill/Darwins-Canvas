@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: entity record validation on load
+
+### Fixed
+- **Malformed creature/plant records in a save or import could crash or corrupt the simulation** (a creature without `baseStats` threw on every fixed step; a missing `maxAge` produced immortal NaN creatures). `migrateSave` now runs every record through a validator: unusable ones are dropped, and non-finite stats, invalid enum traits, negative timers, bad decals and NaN direction vectors are repaired with safe defaults. `creatureCount` is recomputed from what actually loaded.
+
+### Added
+- `entityValidation.ts` (`sanitizeCreature`, `sanitizePlant`) with unit tests, plus a migration test that a corrupt record is dropped while good ones survive.
+
+### Verified
+- Lint and strict TypeScript clean
+- 497 unit tests passed, 5 probes skipped, across 89 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: PWA reload safety, portrait lock and catalog fallbacks
 
 ### Fixed

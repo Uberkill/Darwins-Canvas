@@ -1,4 +1,5 @@
 import type { WorldState, Creature, Plant, JournalEntry, LineageNode } from '../types'
+import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
 const STORE_NAME = 'slots'
@@ -120,8 +121,18 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
   // Always sanitize, even for current-version payloads: imports are
   // user-supplied JSON and the simulation assumes these are real arrays of
   // well-formed records (it pushes/splices/searches them directly).
+  const creatures = Array.isArray(migrated.creatures)
+    ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
+    : []
+  const plants = Array.isArray(migrated.plants)
+    ? migrated.plants.map(sanitizePlant).filter((p): p is Plant => p !== null)
+    : []
+
   return {
     ...migrated,
+    creatures,
+    plants,
+    creatureCount: creatures.length,
     journal: Array.isArray(migrated.journal) ? migrated.journal.filter(isJournalEntry) : [],
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
   }
