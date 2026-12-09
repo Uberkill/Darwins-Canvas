@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
-import { loadGame, saveGame, migrateSave, SAVE_VERSION } from './saveSystem'
+import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave } from './saveSystem'
 import { createMockWorld } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
@@ -79,5 +79,39 @@ describe('saveSystem Compatibility', () => {
     expect(loaded).toBeDefined()
     expect(loaded?.terrain?.length).toBe(4)
     expect(loaded?.terrain?.[2]).toBe(2)
+  })
+
+  it('exports a slot and re-imports it, rebuilding the terrain typed array', async () => {
+    const world = createMockWorld()
+    world.scratchpad.terrain = new Uint8Array([0, 1, 2, 3])
+    world.timeOfDay = 0.42
+    await saveGame('slot_export', world, 'Export Me')
+
+    const blob = await exportSave('slot_export')
+    expect(blob).not.toBeNull()
+    const json = await blob!.text()
+
+    // JSON stores terrain as an index-keyed object; the parser restores it.
+    expect(parseImportedSave(json).terrain).toBeInstanceOf(Uint8Array)
+
+    await importSave('slot_imported', json)
+
+    const imported = await loadGame('slot_imported')
+    expect(imported?.id).toBe('slot_imported')
+    expect(imported?.timeOfDay).toBe(0.42)
+    expect(Array.from(imported!.terrain!)).toEqual([0, 1, 2, 3])
+  })
+
+  it('returns null when exporting an empty slot', async () => {
+    expect(await exportSave('slot_missing')).toBeNull()
+  })
+
+  it('rejects files that are not Darwin\'s Canvas saves', () => {
+    expect(() => parseImportedSave('not json')).toThrow(/not valid JSON/)
+    expect(() => parseImportedSave('{"foo":1}')).toThrow(/not a Darwin/)
+    expect(() => parseImportedSave(JSON.stringify({
+      creatures: [{ id: 'x', x: 'NaN', y: 0 }],
+      plants: [],
+    }))).toThrow(/invalid creature/)
   })
 })

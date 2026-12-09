@@ -99,6 +99,44 @@ test.describe('Runtime robustness', () => {
     expect(outcome).toBe('upgraded');
   });
 
+  test('exports and re-imports a save through the UI', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    // Boot a fresh ecosystem.
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+
+    // Export the active slot from the pause menu.
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+
+    // Ensure the slot has been written at least once (autosave runs every 40s).
+    await page.getByRole('button', { name: /Manual Save/ }).click();
+    await expect(page.getByRole('button', { name: /Saved!/ })).toBeVisible({ timeout: 10000 });
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /Export/ }).click();
+    const download = await downloadPromise;
+    const filePath = await download.path();
+    expect(filePath).toBeTruthy();
+
+    // Re-import the same file and confirm the destructive action.
+    await page.locator('.pause-modal input[type="file"]').setInputFiles(filePath!);
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    // Import closes the live ecosystem and returns to the title screen.
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 30000 });
+
+    // The imported slot is playable again.
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible({ timeout: 15000 });
+  });
+
   test('terrain grid matches the world after a mid-setup resize', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/Darwins-Canvas/');

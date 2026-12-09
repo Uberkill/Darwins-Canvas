@@ -106,10 +106,20 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
   return migrated
 }
 
+function writeSave(data: SaveSlotData): Promise<void> {
+  return getDB().then((db) => new Promise<void>((resolve, reject) => {
+    // "strict" asks the browser to confirm the write hit persistent storage
+    // before reporting the transaction as committed.
+    const transaction = db.transaction(STORE_NAME, 'readwrite', { durability: 'strict' })
+    transaction.objectStore(STORE_NAME).put(data)
+
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () => reject(transaction.error)
+    transaction.onabort = () => reject(transaction.error ?? new Error('Save transaction aborted'))
+  }))
+}
+
 export async function saveGame(slotId: string, world: WorldState, slotName: string): Promise<void> {
-  const db = await getDB()
-  
-  // Create a deep copy using structured clone implicitly via IDB put.
   // We only extract the serializable core state, avoiding things like hoveredEntityId.
   const data: SaveSlotData = {
     id: slotId,
@@ -130,17 +140,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     worldHeight: world.worldHeight,
   }
 
-  return new Promise((resolve, reject) => {
-    // "strict" asks the browser to confirm the write hit persistent storage
-    // before reporting the transaction as committed.
-    const transaction = db.transaction(STORE_NAME, 'readwrite', { durability: 'strict' })
-    const store = transaction.objectStore(STORE_NAME)
-    store.put(data)
-
-    transaction.oncomplete = () => resolve()
-    transaction.onerror = () => reject(transaction.error)
-    transaction.onabort = () => reject(transaction.error ?? new Error('Save transaction aborted'))
-  })
+  await writeSave(data)
 }
 
 export async function loadGame(slotId: string): Promise<SaveSlotData | null> {
@@ -154,6 +154,76 @@ export async function loadGame(slotId: string): Promise<SaveSlotData | null> {
     request.onsuccess = () => resolve((request.result as SaveSlotData) ?? null)
   })
   return raw ? migrateSave(raw) : null
+}
+
+export const SAVE_FILE_EXTENSION = '.darwin.json'
+
+/** Serializes a slot into a downloadable JSON file. */
+export async function exportSave(slotId: string): Promise<Blob | null> {
+  const save = await loadGame(slotId)
+  if (!save) return null
+
+  const payload = {
+    ...save,
+    app: 'darwins-canvas',
+    exportVersion: 1,
+    exportedAt: Date.now(),
+  }
+  return new Blob([JSON.stringify(payload)], { type: 'application/json' })
+}
+
+/**
+ * JSON turns the terrain Uint8Array into an object keyed by index, so rebuild
+ * the typed array on import; downstream code expects a real Uint8Array.
+ */
+function normalizeTerrain(terrain: unknown): Uint8Array | undefined {
+  if (terrain instanceof Uint8Array) return terrain
+  if (Array.isArray(terrain)) return Uint8Array.from(terrain)
+  if (terrain && typeof terrain === 'object') {
+    const values = Object.values(terrain as Record<string, number>)
+    if (values.length > 0 && values.every((v) => typeof v === 'number')) {
+      return Uint8Array.from(values)
+    }
+  }
+  return undefined
+}
+
+/** Parses and validates an imported save file. Throws on bad input. */
+export function parseImportedSave(json: string): SaveSlotData {
+  let raw: any
+  try {
+    raw = JSON.parse(json)
+  } catch {
+    throw new Error('This file is not valid JSON.')
+  }
+
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.creatures) || !Array.isArray(raw.plants)) {
+    throw new Error("This file is not a Darwin's Canvas save.")
+  }
+
+  const isCreatureLike = (c: any) =>
+    c && typeof c === 'object' &&
+    typeof c.id === 'string' &&
+    Number.isFinite(c.x) && Number.isFinite(c.y)
+  if (!raw.creatures.every(isCreatureLike)) {
+    throw new Error('This save contains invalid creature data.')
+  }
+
+  return migrateSave({ ...raw, terrain: normalizeTerrain(raw.terrain) })
+}
+
+/** Replaces a slot with the contents of an imported save file. */
+export async function importSave(slotId: string, json: string): Promise<void> {
+  const data = parseImportedSave(json)
+  await writeSave({
+    ...data,
+    id: slotId,
+    name: typeof data.name === 'string' && data.name.trim()
+      ? data.name.trim().slice(0, 60)
+      : 'Imported Ecosystem',
+    lastSaved: Date.now(),
+    creatureCount: data.creatures.length,
+  })
 }
 
 export async function listSaves(): Promise<SaveSlotMetadata[]> {

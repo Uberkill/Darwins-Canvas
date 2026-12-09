@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Volume2 } from 'lucide-react'
-import { saveGame } from '../utils/saveSystem'
+import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload } from 'lucide-react'
+import { saveGame, exportSave, importSave, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import { worldRef } from '../engine/worldRef'
 import './PauseMenuModal.css'
 import { useUIStore } from '../store/useUIStore';
@@ -11,6 +11,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 export function PauseMenuModal() {
   const isOpen = useUIStore((s) => s.isPauseMenuOpen)
   const close = useUIStore((s) => s.closePauseMenu)
+  const requestConfirm = useUIStore((s) => s.requestConfirm)
   const activeSaveSlot = useEngineStore((s) => s.activeSaveSlot)
   const pendingMapName = useEngineStore((s) => s.pendingMapName)
   
@@ -23,8 +24,10 @@ export function PauseMenuModal() {
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [saveError, setSaveError] = useState(false)
+  const [transferError, setTransferError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'main' | 'settings'>('main')
   const containerRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   useFocusTrap(containerRef, isOpen)
 
   useEffect(() => {
@@ -78,6 +81,62 @@ export function PauseMenuModal() {
     close()
   }
 
+  const handleExport = async () => {
+    if (!activeSaveSlot || isSaving) return
+    setTransferError(null)
+    try {
+      const blob = await exportSave(activeSaveSlot)
+      if (!blob) {
+        setTransferError('Nothing to export in this slot.')
+        return
+      }
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const safeName = (pendingMapName || 'darwins-canvas')
+        .replace(/[^a-z0-9-_]+/gi, '-')
+        .replace(/^-+|-+$/g, '')
+      link.href = url
+      link.download = `${safeName || 'darwins-canvas'}${SAVE_FILE_EXTENSION}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      // Give the browser a tick to start the download before revoking.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (e) {
+      console.error('Export failed:', e)
+      setTransferError('Export failed. Try again.')
+    }
+  }
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !activeSaveSlot) return
+    setTransferError(null)
+
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      setTransferError('Could not read that file.')
+      return
+    }
+
+    requestConfirm(
+      'Importing will replace this save slot and close the current ecosystem. Continue?',
+      async () => {
+        try {
+          await importSave(activeSaveSlot, text)
+          window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
+          close()
+        } catch (err) {
+          console.error('Import failed:', err)
+          setTransferError(err instanceof Error ? err.message : 'Import failed.')
+        }
+      }
+    )
+  }
+
   return (
     <div className="pause-backdrop">
       <div className="pause-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="Pause menu">
@@ -100,6 +159,38 @@ export function PauseMenuModal() {
                 {saveSuccess ? <Check size={24} color="var(--color-tertiary)" /> : <Save size={24} />}
                 {isSaving ? 'Saving...' : saveSuccess ? 'Saved!' : 'Manual Save'}
               </button>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  className="pause-btn"
+                  style={{ flex: 1 }}
+                  onClick={handleExport}
+                  disabled={!activeSaveSlot || isSaving}
+                >
+                  <Download size={20} /> Export
+                </button>
+                <button
+                  className="pause-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={!activeSaveSlot || isSaving}
+                >
+                  <Upload size={20} /> Import
+                </button>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                style={{ display: 'none' }}
+                onChange={handleImportFile}
+              />
+
+              {transferError && (
+                <div role="alert" style={{ color: '#ff4444', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
+                  {transferError}
+                </div>
+              )}
 
               <div className="pause-section-title">Options</div>
               
