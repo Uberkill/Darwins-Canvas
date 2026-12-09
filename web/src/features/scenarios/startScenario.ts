@@ -1,30 +1,12 @@
 import { worldRef, updateWorldDimensions, centerCamera, getAutoFitZoom, TERRAIN_CELL_SIZE } from '../../engine/worldRef'
-import { resetWorld, spawnCreature } from '../../engine/entityManager'
-import { buildCreature } from '../../engine/creatureFactory'
+import { resetWorld } from '../../engine/entityManager'
 import { random, resetRandom, seedSession } from '../../engine/random'
+import { createStarterCreature } from '../../engine/starterWorld'
 import { TerrainGenerator } from '../../utils/terrainGenerator'
 import { useEngineStore } from '../../store/useEngineStore'
 import { useUIStore } from '../../store/useUIStore'
 import { useScenarioStore } from './useScenarioStore'
-import type { DietType } from '../../types'
 import type { Scenario } from './scenarioTypes'
-
-const STARTER_COLORS: Record<DietType, string> = {
-  HERBIVORE: '#00A67C',
-  CARNIVORE: '#D84277',
-  OMNIVORE: '#8E5BD0',
-}
-
-const STARTER_NAMES: Record<DietType, string> = {
-  HERBIVORE: 'Grazer',
-  CARNIVORE: 'Hunter',
-  OMNIVORE: 'Scavenger',
-}
-
-function starterDrawing(diet: DietType): string {
-  const color = STARTER_COLORS[diet]
-  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="${color}"/></svg>`
-}
 
 /**
  * Boots an expedition: fresh world, scenario terrain, starter creatures and a
@@ -67,18 +49,7 @@ export async function startScenario(scenario: Scenario): Promise<void> {
   world.scratchpad.eventsDisabled = !scenario.setup.events
   world.scratchpad.scenarioSubjectId = undefined
 
-  const spawned = scenario.setup.starters.map((starter) => {
-    const creature = buildCreature({
-      name: starter.name ?? STARTER_NAMES[starter.diet],
-      diet: starter.diet,
-      size: starter.size ?? 'MEDIUM',
-      movement: starter.movement ?? 'CRAWLER',
-      drawingData: starterDrawing(starter.diet),
-      decals: [],
-    }, world.worldWidth, world.worldHeight)
-    spawnCreature(world, creature)
-    return creature
-  })
+  const spawned = scenario.setup.starters.map((starter) => createStarterCreature(world, starter))
 
   if (scenario.setup.trackSubject && spawned[0]) {
     world.scratchpad.scenarioSubjectId = spawned[0].id

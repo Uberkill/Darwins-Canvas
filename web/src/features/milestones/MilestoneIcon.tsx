@@ -1,4 +1,4 @@
-import { Swords, Crown, Users, Dna, Scale, Sun, Skull } from 'lucide-react'
+import { Swords, Crown, Users, Dna, Scale, Sun, Skull, Sparkles, Utensils, Baby } from 'lucide-react'
 import type { MilestoneIconName } from './milestoneDefinitions'
 
 interface Props {
@@ -15,6 +15,9 @@ export function MilestoneIcon({ name, size = 20 }: Props) {
     case 'Scale': return <Scale size={size} />
     case 'Sun': return <Sun size={size} />
     case 'Skull': return <Skull size={size} />
+    case 'Sparkles': return <Sparkles size={size} />
+    case 'Utensils': return <Utensils size={size} />
+    case 'Baby': return <Baby size={size} />
     default: return <Crown size={size} />
   }
 }

@@ -35,11 +35,19 @@ vi.mock('../store/useUIStore', () => {
   return { useUIStore: storeFn };
 });
 
-vi.mock('../store/useEngineStore', () => ({
-  useEngineStore: {
-    getState: () => ({ setPendingMapName: vi.fn() })
-  }
-}));
+vi.mock('../store/useEngineStore', () => {
+  const storeFn = vi.fn((selector) => {
+    if (typeof selector === 'function') {
+      return selector({ pendingTitleMenu: null });
+    }
+    return undefined;
+  });
+  (storeFn as any).getState = () => ({
+    setPendingMapName: vi.fn(),
+    setPendingTitleMenu: vi.fn(),
+  });
+  return { useEngineStore: storeFn };
+});
 
 // Mock TerrainGenerator
 vi.mock('../utils/terrainGenerator', () => ({

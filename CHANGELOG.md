@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - First-session hook: a living start, early milestones, signposts
+
+### Added
+- **Living starter world**: a new sandbox seeds 5 creatures across all diets and 24 plants, placed on land, so the terrarium is alive the moment onboarding closes.
+- **Early milestones**: First Life (release a creature), First Meal (a creature eats) and New Generation (generation 2) alongside First Blood - each pays Research Points, so the first unlock lands in the first session.
+- **In-world signposting**: an Expeditions shortcut in the pause menu (opens the title-screen picker), plus a Director prompt after three minutes in a sandbox.
+
+### Changed
+- The scenario starter helper is shared with the sandbox seeder (`starterWorld.ts`).
+
+### Verified
+- Lint and strict TypeScript clean
+- 396 unit tests across 73 files
+- 16 Playwright e2e tests, including the pause-menu Expeditions jump
+
 ## [Unreleased] - Expedition worlds can become sandbox saves
 
 ### Added

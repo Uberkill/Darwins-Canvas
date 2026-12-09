@@ -1,0 +1,86 @@
+import type { Creature, CreatureSize, DietType, MovementType, WorldState } from '../types'
+import { buildCreature } from './creatureFactory'
+import { spawnCreature, spawnPlant, nextPlantId } from './entityManager'
+import { findLandSpawnPoint } from './spawnPoint'
+import { random } from './random'
+
+/**
+ * starterWorld.ts - the first thirty seconds.
+ *
+ * A brand-new sandbox used to open completely empty, so the game's promise
+ * (draw creatures, watch them live) was not visible until the player had
+ * finished a dense creation flow. Seeding a small living cast makes the world
+ * alive the moment onboarding closes; the player's own creatures are the
+ * second act, not the first.
+ */
+export const STARTER_COLORS: Record<DietType, string> = {
+  HERBIVORE: '#00A67C',
+  CARNIVORE: '#D84277',
+  OMNIVORE: '#8E5BD0',
+}
+
+export const STARTER_NAMES: Record<DietType, string> = {
+  HERBIVORE: 'Grazer',
+  CARNIVORE: 'Hunter',
+  OMNIVORE: 'Scavenger',
+}
+
+/** Placeholder body for creatures that were not drawn by the player. */
+export function starterDrawing(diet: DietType): string {
+  const color = STARTER_COLORS[diet]
+  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="${color}"/></svg>`
+}
+
+export interface StarterSpec {
+  diet: DietType
+  size?: CreatureSize
+  movement?: MovementType
+  name?: string
+}
+
+/** Builds one placeholder creature and drops it on land. */
+export function createStarterCreature(world: WorldState, spec: StarterSpec): Creature {
+  const creature = buildCreature({
+    name: spec.name ?? STARTER_NAMES[spec.diet],
+    diet: spec.diet,
+    size: spec.size ?? 'MEDIUM',
+    movement: spec.movement ?? 'CRAWLER',
+    drawingData: starterDrawing(spec.diet),
+    decals: [],
+  }, world.worldWidth, world.worldHeight)
+
+  const point = findLandSpawnPoint(world)
+  creature.x = point.x
+  creature.y = point.y
+
+  spawnCreature(world, creature)
+  return creature
+}
+
+const STARTER_CAST: StarterSpec[] = [
+  { diet: 'HERBIVORE', size: 'SMALL', movement: 'HOPPER', name: 'Pip' },
+  { diet: 'HERBIVORE', size: 'MEDIUM', movement: 'CRAWLER', name: 'Munch' },
+  { diet: 'OMNIVORE', size: 'MEDIUM', movement: 'PACER', name: 'Scrap' },
+  { diet: 'OMNIVORE', size: 'LARGE', movement: 'CRAWLER', name: 'Gobble' },
+  { diet: 'CARNIVORE', size: 'MEDIUM', movement: 'PACER', name: 'Fang' },
+]
+
+const STARTER_PLANTS = 24
+
+/** Populates a fresh world with a small, diverse living cast and food. */
+export function seedStarterWorld(world: WorldState): void {
+  for (const spec of STARTER_CAST) {
+    createStarterCreature(world, spec)
+  }
+
+  for (let i = 0; i < STARTER_PLANTS; i++) {
+    spawnPlant(world, {
+      id: nextPlantId(),
+      type: 'PLANT',
+      x: 40 + random() * Math.max(1, world.worldWidth - 80),
+      y: 40 + random() * Math.max(1, world.worldHeight - 80),
+      growthStage: 1,
+      wobblePhase: random() * Math.PI * 2,
+    })
+  }
+}

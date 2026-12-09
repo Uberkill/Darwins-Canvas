@@ -34,7 +34,7 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await page.locator('.settings-btn-top-right').click();
     await expect(page.locator('.pause-modal')).toBeVisible();
     await page.getByRole('button', { name: /Journal/i }).click();
-    await expect(page.locator('.journal-entry').first()).toContainText('planted food');
+    await expect(page.locator('.journal-entry', { hasText: 'planted food' }).first()).toBeVisible();
     await page.getByRole('button', { name: /Back/i }).click();
 
     // Postcard downloads a PNG (desktop Chromium has no share sheet for files).
@@ -82,5 +82,23 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await page.getByRole('button', { name: /Save & Quit/i }).click();
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  });
+
+  test('jumps from the pause menu to Expeditions', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.getByRole('button', { name: 'Expeditions', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    await expect(page.locator('.scenario-picker')).toBeVisible({ timeout: 20000 });
   });
 });

@@ -83,6 +83,16 @@ export function collectDirectorCandidates(context: DirectorContext): DirectorCan
     })
   }
 
+  // Point sandbox players at the directed modes once they have settled in.
+  if (context.time >= 180) {
+    candidates.push({
+      id: 'try-expeditions',
+      text: 'Want a goal? Expeditions on the title screen add challenges and scores.',
+      priority: 0,
+      cooldownSeconds: 900,
+    })
+  }
+
   return candidates
 }
 

@@ -32,8 +32,16 @@ export function TitleScreen({ onPlay }: TitleScreenProps) {
   
   const requestConfirm = useUIStore(s => s.requestConfirm)
   const { saves, hasSaves, mostRecentSlot, executePlay, removeSave } = useSaves();
+  const pendingTitleMenu = useEngineStore(s => s.pendingTitleMenu)
   const menuRef = useRef<HTMLDivElement>(null)
   useFocusTrap(menuRef, menuState !== 'ROOT' && menuState !== 'WORLD_SETUP')
+
+  // The pause menu can send the player back to a specific title menu.
+  useEffect(() => {
+    if (!pendingTitleMenu) return
+    setMenuState(pendingTitleMenu)
+    useEngineStore.getState().setPendingTitleMenu(null)
+  }, [pendingTitleMenu])
 
   useEffect(() => {
     // Attempt to start BGM immediately (may be blocked by browser autoplay policy)

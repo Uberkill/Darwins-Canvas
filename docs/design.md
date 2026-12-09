@@ -3,7 +3,7 @@
 Darwin's Canvas is a digital terrarium simulation focusing on observation and ecosystem mechanics. Players can interact by creating life and observing the environment, or intervene through specific God Tools.
 
 ## Core Game Loop
-1. **World Setup:** Players initialize the map using the World Builder. Paint terrain types (Water, Grass, Dirt, Rock) using an interactive brush, or invoke Procedural Generation algorithms (Pangaea, Archipelago, Great Lakes).
+1. **World Setup:** Players initialize the map using the World Builder. Paint terrain types (Water, Grass, Dirt, Rock) using an interactive brush, or invoke Procedural Generation algorithms (Pangaea, Archipelago, Great Lakes). A new sandbox is then seeded with a small living cast (5 creatures across all diets, 24 plants) so the terrarium is alive from the first second.
 2. **Creation:** User draws a shape on a canvas and selects three traits: Size, Diet, and Movement.
 3. **Release:** The creature is spawned into the world.
 4. **Observation:** The creature lives, eats, starves, mates, and dies automatically based on its AI (boids + environment rules).
@@ -93,7 +93,7 @@ Players can save individual creatures to a persistent catalog:
 - Shown live in the HUD next to the creature counter and in the analytics panel (Diversity tab, CSV export).
 
 ### Milestones & Trophies
-- Seven declarative achievements in `features/milestones`: first kill, level 10, 100 creatures, generation 10, grade B, drought survived with every diet alive, first extinction.
+- Ten declarative achievements in `features/milestones`: first release, first meal, first birth, first kill, level 10, 100 creatures, generation 10, grade B, drought survived with every diet alive, first extinction. Each pays Research Points once, so the first unlock lands in the first session.
 - Evaluated once per second against the world digest and journal; unlocking shows a toast, writes to the Field Journal and persists in the `collection_progress` IndexedDB store (cross-save).
 
 ### Analytics Scrubber
@@ -120,6 +120,7 @@ Players can save individual creatures to a persistent catalog:
 ### Keeping a Run
 - A running expedition has no save slot. The pause menu offers **Save World to a Slot**: pick one of the three slots and the world is written there, becomes the active slot and autosaves like any sandbox game. Occupied slots ask before overwriting.
 - The saved world reloads as a plain sandbox (scenario state is not persisted).
+- In the other direction, the pause menu has an **Expeditions** shortcut that returns to the title with the picker open, and the Director suggests it after three minutes in a sandbox.
 
 ## Meta-Progression
 

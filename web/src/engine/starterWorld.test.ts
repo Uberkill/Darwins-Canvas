@@ -1,0 +1,49 @@
+import { describe, it, expect } from 'vitest'
+import { seedStarterWorld, createStarterCreature, starterDrawing } from './starterWorld'
+import { createMockWorld } from '../test/factories'
+
+describe('starterWorld', () => {
+  it('seeds a living cast, food and lineage', () => {
+    const world = createMockWorld()
+    seedStarterWorld(world)
+
+    expect(world.creatures).toHaveLength(5)
+    expect(world.plants).toHaveLength(24)
+    expect(world.lineage).toHaveLength(5)
+    expect(world.plants.every((plant) => plant.type === 'PLANT')).toBe(true)
+
+    const diets = world.creatures.map((creature) => creature.diet)
+    expect(diets).toContain('HERBIVORE')
+    expect(diets).toContain('CARNIVORE')
+    expect(diets).toContain('OMNIVORE')
+  })
+
+  it('keeps every creature inside the world bounds', () => {
+    const world = createMockWorld()
+    seedStarterWorld(world)
+    for (const creature of world.creatures) {
+      expect(creature.x).toBeGreaterThanOrEqual(0)
+      expect(creature.x).toBeLessThanOrEqual(world.worldWidth)
+      expect(creature.y).toBeGreaterThanOrEqual(0)
+      expect(creature.y).toBeLessThanOrEqual(world.worldHeight)
+    }
+  })
+
+  it('builds one creature with the requested traits', () => {
+    const world = createMockWorld()
+    const creature = createStarterCreature(world, {
+      diet: 'CARNIVORE', size: 'LARGE', movement: 'HOPPER', name: 'Fang',
+    })
+    expect(creature.name).toBe('Fang')
+    expect(creature.diet).toBe('CARNIVORE')
+    expect(creature.size).toBe('LARGE')
+    expect(creature.movement).toBe('HOPPER')
+    expect(world.creatures).toContain(creature)
+  })
+
+  it('draws a diet-colored placeholder', () => {
+    expect(starterDrawing('CARNIVORE')).toContain('#D84277')
+    expect(starterDrawing('HERBIVORE')).toContain('#00A67C')
+    expect(starterDrawing('OMNIVORE')).toContain('#8E5BD0')
+  })
+})

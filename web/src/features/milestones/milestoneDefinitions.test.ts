@@ -24,6 +24,30 @@ describe('milestone definitions', () => {
     for (const entry of MILESTONES) expect(entry.reward).toBeGreaterThan(0)
   })
 
+  it('first-release needs the player to summon a creature', () => {
+    expect(milestone('first-release').check(context())).toBe(false)
+    expect(milestone('first-release').check(context({
+      journal: [{ t: 1, type: 'PLAYER_TOOL', textKey: 'feed' }],
+    }))).toBe(false)
+    expect(milestone('first-release').check(context({
+      journal: [{ t: 1, type: 'PLAYER_TOOL', textKey: 'summon' }],
+    }))).toBe(true)
+  })
+
+  it('first-meal needs a creature that has eaten', () => {
+    const world = (foodEaten: number) => ({
+      creatures: [{ foodEaten }],
+    }) as unknown as WorldState
+    expect(milestone('first-meal').check(context({ world: world(0) }))).toBe(false)
+    expect(milestone('first-meal').check(context({ world: world(1) }))).toBe(true)
+  })
+
+  it('first-birth needs a second generation', () => {
+    const digest = digestWorld([])
+    expect(milestone('first-birth').check(context({ digest: { ...digest, maxGeneration: 1 } }))).toBe(false)
+    expect(milestone('first-birth').check(context({ digest: { ...digest, maxGeneration: 2 } }))).toBe(true)
+  })
+
   it('apex needs a level 10 event', () => {
     const levelUp = (level: number) => context({
       journal: [{ t: 1, type: 'LEVEL_UP', textKey: 'levelUp', data: { level } }],

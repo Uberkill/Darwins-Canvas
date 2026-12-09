@@ -21,4 +21,7 @@ export const useEngineStore = create<EngineStore>()((set) => ({
   pendingCreature: null,
   queueCreature: (c) => set({ pendingCreature: c }),
   clearQueue: () => set({ pendingCreature: null }),
+
+  pendingTitleMenu: null,
+  setPendingTitleMenu: (menu) => set({ pendingTitleMenu: menu }),
 }));

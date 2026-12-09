@@ -5,6 +5,7 @@ import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalyt
 import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
 import { resetRandom } from '../engine/random';
+import { seedStarterWorld } from '../engine/starterWorld';
 import { useEngineStore } from '../store/useEngineStore';
 import { useUIStore } from '../store/useUIStore';
 
@@ -87,6 +88,8 @@ export function useSaves() {
       clearEntities(worldRef.current);
       worldRef.current.timeOfDay = 0.1;
       worldRef.current.totalTime = 0;
+      // A new sandbox opens with life in it: the promise is visible at once.
+      seedStarterWorld(worldRef.current);
       // mapSizeMultiplier is set BEFORE executePlay is called via TitleScreen
       useUIStore.getState().openOnboarding();
     }

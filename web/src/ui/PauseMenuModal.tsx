@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload, Camera, BookOpen } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Volume2, Download, Upload, Camera, BookOpen, Compass } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -190,6 +190,17 @@ export function PauseMenuModal() {
     }
   }
 
+  const handleBrowseExpeditions = () => {
+    const message = activeSaveSlot
+      ? 'Leave this terrarium and browse Expeditions? Your latest autosave is kept.'
+      : 'Leave this world and browse Expeditions? This run is not saved and will be lost.'
+    requestConfirm(message, () => {
+      useEngineStore.getState().setPendingTitleMenu('SCENARIOS')
+      window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
+      close()
+    })
+  }
+
   const handlePostcard = async () => {    try {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[aria-label="Living terrarium ecosystem"]')
       if (!canvas) return
@@ -309,6 +320,10 @@ export function PauseMenuModal() {
               
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
                 <Settings size={24} /> Audio & UI Scale
+              </button>
+
+              <button className="pause-btn" onClick={handleBrowseExpeditions}>
+                <Compass size={24} /> Expeditions
               </button>
 
               <div style={{ height: '8px' }} />

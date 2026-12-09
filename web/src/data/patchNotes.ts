@@ -23,6 +23,24 @@ export const getIconForType = (type: PatchNoteType): { icon: LucideIcon, color: 
 
 export const PATCH_NOTES: PatchNote[] = [
   {
+    id: 'living-start',
+    type: 'feature',
+    title: 'A Living Start',
+    description: 'New terrariums now begin with a small cast of creatures and plants, so there is life to watch the moment you arrive - and your own creations join it.'
+  },
+  {
+    id: 'early-milestones',
+    type: 'feature',
+    title: 'Early Milestones',
+    description: 'First Life, First Meal and New Generation join First Blood, so your first Research Points arrive in your first session.'
+  },
+  {
+    id: 'expeditions-shortcut',
+    type: 'feature',
+    title: 'Expeditions Shortcut',
+    description: 'Jump straight to Expeditions from the pause menu - and the Director will point you there after a few minutes in the sandbox.'
+  },
+  {
     id: 'continue-expeditions',
     type: 'feature',
     title: 'Continue Your Expeditions',

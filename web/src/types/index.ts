@@ -310,6 +310,10 @@ export interface EngineStore {
   pendingCreature: PendingCreature | null;
   queueCreature:   (c: PendingCreature) => void;
   clearQueue:      () => void;
+
+  // Which title-screen menu to open when the world closes (in-world signposting).
+  pendingTitleMenu: 'SCENARIOS' | null;
+  setPendingTitleMenu: (menu: 'SCENARIOS' | null) => void;
 }
 
 export interface SettingsStore {

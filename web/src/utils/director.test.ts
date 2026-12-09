@@ -51,4 +51,9 @@ describe('director', () => {
     const digest = { ...digestWorld([]), carnivores: 1 }
     expect(pickDirectorPrompt(context({ creatures, digest }))?.id).toBe('carnivore-risk')
   })
+
+  it('points at expeditions after three minutes', () => {
+    expect(pickDirectorPrompt(context({ time: 179 }))).toBeNull()
+    expect(pickDirectorPrompt(context({ time: 180 }))?.id).toBe('try-expeditions')
+  })
 })

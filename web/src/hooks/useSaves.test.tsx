@@ -47,6 +47,10 @@ vi.mock('../engine/entityManager', () => ({
   clearEntities: vi.fn(),
 }));
 
+vi.mock('../engine/starterWorld', () => ({
+  seedStarterWorld: vi.fn(),
+}));
+
 describe('useSaves', () => {
   beforeEach(() => {
     vi.clearAllMocks();

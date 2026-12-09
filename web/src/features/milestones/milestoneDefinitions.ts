@@ -7,7 +7,9 @@ import type { WorldDigest } from '../../utils/worldDigest'
  * `check` runs at 1 Hz against a context built from the world, so every
  * definition must be a cheap pure read. No side effects here.
  */
-export type MilestoneIconName = 'Swords' | 'Crown' | 'Users' | 'Dna' | 'Scale' | 'Sun' | 'Skull'
+export type MilestoneIconName =
+  | 'Swords' | 'Crown' | 'Users' | 'Dna' | 'Scale' | 'Sun' | 'Skull'
+  | 'Sparkles' | 'Utensils' | 'Baby'
 
 export interface MilestoneContext {
   digest: WorldDigest
@@ -31,6 +33,31 @@ const hasEvent = (journal: JournalEntry[], type: JournalEntry['type']): boolean 
   journal.some((entry) => entry.type === type)
 
 export const MILESTONES: Milestone[] = [
+  {
+    id: 'first-release',
+    name: 'First Life',
+    description: 'Release your first creature into the terrarium.',
+    icon: 'Sparkles',
+    reward: MILESTONE_REWARD,
+    check: ({ journal }) =>
+      journal.some((entry) => entry.type === 'PLAYER_TOOL' && entry.textKey === 'summon'),
+  },
+  {
+    id: 'first-meal',
+    name: 'First Meal',
+    description: 'Witness a creature eat.',
+    icon: 'Utensils',
+    reward: MILESTONE_REWARD,
+    check: ({ world }) => world.creatures.some((creature) => (creature.foodEaten ?? 0) > 0),
+  },
+  {
+    id: 'first-birth',
+    name: 'New Generation',
+    description: 'Witness the first birth.',
+    icon: 'Baby',
+    reward: MILESTONE_REWARD,
+    check: ({ digest }) => digest.maxGeneration >= 2,
+  },
   {
     id: 'first-blood',
     name: 'First Blood',
