@@ -342,6 +342,8 @@ export function spawnBaby(
     bondId: null,
     careTimer: 0,
     careTargetId: null,
+    mode: 'WANDER',
+    modeSince: 0,
     lastSpokenAt: 0,
     speechUntil: 0,
     lastAlarmAt: 0,

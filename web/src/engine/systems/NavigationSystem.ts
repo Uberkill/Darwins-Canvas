@@ -1,6 +1,8 @@
 import { random } from '../random';
 import type { WorldState } from '../../types'
-import { evaluateThoughts } from '../ai/Thoughts'
+import { perceive } from '../ai/perception'
+import { applyTargeting } from '../ai/targeting'
+import { applyMode, resolveMode } from '../ai/creatureState'
 import { calculateBoids } from '../ai/Boids'
 import { MAX_STEERING_FORCE } from '../../constants'
 import { findLandDirection } from '../terrainQuery'
@@ -21,42 +23,33 @@ export const NavigationSystem = {
 
       // Drowning creatures abandon everything and swim for shore. Crawlers and
       // pacers take water damage (see LifeSystem); hoppers do not.
-      if (c.movement !== 'HOPPER') {
-        const escape = findLandDirection(world, c.x, c.y, 12)
-        if (escape) {
-          c.direction.vx = escape.vx
-          c.direction.vy = escape.vy
-          c.behavior = 'FLEEING'
-          c.panicTimer = Math.max(c.panicTimer, 1.0)
-          continue
-        }
-      }
+      const shore = c.movement !== 'HOPPER' ? findLandDirection(world, c.x, c.y, 12) : null
+      if (shore) c.panicTimer = Math.max(c.panicTimer, 1.0)
 
       // Courting creatures dance around their partner instead of thinking.
-      if ((c.courtshipTimer ?? 0) > 0 && c.mateId) {
-        const mate = world.creatures.find((other) => other.id === c.mateId && other.health > 0)
-        if (mate) {
-          const dx = mate.x - c.x
-          const dy = mate.y - c.y
-          const dist = Math.sqrt(dx * dx + dy * dy) || 1
-          const nx = dx / dist
-          const ny = dy / dist
-          const approach = dist > 90 ? 1 : dist < 50 ? -0.5 : 0
-          // Close in or hold distance, always with a swirl.
-          const vx = nx * approach - ny * 0.9
-          const vy = ny * approach + nx * 0.9
-          const mag = Math.sqrt(vx * vx + vy * vy) || 1
-          c.direction.vx = vx / mag
-          c.direction.vy = vy / mag
-          c.behavior = 'COURTING'
-          c.mood = 'LOVE'
-          c.intent = `Dancing with ${mate.name}!`
-          continue
-        }
-      }
+      const courtshipMate = (c.courtshipTimer ?? 0) > 0 && c.mateId
+        ? world.creatures.find((other) => other.id === c.mateId && other.health > 0)
+        : undefined
 
-      c.behavior = c.panicTimer > 0 ? 'FLEEING' : 'WANDERING'
-      c.targetId = null
+      if (courtshipMate) {
+        const facts = { drowning: false, herdSize: 0 }
+        const mode = resolveMode(c, world, null, facts)
+        applyMode(c, world, mode, null, facts)
+
+        const dx = courtshipMate.x - c.x
+        const dy = courtshipMate.y - c.y
+        const dist = Math.sqrt(dx * dx + dy * dy) || 1
+        const nx = dx / dist
+        const ny = dy / dist
+        const approach = dist > 90 ? 1 : dist < 50 ? -0.5 : 0
+        // Close in or hold distance, always with a swirl.
+        const vx = nx * approach - ny * 0.9
+        const vy = ny * approach + nx * 0.9
+        const mag = Math.sqrt(vx * vx + vy * vy) || 1
+        c.direction.vx = vx / mag
+        c.direction.vy = vy / mag
+        continue
+      }
 
       // Carnivores get a 40% boost at night!
       const sightMult = c.diet === 'CARNIVORE' && globalSightPenalty < 0.9 ? 1.4 : globalSightPenalty;
@@ -65,8 +58,23 @@ export const NavigationSystem = {
       const hungerSight = 1 + Math.max(0, (50 - hunger) / 50) * 0.5;
       c.sightRadius = c.baseStats.sightRadius * sightMult * hungerSight;
 
-      const perception = evaluateThoughts(c, world, world.timeOfDay);
+      const perception = perceive(c, world, world.timeOfDay);
+      applyTargeting(c, world, perception);
+      if (perception.targetType === 'FLEE') c.panicTimer = 3.0; // Stay panicked for 3s even if sight is lost
+
       const boids = calculateBoids(c, world);
+
+      // One resolver owns behaviour, mood and intent (see creatureState.ts).
+      const facts = { drowning: !!shore, herdSize: boids.boidCount };
+      const mode = resolveMode(c, world, perception, facts);
+      applyMode(c, world, mode, perception, facts);
+      c.targetId = perception.targetId;
+
+      if (shore) {
+        c.direction.vx = shore.vx
+        c.direction.vy = shore.vy
+        continue
+      }
 
       let forceX = 0;
       let forceY = 0;
@@ -100,15 +108,6 @@ export const NavigationSystem = {
 
       // 2. Fleeing / Foraging / Lure
       if (perception.targetType) {
-        c.targetId = perception.targetId;
-        if (perception.targetType === 'FLEE') {
-          c.behavior = 'FLEEING';
-          c.panicTimer = 3.0; // Stay panicked for 3 seconds even if sight is lost
-        }
-        else if (perception.targetType === 'LURE') c.behavior = 'WANDERING';
-        else if (perception.targetType === 'CARE') c.behavior = 'CARING';
-        else c.behavior = 'FORAGING';
-
         let dX = c.x - perception.targetX;
         let dY = c.y - perception.targetY;
         if (dX === 0 && dY === 0) { dX = 0.1; dY = 0.1; }
@@ -121,7 +120,7 @@ export const NavigationSystem = {
           const applyForce = MAX_STEERING_FORCE * (0.5 + 0.5 * urgency) * 2.0;
           accumulateForce(desiredX * applyForce, desiredY * applyForce);
         } else {
-          // FORAGE or LURE (seek)
+          // FORAGE, LURE or CARE (seek)
           const desiredX = -dX / dist;
           const desiredY = -dY / dist;
           let force = MAX_STEERING_FORCE;

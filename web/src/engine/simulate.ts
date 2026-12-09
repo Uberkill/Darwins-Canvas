@@ -91,7 +91,7 @@ export function simulate(world: WorldState, dt: number): void {
   const terrainData = world.scratchpad.terrain;
 
   for (const creature of world.creatures) {
-    if (creature.behavior === 'SLEEPING' as any) continue;
+    if (creature.behavior === 'SLEEPING') continue;
     if (creature.id === world.draggedEntityId) continue;
     let speedMult = 1.0;
     if (creature.stamina <= 0) {

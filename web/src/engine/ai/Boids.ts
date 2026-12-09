@@ -1,5 +1,5 @@
 import type { Creature, WorldState } from '../../types'
-import { hunts } from './Thoughts'
+import { hunts } from './perception'
 import { BASE_RENDER_SIZE } from '../../constants'
 
 export interface BoidsForces {
@@ -93,11 +93,6 @@ export function calculateBoids(c: Creature, world: WorldState): BoidsForces {
     const aMag = Math.sqrt(alignX * alignX + alignY * alignY) || 1
     alignX /= aMag
     alignY /= aMag
-  }
-
-  // Add intent if herding is dominant and we aren't fleeing
-  if (c.mood !== 'SCARED' && boidCount > 3) {
-    c.intent = 'Following the herd';
   }
 
   sharedBoidsResult.sepX = sepX;

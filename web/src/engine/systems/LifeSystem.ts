@@ -5,12 +5,10 @@ import {
   PASSIVE_HEAL_RATE, STARVATION_DAMAGE,
   STAMINA_DRAIN_RATE, STAMINA_REGEN_RATE,
   LUNGE_DURATION, LUNGE_COOLDOWN,
-  CARNIVORE_CATNAP_HUNGER, HERBIVORE_NIGHT_SLEEP_HUNGER,
   SLEEPING_HUNGER_DRAIN_MULTIPLIER,
   GRASS_GRAZE_HUNGER_GAIN, ROCK_EXPOSURE_HUNGER_DRAIN,
 } from '../../constants'
 import { TERRAIN_CELL_SIZE } from '../worldRef'
-import { isNightTime } from './EnvironmentSystem'
 import { random } from '../random'
 import { pushJournal } from '../journal'
 
@@ -101,25 +99,8 @@ export const LifeSystem = {
          creature.hungerDrainRate = creature.baseDrainRate;
       }
 
-      // Sleep behavior
-      const isNight = isNightTime(world.timeOfDay);
-      let shouldSleep = false;
-      if (creature.behavior !== 'FLEEING' && creature.behavior !== 'COURTING' &&
-          creature.behavior !== 'CARING' && creature.health > 50) {
-        if (isNight && creature.diet !== 'CARNIVORE' && creature.hunger > HERBIVORE_NIGHT_SLEEP_HUNGER) {
-          shouldSleep = true; // Herbivores/Omnivores sleep at night (unless starving)
-        } else if (!isNight && creature.diet === 'CARNIVORE' && creature.hunger > CARNIVORE_CATNAP_HUNGER) {
-          shouldSleep = true; // Carnivores only catnap when nearly full — forces active hunting when hungry
-        }
-      }
-      
-      if (shouldSleep) {
-        creature.behavior = 'SLEEPING';
-        creature.mood = 'SLEEPY';
-        creature.intent = 'Sleeping...';
-      } else if (creature.behavior === 'SLEEPING') {
-        creature.behavior = 'WANDERING';
-      }
+      // Sleep is decided by the behaviour resolver (creatureState.ts); this
+      // system only applies its metabolic consequences below.
 
       if (creature.behavior === 'FLEEING' || (creature.behavior === 'FORAGING' && creature.diet !== 'HERBIVORE')) {
         creature.stamina = Math.max(0, creature.stamina - STAMINA_DRAIN_RATE * dt);
@@ -176,7 +157,7 @@ export const LifeSystem = {
       }
 
       let drainMultiplier = 1.0
-      if (creature.behavior === 'SLEEPING' as any) {
+      if (creature.behavior === 'SLEEPING') {
         drainMultiplier = SLEEPING_HUNGER_DRAIN_MULTIPLIER;
         creature.state = 'IDLE';
         audio.playCreatureEvent('SLEEP', creature.x, creature.y, creature.currentScale, creature.diet);

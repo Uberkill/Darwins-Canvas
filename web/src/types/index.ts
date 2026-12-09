@@ -39,6 +39,8 @@ export interface Creature {
   direction: { vx: number, vy: number }; // normalized 2D vector
   state:     CreatureState;
   behavior:  BehaviorState;
+  mode?:     CreatureMode; // resolved behaviour mode (see creatureState.ts)
+  modeSince?: number;      // world time the current mode started (hysteresis)
   targetId:  string | null; // ID of the entity we are chasing/fleeing
   sightRadius: number;      // How far the creature can see (px)
   age:       number;        // total seconds alive
@@ -114,7 +116,9 @@ export interface Plant {
 }
 
 
-// ─── Lineage registry ────────────────────────────────────────────────────────
+// ─── Creature behaviour ─────────────────────────────────────────────────────
+/** Single-source-of-truth behaviour mode, resolved once per tick. */
+export type CreatureMode = 'WANDER' | 'FORAGE' | 'FLEE' | 'SLEEP' | 'COURT' | 'CARE';
 export interface LineageNode {
   id:         string;
   parentId:   string | null;

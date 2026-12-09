@@ -2,7 +2,7 @@ import { random } from './random';
 import type { WorldState, Creature, Plant } from '../types'
 import { CARNIVORE_EAT_RANGE, HERBIVORE_EAT_RANGE, BASE_RENDER_SIZE } from '../constants'
 import { audio } from './audioEngine'
-import { hunts } from './ai/Thoughts'
+import { hunts } from './ai/perception'
 import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
 

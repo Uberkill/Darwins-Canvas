@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { evaluateThoughts } from './Thoughts'
-import { createMockWorld, createMockCreature } from '../../test/factories'
+import { createMockWorld, createMockCreature, createMockPlant } from '../../test/factories'
 import { SpatialGrid } from '../SpatialGrid'
 
-function makeWorld(creatures: any[] = []) {
-  const world = createMockWorld({ creatures })
+function makeWorld(creatures: any[] = [], plants: any[] = []) {
+  const world = createMockWorld({ creatures, plants })
   world.scratchpad.spatialGrid = new SpatialGrid(2000, 2000, 150)
   for (const c of creatures) world.scratchpad.spatialGrid.insertCreature(c)
+  for (const p of plants) world.scratchpad.spatialGrid.insertPlant(p)
   return world
 }
 
@@ -66,24 +67,23 @@ describe('evaluateThoughts', () => {
     const world = makeWorld([caller, friend, predator])
     world.totalTime = 5
 
-    evaluateThoughts(caller, world, 0.1)
+    const result = evaluateThoughts(caller, world, 0.1)
 
-    expect(caller.behavior).toBe('FLEEING')
+    expect(result.targetType).toBe('FLEE')
     expect(friend.panicTimer).toBeGreaterThan(0)
   })
 
-  it('idle parents drift toward their newborn', () => {
+  it('does not override a target with parental care', () => {
     const parent = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500 })
     const baby = createMockCreature({ id: 'baby', x: 560, y: 500 })
+    const plant = createMockPlant({ x: 520, y: 500 })
     parent.careTimer = 10
     parent.careTargetId = 'baby'
-    const world = makeWorld([parent, baby])
+    const world = makeWorld([parent, baby], [plant])
 
     const result = evaluateThoughts(parent, world, 0.1)
 
-    expect(result.targetType).toBe('CARE')
-    expect(result.targetId).toBe('baby')
-    expect(parent.behavior).toBe('CARING')
+    expect(result.targetType).toBe('HUNTS_PLANT') // food comes first; care fills idle time
   })
 
   it('heads to remembered food when nothing is in sight', () => {

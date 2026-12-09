@@ -40,7 +40,7 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 - Grass slowly restores hunger and rock costs extra (habitat pressure) - see World Drama.
 
 ### Creature AI
-- Layered priority steering (subsumption-style), not a behavior tree: `Thoughts` picks one target (flee > hunt > scavenge > forage > lure > idle), `NavigationSystem` turns it into forces (goal first, separation capped at half the budget when a goal exists, then herding and walls), and `movement.ts` applies locomotion.
+- Layered priority steering (subsumption-style), not a behavior tree: `perception.ts` sees (flee > hunt > scavenge > forage > lure), `targeting.ts` remembers (commitment, food memory), and `creatureState.ts` is the single owner of behavior/mood/intent via a priority table (`FLEE > COURT > SLEEP > FORAGE > CARE > WANDER`) with hysteresis. `NavigationSystem` turns the result into forces (goal first, separation capped at half the budget when a goal exists, then herding and walls), and `movement.ts` applies locomotion.
 - Target commitment: hunts and escapes stay locked on a creature for 1-1.5 seconds (hysteresis) instead of re-deciding every tick.
 - Food memory: a hungry creature heads to the last seen food for up to 10 seconds; sight grows up to 50% below 50 hunger.
 - `LifeSystem` owns sleeping and metabolism; a creature only eats when the meal is useful (hunger < 95).

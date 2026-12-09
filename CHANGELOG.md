@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - AI architecture: one owner for creature state
+
+### Changed
+- The 311-line `Thoughts` god-function is split into `perception.ts` (what can be seen), `targeting.ts` (target commitment, food memory) and a thin `Thoughts.ts` composition.
+- `creatureState.ts` is now the **only writer** of `behavior`, `mood` and `intent`: a priority table (`FLEE > COURT > SLEEP > FORAGE > CARE > WANDER`) with 1-second hysteresis for the flicker-prone modes. `Thoughts`, `NavigationSystem`, `LifeSystem` and `Boids` no longer write those fields.
+- Sleep eligibility lives next to the resolver; the herd intent moved from `Boids` into the resolver via its boid count.
+- Removed the stale `'SLEEPING' as any` casts.
+
+### Verified
+- Lint and strict TypeScript clean
+- 430 unit tests across 77 files, 82.4% statements / 84.81% lines
+- 16 Playwright e2e tests
+
 ## [Unreleased] - Bonds and parental care
 
 ### Added

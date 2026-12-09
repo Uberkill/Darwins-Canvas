@@ -58,7 +58,7 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
   
   // ── Determine Animated State ──
   let frameState: 'IDLE' | 'SLEEPING' | 'EATING' | 'FIGHTING' = 'IDLE'
-  if (creature.behavior === ('SLEEPING' as any)) {
+  if (creature.behavior === 'SLEEPING') {
     frameState = 'SLEEPING'
   } else if (creature.state === 'EATING' || creature.eatingTimer > 0 || creature.lungeTimer > 0) {
     frameState = 'EATING'
