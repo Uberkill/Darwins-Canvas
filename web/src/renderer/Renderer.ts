@@ -7,7 +7,7 @@ import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { drawEnvironment } from './drawEnvironment'
 import { drawEffects } from './drawEffects'
 import { getNightAlpha } from './lighting'
-import { getDepthScale } from './math2_5d'
+import { getDepthScale, getViewRect, isInView } from './math2_5d'
 import { TerrainBaker } from './terrainBaker'
 import { LightingPass } from './lightingPass'
 import { DustField } from './dust'
@@ -144,6 +144,8 @@ export class GameRenderer {
     // Apply camera matrix
     const logicalW = this.canvas.width / this.dpr;
     const logicalH = this.canvas.height / this.dpr;
+    // Visible world region: everything outside it is skipped below.
+    const view = getViewRect(camera, logicalW, logicalH);
     this.ctx.scale(this.dpr, this.dpr); // Scale for high-DPI screens first
     this.ctx.translate(logicalW / 2 + shakeX, logicalH / 2 + shakeY);
     this.ctx.scale(camera.zoom, camera.zoom);
@@ -181,17 +183,21 @@ export class GameRenderer {
     // 3. Zero-GC buffer copy
     this.entityCount = 0
     
-    // Copy plants
+    // Copy plants (culled: on a 3x map most entities are off-screen)
     for (let i = 0; i < world.plants.length; i++) {
+      const plant = world.plants[i]
+      if (!isInView(plant.x, plant.y, view)) continue
       if (this.entityCount < this.renderBuffer.length) {
-        this.renderBuffer[this.entityCount++] = world.plants[i]
+        this.renderBuffer[this.entityCount++] = plant
       }
     }
-    
+
     // Copy creatures
     for (let i = 0; i < world.creatures.length; i++) {
+      const creature = world.creatures[i]
+      if (!isInView(creature.x, creature.y, view)) continue
       if (this.entityCount < this.renderBuffer.length) {
-        this.renderBuffer[this.entityCount++] = world.creatures[i]
+        this.renderBuffer[this.entityCount++] = creature
       }
     }
 
@@ -351,12 +357,14 @@ export class GameRenderer {
 
     // 10. Global Illumination Pass. The light holes are computed in screen
     // space, so the camera handed to the pass is counter-shaken to stay
-    // aligned with the (shaken) world beneath it.
+    // aligned with the (shaken) world beneath it. Speech bubbles use the same
+    // camera so they stay glued to their creatures during a shake.
+    this.shakenCamera.x = camera.x - shakeX / camera.zoom;
+    this.shakenCamera.y = camera.y - shakeY / camera.zoom;
+    this.shakenCamera.zoom = camera.zoom;
+
     const nightAlpha = getNightAlpha(world.timeOfDay);
     if (nightAlpha > 0.01) {
-      this.shakenCamera.x = camera.x - shakeX / camera.zoom;
-      this.shakenCamera.y = camera.y - shakeY / camera.zoom;
-      this.shakenCamera.zoom = camera.zoom;
       this.lighting.draw(this.ctx, world, nightAlpha, logicalW, logicalH, this.shakenCamera, this.dpr);
     }
 
@@ -364,7 +372,7 @@ export class GameRenderer {
     this.atmosphere.draw(this.ctx, this.dpr, world, logicalW, logicalH, this.reducedMotion);
 
     // 11. Speech bubbles: HUD layer, above everything else.
-    drawSpeechBubbles(this.ctx, this.dpr, world, camera, logicalW, logicalH);
+    drawSpeechBubbles(this.ctx, this.dpr, world, this.shakenCamera, logicalW, logicalH);
   }
 
   private drawHealthBar(creature: Creature, worldHeight: number = 900) {

@@ -1,4 +1,4 @@
-import { DEPTH_SCALE_FAR, DEPTH_SCALE_NEAR } from '../constants'
+import { DEPTH_SCALE_FAR, DEPTH_SCALE_NEAR, CAMERA_TILT } from '../constants'
 
 /**
  * getDepthScale — returns the visual scale multiplier for an entity at world Y.
@@ -96,6 +96,38 @@ export function getShakeOffset(
   const phase = time * 60;
   out.x = maxOffset * amount * Math.sin(phase * 1.13 + 0.7);
   out.y = maxOffset * amount * Math.cos(phase * 1.71 + 2.3);
+}
+
+/**
+ * getViewRect - world-space rectangle currently visible through the camera.
+ *
+ * The camera sits in visual space (the ground plane is tilted), so the vertical
+ * half-extent is divided by CAMERA_TILT. `margin` covers sprite height, jump z
+ * and a bit of overdraw so nothing pops at the edges.
+ */
+export function getViewRect(
+  camera: { x: number; y: number; zoom: number },
+  logicalW: number,
+  logicalH: number,
+  margin = 400,
+): { minX: number; maxX: number; minY: number; maxY: number } {
+  const halfW = logicalW / (2 * camera.zoom)
+  const halfH = logicalH / (2 * camera.zoom)
+  return {
+    minX: camera.x - halfW - margin,
+    maxX: camera.x + halfW + margin,
+    minY: (camera.y - halfH) / CAMERA_TILT - margin,
+    maxY: (camera.y + halfH) / CAMERA_TILT + margin,
+  }
+}
+
+/** Whether a world position lies inside a view rect (with its margin). */
+export function isInView(
+  x: number,
+  y: number,
+  view: { minX: number; maxX: number; minY: number; maxY: number },
+): boolean {
+  return x >= view.minX && x <= view.maxX && y >= view.minY && y <= view.maxY
 }
 
 /**

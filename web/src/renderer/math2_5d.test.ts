@@ -1,20 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { getBakeScale } from './math2_5d'
+import { getViewRect, isInView } from './math2_5d'
 
-describe('getBakeScale', () => {
-  it('keeps full resolution when the world fits within the cap', () => {
-    expect(getBakeScale(1920, 1080, 2048)).toBe(1)
-    expect(getBakeScale(2048, 512, 2048)).toBe(1)
+describe('view rect culling', () => {
+  const camera = { x: 1000, y: 400, zoom: 1 }
+
+  it('contains the camera center and nearby entities', () => {
+    const view = getViewRect(camera, 800, 600, 100)
+    expect(isInView(1000, 400, view)).toBe(true)
+    expect(isInView(1000, 1000, view)).toBe(true)
   })
 
-  it('caps the longest edge on oversized worlds', () => {
-    expect(getBakeScale(3840, 5400, 2048)).toBeCloseTo(2048 / 5400)
-    expect(getBakeScale(5400, 3840, 2048)).toBeCloseTo(2048 / 5400)
+  it('rejects entities far outside the viewport', () => {
+    const view = getViewRect(camera, 800, 600, 100)
+    expect(isInView(-5000, 400, view)).toBe(false)
+    expect(isInView(1000, -5000, view)).toBe(false)
   })
 
-  it('falls back to full resolution on invalid input', () => {
-    expect(getBakeScale(NaN, 1000, 2048)).toBe(1)
-    expect(getBakeScale(1000, Infinity, 2048)).toBe(1)
-    expect(getBakeScale(4000, 4000, 0)).toBe(1)
+  it('shrinks the visible area when zoomed in', () => {
+    const wide = getViewRect(camera, 800, 600, 0)
+    const close = getViewRect({ ...camera, zoom: 2 }, 800, 600, 0)
+    expect(close.maxX - close.minX).toBeLessThan(wide.maxX - wide.minX)
   })
 })

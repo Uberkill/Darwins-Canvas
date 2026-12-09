@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: shared picking, culling and lighting cache
+
+### Fixed
+- **Hover and tap disagreed on which creature is under the pointer**: the tap path omitted the depth scale and picked by array order instead of depth. Both now use one picker (`engine/hitTest.ts`), covered by tests.
+- **Dust wobble was frame-rate dependent** - the Brownian term ignored `dt`.
+- **Speech bubbles detached during camera shake** - they used the unshaken camera while the world was drawn shaken.
+
+### Performance
+- Entities outside the camera viewport are no longer copied into the render buffer or drawn, and off-screen light glows are skipped; the depth sort now only sees visible entities.
+- Lighting gradients are quantized into 4px buckets and evicted LRU, instead of being wiped wholesale as radii changed every frame.
+
+### Verified
+- Lint and strict TypeScript clean
+- 481 unit tests across 88 files
+- 23 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: renderer DPR, pointer cancel and deterministic grain
 
 ### Fixed

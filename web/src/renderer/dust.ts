@@ -106,9 +106,9 @@ export class DustField {
       const p = this.particles[i];
       if (isBackground ? p.depth <= 0.5 : p.depth > 0.5) continue;
 
-      // Brownian motion
-      p.sx += (p.speed * WIND_DIR * dt) + Math.sin(world.totalTime * 2 + p.phaseX) * 0.5;
-      p.sy -= (p.speed * 0.3 * dt) + Math.cos(world.totalTime * 1.5 + p.phaseY) * 0.2;
+      // Brownian motion (dt-scaled: the wobble used to depend on frame rate)
+      p.sx += (p.speed * WIND_DIR * dt) + Math.sin(world.totalTime * 2 + p.phaseX) * 0.5 * dt;
+      p.sy -= (p.speed * 0.3 * dt) + Math.cos(world.totalTime * 1.5 + p.phaseY) * 0.2 * dt;
 
       if (p.sx > logicalW + 50) p.sx = -50;
       else if (p.sx < -50) p.sx = logicalW + 50;

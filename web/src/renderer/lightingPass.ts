@@ -25,15 +25,25 @@ export class LightingPass {
   }
 
   private getGradient(key: string, createFn: () => CanvasGradient): CanvasGradient {
-    let grad = this.gradientCache.get(key);
-    if (!grad) {
-      // Radius-keyed entries change continuously as creatures grow; without a
-      // cap this map would grow for the entire session.
-      if (this.gradientCache.size > 128) this.gradientCache.clear();
-      grad = createFn();
-      this.gradientCache.set(key, grad);
+    const cached = this.gradientCache.get(key);
+    if (cached) {
+      // LRU: refresh recency so stable gradients survive zoom churn.
+      this.gradientCache.delete(key);
+      this.gradientCache.set(key, cached);
+      return cached;
     }
+    if (this.gradientCache.size >= 128) {
+      const oldest = this.gradientCache.keys().next().value;
+      if (oldest !== undefined) this.gradientCache.delete(oldest);
+    }
+    const grad = createFn();
+    this.gradientCache.set(key, grad);
     return grad;
+  }
+
+  /** Quantized radius: keys change in 4px buckets instead of every frame. */
+  private bucket(radius: number): number {
+    return Math.max(1, Math.round(radius / 4) * 4);
   }
 
   draw(
@@ -61,8 +71,8 @@ export class LightingPass {
       const screenX = (x - camera.x) * camera.zoom + logicalW / 2;
       const screenY = (y * CAMERA_TILT - camera.y) * camera.zoom + logicalH / 2;
 
-      const radius = 100 * camera.zoom;
-      const grad = this.getGradient(`lure_${radius.toFixed(1)}`, () => {
+      const radius = this.bucket(100 * camera.zoom);
+      const grad = this.getGradient(`lure_${radius}`, () => {
         const g = this.ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
         g.addColorStop(0, 'rgba(255,255,255,1)');
         g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -84,9 +94,13 @@ export class LightingPass {
         const screenY = (creature.y * CAMERA_TILT - creature.z - camera.y) * camera.zoom + logicalH / 2;
         const size = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1.0) * camera.zoom;
 
+        // Off-screen glow: skip the gradient/fill work entirely.
+        if (screenX < -size * 3 || screenX > logicalW + size * 3 ||
+            screenY < -size * 3 || screenY > logicalH + size * 3) continue;
+
         if (creature.level >= 5) {
-          const radius = size * 2;
-          const grad = this.getGradient(`boss_${radius.toFixed(1)}`, () => {
+          const radius = this.bucket(size * 2);
+          const grad = this.getGradient(`boss_${radius}`, () => {
             const g = this.ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
             g.addColorStop(0, 'rgba(255,255,255,1)');
             g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -99,8 +113,8 @@ export class LightingPass {
           this.ctx.fill();
           this.ctx.translate(-screenX, -(screenY - size / 2));
         } else if (creature.diet === 'CARNIVORE') {
-          const radius = size * 0.4;
-          const grad = this.getGradient(`carn_${radius.toFixed(1)}`, () => {
+          const radius = this.bucket(size * 0.4);
+          const grad = this.getGradient(`carn_${radius}`, () => {
             const g = this.ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
             g.addColorStop(0, 'rgba(255,255,255,0.8)');
             g.addColorStop(1, 'rgba(255,255,255,0)');

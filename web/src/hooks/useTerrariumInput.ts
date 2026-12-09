@@ -4,7 +4,7 @@ import { getWorldPoint, getCanvasPoint } from '../renderer/canvasUtils';
 import { useUIStore } from '../store/useUIStore';
 import { useCameraControls } from './useCameraControls';
 import { useGodTools } from './useGodTools';
-import { BASE_RENDER_SIZE, CAMERA_TILT } from '../constants';
+import { pickCreatureAt } from '../engine/hitTest';
 import { distance, midpoint, pinchScale } from '../utils/gestureMath';
 
 export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>) {
@@ -122,21 +122,8 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
 
     let hitId: string | null = null;
     if (activePointersRef.current.size === 0) {
-      for (let i = worldRef.current.creatures.length - 1; i >= 0; i--) {
-        const c = worldRef.current.creatures[i];
-        // 2.5D AABB — must match InteractionSystem exactly
-        const size = BASE_RENDER_SIZE * c.renderScale * (c.currentScale || 1.0);
-        const hitRadius = Math.max(48 / worldRef.current.camera.zoom, size / 2 + 25 / worldRef.current.camera.zoom);
-        const visualMouseY = pt.y * CAMERA_TILT;
-        const bottomY = (c.y * CAMERA_TILT) - c.z + hitRadius;
-        const topY    = (c.y * CAMERA_TILT) - c.z - size - hitRadius;
-        const leftX   = c.x - hitRadius;
-        const rightX  = c.x + hitRadius;
-        if (pt.x >= leftX && pt.x <= rightX && visualMouseY >= topY && visualMouseY <= bottomY) {
-          hitId = c.id;
-          break;
-        }
-      }
+      // Same picker as the hover highlight: depth-scaled radius, frontmost wins.
+      hitId = pickCreatureAt(worldRef.current, pt.x, pt.y)?.id ?? null;
     }
     
     if (activePointersRef.current.size === 0) {
