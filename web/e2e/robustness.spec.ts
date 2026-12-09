@@ -77,6 +77,28 @@ test.describe('Runtime robustness', () => {
     expect(result.localKeys).toContain('unrelated-app-key');
   });
 
+  test('a second tab can upgrade the save database', async ({ page, context }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    // Let the title screen's save-list query open its cached connection.
+    await page.waitForTimeout(500);
+
+    const second = await context.newPage();
+    await second.goto('/Darwins-Canvas/');
+
+    const outcome = await second.evaluate(() => new Promise<string>((resolve) => {
+      const req = indexedDB.open('darwins-canvas-saves', 2);
+      req.onupgradeneeded = () => { /* version bump runs */ };
+      req.onsuccess = () => { req.result.close(); resolve('upgraded'); };
+      req.onblocked = () => resolve('blocked');
+      setTimeout(() => resolve('timeout'), 5000);
+    }));
+
+    // Both tabs must yield their connections via onversionchange, otherwise
+    // the upgrade blocks forever.
+    expect(outcome).toBe('upgraded');
+  });
+
   test('terrain grid matches the world after a mid-setup resize', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/Darwins-Canvas/');
