@@ -6,19 +6,19 @@ export const AUDIO_ASSETS = {
     nightTheme: 'audio/music/bluehuddle.ogg'
   },
   
-  // Sound Effects (MP3 recommended for small size)
-  // Drop your files in public/audio/sfx/ and update these paths.
+  // Sound Effects. `null` means no recorded file ships; the engine falls back
+  // to procedural synthesis for that key (the PWA only caches what exists).
   sfx: {
-    uiClick: 'audio/sfx/ui-click.mp3',
-    levelUp: 'audio/sfx/level-up.mp3',
-    creatureEat: 'audio/sfx/eat.mp3',
-    creatureHurt: 'audio/sfx/hurt.mp3',
-    creatureAttack: 'audio/sfx/attack.mp3',
-    creatureSleep: 'audio/sfx/sleep.mp3',
+    uiClick: null,
+    levelUp: null,
+    creatureEat: null,
+    creatureHurt: null,
+    creatureAttack: null,
+    creatureSleep: null,
     godSmite: 'audio/sfx/smite.mp3',
     godFeed: 'audio/sfx/feed.mp3',
-    godLure: 'audio/sfx/lure.mp3',
-    godHeal: 'audio/sfx/heal.mp3',
-    godClone: 'audio/sfx/clone.mp3'
-  }
+    godLure: null,
+    godHeal: null,
+    godClone: null,
+  } as Record<string, string | null>
 }

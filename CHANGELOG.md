@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: sprite payload sharing and asset honesty
+
+### Fixed
+- **Imported worlds duplicated every creature's baked sprite set**: JSON has no shared references, and IndexedDB's structured clone only deduplicates shared ones, so each later save stored one full sprite set per creature. Identical sets are re-linked on load (`creatureAssets.ts`).
+- **The audio config referenced nine SFX files that do not exist** (pointless 404 fetches at startup). Missing entries are now explicit `null` and the engine uses its procedural fallback.
+- **The visual audit script injected a store that is never exposed on `window`** - a no-op step that made the collection screenshot look meaningful when it was not. Removed.
+
+### Verified
+- Lint and strict TypeScript clean
+- 517 unit tests passed, 5 probes skipped, across 92 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: UI polling, record merge and cache scope
 
 ### Fixed

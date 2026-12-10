@@ -117,6 +117,7 @@ class AudioEngine {
     sourceB.connect(this.fadeGainB);
 
     for (const [key, url] of Object.entries(AUDIO_ASSETS.sfx)) {
+      if (!url) continue // no recorded file: procedural synthesis handles it
       try {
         const response = await fetch(url);
         if (response.ok) {

@@ -54,16 +54,6 @@ async function runPass(browser, viewport, prefix) {
   await page.screenshot({ path: path.join(ARTIFACTS_DIR, `${prefix}02_main_sandbox.png`) });
 
   console.log(`[${prefix}] Opening Collection Book...`);
-  
-  // Inject test creature
-  await page.evaluate(() => {
-    if (window.useCollectionStore) {
-      window.useCollectionStore.getState().addCreature(
-        { id: 'test-creature', name: 'Chunky Potato', diet: 'HERBIVORE', size: 'MEDIUM', movement: 'WALK', kills: 0, foodEaten: 59, loreProfile: 'A test creature.' },
-        { drawingData: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', decals: [], bakedSprites: {} }
-      );
-    }
-  });
 
   await page.locator('button[aria-label="Open Collection"]').click();
   await page.waitForSelector('.collection-modal-content', { state: 'visible', timeout: 5000 });

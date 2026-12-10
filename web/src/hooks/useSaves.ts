@@ -6,6 +6,7 @@ import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
 import { resetRandom } from '../engine/random';
 import { seedStarterWorld } from '../engine/starterWorld';
+import { dedupeCreatureAssets } from '../utils/creatureAssets';
 import { useEngineStore } from '../store/useEngineStore';
 import { useUIStore } from '../store/useUIStore';
 
@@ -78,7 +79,11 @@ export function useSaves() {
       useEngineStore.getState().setTimeScale(1.0);
 
       useEngineStore.getState().setPendingMapName(save.name || `Ecosystem ${slotId.replace('slot_', '')}`);
-      setEntities(worldRef.current, save.creatures || [], save.plants || []);
+      const creatures = save.creatures || [];
+      setEntities(worldRef.current, creatures, save.plants || []);
+      // Imported JSON has no shared references, so re-link identical sprite sets
+      // before they get written back as N copies.
+      dedupeCreatureAssets(creatures);
       worldRef.current.journal = save.journal ?? [];
       worldRef.current.lineage = save.lineage ?? [];
       worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
