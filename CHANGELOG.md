@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the game loop
+
+### Added
+- Eight `useGameLoop` tests: the accumulator cap with the per-frame step limit, surviving a simulation error, the resize handler, a missing canvas, and the async immigration queue - spawning a saved creature with journal and analytics updates, the coloured-circle fallback, abandoning the queue when the session changed mid-fetch, and surviving a collection DB failure.
+
+### Changed
+- Whole-tree coverage rose from 84.3% to 84.8% statements (86.7% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 768 unit tests passed, 5 probes skipped, across 132 files
+- 30 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the audio engine
 
 ### Added
