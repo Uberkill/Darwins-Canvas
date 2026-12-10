@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: event atmosphere and camera controls
+
+### Added
+- `EventAtmosphere` draw tests: nothing without an event, the impact flash right after the kick, the flash skipped under reduced motion, the tint and edge haze once faded in, the per-size gradient cache, and painting stopping once the event fades out.
+- `useCameraControls` behaviour tests: panning scaled by zoom and pointer count, breaking out of tracking when panning or pressing a pan key, wheel zoom with clamping, and pinch zoom ignoring invalid factors.
+
+### Changed
+- Whole-tree coverage rose from 88.8% to 89.3% statements (91.5% lines); the gate now tracks 88/80/82/90.
+
+### Verified
+- Lint and strict TypeScript clean
+- 838 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the director, journal, trading card and update button
 
 ### Added

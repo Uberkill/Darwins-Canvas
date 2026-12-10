@@ -141,12 +141,12 @@ export default defineConfig({
         'src/**/*.d.ts',
       ],
       // Regression floor, set just below the current measured coverage of the
-      // WHOLE tree (~84% statements). Raise these as gaps are filled.
+      // WHOLE tree (~89% statements). Raise these as gaps are filled.
       thresholds: {
-        statements: 83,
-        branches: 76,
-        functions: 79,
-        lines: 85,
+        statements: 88,
+        branches: 80,
+        functions: 82,
+        lines: 90,
       },
     },
   },

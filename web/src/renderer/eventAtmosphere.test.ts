@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { EventAtmosphere } from './eventAtmosphere'
 import { getShakeOffset } from './math2_5d'
+import { createFakeContext } from '../test/fakeCanvas'
 import type { WorldEventType, WorldState } from '../types'
 
 function worldAt(totalTime: number, activeEvent?: { type: WorldEventType; endsAt: number }): WorldState {
@@ -60,5 +61,75 @@ describe('EventAtmosphere', () => {
     // Long after the event: fully settled.
     for (let t = 2; t < 10; t += 0.5) atmosphere.update(worldAt(t), 0.5)
     expect(atmosphere.shake).toEqual({ x: 0, y: 0 })
+  })
+
+  const event = { type: 'METEOR' as const, endsAt: 6 }
+
+  it('paints nothing without an event', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1), 0.016)
+
+    atmosphere.draw(ctx, 1, worldAt(1), 800, 600, false)
+
+    expect(ctx.save).not.toHaveBeenCalled()
+  })
+
+  it('paints the impact flash right after the kick', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1, event), 0.016)
+
+    atmosphere.draw(ctx, 1, worldAt(1, event), 800, 600, false)
+
+    expect(ctx.globalCompositeOperation).toBe('screen')
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, 800, 600)
+  })
+
+  it('skips the flash under reduced motion', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1, event), 0.016)
+
+    atmosphere.draw(ctx, 1, worldAt(1, event), 800, 600, true)
+
+    expect(ctx.fillRect).not.toHaveBeenCalled()
+  })
+
+  it('paints the tint and edge haze once faded in', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1, event), 0.016)
+    atmosphere.update(worldAt(1.7, event), 0.7) // flash decays, tint fades in
+
+    atmosphere.draw(ctx, 1, worldAt(1.7, event), 800, 600, false)
+
+    expect(ctx.createRadialGradient).toHaveBeenCalled()
+    expect(ctx.globalCompositeOperation).toBe('multiply')
+    expect(ctx.fillRect).toHaveBeenCalledTimes(2)
+  })
+
+  it('caches the edge gradient per size', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1, event), 0.016)
+
+    atmosphere.draw(ctx, 1, worldAt(1.7, event), 800, 600, false)
+    atmosphere.draw(ctx, 1, worldAt(1.7, event), 800, 600, false)
+    expect(ctx.createRadialGradient).toHaveBeenCalledTimes(1)
+
+    atmosphere.draw(ctx, 1, worldAt(1.7, event), 1024, 768, false)
+    expect(ctx.createRadialGradient).toHaveBeenCalledTimes(2)
+  })
+
+  it('stops painting once the event has fully faded', () => {
+    const ctx = createFakeContext()
+    const atmosphere = new EventAtmosphere()
+    atmosphere.update(worldAt(1, event), 0.016)
+    atmosphere.update(worldAt(5.995, event), 4.995) // flash gone, tint below 1%
+
+    atmosphere.draw(ctx, 1, worldAt(5.995, event), 800, 600, false)
+
+    expect(ctx.save).not.toHaveBeenCalled()
   })
 })
