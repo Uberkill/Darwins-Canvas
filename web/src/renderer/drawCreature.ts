@@ -7,6 +7,31 @@ import { getDepthScale, getSpawnOffsetY, getWobbleRotation, getSquashStretch, ge
 /** Reused by getSquashStretch so drawing N creatures allocates nothing. */
 const squashStretch = { scaleX: 1, scaleY: 1 }
 
+// Frame image keys are built once per creature instead of once per frame.
+// WeakMap: dead creatures are collected without any release bookkeeping.
+const frameKeys = new WeakMap<Creature, Record<string, string>>()
+function frameImageId(creature: Creature, frameState: string): string {
+  let keys = frameKeys.get(creature)
+  if (!keys) {
+    keys = {}
+    frameKeys.set(creature, keys)
+  }
+  return keys[frameState] ?? (keys[frameState] = `${creature.id}_${frameState}`)
+}
+
+// Precomputed shadow styles: the per-frame template string was a hot-path allocation.
+const SHADOW_ALPHAS = Array.from(
+  { length: 29 },
+  (_, i) => `rgba(40, 32, 20, ${(i / 100).toFixed(2)})`,
+)
+
+/** Shadow fill style for a given elevation, or null when it is too faint. */
+export function getShadowAlphaStyle(z: number): string | null {
+  const alpha = Math.max(0, 0.28 - z * 0.004)
+  if (alpha <= 0.005) return null
+  return SHADOW_ALPHAS[Math.min(SHADOW_ALPHAS.length - 1, Math.round(alpha * 100))]
+}
+
 /**
  * drawCreature.ts — renders a single creature on the canvas.
  *
@@ -71,7 +96,7 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
   }
 
   const base64Src = creature.bakedSprites ? creature.bakedSprites[frameState] : creature.drawingData
-  const imgId = creature.bakedSprites ? `${creature.id}_${frameState}` : creature.id
+  const imgId = creature.bakedSprites ? frameImageId(creature, frameState) : creature.id
 
   // ── Draw creature image (bottom-anchored: top-left at -size/2, -size) ──
   try {
@@ -149,8 +174,8 @@ export function drawCreatureShadow(ctx: CanvasRenderingContext2D, creature: Crea
     z += (1 - bounce) * 600; // Add to Z so shadow scales naturally during drop
   }
 
-  const alpha   = Math.max(0, 0.28 - z * 0.004)
-  if (alpha <= 0.005) return  // too faint to bother drawing
+  const shadowStyle = getShadowAlphaStyle(z)
+  if (!shadowStyle) return  // too faint to bother drawing
 
   // Depth scale: shadow matches visual creature size
   const depthScale = getDepthScale(creature.y, worldHeight);
@@ -164,7 +189,7 @@ export function drawCreatureShadow(ctx: CanvasRenderingContext2D, creature: Crea
     creature.y * CAMERA_TILT + SHADOW_OFFSET_Y * depthScale
   )
   ctx.scale(scaleX * depthScale, depthScale)
-  ctx.fillStyle = `rgba(40, 32, 20, ${alpha.toFixed(3)})`
+  ctx.fillStyle = shadowStyle
   ctx.beginPath()
   // Wider, more elongated ellipse to sell the flat-ground-plane look
   ctx.ellipse(0, 2, size * 0.42, size * 0.09, 0, 0, Math.PI * 2)

@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: camera keys and draw-path allocations
+
+### Fixed
+- **Camera keys could stick forever**: a key released while an input had focus was ignored, and alt-tabbing never delivered the key up at all. Key up is now always handled, window blur clears every key, and panning is ignored while a modal is open (it used to move the world behind the pause menu).
+- **Per-creature, per-frame allocations in the draw path**: frame image keys are cached per creature (WeakMap) and shadow alpha strings are precomputed instead of built with `toFixed` every frame.
+
+### Verified
+- Lint and strict TypeScript clean
+- 526 unit tests passed, 5 probes skipped, across 94 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: legacy terrain isolation
 
 ### Fixed
