@@ -8,6 +8,36 @@ import { createNoiseTexture } from './noiseTexture'
 const MAX_TERRAIN_BAKE_DIMENSION = 2560;
 
 /**
+ * FNV-1a over the terrain cells and dimensions.
+ *
+ * The bake is the expensive part of loading a world; if the player quits and
+ * reloads the same save, the terrain is identical and the multi-pass filtered
+ * bake can be skipped entirely.
+ */
+export function hashTerrainCells(
+  terrain: Uint8Array,
+  tw: number,
+  th: number,
+  worldWidth: number,
+  worldHeight: number,
+): number {
+  let hash = 0x811c9dc5
+  const mix = (value: number) => {
+    hash ^= value & 0xff
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  const mix32 = (value: number) => {
+    for (let i = 0; i < 4; i++) mix(value >>> (i * 8))
+  }
+  mix32(tw)
+  mix32(th)
+  mix32(worldWidth)
+  mix32(worldHeight)
+  for (let i = 0; i < terrain.length; i++) mix(terrain[i])
+  return hash >>> 0
+}
+
+/**
  * terrainBaker.ts - bakes the terrain grid into a soft, painterly canvas.
  *
  * Runs O(cells) but only when the terrain changes. The metaball melt uses an
@@ -23,6 +53,7 @@ export class TerrainBaker {
   private thresholdCtx: CanvasRenderingContext2D
   private isBaked = false
   private noisePattern: CanvasPattern | null = null
+  private lastTerrainHash: number | null = null
 
   constructor() {
     this.canvas = document.createElement('canvas');
@@ -40,6 +71,7 @@ export class TerrainBaker {
 
   invalidate(): void {
     this.isBaked = false
+    this.lastTerrainHash = null
   }
 
   drawTo(ctx: CanvasRenderingContext2D, worldWidth: number, worldHeight: number): void {
@@ -89,8 +121,15 @@ export class TerrainBaker {
       this.ctx.fillStyle = floorGrad;
       this.ctx.fillRect(0, 0, bakeW, bakeH);
       this.isBaked = true;
+      this.lastTerrainHash = null;
       return;
     }
+
+    // Same terrain as the last bake (e.g. quit and reload the same save):
+    // the filtered multi-pass result is still on the canvas, reuse it.
+    const terrainHash = hashTerrainCells(terrain, tw, th, worldWidth, worldHeight);
+    if (this.isBaked && terrainHash === this.lastTerrainHash) return;
+    this.lastTerrainHash = terrainHash;
 
     // TERRAIN_COLORS mapping: 0=Water, 1=Dirt, 2=Grass, 3=Rock
     const colors = ['#4CA8D1', '#D6A675', '#84C270', '#979A9E'];
@@ -121,6 +160,7 @@ export class TerrainBaker {
 
       // Step A: Draw slightly oversized blocks so neighbors overlap
       this.offscreenCtx.beginPath();
+      let cells = 0;
       for (let y = 0; y < th; y++) {
         for (let x = 0; x < tw; x++) {
           if (terrain[y * tw + x] >= layerIdx) {
@@ -129,10 +169,15 @@ export class TerrainBaker {
               y * CELL_SIZE - OVERLAP,
               CELL_SIZE + OVERLAP * 2,
               CELL_SIZE + OVERLAP * 2
-            );
+            )
+            cells++
           }
         }
       }
+
+      // No rock on this map, for example: skip three full-resolution filter
+      // passes that would only process an empty canvas.
+      if (cells === 0) continue;
 
       // Step B: Melt & Snap using GPU
       if (supportsFilter) {

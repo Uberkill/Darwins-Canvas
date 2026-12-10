@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: cheaper terrain bakes
+
+### Performance
+- **The terrain bake is skipped entirely when the same terrain is baked again** (quit and reload the same save): an FNV-1a hash of the cells and dimensions identifies it and the previous multi-pass filtered result is reused.
+- **Empty layers skip their filter passes**: a map with no rock no longer pays three full-resolution filtered draws for an empty layer.
+
+### Verified
+- Lint and strict TypeScript clean
+- 535 unit tests passed, 5 probes skipped, across 97 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: asynchronous undo snapshots
 
 ### Performance
