@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: canvas harness, sprite baker and renderer
+
+### Added
+- A reusable fake-canvas harness (`src/test/fakeCanvas.ts`): fake 2D context, stubbed `getContext`/`toDataURL`, and a stubbed `Image` loader.
+- `baker` tests: four animated state frames, body + decals drawn in every frame, and the 320 px sprite cap.
+- `GameRenderer` smoke/integration tests: backing-store sizing for the viewport and DPR, drawing a full world without throwing, and drawing after a resize.
+
+### Changed
+- Whole-tree coverage rose from 58.2% to 63.4% statements (64.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 569 unit tests passed, 5 probes skipped, across 105 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: milestones and expeditions
 
 ### Added
