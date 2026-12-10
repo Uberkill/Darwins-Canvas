@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: one running tab and a capped Darwinpedia
+
+### Added
+- **Single-writer tab guard**: a Web Lock is held while a world runs. A second tab pauses its simulation, stops autosaving, and shows "This world is open in another tab" with **Play Here Instead** (steals the lock; the previous tab yields) and **Back to Title**.
+- **Darwinpedia manage info**: storage meter, entry count (`x / 250`) and a clear "full" banner (per-entry delete already existed).
+
+### Fixed
+- **Two tabs overwrote each other's world and progress** every 40 seconds: each tab saved its own in-memory copy over the same slot, and whole-list progress writes erased the other tab's RP/unlocks/trophies.
+- **The Darwinpedia could grow until quota errors**: captures now fail cleanly at the cap with a typed error instead of silently degrading storage; nothing is ever auto-deleted.
+
+### Verified
+- Lint and strict TypeScript clean
+- 512 unit tests passed, 5 probes skipped, across 91 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: lightweight Darwinpedia thumbnails
 
 ### Fixed

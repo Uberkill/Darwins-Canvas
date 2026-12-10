@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trash2, Download } from 'lucide-react';
 import { useCollectionStore } from './useCollectionStore';
-import { getCollectionBlob } from './collectionDB';
+import { getCollectionBlob, MAX_COLLECTION_ENTRIES } from './collectionDB';
 import type { CollectionBlob, CollectionMeta } from './collectionDB';
 import { useEngineStore } from '../../store/useEngineStore';
 import { useUIStore } from '../../store/useUIStore';
@@ -20,8 +20,12 @@ import { Confetti } from './components/Confetti';
 import { TrophyShelf } from '../milestones/TrophyShelf';
 import { CollectionSetsStrip } from './CollectionSetsStrip';
 
+function formatMegabytes(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export const CollectionModal: React.FC = () => {
-  const { isOpen, metadata, selectedId, closeCollection, selectCreature, removeCreature } = useCollectionStore();
+  const { isOpen, metadata, selectedId, storage, isFull, closeCollection, selectCreature, removeCreature } = useCollectionStore();
   const requestConfirm = useUIStore(s => s.requestConfirm);
   const [blob, setBlob] = useState<CollectionBlob | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
@@ -90,6 +94,31 @@ export const CollectionModal: React.FC = () => {
           <X size={32} strokeWidth={3} />
         </button>
       </div>
+
+      <div className="collection-storage-row">
+        <span className={`collection-cap ${isFull ? 'full' : ''}`}>
+          {metadata.length} / {MAX_COLLECTION_ENTRIES} creatures
+        </span>
+        {storage && storage.quota > 0 && (
+          <>
+            <span className="collection-storage-meter" aria-hidden="true">
+              <span
+                className="collection-storage-fill"
+                style={{ width: `${Math.min(100, (storage.usage / storage.quota) * 100)}%` }}
+              />
+            </span>
+            <span className="collection-storage-text">
+              {formatMegabytes(storage.usage)} / {formatMegabytes(storage.quota)} used
+            </span>
+          </>
+        )}
+      </div>
+
+      {isFull && (
+        <div className="collection-full-banner" role="status">
+          Darwinpedia is full - delete a creature to save new ones.
+        </div>
+      )}
 
       <TrophyShelf />
 

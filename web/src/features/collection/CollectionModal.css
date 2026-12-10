@@ -260,3 +260,46 @@
   margin: 4px 0 0 0;
   line-height: 1.1;
 }
+
+.collection-storage-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 4px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+}
+
+.collection-cap.full { color: var(--color-danger); }
+
+.collection-storage-meter {
+  flex: 1;
+  min-width: 80px;
+  max-width: 220px;
+  height: 10px;
+  background: white;
+  border: 2px solid var(--color-text);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.collection-storage-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-blue);
+}
+
+.collection-full-banner {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 3px dashed var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-weight: 900;
+  font-size: 13px;
+  text-align: center;
+}
+

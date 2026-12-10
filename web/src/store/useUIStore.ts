@@ -40,6 +40,9 @@ export const useUIStore = create<UIStore>()((set) => ({
   openPauseMenu: () => set({ isPauseMenuOpen: true }),
   closePauseMenu: () => set({ isPauseMenuOpen: false }),
 
+  isTabBlocked: false,
+  setTabBlocked: (blocked) => set({ isTabBlocked: blocked }),
+
   confirmDialog: null,
   requestConfirm: (message, onConfirm, onCancel) => set({ confirmDialog: { message, onConfirm, onCancel } }),
   closeConfirm: () => set({ confirmDialog: null }),

@@ -25,6 +25,7 @@ import { OnboardingModal } from './ui/OnboardingModal'
 import { useTerrariumInput } from './hooks/useTerrariumInput'
 import { useAutosave } from './hooks/useAutosave'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { useSingleTabWriter } from './hooks/useSingleTabWriter'
 import { useEcosystemGrade } from './hooks/useEcosystemGrade'
 import { useMilestones } from './features/milestones/useMilestones'
 import { MilestoneToast } from './features/milestones/MilestoneToast'
@@ -39,6 +40,7 @@ import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
 import { useUIStore } from './store/useUIStore';
 import { UpdatePrompt } from './ui/components/UpdatePrompt';
+import { TabLockOverlay } from './ui/components/TabLockOverlay';
 import { CollectionButton } from './features/collection/CollectionButton';
 import { CollectionModal } from './features/collection/CollectionModal';
 import { ActiveResearchHUD } from './features/tracking/ActiveResearchHUD';
@@ -65,6 +67,8 @@ function App() {
   const saveStatus    = useEngineStore((s) => s.saveStatus)
   
   const [isPlaying, setIsPlaying] = useState(false)
+  // One running tab at a time: a second tab is paused and read-only.
+  const { blocked: tabBlocked, takeOver } = useSingleTabWriter(isPlaying)
   const { handlePointerMove, handlePointerDown, handlePointerUp, handleWheel } = useTerrariumInput(canvasRef)
 
   useEffect(() => {
@@ -115,7 +119,8 @@ function App() {
   }, [])
 
   useGameLoop(canvasRef, isPlaying)
-  useAutosave(isPlaying)
+  // A blocked tab must not autosave over the tab that owns the world.
+  useAutosave(isPlaying && !tabBlocked)
   useKeyboardShortcuts(isPlaying)
   useMilestones(isPlaying)
   useScenarioRunner(isPlaying)
@@ -249,6 +254,13 @@ function App() {
       
       {/* PWA Update Prompt */}
       <UpdatePrompt />
+
+      {tabBlocked && (
+        <TabLockOverlay
+          onTakeOver={takeOver}
+          onQuit={() => window.dispatchEvent(new Event('QUIT_TO_TITLE'))}
+        />
+      )}
       
       {/* Global Confirmation Modal */}
       <ConfirmModal />

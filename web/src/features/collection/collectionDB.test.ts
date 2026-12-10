@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
-import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB } from './collectionDB';
+import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
 
 describe('collectionDB', () => {
   beforeEach(async () => {
@@ -95,6 +95,26 @@ describe('collectionDB', () => {
 
     await deleteFromCollection(meta.id);
     expect(await getCollectionThumbnail(meta.id)).toBeNull();
+  });
+
+  it('refuses new captures at the collection cap instead of deleting anything', async () => {
+    const db = await getCollectionDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction('collection_meta', 'readwrite');
+      const store = tx.objectStore('collection_meta');
+      for (let i = 0; i < MAX_COLLECTION_ENTRIES; i++) {
+        store.put({ id: `seed_${i}`, name: 'Seed', catalogId: i + 1 });
+      }
+      tx.oncomplete = () => resolve();
+    });
+
+    await expect(saveToCollection({
+      name: 'Overflow', size: 'MEDIUM', movement: 'CRAWLER', diet: 'HERBIVORE',
+      drawingData: 'data:,', decals: [],
+    })).rejects.toBeInstanceOf(CollectionFullError);
+
+    // Nothing was retired: the player's collection is untouched.
+    expect(await getCollectionMetadata()).toHaveLength(MAX_COLLECTION_ENTRIES);
   });
 
   it('handles legacy saves gracefully by providing defaults', async () => {

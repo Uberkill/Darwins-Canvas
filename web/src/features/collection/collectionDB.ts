@@ -11,6 +11,21 @@ const STORE_THUMBS = 'collection_thumbnails';
 /** Progress record holding the monotonic catalog number. */
 const CATALOG_COUNTER_ID = 'catalog_counter';
 
+/**
+ * Hard cap on saved creatures. Saving stores a drawing plus baked sprites per
+ * entry, so an unbounded collection eventually hits the origin's storage quota
+ * (and can starve game saves). At the cap we refuse new captures - never delete
+ * the player's collection silently.
+ */
+export const MAX_COLLECTION_ENTRIES = 250
+
+export class CollectionFullError extends Error {
+  constructor() {
+    super(`The Darwinpedia is full (${MAX_COLLECTION_ENTRIES} creatures). Delete some to save new ones.`)
+    this.name = 'CollectionFullError'
+  }
+}
+
 import type { LoreProfile, LoreInput } from '../../utils/loreGenerator';
 import { generateEpitaph } from '../../utils/loreGenerator';
 
@@ -196,6 +211,11 @@ export async function saveToCollection(creature: CollectableCreature, loreProfil
       allReq.onerror = () => reject(allReq.error);
       allReq.onsuccess = () => {
         const existing = allReq.result as CollectionMeta[];
+        if (existing.length >= MAX_COLLECTION_ENTRIES) {
+          transaction.abort();
+          reject(new CollectionFullError());
+          return;
+        }
         // Legacy collections predate the counter: start above their highest id.
         const highest = existing.reduce((max, item) => Math.max(max, item.catalogId || 0), 0);
         const next = Math.max(highest, counter?.value ?? 0) + 1;

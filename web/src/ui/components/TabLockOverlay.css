@@ -1,0 +1,52 @@
+.tab-lock-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-bg-base);
+  background-image: radial-gradient(var(--color-bg-dots) 15%, transparent 15%);
+  background-size: 32px 32px;
+}
+
+.tab-lock-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 460px;
+  padding: 32px;
+  text-align: center;
+  background: var(--color-panel);
+  border: 6px solid white;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-panel);
+}
+
+.tab-lock-icon {
+  color: var(--color-danger);
+}
+
+.tab-lock-content h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--color-text);
+}
+
+.tab-lock-content p {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.tab-lock-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+}

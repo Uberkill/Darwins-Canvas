@@ -322,6 +322,10 @@ export interface UIStore {
   openPauseMenu:    () => void;
   closePauseMenu:   () => void;
 
+  /** Another tab owns the running world; this one is paused and read-only. */
+  isTabBlocked:     boolean;
+  setTabBlocked:    (blocked: boolean) => void;
+
   confirmDialog: { message: string; onConfirm: () => void; onCancel?: () => void } | null;
   requestConfirm: (message: string, onConfirm: () => void, onCancel?: () => void) => void;
   closeConfirm: () => void;

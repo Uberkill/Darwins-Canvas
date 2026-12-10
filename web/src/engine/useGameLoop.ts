@@ -68,7 +68,7 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
       // Apply timeScale
       const dt = dtRaw * engineState.timeScale
 
-      const isPaused = uiState.isPanelOpen || uiState.isTutorialOpen || uiState.isPauseMenuOpen || uiState.isOnboardingOpen || !isPlayingRef.current
+      const isPaused = uiState.isPanelOpen || uiState.isTutorialOpen || uiState.isPauseMenuOpen || uiState.isOnboardingOpen || uiState.isTabBlocked || !isPlayingRef.current
       if (isPaused) {
         accumulator.current = 0
       } else {
