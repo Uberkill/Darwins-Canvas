@@ -42,6 +42,7 @@ import { UpdatePrompt } from './ui/components/UpdatePrompt';
 import { CollectionButton } from './features/collection/CollectionButton';
 import { CollectionModal } from './features/collection/CollectionModal';
 import { ActiveResearchHUD } from './features/tracking/ActiveResearchHUD';
+import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 
 /** Subscribe to creature count changes via a polling interval. */
@@ -70,6 +71,13 @@ function App() {
     if (isPlaying) {
       audio.startBGM()
     }
+  }, [isPlaying])
+
+  // Tracking survives reloads: restore it against the world that just opened,
+  // dropping pins whose creatures no longer exist.
+  useEffect(() => {
+    if (!isPlaying) return
+    useTrackingStore.getState().restoreForWorld(new Set(worldRef.current.creatures.map((c) => c.id)))
   }, [isPlaying])
 
   useEffect(() => {

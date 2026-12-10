@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: tracked creatures survive reloads
+
+### Fixed
+- **Tracking state was memory-only**: pinned creatures and the unread Darwinpedia-report badge were lost on every reload, so a tracked creature's death could never be captured. Tracking now persists per device and is reconciled against the living world when a save opens - a different save never inherits another world's pins, and stale ids cannot occupy a tracking slot.
+
+### Verified
+- Lint and strict TypeScript clean
+- 505 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: blocked storage and factory reset
 
 ### Fixed

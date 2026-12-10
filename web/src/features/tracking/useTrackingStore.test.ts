@@ -3,6 +3,7 @@ import { useTrackingStore, MAX_TRACKED } from './useTrackingStore';
 
 describe('useTrackingStore', () => {
   beforeEach(() => {
+    localStorage.clear();
     // Reset the store before each test
     useTrackingStore.setState({
       trackedIds: new Set<string>(),
@@ -54,5 +55,27 @@ describe('useTrackingStore', () => {
     useTrackingStore.getState().tagCreature('c4');
     expect(useTrackingStore.getState().trackedIds.size).toBe(3);
     expect(useTrackingStore.getState().trackedIds.has('c4')).toBe(true);
+  });
+
+  it('restores tracked creatures that still exist after a reload', () => {
+    localStorage.setItem('darwins-canvas-tracking', JSON.stringify({
+      trackedIds: ['alive', 'gone'],
+      unreadReports: 2,
+    }));
+
+    useTrackingStore.getState().restoreForWorld(new Set(['alive', 'other']));
+
+    expect([...useTrackingStore.getState().trackedIds]).toEqual(['alive']);
+    expect(useTrackingStore.getState().unreadReports).toBe(2);
+    // The stale id is pruned from storage too, so it cannot fill a slot later.
+    expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).trackedIds).toEqual(['alive']);
+  });
+
+  it('persists tags and untags', () => {
+    useTrackingStore.getState().tagCreature('a');
+    expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).trackedIds).toEqual(['a']);
+
+    useTrackingStore.getState().untrackCreature('a');
+    expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).trackedIds).toEqual([]);
   });
 });
