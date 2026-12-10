@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the creature inspector, tooltip and stats panel
+
+### Added
+- `CreatureInspector` tests: the selected creature's vitals, badges (generation, veteran, boss), per-diet XP labels, tagging for research with all three button states, closing, dropping a dead creature on the next poll, the 7 Hz refresh, and lineage (ancestry rows, descendant counts, none alive).
+- `Tooltip` tests: hover and focus show/hide in a body portal with `aria-describedby`, every position/align transform, UI-scale scaling and the god variant.
+- `StatsPanel` tests: KPIs and pulse badges from the latest point (and zeros without history), tab-driven graph lines, 1 Hz polling, CSV export (and skipping it when empty), and closing from the X, the overlay and Escape while the dialog itself does not close.
+
+### Changed
+- Whole-tree coverage rose from 82.7% to 84.1% statements (86.1% lines); the gate now tracks 83/76/79/85.
+
+### Verified
+- Lint and strict TypeScript clean
+- 756 unit tests passed, 5 probes skipped, across 132 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the postcard render and share path
 
 ### Added

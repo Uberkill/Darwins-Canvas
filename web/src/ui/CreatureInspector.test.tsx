@@ -1,0 +1,166 @@
+import { render, screen, fireEvent, act } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+const lineageMock = vi.hoisted(() => ({
+  ancestry: [] as Array<Record<string, unknown>>,
+  descendants: [] as Array<Record<string, unknown>>,
+}))
+
+vi.mock('../engine/lineage', () => ({
+  getAncestry: () => lineageMock.ancestry,
+  getLivingDescendants: () => lineageMock.descendants,
+}))
+
+vi.mock('../engine/audioEngine', () => ({ audio: { playUIPop: vi.fn() } }))
+
+import { CreatureInspector } from './CreatureInspector'
+import { worldRef } from '../engine/worldRef'
+import { createMockWorld, createMockCreature } from '../test/factories'
+import { useUIStore } from '../store/useUIStore'
+import { useTrackingStore } from '../features/tracking/useTrackingStore'
+import { audio } from '../engine/audioEngine'
+
+function setup(creatureOverrides: Record<string, unknown> = {}) {
+  const creature = createMockCreature({ id: 'c1', name: 'Chunky', ...creatureOverrides })
+  worldRef.current = createMockWorld({ creatures: [creature] })
+  useUIStore.setState({ selectedCreatureId: 'c1' })
+  return creature
+}
+
+describe('CreatureInspector', () => {
+  beforeEach(() => {
+    lineageMock.ancestry = []
+    lineageMock.descendants = []
+    useTrackingStore.setState({ trackedIds: new Set(), unreadReports: 0 })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('renders nothing without a selected creature', () => {
+    worldRef.current = createMockWorld()
+    useUIStore.setState({ selectedCreatureId: null })
+    const { container } = render(<CreatureInspector />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('shows the selected creature with its vitals', async () => {
+    setup({ diet: 'HERBIVORE', movement: 'CRAWLER', level: 2, intent: 'Looking for food', behavior: 'EATING', state: 'IDLE', health: 50, maxHealth: 100 })
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Chunky')).toBeInTheDocument()
+    expect(screen.getByText(/HERBIVORE • CRAWLER • Level 2/)).toBeInTheDocument()
+    expect(screen.getByText('"Looking for food"')).toBeInTheDocument()
+    expect(screen.getByText('EATING (IDLE)')).toBeInTheDocument()
+    expect(screen.getByText('50 / 100')).toBeInTheDocument()
+  })
+
+  it('shows generation, veteran and boss badges when earned', async () => {
+    setup({ generation: 2, kills: 4, level: 5 })
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Gen 2')).toBeInTheDocument()
+    expect(screen.getByText('Veteran')).toBeInTheDocument()
+    expect(screen.getByText('BOSS')).toBeInTheDocument()
+  })
+
+  it('labels XP per diet', async () => {
+    setup({ diet: 'CARNIVORE', kills: 3, level: 2 })
+    const { unmount } = render(<CreatureInspector />)
+    await screen.findByText('Chunky')
+    expect(document.querySelector('.inspector-xp-text')?.textContent).toMatch(/Kills$/)
+    unmount()
+
+    setup({ diet: 'OMNIVORE' })
+    render(<CreatureInspector />)
+    await screen.findByText('Chunky')
+    expect(document.querySelector('.inspector-xp-text')?.textContent).toMatch(/Omni-XP$/)
+  })
+
+  it('tags the creature for research and reports the tracked states', async () => {
+    setup()
+    const { unmount } = render(<CreatureInspector />)
+
+    fireEvent.click(await screen.findByRole('button', { name: /Tag for Research/ }))
+
+    expect(useTrackingStore.getState().trackedIds.has('c1')).toBe(true)
+    expect(audio.playUIPop).toHaveBeenCalled()
+    unmount()
+
+    useTrackingStore.setState({ trackedIds: new Set(['c1']) })
+    render(<CreatureInspector />)
+    expect(await screen.findByRole('button', { name: /Tracking Active/ })).toBeDisabled()
+  })
+
+  it('disables tagging when research capacity is full', async () => {
+    setup()
+    useTrackingStore.setState({ trackedIds: new Set(['a', 'b', 'c']) })
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByRole('button', { name: /Research Capacity Full/ })).toBeDisabled()
+  })
+
+  it('closes from the X button', async () => {
+    setup()
+    render(<CreatureInspector />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Close creature inspector' }))
+
+    expect(useUIStore.getState().selectedCreatureId).toBeNull()
+  })
+
+  it('drops the selection when the creature dies, on the next poll', async () => {
+    vi.useFakeTimers()
+    setup()
+    render(<CreatureInspector />)
+    expect(screen.getByText('Chunky')).toBeInTheDocument()
+
+    act(() => {
+      worldRef.current.creatures = []
+      vi.advanceTimersByTime(150)
+    })
+
+    expect(useUIStore.getState().selectedCreatureId).toBeNull()
+  })
+
+  it('refreshes the vitals on the 7 Hz poll', async () => {
+    vi.useFakeTimers()
+    setup({ health: 80, maxHealth: 100, stamina: 40, maxStamina: 100 })
+    render(<CreatureInspector />)
+    expect(screen.getByText('80 / 100')).toBeInTheDocument()
+
+    act(() => {
+      worldRef.current.creatures[0].health = 10
+      vi.advanceTimersByTime(150)
+    })
+
+    expect(screen.getByText('10 / 100')).toBeInTheDocument()
+  })
+
+  it('renders the lineage section with ancestry and descendants', async () => {
+    lineageMock.ancestry = [{ id: 'a', name: 'Grandma', generation: 2, diet: 'HERBIVORE' }]
+    lineageMock.descendants = [{ id: 'd' }]
+    setup()
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Grandma')).toBeInTheDocument()
+    expect(screen.getByText('Gen 2 - herbivore')).toBeInTheDocument()
+    expect(screen.getByText('1 living descendant')).toBeInTheDocument()
+  })
+
+  it('shows no descendants when none are alive', async () => {
+    lineageMock.ancestry = [{ id: 'a', name: 'Grandma', generation: 2, diet: 'HERBIVORE' }]
+    lineageMock.descendants = []
+    setup()
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('No living descendants')).toBeInTheDocument()
+  })
+})
