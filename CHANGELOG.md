@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the renderer's feature passes
+
+### Added
+- A focused `GameRenderer` suite with the heavy passes mocked: viewport culling for creatures and plants, back-to-front sorting and buffer release, terrain rebaking, the lure ring, health bars (damaged only, `rect` and `roundRect` paths), tracking markers, the cached pending-creature ghost, visual effects, night-only lighting, `prefers-reduced-motion` shake suppression, dispose, and the missing-context error.
+
+### Changed
+- Whole-tree coverage rose from 84.8% to 85.8% statements (87.7% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 781 unit tests passed, 5 probes skipped, across 133 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the game loop
 
 ### Added
