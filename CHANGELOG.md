@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: creation tools, render passes and dust
+
+### Added
+- `CreationTools` tests: world-tab switch, brush/fill/erase (clearing the armed stamp), symmetry, the eye flyout with decal details, arming with a mouse, the touch preview-then-arm flow, the armed-stamp chip and its cancel, the mouth flyout, and undo/clear.
+- `drawPlant` tests: the tilted position, body plus highlight, meat colours, growth scaling and depth.
+- `DustField` tests: the parallax layers, edge wrapping, dispose, and the day/night tint.
+- `drawSpeechBubbles` tests: the bubble text, expiry and missing intent, truncation, the six-bubble cap, off-screen skipping and the logical-space transform.
+
+### Changed
+- Whole-tree coverage rose from 81.3% to 82.0% statements (83.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 722 unit tests passed, 5 probes skipped, across 129 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: UI primitives, the pause menu and the update prompt
 
 ### Added
