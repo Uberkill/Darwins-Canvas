@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the App entry flow
+
+### Added
+- `App` integration tests: the title screen over the terrarium canvas, and the full entry flow (Play, wait for the async save list, start the world, skip onboarding) reaching the sandbox HUD.
+
+### Changed
+- Whole-tree coverage rose from 66.3% to 71.9% statements (73.3% lines); the coverage gate now tracks that at 71/64/68/72.
+
+### Verified
+- Lint and strict TypeScript clean
+- 595 unit tests passed, 5 probes skipped, across 110 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the Darwinpedia modal
 
 ### Added
