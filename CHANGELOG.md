@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the postcard render and share path
+
+### Added
+- `postcard` tests for the render/share pipeline: the composited caption strip (dimensions, 80px minimum bar, title/subtitle/stats/grade text, grade colour), the blank canvas when no 2D context exists, `canvasToBlob`, the download link with deferred URL revocation, and `shareOrDownloadPostcard` (native share, download fallback, cancelled share stays silent, no file support).
+
+### Changed
+- Whole-tree coverage rose from 82.0% to 82.7% statements (84.6% lines); the gate now tracks 81/74/78/83.
+
+### Verified
+- Lint and strict TypeScript clean
+- 730 unit tests passed, 5 probes skipped, across 129 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: creation tools, render passes and dust
 
 ### Added
