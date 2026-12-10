@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: hover overlay and research HUD
+
+### Added
+- `HoverOverlay` tests (no hover, name/intent display, hiding when the creature disappears) and `ActiveResearchHUD` tests (tracked count, direct-DOM name/health updates, ghost eviction, untrack button), with a shared manual rAF driver.
+
+### Fixed
+- The research HUD wrote creature names with `innerText` (layout-dependent, and missing outside browsers); it now uses `textContent`.
+
+### Changed
+- Whole-tree coverage rose from 64.1% to 65.1% statements (66.7% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 579 unit tests passed, 5 probes skipped, across 107 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the game loop
 
 ### Added

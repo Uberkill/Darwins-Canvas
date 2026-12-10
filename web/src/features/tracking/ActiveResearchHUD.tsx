@@ -34,7 +34,7 @@ export function ActiveResearchHUD() {
 
         // Direct DOM mutations to prevent 60fps React renders
         if (nameRefs.current[index]) {
-          nameRefs.current[index]!.innerText = creature.name || 'Unknown Species';
+          nameRefs.current[index]!.textContent = creature.name || 'Unknown Species';
         }
 
         if (healthBarRefs.current[index]) {
