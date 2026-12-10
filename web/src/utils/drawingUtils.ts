@@ -15,6 +15,28 @@ export function hexToRgb(hex: string): [number, number, number] {
 }
 
 /**
+ * Reused across fills: a 1024² fill otherwise allocates ~7 MB of buffers
+ * every time the bucket is used. floodFill is synchronous, so one set is safe.
+ */
+let fillVisited = new Uint8Array(0)
+let fillEdges1 = new Uint8Array(0)
+let fillEdges2 = new Uint8Array(0)
+const fillStack: number[] = []
+
+function prepareFillScratch(size: number): void {
+  if (fillVisited.length !== size) {
+    fillVisited = new Uint8Array(size)
+    fillEdges1 = new Uint8Array(size)
+    fillEdges2 = new Uint8Array(size)
+  } else {
+    fillVisited.fill(0)
+    fillEdges1.fill(0)
+    fillEdges2.fill(0)
+  }
+  fillStack.length = 0
+}
+
+/**
  * Iterative flood fill — BFS on physical pixel buffer.
  * Uses Uint8Array for visited tracking (fast, zero GC).
  * tolerance=30 handles anti-aliased stroke edges so fills don't leak.
@@ -39,8 +61,10 @@ export function floodFill(
   // Don't fill if target is already the fill color
   if (tr === fr && tg === fg && tb === fb && ta === 255) return
 
-  const visited = new Uint8Array(width * height)
-  const stack: number[] = [startY * width + startX]
+  prepareFillScratch(width * height)
+  const visited = fillVisited
+  const stack = fillStack
+  stack.push(startY * width + startX)
 
   while (stack.length > 0) {
     const pos = stack.pop()!
@@ -71,7 +95,7 @@ export function floodFill(
   }
 
   // --- Dilation Pass (Anti-Aliasing Fix) ---
-  const edges1 = new Uint8Array(width * height);
+  const edges1 = fillEdges1;
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const pos = y * width + x;
@@ -88,7 +112,7 @@ export function floodFill(
     }
   }
   
-  const edges2 = new Uint8Array(width * height);
+  const edges2 = fillEdges2;
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
       const pos = y * width + x;

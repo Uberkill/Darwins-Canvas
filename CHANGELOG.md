@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: paused rendering and fill scratch buffers
+
+### Performance
+- **The renderer no longer repaints at 60fps while paused**: with a modal open or the world stopped the scene is static, so it repaints at 10fps - resizes and late UI updates still land within 100 ms.
+- **Flood fill reuses its visited/edge buffers and stack** instead of allocating ~7 MB of scratch every time the bucket is used.
+
+### Verified
+- Lint and strict TypeScript clean
+- 529 unit tests passed, 5 probes skipped, across 95 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: honest coverage gate
 
 ### Fixed

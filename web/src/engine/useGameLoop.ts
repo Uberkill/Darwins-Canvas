@@ -27,9 +27,24 @@ const FIXED_TIME_STEP = 1000 / 60
  * - Renders exactly once per screen refresh
  * - Defers image cache cleanup to idle callbacks
  */
+/**
+ * Whether the frame should be painted. While paused (a modal is open or the
+ * world is stopped) the scene is static, so a 10fps repaint is enough and saves
+ * most of the battery/GPU cost. Exported for the regression test.
+ */
+export function shouldDrawFrame(
+  isPaused: boolean,
+  timestamp: number,
+  lastDrawAt: number,
+  pausedFrameMs = 100,
+): boolean {
+  return !isPaused || timestamp - lastDrawAt >= pausedFrameMs
+}
+
 export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>, isPlaying: boolean) {
   const rafIdRef    = useRef<number>(0)
   const lastTimeRef = useRef<number>(0)
+  const lastDrawAtRef = useRef<number>(0)
   const accumulator = useRef<number>(0)
   const rendererRef = useRef<GameRenderer | null>(null)
   
@@ -186,7 +201,12 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
       InteractionSystem.update(world);
 
       // ── 2. Render ──
-      rendererRef.current.draw(world)
+      // Nothing in the world changes while paused, so redraw at 10fps instead
+      // of 60: resizes and late UI updates still land within 100ms.
+      if (shouldDrawFrame(isPaused, timestamp, lastDrawAtRef.current)) {
+        lastDrawAtRef.current = timestamp
+        rendererRef.current.draw(world)
+      }
 
       } catch (err) {
         console.error('Game loop error:', err);

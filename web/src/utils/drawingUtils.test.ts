@@ -56,6 +56,24 @@ describe('drawingUtils', () => {
       expect(data[14]).toBe(0);
       expect(data[15]).toBe(0);
     });
+
+    it('resets its reused scratch buffers between fills', () => {
+      const width = 4;
+      const height = 4;
+      const data = new Uint8ClampedArray(width * height * 4);
+      // Boundary at x=2 splits the buffer into two independent regions.
+      for (let y = 0; y < height; y++) {
+        const idx = (y * width + 2) * 4;
+        data[idx + 3] = 255;
+      }
+
+      floodFill(data, 0, 0, 255, 0, 0, width, height, 30); // left region red
+      floodFill(data, 3, 0, 0, 0, 255, width, height, 30); // right region blue
+
+      // Left stays red, right is blue: stale visited/edge state would break this.
+      expect(Array.from(data.slice(0, 4))).toEqual([255, 0, 0, 255]);
+      expect(Array.from(data.slice(12, 16))).toEqual([0, 0, 255, 255]);
+    });
   });
 
   describe('mirrorXPositions', () => {
