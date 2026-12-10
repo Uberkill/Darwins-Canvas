@@ -5,6 +5,10 @@ import { useEngineStore } from '../../store/useEngineStore'
 import { worldRef } from '../../engine/worldRef'
 import { useRewardsStore } from '../rewards/useRewardsStore'
 import { SCENARIO_WIN_REWARD } from '../rewards/rewardsConfig'
+import { getDateKey, shouldPayDailyReward } from './scenarioDefinitions'
+
+/** High-water mark of the last daily reward, so clock changes cannot farm RP. */
+const DAILY_REWARD_DATE_KEY = 'darwins-canvas-daily-reward-date'
 
 interface ScenarioState {
   activeScenario: Scenario | null
@@ -49,7 +53,16 @@ export const useScenarioStore = create<ScenarioState>((set, get) => ({
       )
     }
     if (status === 'won') {
-      void useRewardsStore.getState().awardOnce(`scenario:${key}`, SCENARIO_WIN_REWARD)
+      if (activeScenario.isDaily) {
+        const today = getDateKey()
+        const lastAwarded = localStorage.getItem(DAILY_REWARD_DATE_KEY)
+        if (shouldPayDailyReward(today, lastAwarded)) {
+          localStorage.setItem(DAILY_REWARD_DATE_KEY, today)
+          void useRewardsStore.getState().awardOnce(`scenario:daily:${today}`, SCENARIO_WIN_REWARD)
+        }
+      } else {
+        void useRewardsStore.getState().awardOnce(`scenario:${key}`, SCENARIO_WIN_REWARD)
+      }
     }
 
     // Freeze the world under the result modal; "Keep Watching" resumes it.

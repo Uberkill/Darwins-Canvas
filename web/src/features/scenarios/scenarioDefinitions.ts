@@ -141,6 +141,17 @@ export function getDateKey(date = new Date()): string {
 }
 
 /**
+ * Daily rewards are monotonic against clock changes.
+ *
+ * The daily key is calendar-based, so moving the clock forward used to mint a
+ * "new" daily reward every time. A stored high-water mark pays at most once per
+ * date, and nothing when the clock is set backwards.
+ */
+export function shouldPayDailyReward(today: string, lastAwarded: string | null): boolean {
+  return !lastAwarded || today > lastAwarded
+}
+
+/**
  * One seeded expedition per day, rotating through the scenario set.
  * Same date -> same base scenario, terrain seed and creature spawns.
  */

@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: collection integrity and daily reward guard
+
+### Fixed
+- **Catalog numbers could be reused**: deleting the newest Darwinpedia entry handed its number to the next capture (`max(existing) + 1`). A persisted counter now keeps the numbering monotonic.
+- **Collection writes could hang forever on abort**: save, delete, notes, rewards, milestones and scenario-record transactions only rejected on `onerror`, never on `onabort`. Notes also reported success before the transaction committed.
+- **Daily rewards could be farmed by changing the clock**: the daily key is calendar-based, so every new date minted a reward. A stored high-water mark now pays at most once per date and nothing when the clock moves backwards.
+
+### Verified
+- Lint and strict TypeScript clean
+- 501 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: save slot metadata mirror
 
 ### Fixed

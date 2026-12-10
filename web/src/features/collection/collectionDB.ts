@@ -5,9 +5,26 @@ const DB_VERSION = 3;
 const STORE_META = 'collection_meta';
 const STORE_BLOBS = 'collection_blobs';
 const STORE_PROGRESS = 'collection_progress';
+/** Progress record holding the monotonic catalog number. */
+const CATALOG_COUNTER_ID = 'catalog_counter';
 
 import type { LoreProfile, LoreInput } from '../../utils/loreGenerator';
 import { generateEpitaph } from '../../utils/loreGenerator';
+
+/**
+ * Resolves only when the transaction commits, and rejects on abort as well as
+ * error: an aborted transaction (connection closed, quota) used to leave the
+ * caller's promise pending forever.
+ */
+function settleTransaction(
+  transaction: IDBTransaction,
+  resolve: () => void,
+  reject: (reason: unknown) => void,
+): void {
+  transaction.oncomplete = () => resolve();
+  transaction.onerror = () => reject(transaction.error);
+  transaction.onabort = () => reject(transaction.error ?? new Error('Storage transaction aborted'));
+}
 
 export interface CollectionMeta {
   id: string;
@@ -134,23 +151,32 @@ export async function saveToCollection(creature: CollectableCreature, loreProfil
   };
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_META, STORE_BLOBS], 'readwrite');
+    const transaction = db.transaction([STORE_META, STORE_BLOBS, STORE_PROGRESS], 'readwrite');
     const metaStore = transaction.objectStore(STORE_META);
     const blobStore = transaction.objectStore(STORE_BLOBS);
+    const progressStore = transaction.objectStore(STORE_PROGRESS);
 
-    // Read the current max catalogId inside the SAME transaction that writes,
-    // so two rapid saves can never be assigned the same catalog number.
-    const allReq = metaStore.getAll();
-    allReq.onerror = () => reject(allReq.error);
-    allReq.onsuccess = () => {
-      const existing = allReq.result as CollectionMeta[];
-      const maxCatalogId = existing.reduce((max, item) => Math.max(max, item.catalogId || 0), 0);
-      metaStore.put({ ...meta, catalogId: maxCatalogId + 1 });
-      blobStore.put(blob);
+    // The catalog number comes from a persisted counter, not max(existing)+1:
+    // deleting the newest entry used to hand its number to the next creature,
+    // contradicting the "immutable Pokédex numbering" contract.
+    const counterReq = progressStore.get(CATALOG_COUNTER_ID);
+    counterReq.onerror = () => reject(counterReq.error);
+    counterReq.onsuccess = () => {
+      const counter = counterReq.result as CatalogCounterRecord | undefined;
+      const allReq = metaStore.getAll();
+      allReq.onerror = () => reject(allReq.error);
+      allReq.onsuccess = () => {
+        const existing = allReq.result as CollectionMeta[];
+        // Legacy collections predate the counter: start above their highest id.
+        const highest = existing.reduce((max, item) => Math.max(max, item.catalogId || 0), 0);
+        const next = Math.max(highest, counter?.value ?? 0) + 1;
+        progressStore.put({ id: CATALOG_COUNTER_ID, unlocked: [], updatedAt: Date.now(), value: next });
+        metaStore.put({ ...meta, catalogId: next });
+        blobStore.put(blob);
+      };
     };
 
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    settleTransaction(transaction, resolve, reject);
   });
 }
 
@@ -193,8 +219,7 @@ export async function deleteFromCollection(id: string): Promise<void> {
     metaStore.delete(id);
     blobStore.delete(id);
     
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    settleTransaction(transaction, resolve, reject);
   });
 }
 
@@ -208,15 +233,18 @@ export async function updateUserNotes(id: string, notes: string): Promise<void> 
     getReq.onerror = () => reject(getReq.error);
     getReq.onsuccess = () => {
       const data = getReq.result as CollectionMeta;
-      if (data) {
-        data.userNotes = notes;
-        const putReq = metaStore.put(data);
-        putReq.onsuccess = () => resolve();
-        putReq.onerror = () => reject(putReq.error);
-      } else {
+      if (!data) {
         reject(new Error('Record not found'));
+        transaction.abort();
+        return;
       }
+      data.userNotes = notes;
+      metaStore.put(data);
     };
+
+    // Resolve on commit, not on put success: a later abort would otherwise
+    // report the note as saved when it was not.
+    settleTransaction(transaction, resolve, reject);
   });
 }
 
@@ -226,6 +254,11 @@ export interface ProgressRecord {
   id: string;
   unlocked: string[];
   updatedAt: number;
+}
+
+/** Progress record holding the monotonic catalog number. */
+interface CatalogCounterRecord extends ProgressRecord {
+  value: number;
 }
 
 /** Returns the milestone ids unlocked on this device. */
@@ -246,8 +279,7 @@ export async function saveUnlockedMilestones(unlocked: string[]): Promise<void> 
     const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
     const record: ProgressRecord = { id: 'milestones', unlocked, updatedAt: Date.now() };
     transaction.objectStore(STORE_PROGRESS).put(record);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    settleTransaction(transaction, resolve, reject);
   });
 }
 
@@ -273,8 +305,7 @@ export async function saveScenarioBestScores(best: Record<string, number>): Prom
     const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
     const record: ScenarioProgressRecord = { id: 'scenarios', best, updatedAt: Date.now() };
     transaction.objectStore(STORE_PROGRESS).put(record);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    settleTransaction(transaction, resolve, reject);
   });
 }
 
@@ -318,7 +349,6 @@ export async function saveRewards(data: RewardsData): Promise<void> {
     const transaction = db.transaction(STORE_PROGRESS, 'readwrite');
     const record: RewardsRecord = { id: 'rewards', ...data, updatedAt: Date.now() };
     transaction.objectStore(STORE_PROGRESS).put(record);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
+    settleTransaction(transaction, resolve, reject);
   });
 }

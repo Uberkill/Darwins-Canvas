@@ -54,6 +54,30 @@ describe('collectionDB', () => {
     expect(new Set(meta.map(m => m.catalogId)).size).toBe(2);
   });
 
+  it('never reuses a catalog number after the newest entry is deleted', async () => {
+    const mockCreature = {
+      name: 'Numbered',
+      size: 'MEDIUM' as const,
+      movement: 'CRAWLER' as const,
+      diet: 'HERBIVORE' as const,
+      drawingData: 'data:image/png;base64,num',
+      decals: [],
+    };
+
+    await saveToCollection(mockCreature);
+    await saveToCollection(mockCreature);
+    let meta = await getCollectionMetadata();
+    const highest = Math.max(...meta.map(m => m.catalogId || 0));
+    const newest = meta.find(m => m.catalogId === highest)!;
+    await deleteFromCollection(newest.id);
+
+    await saveToCollection(mockCreature);
+
+    meta = await getCollectionMetadata();
+    // A persisted counter, not max+1: the deleted number is retired forever.
+    expect(Math.max(...meta.map(m => m.catalogId || 0))).toBeGreaterThan(highest);
+  });
+
   it('handles legacy saves gracefully by providing defaults', async () => {
     const mockLegacyCreature = {
       name: 'LegacyCreature',

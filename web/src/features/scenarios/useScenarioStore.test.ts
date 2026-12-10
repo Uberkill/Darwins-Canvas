@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import 'fake-indexeddb/auto'
 import { useScenarioStore } from './useScenarioStore'
+import { shouldPayDailyReward } from './scenarioDefinitions'
 import { useEngineStore } from '../../store/useEngineStore'
 import { getCollectionDB, getScenarioBestScores } from '../collection/collectionDB'
 import type { Scenario } from './scenarioTypes'
@@ -51,6 +52,13 @@ describe('useScenarioStore', () => {
     useScenarioStore.getState().finish('won', 120)
     expect(useScenarioStore.getState().best['test-run']).toBe(120)
     expect(await waitForBest('test-run')).toEqual({ 'test-run': 120 })
+  })
+
+  it('daily rewards cannot be farmed by changing the clock', () => {
+    expect(shouldPayDailyReward('2026-12-10', null)).toBe(true)
+    expect(shouldPayDailyReward('2026-12-10', '2026-12-09')).toBe(true)
+    expect(shouldPayDailyReward('2026-12-10', '2026-12-10')).toBe(false)
+    expect(shouldPayDailyReward('2026-12-09', '2026-12-10')).toBe(false) // clock moved back
   })
 
   it('keeps the higher score', () => {
