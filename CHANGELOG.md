@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the world builder, terrarium input and drawing canvas
+
+### Fixed
+- The decal Delete/Backspace shortcut threw when the keydown target had no `tagName` (e.g. `window` or `document`), leaving the decal undeleted.
+
+### Added
+- `WorldBuilderTab` tests: brush switching, brush size, map generation and cancel, the forging overlay, apply with its 2.5 s confirmation, dirty-before-close commit, creature-lab switch, hidden state and resize-driven dimension sync.
+- `useTerrariumInput` tests: pan by pointer delta, god-tool routing, summon priority, grab, wheel zoom, two-finger pinch-zoom plus pan, entity dragging and stale drag ids.
+- `useDrawingCanvas` tests: brush strokes, symmetry, palm rejection, stamped and mirrored decals, dragging, select-without-undo, delete (button and key), reorder, fill, eraser, clear, the cropped export and undo.
+
+### Changed
+- Whole-tree coverage rose from 74.3% to 78.6% statements (80.3% lines); the gate now tracks 77/69/72/79.
+
+### Verified
+- Lint and strict TypeScript clean
+- 640 unit tests passed, 5 probes skipped, across 116 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: render passes and tabs
 
 ### Added

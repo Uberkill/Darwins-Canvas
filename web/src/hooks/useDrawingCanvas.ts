@@ -364,7 +364,7 @@ export function useDrawingCanvas(
     if (selectedDecal === null) return
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
-      const tag = target?.tagName.toLowerCase()
+      const tag = target?.tagName?.toLowerCase()
       if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return
       if (e.key === 'Delete' || e.key === 'Backspace') {
         e.preventDefault()
