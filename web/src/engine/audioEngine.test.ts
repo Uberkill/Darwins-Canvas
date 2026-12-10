@@ -93,6 +93,16 @@ describe('audioEngine', () => {
     (audio as any).isBgmPlaying = false;
     (audio as any).deckA = null;
     (audio as any).deckB = null;
+    (audio as any).isAssetLoading = false;
+    (audio as any).sfxBuffers = {};
+    (audio as any).bgmTimeoutId = null;
+    (audio as any).currentTrackSrc = null;
+    (audio as any).isTransitioning = false;
+    (audio as any).activeDeck = 'A';
+    (audio as any).lastUITickTime = 0;
+    (audio as any).lastUIPopTime = 0;
+    (audio as any).lastPlayedEvent = {};
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
     
     vi.clearAllMocks();
   });
@@ -236,5 +246,62 @@ describe('audioEngine', () => {
     audio.stopBGM();
     expect((audio as any).bgmTimeoutId).toBeNull();
     vi.useRealTimers();
+  });
+
+  it('plays the UI tick and pop', () => {
+    audio.startBGM(); // forces init
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    audio.playUITick();
+    audio.playUIPop();
+
+    expect(ctx.createOscillator).toHaveBeenCalledTimes(2);
+  });
+
+  it('loads a recorded sfx over fetch and decodes it', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }));
+    audio.startBGM(); // init kicks off loadCustomAssets
+
+    await vi.waitFor(() => expect((audio as any).sfxBuffers.testSfx).toBeDefined());
+    const ctx = (audio as any).ctx;
+    ctx.createBufferSource.mockClear();
+
+    (audio as any).playCustomSfx('testSfx');
+
+    expect(ctx.createBufferSource).toHaveBeenCalled();
+  });
+
+  it('keeps a failed asset fetch silent', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+
+    expect(() => audio.startBGM()).not.toThrow();
+    await Promise.resolve();
+
+    expect((audio as any).sfxBuffers).toEqual({});
+  });
+
+  it('resumes the active deck on a UI click', async () => {
+    audio.startBGM();
+    const deck = (audio as any).deckA;
+    deck.paused = true;
+    deck.play.mockClear();
+    (audio as any).bgmTimeoutId = 99;
+
+    audio.playUIClick();
+    await Promise.resolve();
+
+    expect(deck.play).toHaveBeenCalled();
+    expect((audio as any).bgmTimeoutId).toBeNull();
+  });
+
+  it('plays a level-up chime near the camera', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    audio.playLevelUp(0, 0);
+
+    expect(ctx.createOscillator).toHaveBeenCalled();
   });
 });

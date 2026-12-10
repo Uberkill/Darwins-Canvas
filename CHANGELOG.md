@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the audio engine's remaining paths
+
+### Added
+- Five more `audioEngine` tests: the UI tick and pop, a recorded SFX loaded over fetch and decoded, a failed asset fetch staying silent, resuming the active deck on a UI click (clearing its pending BGM timer), and the level-up chime near the camera.
+- Proper singleton resets in the suite's `beforeEach` (`isAssetLoading`, buffers, decks, active deck, timers), since the engine instance persists across tests.
+
+### Changed
+- Whole-tree coverage rose from 89.8% to 90.3% statements (92.4% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 858 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: pause menu edges and drawing canvas branches
 
 ### Added
