@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: milestones and expeditions
+
+### Added
+- `TrophyShelf`, `useMilestones`, `ScenarioHUD` and `startScenario` tests: earned count and RP display, lock labels, the 1 Hz check that only runs when loaded and playing, unlock wiring, the HUD timer/objective/end state, and expedition bootstrapping (fixed seed, terrain, starters, tracked subject, engine state).
+
+### Changed
+- Whole-tree coverage rose from 57.0% to 58.2% statements (59.2% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 563 unit tests passed, 5 probes skipped, across 103 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: camera system and god tools
 
 ### Added
