@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: creature drawing
+
+### Added
+- Eleven `drawCreature` render tests: bottom-anchored sprite drawing, the horizontal flip, every animated frame (sleeping, eating - by state and lunge timer, fighting) from baked sprites, the per-creature frame key cache, the elderly fade, the deterministic hit shake, the boss aura, and both fallback paths (image not ready, cache throws).
+- `drawCreatureShadow` tests: the directional ground shadow, skipping it at high elevation, and every bounce phase of the spawn drop.
+- A `drawTrackingMarker` test: the pulsing diamond anchored above the creature.
+
+### Changed
+- Whole-tree coverage rose from 85.8% to 86.3% statements (88.3% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 795 unit tests passed, 5 probes skipped, across 133 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the renderer's feature passes
 
 ### Added
