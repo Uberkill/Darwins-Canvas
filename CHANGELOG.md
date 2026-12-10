@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: pause menu edges and drawing canvas branches
+
+### Added
+- `PauseMenuModal`: the postcard without a canvas and with a thrown render error, a failed export, an unreadable import file, an import failure after confirmation, a failed slot adoption, the slot list surviving a DB error, and confirming before browsing Expeditions (with and without a save slot).
+- `useDrawingCanvas`: the mirrored stroke segment and mirrored fill, the Delete key ignored while typing, reordering clamped at the ends, a foreign pointer up, and the raw export when nothing is drawn.
+
+### Changed
+- Whole-tree coverage rose from 89.3% to 89.8% statements (91.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 853 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: event atmosphere and camera controls
 
 ### Added

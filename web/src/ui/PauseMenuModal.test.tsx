@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 const saves = vi.hoisted(() => ({
@@ -220,5 +220,113 @@ describe('PauseMenuModal', () => {
     await waitFor(() => expect(postcard.shareOrDownloadPostcard).toHaveBeenCalled())
     expect(postcard.drawPostcard).toHaveBeenCalledWith(canvas, worldRef.current, 'Test World')
     expect(postcard.canvasToBlob).toHaveBeenCalledWith({ fake: true })
+  })
+
+  it('does nothing for a postcard without a canvas', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Postcard/ }))
+
+    expect(postcard.drawPostcard).not.toHaveBeenCalled()
+  })
+
+  it('survives a postcard failure', async () => {
+    canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-label', 'Living terrarium ecosystem')
+    document.body.appendChild(canvas)
+    postcard.drawPostcard.mockImplementation(() => { throw new Error('boom') })
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Postcard/ }))
+
+    await waitFor(() => expect(error).toHaveBeenCalledWith('Postcard failed:', expect.any(Error)))
+    error.mockRestore()
+  })
+
+  it('reports a failed export', async () => {
+    saves.exportSave.mockRejectedValue(new Error('nope'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Export/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Export failed. Try again.')
+    error.mockRestore()
+  })
+
+  it('reports an unreadable import file', async () => {
+    render(<PauseMenuModal />)
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [{ text: async () => { throw new Error('io') } }],
+    })
+
+    fireEvent.change(input)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not read that file.')
+  })
+
+  it('reports an import failure after confirmation', async () => {
+    saves.importSave.mockRejectedValue(new Error('bad save'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    Object.defineProperty(input, 'files', { configurable: true, value: [{ text: async () => '{}' }] })
+    fireEvent.change(input)
+    await waitFor(() => expect(useUIStore.getState().confirmDialog).not.toBeNull())
+
+    await act(async () => { await useUIStore.getState().confirmDialog?.onConfirm?.() })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('bad save')
+    error.mockRestore()
+  })
+
+  it('reports a failed slot adoption', async () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    saves.saveGame.mockRejectedValue(new Error('quota'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+    fireEvent.click(screen.getByRole('button', { name: /Save World to a Slot/ }))
+
+    fireEvent.click(await screen.findByRole('button', { name: /slot 2/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Save failed/)
+    error.mockRestore()
+  })
+
+  it('still shows the slots when listing saves fails', async () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    saves.listSaves.mockRejectedValue(new Error('db gone'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save World to a Slot/ }))
+
+    await waitFor(() => expect(error).toHaveBeenCalledWith('Failed to list saves', expect.any(Error)))
+    expect(screen.getAllByText('Empty')).toHaveLength(3)
+    error.mockRestore()
+  })
+
+  it('confirms before browsing expeditions from a saved world', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Expeditions/ }))
+    const dialog = useUIStore.getState().confirmDialog
+    expect(dialog?.message).toMatch(/browse Expeditions/)
+    dialog?.onConfirm?.()
+
+    expect(useEngineStore.getState().pendingTitleMenu).toBe('SCENARIOS')
+    expect(quit).toHaveBeenCalled()
+  })
+
+  it('warns that an unsaved expedition will be lost', () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Expeditions/ }))
+
+    expect(useUIStore.getState().confirmDialog?.message).toMatch(/not saved and will be lost/)
   })
 })

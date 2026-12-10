@@ -236,4 +236,77 @@ describe('useDrawingCanvas', () => {
 
     expect(handle.decals).toHaveLength(0)
   })
+
+  it('mirrors the stroke segment while moving with symmetry', () => {
+    const canvas = renderCanvas()
+    const ctx = canvas.getContext('2d') as any
+    act(() => handle.setSymmetry(true))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 100, clientY: 100 } })))
+    act(() => handle.onPointerMove(pe({ nativeEvent: { clientX: 140, clientY: 120 } })))
+
+    expect(ctx.lineTo).toHaveBeenCalledWith(1024 - 140, 120)
+  })
+
+  it('mirrors a fill across the axis', () => {
+    renderCanvas()
+    act(() => handle.setSymmetry(true))
+    act(() => handle.setActiveTool('FILL'))
+
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 10, clientY: 20 } })))
+
+    expect(floodFill).toHaveBeenCalledTimes(2)
+    expect(floodFill).toHaveBeenLastCalledWith(expect.anything(), 1024 - 1 - 10, 20, 255, 0, 0, 1024, 1024)
+  })
+
+  it('ignores the Delete key while typing', () => {
+    renderCanvas()
+    act(() => handle.setActiveTool('STAMP'))
+    act(() => handle.setActiveStamp({ type: 'EYE', style: 'DIRT_EYE' }))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()))
+    const input = document.createElement('input')
+    document.body.appendChild(input)
+
+    fireEvent.keyDown(input, { key: 'Delete' })
+
+    expect(handle.decals).toHaveLength(1)
+    input.remove()
+  })
+
+  it('does not reorder decals past the ends', () => {
+    renderCanvas()
+    act(() => handle.setActiveTool('STAMP'))
+    act(() => handle.setActiveStamp({ type: 'EYE', style: 'DIRT_EYE' }))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()))
+
+    act(() => handle.moveSelectedDecal(-1))
+    act(() => handle.moveSelectedDecal(1))
+
+    expect(handle.decals).toHaveLength(1)
+    expect(handle.selectedDecal).toBe(0)
+  })
+
+  it('ignores a pointer up from a different contact', () => {
+    renderCanvas()
+    act(() => handle.onPointerDown(pe({ pointerId: 1 })))
+
+    act(() => handle.onPointerUp(pe({ pointerId: 2 })))
+
+    // The stroke is still owned by pointer 1: a move still draws.
+    expect(() => act(() => handle.onPointerMove(pe({ pointerId: 1 })))).not.toThrow()
+  })
+
+  it('exports the raw canvas when nothing is drawn', () => {
+    renderCanvas()
+
+    const exported = handle.exportBase64()
+
+    expect(exported.image).toBe('data:image/png;base64,baked')
+    expect(exported.adjustedDecals).toEqual([])
+  })
 })
