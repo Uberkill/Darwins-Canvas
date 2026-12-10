@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: asynchronous undo snapshots
+
+### Performance
+- **Undo snapshots no longer block the start of every stroke**: the canvas state is still captured at that instant, but the PNG encode happens asynchronously (`toBlob`) and is decoded only when undo is actually used. Memory stays bounded by the same 10-step PNG history.
+
+### Verified
+- Lint and strict TypeScript clean
+- 532 unit tests passed, 5 probes skipped, across 96 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: paused rendering and fill scratch buffers
 
 ### Performance

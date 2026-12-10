@@ -5,21 +5,30 @@ const MAX_UNDO_STEPS = 10;
 
 export interface UndoSnapshot {
   /**
-   * PNG data URL of the canvas at snapshot time.
-   * A live 1024x1024 canvas costs ~4 MB of bitmap memory; 10 of them pinned
-   * ~40 MB on mobile. A PNG of a doodle is orders of magnitude smaller and is
-   * decoded back into an image only when the user actually undoes.
+   * PNG of the canvas at snapshot time, encoded asynchronously.
+   *
+   * `toBlob` captures the canvas synchronously but encodes off the input path,
+   * so starting a stroke no longer blocks on a 1024² PNG encode. The promise
+   * is awaited only if the user actually undoes.
+   *
+   * A PNG (not ImageData) keeps memory small: a live 1024x1024 buffer is ~4 MB,
+   * ten of them pinned ~40 MB on mobile.
    */
-  imageData: string;
+  image: Promise<Blob | null>;
   decals: Decal[];
 }
 
-function decodeImage(src: string): Promise<HTMLImageElement> {
+function decodeBlob(blob: Blob): Promise<CanvasImageSource> {
+  if (typeof createImageBitmap === 'function') {
+    return createImageBitmap(blob);
+  }
+  // Fallback for browsers without createImageBitmap.
   return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
     const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('Failed to decode undo snapshot'));
-    img.src = src;
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to decode undo snapshot')); };
+    img.src = url;
   });
 }
 
@@ -28,10 +37,10 @@ export function useCanvasHistory() {
   const [canUndo, setCanUndo] = useState(false);
 
   const saveSnapshot = useCallback((canvas: HTMLCanvasElement, currentDecals: Decal[]) => {
-    undoStack.current.push({
-      imageData: canvas.toDataURL('image/png'),
-      decals: [...currentDecals],
+    const image = new Promise<Blob | null>((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), 'image/png');
     });
+    undoStack.current.push({ image, decals: [...currentDecals] });
     if (undoStack.current.length > MAX_UNDO_STEPS) {
       undoStack.current.shift();
     }
@@ -46,10 +55,17 @@ export function useCanvasHistory() {
     const snapshot = undoStack.current.pop();
     if (!snapshot) return null;
 
-    const img = await decodeImage(snapshot.imageData);
+    const blob = await snapshot.image;
+    if (!blob) {
+      setCanUndo(undoStack.current.length > 0);
+      return null;
+    }
+
+    const source = await decodeBlob(blob);
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0);
+    ctx.drawImage(source, 0, 0);
+    if ('close' in source && typeof source.close === 'function') source.close();
     setDecals(snapshot.decals);
 
     setCanUndo(undoStack.current.length > 0);
