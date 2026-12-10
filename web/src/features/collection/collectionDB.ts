@@ -74,10 +74,23 @@ export function getCollectionDB(): Promise<IDBDatabase> {
 
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
-    
-    request.onerror = () => reject(request.error);
+    let settled = false;
+
+    request.onerror = () => {
+      settled = true;
+      reject(request.error);
+    };
+    // Never let a blocked upgrade hang the Darwinpedia forever.
+    request.onblocked = () => {
+      settled = true;
+      reject(new Error('Darwinpedia storage is blocked by another tab. Close other tabs and try again.'));
+    };
     request.onsuccess = () => {
       const db = request.result;
+      if (settled) {
+        db.close();
+        return;
+      }
       db.onversionchange = () => {
         db.close();
         dbPromise = null;

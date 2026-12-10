@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: blocked storage and factory reset
+
+### Fixed
+- **A blocked IndexedDB open hung forever**: when another tab held an older connection, the open promise never settled - saves silently hung and the Darwinpedia stayed loading. Both databases now reject with an actionable "close other tabs" error, and a late success closes the stray connection instead of leaking it.
+- **Factory reset reloaded even when deletion was blocked** by another tab, looking like a successful reset. It now stops, explains what to do, and lets the player retry.
+
+### Verified
+- Lint and strict TypeScript clean
+- 503 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: collection integrity and daily reward guard
 
 ### Fixed

@@ -131,6 +131,29 @@ describe('EmergencyResetButton', () => {
     expect(locationReloadMock).toHaveBeenCalled();
   });
 
+  it('does not reload and asks to close other tabs when deletion is blocked', async () => {
+    const blockedRequest = () => {
+      const request: any = {};
+      queueMicrotask(() => request.onblocked?.());
+      return request;
+    };
+    Object.defineProperty(globalThis, 'indexedDB', {
+      value: { deleteDatabase: vi.fn(blockedRequest) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<EmergencyResetButton />);
+    fireEvent.click(screen.getByText('Reset App'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Yes, Hard Reset'));
+    });
+
+    // Reloading here would look like a successful reset while the data is still there.
+    expect(locationReloadMock).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/Another tab is still using/);
+  });
+
   it('still reloads when cache or service worker cleanup fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
 

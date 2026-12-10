@@ -241,4 +241,22 @@ describe('saveSystem Compatibility', () => {
     const entry = saves.find((s) => s.id === 'slot_meta_list')
     expect(entry).toMatchObject({ name: 'Metadata Ecosystem' })
   })
+
+  it('rejects with an actionable error when the database open is blocked', async () => {
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => request.onblocked?.())
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      // Without onblocked handling this promise never settles and every save hangs.
+      await expect(fresh.listSaves()).rejects.toThrow(/blocked by another tab/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

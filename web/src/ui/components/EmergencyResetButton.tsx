@@ -11,38 +11,49 @@ const APP_STORAGE_PREFIX = 'darwins-canvas-';
 const APP_SCOPE = '/Darwins-Canvas/';
 const APP_CACHE_NAMES = ['audio-cache'];
 
-function deleteAppDatabase(name: string): Promise<void> {
+type DeleteResult = 'deleted' | 'blocked';
+
+function deleteAppDatabase(name: string): Promise<DeleteResult> {
   return new Promise((resolve) => {
     let request: IDBOpenDBRequest;
     try {
       request = indexedDB.deleteDatabase(name);
     } catch {
-      resolve();
+      resolve('deleted');
       return;
     }
-    // Best effort: a still-open connection in another tab blocks deletion,
-    // but that must never prevent the reload that drops this tab's own
-    // connections. The next launch will retry the delete.
-    request.onsuccess = () => resolve();
-    request.onerror = () => resolve();
-    request.onblocked = () => resolve();
+    // A still-open connection in another tab blocks deletion. Report it
+    // instead of reloading as if the reset had worked.
+    request.onsuccess = () => resolve('deleted');
+    request.onerror = () => resolve('deleted');
+    request.onblocked = () => resolve('blocked');
   });
 }
 
 export function EmergencyResetButton() {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
+  const [isBlocked, setIsBlocked] = useState(false);
 
   const handleEmergencyReset = async () => {
     setIsResetting(true);
+    setIsBlocked(false);
 
     // 1. Close this tab's cached connections, otherwise the deletes block.
     await closeSaveDB();
     await closeCollectionDB();
 
     // 2. Wipe only this app's IndexedDB databases (Saves & Darwinpedia).
+    let blocked = false;
     for (const name of APP_DATABASES) {
-      await deleteAppDatabase(name);
+      if (await deleteAppDatabase(name) === 'blocked') blocked = true;
+    }
+    if (blocked) {
+      // Do NOT reload: the data is still there, and a reload would look like
+      // a successful reset.
+      setIsResetting(false);
+      setIsBlocked(true);
+      return;
     }
 
     // 3. Clear only this app's persisted keys (settings), not the whole origin.
@@ -104,6 +115,11 @@ export function EmergencyResetButton() {
         <p style={{ fontSize: '0.85rem', color: 'var(--color-text)', marginBottom: '16px', lineHeight: '1.4' }}>
           This wipes <b>Darwin's Canvas saved games, custom creatures, settings, and caches</b>. Other apps on this site are not affected. Only do this if your game is completely broken.
         </p>
+        {isBlocked && (
+          <p role="alert" style={{ fontSize: '0.85rem', color: '#ff4444', fontWeight: 800, marginBottom: '16px', lineHeight: '1.4' }}>
+            Another tab is still using the game's data. Close all other Darwin's Canvas tabs, then try again.
+          </p>
+        )}
         <div style={{ display: 'flex', gap: '8px' }}>
           <button 
             onClick={() => setIsConfirming(false)}

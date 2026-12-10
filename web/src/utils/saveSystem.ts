@@ -46,10 +46,25 @@ function getDB(): Promise<IDBDatabase> {
 
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
-    
-    request.onerror = () => reject(request.error)
+    let settled = false
+
+    request.onerror = () => {
+      settled = true
+      reject(request.error)
+    }
+    // Another tab holds an older connection (or a pending delete). Without
+    // this the open promise never settles and every save silently hangs.
+    request.onblocked = () => {
+      settled = true
+      reject(new Error('Save storage is blocked by another tab. Close other Darwin\'s Canvas tabs and try again.'))
+    }
     request.onsuccess = () => {
       const db = request.result
+      if (settled) {
+        // The caller already got a rejection; don't leak this connection.
+        db.close()
+        return
+      }
       // Best effort: without it the browser may evict saves under storage
       // pressure. Ignored where the API does not exist (or is denied).
       navigator.storage?.persist?.().catch(() => {})
