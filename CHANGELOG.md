@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the terrain baker
+
+### Added
+- Nine `TerrainBaker` tests: drawing the baked canvas into the world, single SVG-filter injection with removal on dispose, the fallback floor without terrain, the resolution cap for huge worlds, the filtered and flat-fill layer paths, skipping empty layers, bake reuse by terrain hash with rebake after invalidate, and shrinking the SVG blur with the bake scale.
+
+### Changed
+- Whole-tree coverage rose from 86.3% to 87.2% statements (89.2% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 804 unit tests passed, 5 probes skipped, across 133 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: creature drawing
 
 ### Added
