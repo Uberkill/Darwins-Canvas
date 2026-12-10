@@ -1,10 +1,11 @@
 /// <reference types="vite-plugin-pwa/client" />
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { saveGame } from '../../utils/saveSystem'
 import { worldRef } from '../../engine/worldRef'
 import { useEngineStore } from '../../store/useEngineStore'
 import { AlertCircle } from 'lucide-react'
+import { UPDATE_AVAILABLE_EVENT } from './CheckForUpdatesButton'
 import './UpdatePrompt.css'
 
 export function UpdatePrompt() {
@@ -21,8 +22,18 @@ export function UpdatePrompt() {
   })
 
   const [isMinimized, setIsMinimized] = useState(false);
+  const [hasWaitingSw, setHasWaitingSw] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateFailed, setUpdateFailed] = useState(false);
+
+  useEffect(() => {
+    const onUpdateAvailable = () => {
+      setIsMinimized(false);
+      setHasWaitingSw(true);
+    };
+    window.addEventListener(UPDATE_AVAILABLE_EVENT, onUpdateAvailable);
+    return () => window.removeEventListener(UPDATE_AVAILABLE_EVENT, onUpdateAvailable);
+  }, []);
 
   const close = () => {
     setIsMinimized(true)
@@ -48,10 +59,28 @@ export function UpdatePrompt() {
       }
     }
     // 2. Perform the update
+    if (needRefresh) {
+      updateServiceWorker(true)
+      return
+    }
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration?.()
+      if (reg?.waiting) {
+        let reloaded = false
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!reloaded) {
+            reloaded = true
+            window.location.reload()
+          }
+        }, { once: true })
+        reg.waiting.postMessage({ type: 'SKIP_WAITING' })
+        return
+      }
+    }
     updateServiceWorker(true)
   }
 
-  if (!needRefresh) return null
+  if (!needRefresh && !hasWaitingSw) return null
 
   if (isMinimized) {
     return (

@@ -97,4 +97,27 @@ describe('CheckForUpdatesButton', () => {
     
     expect(screen.getByText('Check for Updates')).toBeTruthy();
   });
+
+  it('shows Update Ready and notifies UpdatePrompt when a waiting SW exists', async () => {
+    const mockUpdate = vi.fn().mockResolvedValue(undefined);
+    const onEvent = vi.fn();
+    window.addEventListener('DARWINS_UPDATE_AVAILABLE', onEvent);
+
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: {
+        ready: Promise.resolve({ waiting: {}, update: mockUpdate }),
+      },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+
+    expect(screen.getByText('Update Ready')).toBeTruthy();
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    window.removeEventListener('DARWINS_UPDATE_AVAILABLE', onEvent);
+  });
 });
