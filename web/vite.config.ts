@@ -1,7 +1,13 @@
 /// <reference types="vitest" />
+import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Single source of truth for the displayed version.
+const { version: APP_VERSION } = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf-8'),
+) as { version: string }
 
 // Locked down for the deployed static app. Inline styles are required because
 // React writes layout through style attributes; everything else is same-origin.
@@ -45,6 +51,9 @@ function injectContentSecurityPolicy(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   base: '/Darwins-Canvas/',
+  define: {
+    __APP_VERSION__: JSON.stringify(APP_VERSION),
+  },
   server: {
     port: 5180,
     strictPort: true,
@@ -82,7 +91,10 @@ export default defineConfig({
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/uberkill\.github\.io\/Darwins-Canvas\/audio\/.*/i,
-            handler: 'CacheFirst',
+            // Stale-while-revalidate: audio plays instantly from cache but a
+            // replaced file is picked up on the next play. CacheFirst pinned
+            // old audio for 30 days after a deploy.
+            handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'audio-cache',
               expiration: {

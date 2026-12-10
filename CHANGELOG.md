@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: version source and audio cache freshness
+
+### Fixed
+- **The displayed game version was a hardcoded string** unrelated to `package.json`. It is now injected from `package.json` at build time (package version set to `0.1.0`), so patch notes and releases cannot disagree.
+- **Replaced audio stayed stale for 30 days**: the runtime audio cache used `CacheFirst`; it now revalidates in the background while still playing instantly from cache.
+
+### Verified
+- Lint and strict TypeScript clean
+- 505 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: tracked creatures survive reloads
 
 ### Fixed
