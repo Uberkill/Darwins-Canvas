@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: camera system and god tools
+
+### Added
+- `CameraSystem` tests: zoom easing, creature tracking, fallback when the target is gone, key panning and frustum clamping.
+- `useGodTools` tests: summoning a pending creature, smiting, healing, feeding, pointer selection, and refusing to clone at the population cap.
+
+### Changed
+- Whole-tree coverage rose from 55.4% to 57.0% statements (and 56.5% to 58.2% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 550 unit tests passed, 5 probes skipped, across 99 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Audit fixes: cached boss aura gradients
 
 ### Performance
