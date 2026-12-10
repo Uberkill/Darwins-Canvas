@@ -342,9 +342,39 @@
   }
 }
 
+@media (max-width: 768px), (max-height: 500px) {
+  .stats-panel-overlay {
+    padding: 8px;
+  }
+  .stats-panel-content {
+    max-height: 96cqh;
+    padding: 12px 14px;
+    border-width: 4px;
+  }
+  .stats-header {
+    margin-bottom: 10px;
+    padding-right: 52px;
+    gap: 8px;
+  }
+  .stats-title {
+    font-size: 1.25rem;
+  }
+  .stats-close-btn {
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
 /* Landscape phones / short windows: keep the graph small enough to stay useful. */
-@media (max-height: 500px) {
-  .stats-panel-content { padding: 1rem; }
-  .graph-container-styled { min-height: 120px; }
-  .stats-header { margin-bottom: 1rem; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .stats-kpi-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .graph-container-styled {
+    min-height: 120px;
+  }
 }

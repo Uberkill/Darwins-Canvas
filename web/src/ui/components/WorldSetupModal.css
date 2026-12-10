@@ -405,18 +405,31 @@
   .world-setup-preview {
     padding: 8px;
     border-right-width: 2px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .world-setup-canvas-container {
+    min-height: 0;
+    flex: 1 1 0%;
   }
   .world-setup-preview-header {
     display: none;
   }
   .world-setup-tools {
-    padding: 8px;
-    margin-top: 8px;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    margin-top: 6px;
     gap: 8px;
   }
+  .world-setup-controls {
+    min-height: 0;
+    overflow: hidden;
+  }
   .setup-tool-btn {
-    width: 40px;
-    height: 40px;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
     font-size: 0;
     gap: 0;
   }
@@ -437,6 +450,9 @@
   .world-setup-scroll {
     padding: 8px 12px;
     gap: 16px;
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
   }
   .map-name-input {
     padding: 8px;
@@ -474,5 +490,11 @@
   .reroll-fab svg {
     width: 20px;
     height: 20px;
+  }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .world-setup-modal {
+    flex-direction: column;
   }
 }

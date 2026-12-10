@@ -1460,65 +1460,101 @@ body {
   100% { transform: rotate(0deg); }
 }
 
-/* ─── Phone Landscape Squashing ─────────────────────────────────────────── */
+/* ─── Phone Landscape Squashing & Touch-Landscape Layout (< 500px height) ── */
 @media (max-height: 500px) and (orientation: landscape) {
-  .creation-modal-container {
-    max-height: 100cqh;
-    grid-template-columns: 1fr 1.5fr;
-    grid-template-rows: auto;
-    grid-template-areas: 
-      "tools canvas"
-      "settings canvas";
-    gap: 8px;
-    padding: 8px;
-    border-radius: 0;
-  }
   .creation-modal-overlay {
+    align-items: center;
     padding: 0;
   }
-  .col-canvas {
-    min-height: 250px;
-  }
-  .col-tools {
-    flex-direction: row;
-    overflow-x: auto;
-    padding: 8px;
-  }
-  .col-settings {
-    padding: 8px;
-  }
-}
-/* --- Touch-Landscape Layout (< 500px height) ----------------------- */
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
-  .creation-modal-container {
+
+  .creation-modal-container,
+  .world-builder-layout {
     display: flex !important;
     flex-direction: row !important;
     align-items: stretch;
+    max-width: 100%;
+    max-height: 100cqh;
     gap: 8px;
-    padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
-    border-radius: var(--radius-lg);
+    padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    border-radius: 0;
     overflow: hidden;
   }
+
+  .col-tools-panel {
+    flex: 0 0 clamp(120px, 22vw, 175px);
+    width: clamp(120px, 22vw, 175px);
+    max-height: 100%;
+    padding-top: 0;
+    gap: 6px;
+    overflow-y: auto;
+  }
+
   .col-tools {
-    width: auto;
+    flex-direction: column;
+    width: 100%;
+    overflow-x: hidden;
     overflow-y: auto;
-    padding-right: 4px; /* Space for scrollbar */
+    padding: 8px;
+    gap: 6px;
+    border-radius: var(--radius-md);
+    border: 3px solid var(--color-border);
   }
+
   .col-settings {
-    width: auto;
+    flex: 0 0 clamp(175px, 28vw, 240px);
+    width: clamp(175px, 28vw, 240px);
+    max-height: 100%;
     overflow-y: auto;
-    padding-left: 4px;
+    padding: 8px;
+    padding-bottom: 8px;
+    border-radius: var(--radius-md);
   }
+
   .col-canvas-area {
-    flex: 1;
-    min-width: 0;
+    flex: 1 1 0%;
+    min-width: 160px;
     min-height: 0;
+    height: 100%;
+    gap: 4px;
     justify-content: center;
   }
+
+  .col-canvas {
+    flex: 1;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100%;
+  }
+
+  .drawing-canvas {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+  }
+
+  .canvas-header-input-row {
+    max-width: 100%;
+    gap: 6px;
+  }
+
+  .name-input {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .btn-close {
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
+  }
+
   .canvas-helper-text {
     display: none;
   }
-  
+
   /* Icon-Only UI for Ultra-Short Screens */
   @media (max-height: 380px) {
     .col-tools .tool-label, .col-settings .trait-label, .col-settings .stat-label {

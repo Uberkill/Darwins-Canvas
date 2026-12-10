@@ -197,4 +197,61 @@ test.describe('Touch devices', () => {
       expect(result.undersized, `${width}x${height} undersized`).toEqual([]);
     }
   });
+
+  test('modals, creation canvas, and world setup bar fit landscape phone screens', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+
+    // World Setup: preview bar (.world-setup-tools) and Start button must stay visible.
+    await page.locator('.title-screen .btn-massive').tap();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    const toolsBox = await page.locator('.world-setup-tools').boundingBox();
+    const startBox = await page.locator('.start-simulation-btn').boundingBox();
+    expect(toolsBox).not.toBeNull();
+    expect(startBox).not.toBeNull();
+    expect(toolsBox!.y + toolsBox!.height).toBeLessThanOrEqual(392);
+    expect(startBox!.y + startBox!.height).toBeLessThanOrEqual(392);
+
+    await page.locator('.start-simulation-btn').tap();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').tap();
+
+    // Creation Lab: drawing canvas must not collapse to zero.
+    await page.locator('#fab-create').tap();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    const canvasBox = await page.locator('.drawing-canvas').boundingBox();
+    expect(canvasBox).not.toBeNull();
+    expect(canvasBox!.width).toBeGreaterThanOrEqual(150);
+    expect(canvasBox!.height).toBeGreaterThanOrEqual(150);
+    await page.locator('.creation-modal-container .btn-close').tap();
+
+    // Tutorial (Quick Start + Guide sidebar).
+    await page.getByRole('button', { name: /Guide|Tutorial/i }).tap();
+    await expect(page.locator('.tutorial-modal')).toBeVisible();
+    const quickBox = await page.locator('.quickstart-view').boundingBox();
+    expect(quickBox!.height).toBeGreaterThanOrEqual(150);
+    await page.locator('.tutorial-tab', { hasText: /Guide/i }).tap();
+    const navBox = await page.locator('.guide-nav').boundingBox();
+    expect(navBox!.width).toBeGreaterThanOrEqual(120);
+    await page.locator('.tutorial-close').tap();
+
+    // Ecosystem Stats.
+    await page.getByRole('button', { name: /Stats/i }).tap();
+    await expect(page.locator('.stats-panel-content')).toBeVisible();
+    const statsClose = await page.locator('.stats-close-btn').boundingBox();
+    expect(statsClose!.y).toBeGreaterThanOrEqual(0);
+    expect(statsClose!.x + statsClose!.width).toBeLessThanOrEqual(846);
+    await page.locator('.stats-close-btn').tap();
+
+    // Darwinpedia.
+    await page.getByRole('button', { name: /Collection/i }).tap();
+    await expect(page.locator('.collection-modal-container')).toBeVisible();
+    const collContent = await page.locator('.collection-modal-content').boundingBox();
+    expect(collContent!.height).toBeGreaterThanOrEqual(150);
+    const collClose = await page.locator('.collection-close-btn').boundingBox();
+    expect(collClose!.y).toBeGreaterThanOrEqual(0);
+    expect(collClose!.x + collClose!.width).toBeLessThanOrEqual(846);
+    await page.locator('.collection-close-btn').tap();
+  });
 });

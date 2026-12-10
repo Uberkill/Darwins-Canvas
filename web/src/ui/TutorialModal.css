@@ -300,6 +300,71 @@
   }
 }
 
+@media (max-width: 768px), (max-height: 500px) {
+  .tutorial-modal {
+    width: 100%;
+    max-width: 100%;
+    height: 100cqh;
+    max-height: 100cqh;
+    border-radius: 0;
+    border: none;
+  }
+  .tutorial-header {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .tutorial-tab {
+    padding: 6px 12px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .tutorial-close {
+    width: 44px;
+    height: 44px;
+  }
+  .quickstart-view {
+    padding: 12px;
+    gap: 10px;
+  }
+  .quickstart-step {
+    padding: 12px;
+    gap: 12px;
+    flex-direction: row;
+    text-align: left;
+  }
+  .quickstart-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .tutorial-content {
+    flex-direction: row;
+  }
+  .guide-nav {
+    width: clamp(140px, 24vw, 190px);
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-right: 4px dashed #E2DDD5;
+    border-bottom: none;
+    padding: 8px;
+    gap: 6px;
+  }
+  .guide-nav-item {
+    white-space: normal;
+    padding: 8px 10px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .guide-body {
+    padding: 12px;
+    overflow-y: auto;
+  }
+}
+
 @keyframes jiggle {
   0% { transform: scale(1) rotate(0deg); }
   10% { transform: scale(1.1) rotate(-5deg); }
