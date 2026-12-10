@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: UI primitives, the pause menu and the update prompt
+
+### Added
+- `Badge`, `Button` and `Panel` tests: base and variant classes, merged class names, icon slots, prop passthrough and ref forwarding.
+- `UpdatePrompt` tests: hidden without an update, minimize to a pill, update without a loaded world, save-before-update with the map name (and its fallback), and a failed save stopping the update.
+- `ScenarioPicker` and `ScenarioIcon` tests: a card per expedition plus the daily card, starting an expedition with a UI click, best records, loading records on mount, and every icon with its fallback and size.
+- `MetricsGraph` tests: empty placeholder, one polyline per line, the 1.2x y-axis, in-window markers, the pointer readout and its dismissal.
+- `MoodIcon` tests: every mood, the neutral fallback and size.
+- `PauseMenuModal` tests: resume, manual save (success and failure), save-before-quit (and never quitting on a failed save), the unsaved-world confirmation, export (and the empty-slot error), import with confirmation, adopting and overwriting save slots from an expedition, the journal/settings tabs, the field guide, and the postcard from the live canvas.
+
+### Changed
+- Whole-tree coverage rose from 78.6% to 81.3% statements (83.2% lines); the gate now tracks 80/72/76/82.
+
+### Verified
+- Lint and strict TypeScript clean
+- 695 unit tests passed, 5 probes skipped, across 125 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the world builder, terrarium input and drawing canvas
 
 ### Fixed

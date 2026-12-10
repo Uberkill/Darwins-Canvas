@@ -1,0 +1,224 @@
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+
+const saves = vi.hoisted(() => ({
+  saveGame: vi.fn(),
+  exportSave: vi.fn(),
+  importSave: vi.fn(),
+  listSaves: vi.fn(),
+  SAVE_FILE_EXTENSION: '.dcanvas.json',
+}))
+
+vi.mock('../utils/saveSystem', () => saves)
+
+const postcard = vi.hoisted(() => ({
+  drawPostcard: vi.fn(),
+  canvasToBlob: vi.fn(),
+  shareOrDownloadPostcard: vi.fn(),
+}))
+
+vi.mock('../utils/postcard', () => postcard)
+vi.mock('../features/journal/JournalPanel', () => ({ JournalPanel: () => <div>JOURNAL PANEL</div> }))
+vi.mock('./components/SettingsControls', () => ({ SettingsControls: () => <div>SETTINGS CONTROLS</div> }))
+vi.mock('./components/CheckForUpdatesButton', () => ({ CheckForUpdatesButton: () => <div>CHECK UPDATES</div> }))
+
+import { PauseMenuModal } from './PauseMenuModal'
+import { useUIStore } from '../store/useUIStore'
+import { useEngineStore } from '../store/useEngineStore'
+import { worldRef } from '../engine/worldRef'
+
+describe('PauseMenuModal', () => {
+  let quit: ReturnType<typeof vi.fn>
+  let canvas: HTMLCanvasElement | null = null
+
+  beforeEach(() => {
+    quit = vi.fn()
+    window.addEventListener('QUIT_TO_TITLE', quit as EventListener)
+    useUIStore.setState({ isPauseMenuOpen: true, confirmDialog: null, isTutorialOpen: false })
+    useEngineStore.setState({ activeSaveSlot: 'slot_1', pendingMapName: 'Test World', pendingTitleMenu: null })
+    saves.saveGame.mockReset().mockResolvedValue(undefined)
+    saves.exportSave.mockReset()
+    saves.importSave.mockReset().mockResolvedValue(undefined)
+    saves.listSaves.mockReset().mockResolvedValue([])
+    postcard.drawPostcard.mockReset().mockReturnValue({ fake: true })
+    postcard.canvasToBlob.mockReset().mockResolvedValue(new Blob(['png']))
+    postcard.shareOrDownloadPostcard.mockReset().mockResolvedValue(undefined)
+    vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:url'), revokeObjectURL: vi.fn() })
+  })
+
+  afterEach(() => {
+    window.removeEventListener('QUIT_TO_TITLE', quit as EventListener)
+    canvas?.remove()
+    canvas = null
+    vi.unstubAllGlobals()
+  })
+
+  it('renders nothing when closed', () => {
+    useUIStore.setState({ isPauseMenuOpen: false })
+    const { container } = render(<PauseMenuModal />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('resumes the game', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Resume Game/ }))
+
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
+  })
+
+  it('saves manually and confirms success', async () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Manual Save/ }))
+
+    expect(await screen.findByText('Saved!')).toBeInTheDocument()
+    expect(saves.saveGame).toHaveBeenCalledWith('slot_1', worldRef.current, 'Test World')
+  })
+
+  it('shows an error when the manual save fails', async () => {
+    saves.saveGame.mockRejectedValue(new Error('quota'))
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Manual Save/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Save failed/)
+  })
+
+  it('saves before quitting', async () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save & Quit/ }))
+
+    await waitFor(() => expect(quit).toHaveBeenCalled())
+    expect(saves.saveGame).toHaveBeenCalled()
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
+  })
+
+  it('never quits when the save fails', async () => {
+    saves.saveGame.mockRejectedValue(new Error('quota'))
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save & Quit/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Save failed/)
+    expect(quit).not.toHaveBeenCalled()
+  })
+
+  it('confirms before leaving an unslotted world', () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save & Quit/ }))
+
+    const dialog = useUIStore.getState().confirmDialog
+    expect(dialog?.message).toMatch(/Leave this world/)
+    dialog?.onConfirm?.()
+    expect(quit).toHaveBeenCalled()
+  })
+
+  it('exports the active save as a download', async () => {
+    saves.exportSave.mockResolvedValue(new Blob(['{}']))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Export/ }))
+
+    await waitFor(() => expect(click).toHaveBeenCalled())
+    expect(saves.exportSave).toHaveBeenCalledWith('slot_1')
+    expect(URL.createObjectURL).toHaveBeenCalled()
+    click.mockRestore()
+  })
+
+  it('reports an empty slot on export', async () => {
+    saves.exportSave.mockResolvedValue(null)
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Export/ }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nothing to export in this slot.')
+  })
+
+  it('imports a save file after confirmation', async () => {
+    render(<PauseMenuModal />)
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    Object.defineProperty(input, 'files', {
+      configurable: true,
+      value: [{ text: async () => '{"save":1}' }],
+    })
+
+    fireEvent.change(input)
+
+    await waitFor(() => expect(useUIStore.getState().confirmDialog).not.toBeNull())
+    const dialog = useUIStore.getState().confirmDialog
+    expect(dialog?.message).toMatch(/Importing will replace/)
+    await dialog?.onConfirm?.()
+
+    expect(saves.importSave).toHaveBeenCalledWith('slot_1', '{"save":1}')
+    expect(quit).toHaveBeenCalled()
+  })
+
+  it('adopts an empty slot for an expedition world', async () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    saves.listSaves.mockResolvedValue([{ id: 'slot_1', name: 'Existing World' }])
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save World to a Slot/ }))
+
+    expect(await screen.findByText('Existing World')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /slot 2/ }))
+
+    await waitFor(() => expect(useEngineStore.getState().activeSaveSlot).toBe('slot_2'))
+    expect(saves.saveGame).toHaveBeenCalledWith('slot_2', worldRef.current, 'Test World (Continued)')
+  })
+
+  it('confirms before overwriting an occupied slot', async () => {
+    useEngineStore.setState({ activeSaveSlot: null })
+    saves.listSaves.mockResolvedValue([{ id: 'slot_1', name: 'Existing World' }])
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Save World to a Slot/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /slot 1/ }))
+
+    const dialog = useUIStore.getState().confirmDialog
+    expect(dialog?.message).toMatch(/Overwrite "Existing World"/)
+  })
+
+  it('switches between the journal and settings tabs', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Journal/ }))
+    expect(screen.getByText('JOURNAL PANEL')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+
+    fireEvent.click(screen.getByRole('button', { name: /Audio & UI Scale/ }))
+    expect(screen.getByText('SETTINGS CONTROLS')).toBeInTheDocument()
+    expect(screen.getByText('CHECK UPDATES')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Apply & Back/ }))
+
+    expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
+  })
+
+  it('opens the field guide and closes the pause menu', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Field Guide & Controls/ }))
+
+    expect(useUIStore.getState().isTutorialOpen).toBe(true)
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
+  })
+
+  it('draws and shares a postcard from the live canvas', async () => {
+    canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-label', 'Living terrarium ecosystem')
+    document.body.appendChild(canvas)
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Postcard/ }))
+
+    await waitFor(() => expect(postcard.shareOrDownloadPostcard).toHaveBeenCalled())
+    expect(postcard.drawPostcard).toHaveBeenCalledWith(canvas, worldRef.current, 'Test World')
+    expect(postcard.canvasToBlob).toHaveBeenCalledWith({ fake: true })
+  })
+})
