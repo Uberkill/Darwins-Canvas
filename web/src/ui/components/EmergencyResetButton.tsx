@@ -9,7 +9,7 @@ import { closeCollectionDB } from '../../features/collection/collectionDB';
 const APP_DATABASES = ['darwins-canvas-saves', 'DarwinCollectionDB'] as const;
 const APP_STORAGE_PREFIX = 'darwins-canvas-';
 const APP_SCOPE = '/Darwins-Canvas/';
-const APP_CACHE_NAMES = ['audio-cache'];
+const APP_CACHE_NAMES = ['darwins-canvas-audio'];
 
 type DeleteResult = 'deleted' | 'blocked';
 

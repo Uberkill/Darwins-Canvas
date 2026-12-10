@@ -26,6 +26,8 @@ export const CreatureInspector: React.FC = () => {
     }
 
     let active = true;
+    // Poll at ~7 Hz: the panel only shows slow-changing vitals, and re-rendering
+    // it (plus the ancestry/descendant walks) at 60 fps was pure waste.
     const poll = () => {
       if (!active) return;
       const found = worldRef.current.creatures.find(c => c.id === selectedCreatureId);
@@ -35,17 +37,16 @@ export const CreatureInspector: React.FC = () => {
         setCreature(null);
         setSelectedCreatureId(null);
       }
-      requestAnimationFrame(poll);
     };
-    const frame = requestAnimationFrame(poll);
+    poll();
+    const interval = setInterval(poll, 150);
     return () => {
       active = false;
-      cancelAnimationFrame(frame);
+      clearInterval(interval);
     };
   }, [selectedCreatureId, setSelectedCreatureId]);
 
-  // Lineage is cheap to walk at panel scale (registry capped at 500) and the
-  // inspector already re-renders per frame while a creature is selected.
+  // Lineage is cheap to walk at panel scale (registry capped at 500).
   const ancestry = getAncestry(worldRef.current.lineage, creature?.id ?? '', 6);
   const descendants = getLivingDescendants(worldRef.current.lineage, worldRef.current.creatures, creature?.id ?? '');
 

@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: UI polling, record merge and cache scope
+
+### Fixed
+- **Creature inspector re-rendered at 60 fps** (with ancestry/descendant walks); it now polls at ~7 Hz, which is plenty for vitals.
+- **CSV export leaked its object URL**, keeping the whole CSV in memory for the page's lifetime.
+- **Check-for-updates timers overlapped and outlived the component**; a single owned timer is now cleared on unmount and between checks.
+- **A scenario win after a failed best-score read wiped every other scenario record**; records are now read-merge-written.
+- **The runtime audio cache was not app-scoped** (`audio-cache`) and factory reset deleted it on a shared origin; it is now `darwins-canvas-audio`.
+
+### Verified
+- Lint and strict TypeScript clean
+- 513 unit tests passed, 5 probes skipped, across 91 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: one running tab and a capped Darwinpedia
 
 ### Added

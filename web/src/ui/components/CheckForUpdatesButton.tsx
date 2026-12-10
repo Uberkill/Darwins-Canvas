@@ -1,13 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 
 export function CheckForUpdatesButton() {
   const [status, setStatus] = useState<'idle' | 'checking' | 'up-to-date' | 'error'>('idle');
+  const timerRef = useRef<number | null>(null);
+
+  // One owned timer: overlapping checks used to leave timers that flipped the
+  // status back to idle mid-check, and they kept running after unmount.
+  const schedule = (fn: () => void, ms: number) => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(fn, ms);
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  }, []);
 
   const checkForUpdates = async () => {
     if (!('serviceWorker' in navigator)) {
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 3000);
+      schedule(() => setStatus('idle'), 3000);
       return;
     }
 
@@ -24,7 +36,7 @@ export function CheckForUpdatesButton() {
 
       if (!registration) {
         setStatus('error');
-        setTimeout(() => setStatus('idle'), 3000);
+        schedule(() => setStatus('idle'), 3000);
         return;
       }
 
@@ -35,15 +47,15 @@ export function CheckForUpdatesButton() {
       // Otherwise, we just tell the user they are up to date.
       
       // We add a small delay so the 'checking' state is visible.
-      setTimeout(() => {
+      schedule(() => {
         setStatus('up-to-date');
-        setTimeout(() => setStatus('idle'), 3000);
+        schedule(() => setStatus('idle'), 3000);
       }, 800);
       
     } catch (err) {
       console.error('Failed to check for updates:', err);
       setStatus('error');
-      setTimeout(() => setStatus('idle'), 3000);
+      schedule(() => setStatus('idle'), 3000);
     }
   };
 

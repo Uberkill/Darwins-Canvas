@@ -96,7 +96,7 @@ export default defineConfig({
             // old audio for 30 days after a deploy.
             handler: 'StaleWhileRevalidate',
             options: {
-              cacheName: 'audio-cache',
+              cacheName: 'darwins-canvas-audio',
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 60 * 24 * 30 // 30 Days

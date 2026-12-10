@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto'
 import { useScenarioStore } from './useScenarioStore'
 import { shouldPayDailyReward } from './scenarioDefinitions'
 import { useEngineStore } from '../../store/useEngineStore'
-import { getCollectionDB, getScenarioBestScores } from '../collection/collectionDB'
+import { getCollectionDB, getScenarioBestScores, saveScenarioBestScores } from '../collection/collectionDB'
 import type { Scenario } from './scenarioTypes'
 
 const scenario: Scenario = {
@@ -59,6 +59,22 @@ describe('useScenarioStore', () => {
     expect(shouldPayDailyReward('2026-12-10', '2026-12-09')).toBe(true)
     expect(shouldPayDailyReward('2026-12-10', '2026-12-10')).toBe(false)
     expect(shouldPayDailyReward('2026-12-09', '2026-12-10')).toBe(false) // clock moved back
+  })
+
+  it('merges a new record with the stored records instead of replacing them', async () => {
+    await saveScenarioBestScores({ other: 10 })
+    useScenarioStore.setState({ best: {} }) // as if loadBest had failed
+
+    useScenarioStore.getState().start(scenario)
+    useScenarioStore.getState().finish('won', 120)
+
+    for (let i = 0; i < 20; i++) {
+      if ((await getScenarioBestScores())['test-run'] !== undefined) break
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    const stored = await getScenarioBestScores()
+    expect(stored.other).toBe(10)
+    expect(stored['test-run']).toBe(120)
   })
 
   it('keeps the higher score', () => {

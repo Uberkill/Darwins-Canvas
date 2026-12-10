@@ -95,7 +95,7 @@ describe('EmergencyResetButton', () => {
       value: {
         keys: vi.fn().mockResolvedValue([
           'workbox-precache-v2-https://example.com/Darwins-Canvas/',
-          'audio-cache',
+          'darwins-canvas-audio',
           'other-app-cache',
         ]),
         delete: cacheDelete,
@@ -125,7 +125,7 @@ describe('EmergencyResetButton', () => {
     expect(unregisterApp).toHaveBeenCalled();
     expect(unregisterOther).not.toHaveBeenCalled();
     expect(cacheDelete).toHaveBeenCalledWith('workbox-precache-v2-https://example.com/Darwins-Canvas/');
-    expect(cacheDelete).toHaveBeenCalledWith('audio-cache');
+    expect(cacheDelete).toHaveBeenCalledWith('darwins-canvas-audio');
     expect(cacheDelete).not.toHaveBeenCalledWith('other-app-cache');
 
     expect(locationReloadMock).toHaveBeenCalled();

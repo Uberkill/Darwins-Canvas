@@ -103,6 +103,9 @@ export function StatsPanel() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    // Revoke after the download has started: leaking the blob URL kept the
+    // whole CSV in memory for the lifetime of the page.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   if (!isStatsOpen) return null;

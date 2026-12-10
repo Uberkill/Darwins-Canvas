@@ -10,6 +10,17 @@ import { getDateKey, shouldPayDailyReward } from './scenarioDefinitions'
 /** High-water mark of the last daily reward, so clock changes cannot farm RP. */
 const DAILY_REWARD_DATE_KEY = 'darwins-canvas-daily-reward-date'
 
+async function saveBestMerged(key: string, score: number): Promise<void> {
+  try {
+    const stored = await getScenarioBestScores()
+    const merged = { ...stored, [key]: Math.max(stored[key] ?? 0, score) }
+    await saveScenarioBestScores(merged)
+    useScenarioStore.setState({ best: merged })
+  } catch (err) {
+    console.error('Failed to save scenario records', err)
+  }
+}
+
 interface ScenarioState {
   activeScenario: Scenario | null
   status: ScenarioStatus | null
@@ -48,9 +59,9 @@ export const useScenarioStore = create<ScenarioState>((set, get) => ({
 
     set({ status, resultScore: score, best: nextBest })
     if (isRecord) {
-      saveScenarioBestScores(nextBest).catch((err) =>
-        console.error('Failed to save scenario records', err),
-      )
+      // Read-merge-write: a failed loadBest leaves `best` empty, and saving
+      // the in-memory map alone would erase every other scenario record.
+      void saveBestMerged(key, score as number)
     }
     if (status === 'won') {
       if (activeScenario.isDaily) {
