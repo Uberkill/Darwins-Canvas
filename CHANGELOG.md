@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the creation canvas
+
+### Added
+- `CreationCanvas` component tests with a fake drawing handle: name field and dice, decal rendering, selection layer/delete controls, the symmetry guide, the stamp ghost under the cursor, and the close button.
+
+### Changed
+- Whole-tree coverage rose from 65.1% to 65.3% statements (67.0% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 586 unit tests passed, 5 probes skipped, across 108 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: hover overlay and research HUD
 
 ### Added

@@ -233,6 +233,7 @@ export function CreationCanvas({
             if (drawing.activeTool === 'STAMP' && drawing.activeStamp) {
               return (
                 <img
+                  className="stamp-ghost"
                   src={getDecalDataUrl(drawing.activeStamp.style, 'OPEN')}
                   alt=""
                   style={{
