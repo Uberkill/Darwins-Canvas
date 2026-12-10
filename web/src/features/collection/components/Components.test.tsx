@@ -1,8 +1,9 @@
-import { render } from '@testing-library/react';
+import { render, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CreatureStatsBadges } from './CreatureStatsBadges';
 import { CreatureLoreCard } from './CreatureLoreCard';
 import { CatalogThumbnail } from './CatalogThumbnail';
+import { TradingCard } from './TradingCard';
 import { getCollectionBlob, getCollectionThumbnail } from '../collectionDB';
 
 vi.mock('../collectionDB', () => ({
@@ -90,5 +91,38 @@ describe('Collection Components', () => {
 
     const img = await findByAltText('Found Creature');
     expect(img.getAttribute('src')).toBe('data:image/png;base64,idle');
+  });
+
+  it('TradingCard tilts and glares with the pointer, then settles on leave', () => {
+    const { container } = render(<TradingCard diet="CARNIVORE"><span>Card</span></TradingCard>);
+    const card = container.querySelector('.trading-card-container') as HTMLElement;
+    card.getBoundingClientRect = () => ({
+      left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0, toJSON: () => ({}),
+    }) as DOMRect;
+
+    fireEvent.mouseMove(card, { clientX: 200, clientY: 100 });
+
+    expect(card.style.transform).toBe('rotateX(-10deg) rotateY(10deg)');
+    expect(card.style.transition).toBe('none');
+    const glare = container.querySelector('.trading-card-glare') as HTMLElement;
+    expect(glare.style.opacity).toBe('0.6');
+
+    fireEvent.mouseLeave(card);
+
+    expect(card.style.transform).toBe('rotateX(0deg) rotateY(0deg)');
+    expect(card.style.transition).toBe('transform 0.5s ease-out');
+    expect((container.querySelector('.trading-card-glare') as HTMLElement).style.opacity).toBe('0');
+  });
+
+  it('TradingCard colours the card by diet', () => {
+    const { container, rerender } = render(<TradingCard diet="HERBIVORE"><i /></TradingCard>);
+    const card = () => container.querySelector('.trading-card-container') as HTMLElement;
+    expect(card().style.backgroundColor).toBe('rgb(216, 243, 220)');
+
+    rerender(<TradingCard diet="OMNIVORE"><i /></TradingCard>);
+    expect(card().style.backgroundColor).toBe('rgb(252, 246, 189)');
+
+    rerender(<TradingCard diet="MYSTERY"><i /></TradingCard>);
+    expect(card().style.backgroundColor).toBe('rgb(233, 236, 239)');
   });
 });

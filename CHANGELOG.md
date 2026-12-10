@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the director, journal, trading card and update button
+
+### Added
+- `DirectorPrompt` (new suite): hidden while not playing, a picked tip after one second, cooldown bookkeeping, dismissal, the ten-second auto-dismiss, focusing a living creature (and refusing a dead one), the find action only for creature tips, and clearing on stop.
+- `JournalPanel`: focusing a living creature from an entry (closing the pause menu), the empty-filter message, and every entry type's icon with the formatted time.
+- `TradingCard`: pointer tilt and glare with the settle-on-leave transition, and the diet background colours.
+- `CheckForUpdatesButton`: a waiting worker discovered after the update check, and waiting for an installing worker to finish.
+
+### Changed
+- Whole-tree coverage rose from 87.9% to 88.8% statements (90.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 827 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: god tools, collection notes and save deletion
 
 ### Added

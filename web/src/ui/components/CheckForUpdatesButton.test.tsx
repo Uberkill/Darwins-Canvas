@@ -120,4 +120,49 @@ describe('CheckForUpdatesButton', () => {
     expect(onEvent).toHaveBeenCalledTimes(1);
     window.removeEventListener('DARWINS_UPDATE_AVAILABLE', onEvent);
   });
+
+  it('notifies when the update check finds a new waiting worker', async () => {
+    const registration: any = {
+      waiting: null,
+      update: vi.fn().mockImplementation(async () => { registration.waiting = {}; }),
+    };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { ready: Promise.resolve(registration) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+
+    expect(screen.getByText('Update Ready')).toBeTruthy();
+  });
+
+  it('waits for an installing worker to finish', async () => {
+    let stateChange: (() => void) | null = null;
+    const installing: any = {
+      state: 'installing',
+      addEventListener: vi.fn((_: string, cb: () => void) => { stateChange = cb; }),
+      removeEventListener: vi.fn(),
+    };
+    const registration: any = { waiting: null, installing, update: vi.fn().mockResolvedValue(undefined) };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { ready: Promise.resolve(registration) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+
+    installing.state = 'installed';
+    await act(async () => { stateChange!(); });
+
+    expect(screen.getByText('Update Ready')).toBeTruthy();
+    expect(installing.removeEventListener).toHaveBeenCalled();
+  });
 });

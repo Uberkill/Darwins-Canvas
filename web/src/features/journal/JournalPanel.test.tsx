@@ -1,12 +1,19 @@
 import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { JournalPanel } from './JournalPanel'
 import { worldRef } from '../../engine/worldRef'
+import { useUIStore } from '../../store/useUIStore'
+import { audio } from '../../engine/audioEngine'
+import { createMockCreature } from '../../test/factories'
+
+vi.mock('../../engine/audioEngine', () => ({ audio: { playUIClick: vi.fn() } }))
 
 describe('JournalPanel', () => {
   beforeEach(() => {
     worldRef.current.journal = []
     worldRef.current.creatures = []
+    useUIStore.setState({ selectedCreatureId: null, cameraMode: 'FREE', isPauseMenuOpen: true })
+    vi.mocked(audio.playUIClick).mockReset()
   })
 
   it('shows the empty state', () => {
@@ -40,5 +47,40 @@ describe('JournalPanel', () => {
     render(<JournalPanel />)
     const entry = screen.getByRole('button', { name: /Hop starved/ }) as HTMLButtonElement
     expect(entry.disabled).toBe(true)
+  })
+
+  it('focuses a living creature from its entry and closes the pause menu', () => {
+    worldRef.current.creatures = [createMockCreature({ id: 'alive-id' })]
+    worldRef.current.journal = [
+      { t: 5, type: 'KILL', textKey: 'kill', creatureIds: ['alive-id'], data: { predator: 'Fang', prey: 'Hop' } },
+    ]
+    render(<JournalPanel />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Fang hunted Hop/ }))
+
+    expect(audio.playUIClick).toHaveBeenCalled()
+    expect(useUIStore.getState().selectedCreatureId).toBe('alive-id')
+    expect(useUIStore.getState().cameraMode).toBe('TRACKING')
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
+  })
+
+  it('shows an empty message for a filter with no matches', () => {
+    worldRef.current.journal = [
+      { t: 5, type: 'KILL', textKey: 'kill', data: { predator: 'Fang', prey: 'Hop' } },
+    ]
+    render(<JournalPanel />)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Ecology' }))
+
+    expect(screen.getByText('No ecology events yet.')).toBeDefined()
+  })
+
+  it('renders an icon for every entry type and formats the time', () => {
+    const types = ['KILL', 'STARVED', 'PERISHED', 'OLD_AGE', 'BORN', 'LEVEL_UP', 'EXTINCTION', 'IMMIGRATION', 'WEATHER', 'EVENT', 'MILESTONE', 'PLAYER_TOOL'] as const
+    worldRef.current.journal = types.map((type, i) => ({ t: 70 + i, type, textKey: 'x', data: {} }))
+    const { container } = render(<JournalPanel />)
+
+    expect(container.querySelectorAll('.journal-icon').length).toBe(types.length)
+    expect(screen.getAllByText('1:10').length).toBeGreaterThan(0)
   })
 })
