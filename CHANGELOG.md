@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: god tools, collection notes and save deletion
+
+### Added
+- `useGodTools`: the successful clone (parent vitals restored, healthy baby, journal entry, diet birth count, spawn effect, sound), a clone whose target vanished, the lure, and grab start with pointer capture.
+- `collectionDB`: updating user notes on an existing entry and rejecting notes for a missing one.
+- `saveSystem`: `deleteGame` removes both the save and its metadata.
+
+### Changed
+- Whole-tree coverage rose from 87.2% to 87.9% statements (89.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 811 unit tests passed, 5 probes skipped, across 133 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the terrain baker
 
 ### Added

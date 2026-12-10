@@ -17,6 +17,14 @@ vi.mock('../renderer/imageCache', () => ({
   preloadImage: vi.fn().mockResolvedValue(undefined),
 }))
 
+vi.mock('../engine/reproduction', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../engine/reproduction')>()
+  return { ...actual, spawnBaby: vi.fn() }
+})
+
+import { spawnBaby } from '../engine/reproduction'
+import { audio } from '../engine/audioEngine'
+
 const pendingCreature = {
   drawingData: 'data:image/png;base64,abc',
   name: 'Testy',
@@ -36,6 +44,7 @@ describe('useGodTools', () => {
       cameraMode: 'FREE',
       targetZoom: 1,
     })
+    vi.mocked(spawnBaby).mockReset()
   })
 
   it('summons the pending creature at the tap and consumes it', () => {
@@ -108,5 +117,59 @@ describe('useGodTools', () => {
     result.current.handleGodToolClick({ x: 0, y: 0 }, 'parent', 'CLONE')
 
     expect(worldRef.current.creatures).toHaveLength(1)
+  })
+
+  it('clones a creature and records the birth', () => {
+    const parent = createMockCreature({ id: 'parent', diet: 'CARNIVORE', health: 50, hunger: 30, reproductionCooldown: 5 })
+    worldRef.current.creatures = [parent]
+    const baby = createMockCreature({ id: 'baby', diet: 'CARNIVORE', x: 10, y: 10, health: 1, hunger: 1, maxHealth: 100 })
+    vi.mocked(spawnBaby).mockReturnValue(baby)
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 0, y: 0 }, 'parent', 'CLONE')
+
+    expect(spawnBaby).toHaveBeenCalledWith(parent, worldRef.current.worldWidth, worldRef.current.worldHeight, 5)
+    // The parent's vitals are restored and the clone starts healthy.
+    expect(parent.health).toBe(50)
+    expect(parent.hunger).toBe(30)
+    expect(baby.health).toBe(baby.maxHealth)
+    expect(baby.hunger).toBe(100)
+    expect(worldRef.current.creatures).toContain(baby)
+    expect(worldRef.current.analytics.currentSecondAccumulator.birthsCarn).toBe(1)
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'clone')).toBe(true)
+    expect(worldRef.current.visualEffects).toHaveLength(1)
+    expect(worldRef.current.visualEffects![0].type).toBe('SPAWN')
+    expect(audio.playGodTool).toHaveBeenCalledWith('CLONE')
+  })
+
+  it('does nothing when the clone target no longer exists', () => {
+    worldRef.current.creatures = [createMockCreature({ id: 'other' })]
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 0, y: 0 }, 'gone', 'CLONE')
+
+    expect(spawnBaby).not.toHaveBeenCalled()
+  })
+
+  it('drops a lure at the clicked point', () => {
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 10, y: 20 }, null, 'LURE')
+
+    expect(worldRef.current.activeLure).toEqual({ x: 10, y: 20, timer: 2 })
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'lure')).toBe(true)
+  })
+
+  it('starts a grab, idles the target and captures the pointer', () => {
+    const target = createMockCreature({ id: 'grab', state: 'MOVING' })
+    worldRef.current.creatures = [target]
+    const capture = vi.fn()
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGrabStart('grab', capture)
+
+    expect(worldRef.current.draggedEntityId).toBe('grab')
+    expect(target.state).toBe('IDLE')
+    expect(capture).toHaveBeenCalled()
   })
 })

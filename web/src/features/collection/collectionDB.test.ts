@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
-import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
+import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, updateUserNotes, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
 
 describe('collectionDB', () => {
   beforeEach(async () => {
@@ -160,5 +160,22 @@ describe('collectionDB', () => {
 
     const blob = await getCollectionBlob(id);
     expect(blob).toBeNull();
+  });
+
+  it('updates the user notes on an existing entry', async () => {
+    await saveToCollection({
+      name: 'Noted', size: 'MEDIUM', movement: 'CRAWLER', diet: 'HERBIVORE',
+      drawingData: 'data:,', decals: [],
+    });
+    const [meta] = await getCollectionMetadata();
+
+    await updateUserNotes(meta.id, 'My favourite');
+
+    const [updated] = await getCollectionMetadata();
+    expect(updated.userNotes).toBe('My favourite');
+  });
+
+  it('rejects notes for an entry that no longer exists', async () => {
+    await expect(updateUserNotes('missing', 'x')).rejects.toThrow('Record not found');
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import 'fake-indexeddb/auto'
-import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB, listSaves } from './saveSystem'
+import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB, listSaves, deleteGame } from './saveSystem'
 import { createMockWorld, createMockCreature } from '../test/factories'
 
 describe('saveSystem Compatibility', () => {
@@ -13,6 +13,17 @@ describe('saveSystem Compatibility', () => {
     await saveGame('slot_versioned', world, 'Versioned Ecosystem')
     const loaded = await loadGame('slot_versioned')
     expect(loaded?.version).toBe(SAVE_VERSION)
+  })
+
+  it('deletes a save and its metadata', async () => {
+    await saveGame('slot_delete', createMockWorld(), 'Bye')
+    expect(await loadGame('slot_delete')).not.toBeNull()
+    expect((await listSaves()).some((s) => s.id === 'slot_delete')).toBe(true)
+
+    await deleteGame('slot_delete')
+
+    expect(await loadGame('slot_delete')).toBeNull()
+    expect((await listSaves()).some((s) => s.id === 'slot_delete')).toBe(false)
   })
 
   it('migrates legacy payloads missing the version and new fields', () => {
