@@ -36,6 +36,7 @@ vi.mock('../engine/worldRef', () => ({
   centerCamera: vi.fn(),
   getAutoFitZoom: vi.fn().mockReturnValue(1.5),
   resetAnalytics: vi.fn(),
+  initializeTerrain: vi.fn(),
 }));
 
 vi.mock('../constants', () => ({
@@ -173,6 +174,20 @@ describe('useSaves', () => {
 
     // `|| 0.1` used to turn midnight into morning.
     expect(worldRef.current.timeOfDay).toBe(0);
+  });
+
+  it('clears the previous world\'s terrain when a legacy save has none', async () => {
+    (loadGame as any).mockResolvedValue({ creatures: [], plants: [] });
+    worldRef.current.scratchpad.terrain = new Uint8Array([0, 0, 0, 0]);
+    worldRef.current.scratchpad.terrainWidth = 2;
+    worldRef.current.scratchpad.terrainHeight = 2;
+
+    const { result } = renderHook(() => useSaves());
+    await act(async () => {
+      await result.current.executePlay('slot_1', false);
+    });
+
+    expect(worldRef.current.scratchpad.terrain).toBeUndefined();
   });
 
   it('surfaces a save-list failure instead of pretending there are no saves', async () => {

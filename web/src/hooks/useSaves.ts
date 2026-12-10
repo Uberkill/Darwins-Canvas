@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { listSaves, deleteGame, loadGame } from '../utils/saveSystem';
 import type { SaveSlotMetadata } from '../utils/saveSystem';
-import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalytics } from '../engine/worldRef';
+import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalytics, initializeTerrain } from '../engine/worldRef';
 import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
 import { resetRandom } from '../engine/random';
@@ -104,6 +104,14 @@ export function useSaves() {
         worldRef.current.scratchpad.terrain = save.terrain;
         worldRef.current.scratchpad.terrainWidth = save.terrainWidth;
         worldRef.current.scratchpad.terrainHeight = save.terrainHeight;
+        worldRef.current.flags.terrainChanged = true;
+      } else {
+        // Legacy save without terrain: never inherit the previous world's
+        // terrain (it survives quit-to-title and same-size loads).
+        worldRef.current.scratchpad.terrain = undefined;
+        worldRef.current.scratchpad.terrainWidth = 0;
+        worldRef.current.scratchpad.terrainHeight = 0;
+        initializeTerrain(worldRef.current);
         worldRef.current.flags.terrainChanged = true;
       }
 

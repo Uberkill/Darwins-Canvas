@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: legacy terrain isolation
+
+### Fixed
+- Loading a legacy save without a terrain payload could inherit the previous world's terrain (it survives quit-to-title and same-size loads), so the new world showed water and rock hazards that were never part of it. Terrain is now reinitialised for those saves.
+
+### Docs
+- `docs/AUDIT.md`: the full audit register - verification matrix, shipped fix passes, and the deliberately kept / hardware-blocked / credential-blocked items.
+
+### Verified
+- Lint and strict TypeScript clean
+- 518 unit tests passed, 5 probes skipped, across 92 files
+- 28 Playwright e2e tests
+- PWA offline e2e passes
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: sprite payload sharing and asset honesty
 
 ### Fixed
