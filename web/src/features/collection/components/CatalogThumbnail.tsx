@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { getCollectionBlob } from '../collectionDB';
+import { getCollectionBlob, getCollectionThumbnail } from '../collectionDB';
 
 interface Props {
   id: string;
@@ -17,7 +17,14 @@ export const CatalogThumbnail: React.FC<Props> = ({ id, name }) => {
     setImgSrc(null);
     setFailed(false);
 
-    getCollectionBlob(id).then(blob => {
+    getCollectionThumbnail(id).then(async (thumb) => {
+      if (!isMounted) return;
+      if (thumb) {
+        setImgSrc(thumb);
+        return;
+      }
+      // Legacy entry saved before thumbnails existed: read the full blob once.
+      const blob = await getCollectionBlob(id);
       if (!isMounted) return;
       if (!blob) {
         // A missing blob used to leave the spinner running forever.

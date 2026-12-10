@@ -1,10 +1,13 @@
 import type { CreatureSize, MovementType, DietType, Decal } from '../../types';
 
 const DB_NAME = 'DarwinCollectionDB';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_META = 'collection_meta';
 const STORE_BLOBS = 'collection_blobs';
 const STORE_PROGRESS = 'collection_progress';
+// IDLE-only images for catalog lists: reading the full blob (drawing + four
+// baked sprites) per entry was pure memory waste.
+const STORE_THUMBS = 'collection_thumbnails';
 /** Progress record holding the monotonic catalog number. */
 const CATALOG_COUNTER_ID = 'catalog_counter';
 
@@ -52,6 +55,12 @@ export interface CollectionBlob {
     EATING: string;
     FIGHTING: string;
   };
+}
+
+/** IDLE-only image kept beside the metadata for fast catalog lists. */
+export interface CollectionThumbnail {
+  id: string;
+  src: string;
 }
 
 /** The subset of a creature the collection stores (structural, so saves and
@@ -111,6 +120,11 @@ export function getCollectionDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(STORE_PROGRESS)) {
         db.createObjectStore(STORE_PROGRESS, { keyPath: 'id' });
       }
+      // v4: small thumbnails for the catalog list. Additive; old entries
+      // simply fall back to their blob until re-saved.
+      if (!db.objectStoreNames.contains(STORE_THUMBS)) {
+        db.createObjectStore(STORE_THUMBS, { keyPath: 'id' });
+      }
     };
   });
 
@@ -164,10 +178,12 @@ export async function saveToCollection(creature: CollectableCreature, loreProfil
   };
 
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_META, STORE_BLOBS, STORE_PROGRESS], 'readwrite');
+    const transaction = db.transaction([STORE_META, STORE_BLOBS, STORE_PROGRESS, STORE_THUMBS], 'readwrite');
     const metaStore = transaction.objectStore(STORE_META);
     const blobStore = transaction.objectStore(STORE_BLOBS);
     const progressStore = transaction.objectStore(STORE_PROGRESS);
+    const thumbStore = transaction.objectStore(STORE_THUMBS);
+    thumbStore.put({ id: uniqueId, src: creature.bakedSprites?.IDLE || creature.drawingData });
 
     // The catalog number comes from a persisted counter, not max(existing)+1:
     // deleting the newest entry used to hand its number to the next creature,
@@ -222,15 +238,27 @@ export async function getCollectionBlob(id: string): Promise<CollectionBlob | nu
   });
 }
 
+/** Small IDLE-only image for catalog lists, or null for legacy entries. */
+export async function getCollectionThumbnail(id: string): Promise<string | null> {
+  const db = await getCollectionDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_THUMBS, 'readonly');
+    const request = transaction.objectStore(STORE_THUMBS).get(id);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve((request.result as CollectionThumbnail | undefined)?.src ?? null);
+  });
+}
+
 export async function deleteFromCollection(id: string): Promise<void> {
   const db = await getCollectionDB();
   return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_META, STORE_BLOBS], 'readwrite');
+    const transaction = db.transaction([STORE_META, STORE_BLOBS, STORE_THUMBS], 'readwrite');
     const metaStore = transaction.objectStore(STORE_META);
     const blobStore = transaction.objectStore(STORE_BLOBS);
     
     metaStore.delete(id);
     blobStore.delete(id);
+    transaction.objectStore(STORE_THUMBS).delete(id);
     
     settleTransaction(transaction, resolve, reject);
   });

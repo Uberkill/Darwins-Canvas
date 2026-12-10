@@ -1,15 +1,19 @@
 import { render } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CreatureStatsBadges } from './CreatureStatsBadges';
 import { CreatureLoreCard } from './CreatureLoreCard';
 import { CatalogThumbnail } from './CatalogThumbnail';
-import { getCollectionBlob } from '../collectionDB';
+import { getCollectionBlob, getCollectionThumbnail } from '../collectionDB';
 
 vi.mock('../collectionDB', () => ({
   getCollectionBlob: vi.fn(),
+  getCollectionThumbnail: vi.fn(),
 }));
 
 describe('Collection Components', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   it('CreatureStatsBadges falls back to HelpCircle on invalid data', () => {
     const { container } = render(
       <CreatureStatsBadges diet="INVALID_DIET" movement="INVALID_MOVE" size="INVALID_SIZE" />
@@ -58,6 +62,7 @@ describe('Collection Components', () => {
   });
 
   it('CatalogThumbnail shows a fallback instead of an endless spinner when the blob is missing', async () => {
+    (getCollectionThumbnail as any).mockResolvedValue(null);
     (getCollectionBlob as any).mockResolvedValue(null);
     const { container, findByTitle } = render(<CatalogThumbnail id="missing" name="Missing" />);
 
@@ -65,7 +70,18 @@ describe('Collection Components', () => {
     expect(container.querySelector('.spinner')).toBeNull();
   });
 
-  it('CatalogThumbnail renders the creature image when the blob exists', async () => {
+  it('CatalogThumbnail prefers the small thumbnail over the full blob', async () => {
+    (getCollectionThumbnail as any).mockResolvedValue('data:image/png;base64,thumb');
+    const { findByAltText } = render(<CatalogThumbnail id="thumbed" name="Thumbed" />);
+
+    const img = await findByAltText('Thumbed');
+    expect(img.getAttribute('src')).toBe('data:image/png;base64,thumb');
+    // The full blob must not be touched when a thumbnail exists.
+    expect(getCollectionBlob).not.toHaveBeenCalled();
+  });
+
+  it('CatalogThumbnail falls back to the full blob for legacy entries', async () => {
+    (getCollectionThumbnail as any).mockResolvedValue(null);
     (getCollectionBlob as any).mockResolvedValue({
       drawingData: 'data:image/png;base64,abc',
       bakedSprites: { IDLE: 'data:image/png;base64,idle' },

@@ -1,15 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import 'fake-indexeddb/auto';
-import { saveToCollection, getCollectionMetadata, getCollectionBlob, deleteFromCollection, getCollectionDB } from './collectionDB';
+import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB } from './collectionDB';
 
 describe('collectionDB', () => {
   beforeEach(async () => {
     // Clear the DB before each test
     const db = await getCollectionDB();
     return new Promise((resolve) => {
-      const tx = db.transaction(['collection_meta', 'collection_blobs'], 'readwrite');
+      const tx = db.transaction(['collection_meta', 'collection_blobs', 'collection_thumbnails'], 'readwrite');
       tx.objectStore('collection_meta').clear();
       tx.objectStore('collection_blobs').clear();
+      tx.objectStore('collection_thumbnails').clear();
       tx.oncomplete = () => resolve(undefined);
     });
   });
@@ -54,8 +55,7 @@ describe('collectionDB', () => {
     expect(new Set(meta.map(m => m.catalogId)).size).toBe(2);
   });
 
-  it('never reuses a catalog number after the newest entry is deleted', async () => {
-    const mockCreature = {
+  it('never reuses a catalog number after the newest entry is deleted', async () => {    const mockCreature = {
       name: 'Numbered',
       size: 'MEDIUM' as const,
       movement: 'CRAWLER' as const,
@@ -76,6 +76,25 @@ describe('collectionDB', () => {
     meta = await getCollectionMetadata();
     // A persisted counter, not max+1: the deleted number is retired forever.
     expect(Math.max(...meta.map(m => m.catalogId || 0))).toBeGreaterThan(highest);
+  });
+
+  it('stores and removes the IDLE thumbnail with its entry', async () => {
+    const creature = {
+      name: 'Thumbed',
+      size: 'MEDIUM' as const,
+      movement: 'CRAWLER' as const,
+      diet: 'HERBIVORE' as const,
+      drawingData: 'data:image/png;base64,body',
+      bakedSprites: { IDLE: 'data:image/png;base64,idle', SLEEPING: 's', EATING: 'e', FIGHTING: 'f' },
+      decals: [],
+    };
+
+    await saveToCollection(creature);
+    const [meta] = await getCollectionMetadata();
+    expect(await getCollectionThumbnail(meta.id)).toBe('data:image/png;base64,idle');
+
+    await deleteFromCollection(meta.id);
+    expect(await getCollectionThumbnail(meta.id)).toBeNull();
   });
 
   it('handles legacy saves gracefully by providing defaults', async () => {

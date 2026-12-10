@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: lightweight Darwinpedia thumbnails
+
+### Fixed
+- **The Darwinpedia catalog read every entry's full blob** (drawing plus four baked sprites) just to show one IDLE image. IDLE thumbnails now live in their own store (database v4, additive upgrade), written and deleted with each entry; legacy entries fall back to their blob until they are re-saved.
+
+### Verified
+- Lint and strict TypeScript clean
+- 507 unit tests passed, 5 probes skipped, across 90 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: version source and audio cache freshness
 
 ### Fixed
