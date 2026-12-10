@@ -43,3 +43,16 @@
     display: none;
   }
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .scenario-hud {
+    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+    left: calc(max(10px, env(safe-area-inset-left)) + 114px);
+    max-width: min(45vw, 240px);
+    padding: 4px 10px;
+  }
+
+  .scenario-hud-objective {
+    display: none;
+  }
+}

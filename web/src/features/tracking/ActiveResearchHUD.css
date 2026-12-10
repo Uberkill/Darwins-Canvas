@@ -23,6 +23,21 @@
   }
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .active-research-hud {
+    top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+    right: max(10px, env(safe-area-inset-right));
+    width: 168px;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .research-slot {
+    height: 38px;
+    padding: 4px 8px;
+  }
+}
+
 .research-hud-header {
   display: flex;
   align-items: center;

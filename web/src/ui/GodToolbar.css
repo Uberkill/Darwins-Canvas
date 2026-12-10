@@ -118,12 +118,11 @@
   }
 }
 
-/* Mobile Responsiveness & Short Screens (Landscape) */
-@media (max-width: 768px), (max-height: 500px) {
+/* Tablet / narrow portrait screens */
+@media (max-width: 768px) and (min-height: 501px) {
   .god-toolbar {
     left: 50%;
     top: auto;
-    /* Raised from 20px to 100px to avoid overlapping with bottom-sheet Inspector and FAB */
     bottom: max(100px, env(safe-area-inset-bottom));
     transform: translateX(-50%);
     flex-direction: row;
@@ -168,5 +167,43 @@
     .god-tool-btn.active .god-tooltip {
       transform: translateX(-50%) translateY(0);
     }
+  }
+}
+
+/* Phone landscape / short screens: 2-column left dock between header and bottom bar */
+@media (max-height: 500px) and (orientation: landscape) {
+  .god-toolbar {
+    left: max(10px, env(safe-area-inset-left));
+    top: calc(max(8px, env(safe-area-inset-top)) + 56px);
+    bottom: auto;
+    transform: none;
+    display: grid;
+    grid-template-columns: repeat(2, 44px);
+    gap: 4px;
+    padding: 4px;
+    background: rgba(244, 240, 234, 0.92);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  .god-tool-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+  }
+
+  .god-tool-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .god-tooltip {
+    display: none;
+  }
+}
+
+@media (max-height: 360px) and (orientation: landscape) {
+  .god-toolbar {
+    grid-template-columns: repeat(3, 44px);
   }
 }

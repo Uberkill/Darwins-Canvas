@@ -85,3 +85,61 @@
   border-color: var(--color-tertiary);
   box-shadow: var(--shadow-btn-yellow);
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .camera-controls-container {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: auto;
+    right: calc(max(10px, env(safe-area-inset-right)) + 64px);
+    transform: none;
+    gap: 6px;
+  }
+
+  .camera-controls-group {
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .camera-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .camera-zoom-indicator {
+    min-width: 38px;
+    font-size: 12px;
+  }
+
+  .camera-btn-mode {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 720px) {
+  .camera-controls-container {
+    right: calc(max(8px, env(safe-area-inset-right)) + 60px);
+    gap: 4px;
+  }
+
+  .camera-controls-group {
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .camera-zoom-indicator {
+    min-width: 32px;
+    font-size: 11px;
+  }
+
+  .camera-btn-mode-label {
+    display: none;
+  }
+
+  .camera-btn-mode {
+    padding: 8px;
+    justify-content: center;
+  }
+}

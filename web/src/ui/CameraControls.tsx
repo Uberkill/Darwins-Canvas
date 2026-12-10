@@ -57,12 +57,13 @@ export const CameraControls: React.FC = () => {
       <button 
         className={`camera-btn-mode ${cameraMode === 'TRACKING' ? 'active' : ''}`} 
         onClick={handleModeToggle}
+        aria-label={cameraMode === 'TRACKING' ? 'Stop Tracking' : 'Re-center View'}
         style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
       >
         {cameraMode === 'TRACKING' ? (
-          <><Crosshair size={18} /> Stop Tracking</>
+          <><Crosshair size={18} /><span className="camera-btn-mode-label">Stop Tracking</span></>
         ) : (
-          <><Globe2 size={18} /> Re-center View</>
+          <><Globe2 size={18} /><span className="camera-btn-mode-label">Re-center View</span></>
         )}
       </button>
     </div>

@@ -118,4 +118,73 @@ test.describe('Touch devices', () => {
     await expect(page.locator('.portrait-lock-overlay')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Play Anyway' })).toHaveCount(0);
   });
+
+  test('landscape phone HUD has no overlapping controls and keeps 44px targets', async ({ page }) => {
+    for (const [width, height] of [
+      [844, 390],
+      [568, 320],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await startGame(page);
+
+      const result = await page.evaluate(() => {
+        const selectors = [
+          '.header-bar',
+          '.settings-btn-top-right',
+          '.god-toolbar',
+          '.time-controls-media',
+          '.camera-controls-container',
+          '#fab-create',
+        ];
+        const boxes = selectors
+          .map((sel) => {
+            const el = document.querySelector(sel);
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { sel, left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+          })
+          .filter((b): b is NonNullable<typeof b> => b !== null && b.width > 0 && b.height > 0);
+
+        const overlaps: string[] = [];
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i];
+            const b = boxes[j];
+            const xOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const yOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (xOverlap > 1 && yOverlap > 1) {
+              overlaps.push(`${a.sel} overlaps ${b.sel}`);
+            }
+          }
+        }
+
+        const outOfBounds = boxes
+          .filter((b) => b.left < -1 || b.top < -1 || b.right > window.innerWidth + 1 || b.bottom > window.innerHeight + 1)
+          .map((b) => `${b.sel} (${Math.round(b.left)},${Math.round(b.top)}..${Math.round(b.right)},${Math.round(b.bottom)} vs ${window.innerWidth}x${window.innerHeight})`);
+
+        const undersized = [...document.querySelectorAll('.terrarium-overlay button, .terrarium-overlay [role=button]')]
+          .filter((el) => {
+            if ((el as HTMLElement).tabIndex === -1) return false;
+            const r = el.getBoundingClientRect();
+            const s = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+          })
+          .map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              label: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+            };
+          })
+          .filter((t) => t.w < 44 || t.h < 44);
+
+        return { overlaps, outOfBounds, undersized };
+      });
+
+      expect(result.overlaps, `${width}x${height} overlaps`).toEqual([]);
+      expect(result.outOfBounds, `${width}x${height} outOfBounds`).toEqual([]);
+      expect(result.undersized, `${width}x${height} undersized`).toEqual([]);
+    }
+  });
 });

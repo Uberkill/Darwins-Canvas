@@ -1582,8 +1582,65 @@ body {
   .terrarium-overlay.inspector-open .god-toolbar,
   .terrarium-overlay.inspector-open .fab,
   .terrarium-overlay.inspector-open .camera-controls-container,
-  .terrarium-overlay.inspector-open .time-controls-container {
+  .terrarium-overlay.inspector-open .time-controls-container,
+  .terrarium-overlay.inspector-open .time-controls-media {
     display: none !important;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .header-bar {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    max-width: calc(100cqw - 68px);
+    gap: 8px;
+  }
+
+  .header-bar .icon-btn-tertiary,
+  .header-bar .tutorial-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .header-bar .tutorial-button svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .creature-badge {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .ecosystem-grade-badge {
+    padding: 4px;
+  }
+
+  .ecosystem-grade-badge .grade-text {
+    display: none;
+  }
+
+  .settings-btn-top-right {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+    width: 44px;
+    height: 44px;
+  }
+
+  .fab {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
+    width: 56px;
+    height: 56px;
+  }
+
+  .fab svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .notice-stack {
+    bottom: max(70px, calc(env(safe-area-inset-bottom) + 64px));
   }
 }
 

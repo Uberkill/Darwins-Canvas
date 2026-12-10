@@ -14,12 +14,28 @@
   pointer-events: auto;
 }
 
-@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+@media (max-height: 500px) and (orientation: landscape) {
   .time-controls-media {
     top: auto;
-    bottom: max(12px, env(safe-area-inset-bottom)); 
-    gap: 8px;
-    padding: 6px 12px 6px 6px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(10px, env(safe-area-inset-left));
+    transform: none;
+    gap: 2px;
+    padding: 3px 6px 3px 4px;
+  }
+
+  .time-icon-media {
+    width: 28px;
+    height: 28px;
+  }
+
+  .badge-day-media {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+
+  .media-divider {
+    display: none;
   }
 }
 
