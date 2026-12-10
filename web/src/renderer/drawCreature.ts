@@ -32,6 +32,55 @@ export function getShadowAlphaStyle(z: number): string | null {
   return SHADOW_ALPHAS[Math.min(SHADOW_ALPHAS.length - 1, Math.round(alpha * 100))]
 }
 
+// Boss auras used to build a radial gradient and two colour strings per boss
+// per frame. The gradient is cached by quantised geometry and the pulse is
+// applied with globalAlpha instead of rebuilding the colour stops.
+const AURA_RGB: Record<string, string> = {
+  CARNIVORE: '255, 50, 50',
+  HERBIVORE: '50, 255, 50',
+}
+const DEFAULT_AURA_RGB = '255, 215, 0'
+const AURA_CACHE_MAX = 64
+const auraGradientCache = new Map<string, CanvasGradient>()
+let auraCacheCtx: CanvasRenderingContext2D | null = null
+
+/** Cached radial aura gradient for one creature's diet and (quantised) size. */
+export function getAuraGradient(
+  ctx: CanvasRenderingContext2D,
+  radius: number,
+  size: number,
+  diet: string,
+): CanvasGradient {
+  // Gradients are cheap to reuse but tied to the canvas that made them.
+  if (auraCacheCtx !== ctx) {
+    auraGradientCache.clear()
+    auraCacheCtx = ctx
+  }
+
+  const r = Math.max(1, Math.round(radius / 4) * 4)
+  const s = Math.max(1, Math.round(size / 8) * 8)
+  const rgb = AURA_RGB[diet] ?? DEFAULT_AURA_RGB
+  const key = `${rgb}_${s}_${r}`
+
+  const cached = auraGradientCache.get(key)
+  if (cached) {
+    // LRU: keep frequently used gradients through zoom/size churn.
+    auraGradientCache.delete(key)
+    auraGradientCache.set(key, cached)
+    return cached
+  }
+  if (auraGradientCache.size >= AURA_CACHE_MAX) {
+    const oldest = auraGradientCache.keys().next().value
+    if (oldest !== undefined) auraGradientCache.delete(oldest)
+  }
+
+  const gradient = ctx.createRadialGradient(0, -s / 2, r * 0.5, 0, -s / 2, r)
+  gradient.addColorStop(0, `rgba(${rgb}, 1)`)
+  gradient.addColorStop(1, 'rgba(0,0,0,0)')
+  auraGradientCache.set(key, gradient)
+  return gradient
+}
+
 /**
  * drawCreature.ts — renders a single creature on the canvas.
  *
@@ -114,23 +163,20 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
       // Boss Aura for Level 5+ creatures
       if (creature.level >= 5) {
         const age = creature.age || 0;
-        
+
         const radius = getBossAuraRadius(creature.level, age, size);
         if (radius > 0) {
-          let glowColor = `rgba(255, 215, 0, ${0.3 + 0.2 * (0.5 + 0.5 * Math.sin(age * 3))})`; // Gold for Omnivore
-          if (creature.diet === 'CARNIVORE') glowColor = `rgba(255, 50, 50, ${0.3 + 0.2 * (0.5 + 0.5 * Math.sin(age * 3))})`;
-          else if (creature.diet === 'HERBIVORE') glowColor = `rgba(50, 255, 50, ${0.3 + 0.2 * (0.5 + 0.5 * Math.sin(age * 3))})`;
-          
+          // Pulse via alpha; the cached gradient holds the colour stops.
+          const pulse = 0.3 + 0.2 * (0.5 + 0.5 * Math.sin(age * 3));
+          const previousAlpha = ctx.globalAlpha;
+
           ctx.beginPath();
           ctx.arc(0, -size / 2, radius, 0, Math.PI * 2);
-          
-          // Gradient is highly performant and achieves the same blurred glow
-          const gradient = ctx.createRadialGradient(0, -size / 2, radius * 0.5, 0, -size / 2, radius);
-          gradient.addColorStop(0, glowColor);
-          gradient.addColorStop(1, 'rgba(0,0,0,0)');
-          
-          ctx.fillStyle = gradient;
+
+          ctx.globalAlpha = previousAlpha * pulse;
+          ctx.fillStyle = getAuraGradient(ctx, radius, size, creature.diet);
           ctx.fill();
+          ctx.globalAlpha = previousAlpha;
         }
       }
 

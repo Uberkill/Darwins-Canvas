@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: cached boss aura gradients
+
+### Performance
+- **Boss auras no longer build a radial gradient and two colour strings every frame**: the gradient is cached per diet and quantized geometry (LRU, cleared when the canvas changes) and the pulse is applied with `globalAlpha`.
+
+### Verified
+- Lint and strict TypeScript clean
+- 538 unit tests passed, 5 probes skipped, across 97 files
+- 28 Playwright e2e tests
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: cheaper terrain bakes
 
 ### Performance
