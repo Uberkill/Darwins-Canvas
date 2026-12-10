@@ -25,6 +25,9 @@ changed, and each fix carries a regression test where the environment allows
 - 249 TypeScript source files, 82 test files
 - 453 unit tests, 23 Playwright e2e tests
 - Coverage: 82.0% statements, 79.9% branches, 76.8% functions, 84.3% lines
+  **of the files tests imported**. With every source file counted the real
+  figure was 55.4% statements / 56.4% lines - the original floor was measuring
+  a subset. The gate now includes the whole tree at an honest floor.
 - Production dependencies: 0 known vulnerabilities (the dev toolchain had 26
   advisories, all build/test-only)
 

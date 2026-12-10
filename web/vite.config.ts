@@ -130,13 +130,24 @@ export default defineConfig({
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'e2e-pwa/**'],
     coverage: {
       provider: 'v8',
-      // Regression floor, set just below the current measured coverage
-      // (81.5% statements). Raise these as gaps are filled.
+      // Count every source file, not just the ones a test happened to import -
+      // otherwise whole subsystems (Renderer, useGameLoop, ...) were invisible.
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.test.*',
+        'src/test/**',
+        'src/test-setup.ts',
+        'src/types/**',
+        'src/**/*.d.ts',
+      ],
+      // Regression floor, set just below the current measured coverage of the
+      // WHOLE tree (~55% statements). The old 80% floor only looked green
+      // because unimported files were excluded. Raise these as gaps are filled.
       thresholds: {
-        statements: 80,
-        branches: 75,
-        functions: 75,
-        lines: 80,
+        statements: 54,
+        branches: 52,
+        functions: 48,
+        lines: 55,
       },
     },
   },

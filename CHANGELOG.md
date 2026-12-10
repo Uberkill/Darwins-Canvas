@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Audit fixes: honest coverage gate
+
+### Fixed
+- **The coverage gate measured only files a test happened to import**, so whole subsystems (Renderer, useGameLoop, ...) were invisible and an 80% floor passed at "81.5%". With `include` covering every source file the real figure is ~55%, and the thresholds now sit just below it as a genuine regression floor.
+
+### Docs
+- `docs/AUDIT.md` records both numbers so the old figure cannot be mistaken for whole-tree coverage.
+
+### Verified
+- Lint and strict TypeScript clean
+- 526 unit tests passed, 5 skipped, across 94 files; whole-tree coverage 55.4% statements / 56.5% lines
+- Production build succeeds
+
 ## [Unreleased] - Audit fixes: camera keys and draw-path allocations
 
 ### Fixed
