@@ -128,6 +128,8 @@ test.describe('Touch devices', () => {
       await startGame(page);
 
       const result = await page.evaluate(() => {
+        const overlay = document.querySelector('.terrarium-overlay');
+        const overlayRect = overlay ? overlay.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
         const selectors = [
           '.header-bar',
           '.settings-btn-top-right',
@@ -141,7 +143,15 @@ test.describe('Touch devices', () => {
             const el = document.querySelector(sel);
             if (!el) return null;
             const r = el.getBoundingClientRect();
-            return { sel, left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+            return {
+              sel,
+              left: r.left - overlayRect.left,
+              top: r.top - overlayRect.top,
+              right: r.right - overlayRect.left,
+              bottom: r.bottom - overlayRect.top,
+              width: r.width,
+              height: r.height,
+            };
           })
           .filter((b): b is NonNullable<typeof b> => b !== null && b.width > 0 && b.height > 0);
 
@@ -159,8 +169,8 @@ test.describe('Touch devices', () => {
         }
 
         const outOfBounds = boxes
-          .filter((b) => b.left < -1 || b.top < -1 || b.right > window.innerWidth + 1 || b.bottom > window.innerHeight + 1)
-          .map((b) => `${b.sel} (${Math.round(b.left)},${Math.round(b.top)}..${Math.round(b.right)},${Math.round(b.bottom)} vs ${window.innerWidth}x${window.innerHeight})`);
+          .filter((b) => b.left < -1 || b.top < -1 || b.right > overlayRect.width + 1 || b.bottom > overlayRect.height + 1)
+          .map((b) => `${b.sel} (${Math.round(b.left)},${Math.round(b.top)}..${Math.round(b.right)},${Math.round(b.bottom)} vs ${Math.round(overlayRect.width)}x${Math.round(overlayRect.height)})`);
 
         const undersized = [...document.querySelectorAll('.terrarium-overlay button, .terrarium-overlay [role=button]')]
           .filter((el) => {

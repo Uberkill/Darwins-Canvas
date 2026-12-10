@@ -81,11 +81,20 @@ html,
 body,
 #root {
   overflow: hidden;
+  overflow: clip;
   background: var(--color-bg-base);
   font-family: var(--font-body);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.app-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
 }
 
 /* Prevent pull-to-refresh and overscroll on mobile */
@@ -859,6 +868,7 @@ body {
     pointer-events: none; /* Let clicks pass through to engine canvas */
     z-index: 10;
     overflow: hidden;
+    overflow: clip;
     transform-origin: top left;
   }
 
