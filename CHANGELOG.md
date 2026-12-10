@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the audio engine
+
+### Added
+- Four more `audioEngine` tests alongside the existing suite: context suspend on tab hide and BGM resume on return, spatial culling of creature events by camera distance, recorded SFX buffer playback, and the procedural BGM fallback when no decks exist.
+
+### Changed
+- Whole-tree coverage rose from 84.1% to 84.3% statements (86.3% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 760 unit tests passed, 5 probes skipped, across 132 files
+- 30 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the creature inspector, tooltip and stats panel
 
 ### Added

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { audio } from './audioEngine';
+import { worldRef } from './worldRef';
 
 // Mock dependencies
 vi.mock('../constants/audioConfig', () => ({
@@ -64,6 +65,7 @@ class MockAudioContext {
     connect: vi.fn(),
   }));
   createMediaElementSource = vi.fn(() => ({ connect: vi.fn() }));
+  suspend = vi.fn().mockResolvedValue(undefined);
   resume = vi.fn().mockResolvedValue(undefined);
   decodeAudioData = vi.fn().mockResolvedValue({});
 }
@@ -176,5 +178,63 @@ describe('audioEngine', () => {
   it('level up sound maps correctly', () => {
     audio.playLevelUp(0, 0);
     expect((audio as any).ctx).toBeInstanceOf(MockAudioContext);
+  });
+
+  it('suspends the context when the tab hides and resumes BGM when visible', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    const hidden = vi.spyOn(document, 'hidden', 'get');
+
+    hidden.mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctx.suspend).toHaveBeenCalled();
+
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctx.resume).toHaveBeenCalled();
+    hidden.mockRestore();
+  });
+
+  it('culls creature events far from the camera', () => {
+    audio.startBGM(); // forces init
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    worldRef.current.camera.x = 100000;
+    audio.playCreatureEvent('EAT', 0, 0, 1, 'CARNIVORE');
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+
+    worldRef.current.camera.x = 0;
+    audio.playCreatureEvent('ATTACK', 0, 0, 1, 'OMNIVORE');
+    expect(ctx.createOscillator).toHaveBeenCalled();
+  });
+
+  it('plays a recorded sfx buffer when one is loaded', () => {
+    audio.startBGM(); // forces init
+    const ctx = (audio as any).ctx;
+    (audio as any).sfxBuffers = { godSmite: {} as AudioBuffer };
+
+    audio.playZap();
+
+    expect(ctx.createBufferSource).toHaveBeenCalled();
+  });
+
+  it('falls back to procedural BGM notes without decks', () => {
+    vi.useFakeTimers();
+    audio.startBGM(); // forces init and creates the decks
+    (audio as any).deckA = null;
+    (audio as any).deckB = null;
+    (audio as any).isBgmPlaying = false;
+    (audio as any).bgmTimeoutId = null;
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    audio.startBGM();
+    expect(ctx.createOscillator).toHaveBeenCalled();
+    expect((audio as any).bgmTimeoutId).not.toBeNull();
+
+    audio.stopBGM();
+    expect((audio as any).bgmTimeoutId).toBeNull();
+    vi.useRealTimers();
   });
 });
