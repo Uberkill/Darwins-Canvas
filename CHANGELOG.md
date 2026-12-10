@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: the Darwinpedia modal
+
+### Added
+- `CollectionModal` tests: closed state, empty state, "pick a creature", the selected trading card plus spawn action, the storage meter and full banner, delete-after-confirmation, and spawn queueing with auto-close.
+
+### Changed
+- Whole-tree coverage rose from 65.3% to 66.3% statements (68.0% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 593 unit tests passed, 5 probes skipped, across 109 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the creation canvas
 
 ### Added
