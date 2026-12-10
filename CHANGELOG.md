@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: render passes and tabs
+
+### Added
+- `drawEffects` tests (every effect type, fade-out) and `LightingPass` tests (darkness composite, light holes for visible creatures and the lure, no glows for off-screen creatures).
+- `Tabs` tests: tab semantics with a roving tabstop, click selection, arrow-key wrapping, Home/End, and the vertical variant.
+
+### Changed
+- Whole-tree coverage rose from 71.9% to 74.3% statements (75.8% lines); the gate now tracks 73/65/69/74.
+
+### Verified
+- Lint and strict TypeScript clean
+- 606 unit tests passed, 5 probes skipped, across 113 files
+- 28 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the App entry flow
 
 ### Added

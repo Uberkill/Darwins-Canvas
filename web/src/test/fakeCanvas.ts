@@ -31,6 +31,8 @@ export function createFakeContext(): CanvasRenderingContext2D {
     beginPath: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
+    bezierCurveTo: vi.fn(),
+    quadraticCurveTo: vi.fn(),
     arc: vi.fn(),
     ellipse: vi.fn(),
     rect: vi.fn(),
