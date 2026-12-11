@@ -1,5 +1,5 @@
 import React from 'react'
-import { MousePointer2, Zap, Heart, Leaf, Magnet, Hand, Copy } from 'lucide-react'
+import { MousePointer2, Zap, Heart, Leaf, Magnet, Hand, Copy, Trees } from 'lucide-react'
 import { audio } from '../engine/audioEngine'
 import type { GodTool } from '../types'
 import './GodToolbar.css'
@@ -14,6 +14,7 @@ const TOOLS: { id: GodTool; icon: React.ReactNode; tooltip: string }[] = [
   { id: 'FEED', icon: <Leaf size={24} />, tooltip: 'Feed (5)' },
   { id: 'LURE', icon: <Magnet size={24} />, tooltip: 'Lure (6)' },
   { id: 'CLONE', icon: <Copy size={24} />, tooltip: 'Clone (7)' },
+  { id: 'THICKET', icon: <Trees size={24} />, tooltip: 'Thicket (8)' },
 ]
 
 export function GodToolbar() {

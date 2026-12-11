@@ -1,4 +1,4 @@
-import { worldRef } from '../engine/worldRef';
+import { worldRef, TERRAIN_CELL_SIZE } from '../engine/worldRef';
 import { random } from '../engine/random';
 import { spawnCreature, spawnPlant, killCreature } from '../engine/entityManager';
 import { buildCreature } from '../engine/creatureFactory';
@@ -135,6 +135,31 @@ export function useGodTools() {
             });
           }
         }
+      }
+    } else if (activeTool === 'THICKET') {
+      // Plant cover: paint a 3x3 block of thicket cells around the tap.
+      const terrain = worldRef.current.scratchpad.terrain;
+      const tw = worldRef.current.scratchpad.terrainWidth;
+      const th = worldRef.current.scratchpad.terrainHeight;
+      if (!terrain || !tw || !th) return;
+      const cx = Math.floor(pt.x / TERRAIN_CELL_SIZE);
+      const cy = Math.floor(pt.y / TERRAIN_CELL_SIZE);
+      let planted = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const px = cx + dx;
+          const py = cy + dy;
+          if (px < 0 || px >= tw || py < 0 || py >= th) continue;
+          const idx = py * tw + px;
+          if (terrain[idx] === 4) continue;
+          terrain[idx] = 4;
+          planted++;
+        }
+      }
+      if (planted > 0) {
+        worldRef.current.flags.terrainChanged = true;
+        pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'thicket' });
+        audio.playUIClick();
       }
     }
   };

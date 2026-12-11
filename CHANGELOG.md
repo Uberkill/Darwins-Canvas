@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the in-game thicket brush
+
+### Added
+- A `THICKET` god tool (toolbar button, hotkey 8): tapping the terrarium paints a 3x3 block of thicket cover cells, marks the terrain for rebake, and writes a journal entry. Edge cells are clamped, an already-covered block is a no-op, and it does nothing without terrain. Pairs with thicket stealth - you can now shape cover mid-simulation.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1135 unit tests passed, 5 probes skipped, across 149 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: family tree viewer
 
 ### Added

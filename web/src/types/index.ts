@@ -278,7 +278,7 @@ export interface WorldState {
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────
-export type GodTool = 'POINTER' | 'SMITE' | 'HEAL' | 'FEED' | 'LURE' | 'GRAB' | 'CLONE';
+export type GodTool = 'POINTER' | 'SMITE' | 'HEAL' | 'FEED' | 'LURE' | 'GRAB' | 'CLONE' | 'THICKET';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 

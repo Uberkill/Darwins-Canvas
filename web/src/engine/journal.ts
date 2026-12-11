@@ -35,6 +35,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   heal: (d) => `You healed ${d.name}`,
   feed: () => 'You planted food',
   lure: () => 'You lured the creatures',
+  thicket: () => 'You planted a thicket',
   clone: (d) => `You cloned ${d.name}`,
   summon: (d) => `You released ${d.name}`,
   milestone: (d) => `Milestone unlocked: ${d.name}`,

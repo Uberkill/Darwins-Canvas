@@ -10,6 +10,7 @@ vi.mock('../engine/audioEngine', () => ({
   audio: {
     playGodTool: vi.fn(),
     playSpawn: vi.fn(),
+    playUIClick: vi.fn(),
   },
 }))
 
@@ -171,5 +172,55 @@ describe('useGodTools', () => {
     expect(worldRef.current.draggedEntityId).toBe('grab')
     expect(target.state).toBe('IDLE')
     expect(capture).toHaveBeenCalled()
+  })
+
+  it('plants a thicket block at the clicked point', () => {
+    worldRef.current.scratchpad.terrain = new Uint8Array(20 * 10)
+    worldRef.current.scratchpad.terrainWidth = 20
+    worldRef.current.scratchpad.terrainHeight = 10
+    worldRef.current.flags.terrainChanged = false
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 250, y: 250 }, null, 'THICKET')
+
+    // Cell (2,2) and its 3x3 neighbourhood become cover.
+    expect(worldRef.current.scratchpad.terrain![1 * 20 + 1]).toBe(4)
+    expect(worldRef.current.scratchpad.terrain![2 * 20 + 2]).toBe(4)
+    expect(worldRef.current.scratchpad.terrain![3 * 20 + 3]).toBe(4)
+    expect(worldRef.current.flags.terrainChanged).toBe(true)
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'thicket')).toBe(true)
+  })
+
+  it('clamps thicket painting at the map edge', () => {
+    worldRef.current.scratchpad.terrain = new Uint8Array(20 * 10)
+    worldRef.current.scratchpad.terrainWidth = 20
+    worldRef.current.scratchpad.terrainHeight = 10
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 0, y: 0 }, null, 'THICKET')
+
+    expect(worldRef.current.scratchpad.terrain![0]).toBe(4)
+    expect(worldRef.current.scratchpad.terrain![2 * 20]).toBe(0) // below the block
+  })
+
+  it('does not re-plant or log an all-thicket block', () => {
+    worldRef.current.scratchpad.terrain = new Uint8Array(20 * 10).fill(4)
+    worldRef.current.scratchpad.terrainWidth = 20
+    worldRef.current.scratchpad.terrainHeight = 10
+    worldRef.current.flags.terrainChanged = false
+    worldRef.current.journal = []
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 250, y: 250 }, null, 'THICKET')
+
+    expect(worldRef.current.flags.terrainChanged).toBe(false)
+    expect(worldRef.current.journal).toHaveLength(0)
+  })
+
+  it('does nothing for thicket without terrain', () => {
+    worldRef.current.scratchpad.terrain = undefined
+    const { result } = renderHook(() => useGodTools())
+
+    expect(() => result.current.handleGodToolClick({ x: 10, y: 10 }, null, 'THICKET')).not.toThrow()
   })
 })
