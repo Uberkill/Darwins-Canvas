@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: save and collection IndexedDB error paths
+
+### Added
+- `saveSystem`: open-request failures, a late open after a blocked report, cross-tab version upgrades, read/write/delete transaction errors and aborts, metadata and key read failures, a failed metadata backfill write, and the import parser's non-object, non-array and fallback-name branches.
+- `collectionDB`: open-request failures, a late open after a blocked report, cross-tab version upgrades, counter and scan failures during a capture, every read request failure, write transaction errors and aborts, and catalog numbering for legacy entries without the persisted counter.
+
+### Changed
+- Whole-tree coverage rose from 94.0% to 94.4% statements (96.0% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 968 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: creation canvas cursors, camera keys, graph markers and stats tabs
 
 ### Added

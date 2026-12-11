@@ -291,4 +291,298 @@ describe('saveSystem Compatibility', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('rejects when the database open request itself fails', async () => {
+    const request: any = { error: new Error('quota exceeded') }
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => request.onerror?.())
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.loadGame('slot_open_error')).rejects.toThrow('quota exceeded')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('closes a connection that succeeds after the open was reported blocked', async () => {
+    const close = vi.fn()
+    const request: any = { result: { close } }
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => {
+          request.onblocked?.()
+          // A late success must not leak the connection the caller rejected.
+          request.onsuccess?.()
+        })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.loadGame('slot_late_open')).rejects.toThrow(/blocked by another tab/)
+      expect(close).toHaveBeenCalled()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('closes the cached connection when another tab upgrades the database', async () => {
+    await loadGame('slot_version_probe')
+
+    const upgrade = indexedDB.open('darwins-canvas-saves', 3)
+    await new Promise<void>((resolve, reject) => {
+      upgrade.onsuccess = () => { upgrade.result.close(); resolve() }
+      upgrade.onerror = () => reject(upgrade.error)
+      // If the cached connection were not closed, the upgrade would block here.
+      upgrade.onblocked = () => reject(new Error('cached connection was not closed'))
+    })
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.deleteDatabase('darwins-canvas-saves')
+      request.onsuccess = () => resolve()
+      request.onerror = () => resolve()
+      request.onblocked = () => resolve()
+    })
+
+    // The versionchange handler dropped the cached promise, so this reopens.
+    expect(await loadGame('slot_version_probe')).toBeNull()
+  })
+
+  it('rejects a save when the write transaction errors or aborts', async () => {
+    let mode: 'error' | 'abort' = 'error'
+    const tx: any = { objectStore: () => ({ put: vi.fn() }), error: new Error('write failed') }
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => {
+        queueMicrotask(() => {
+          if (mode === 'error') tx.onerror?.()
+          else tx.onabort?.()
+        })
+        return tx
+      },
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.saveGame('slot_tx_error', createMockWorld(), 'X')).rejects.toThrow('write failed')
+
+      mode = 'abort'
+      tx.error = null
+      await expect(fresh.saveGame('slot_tx_abort', createMockWorld(), 'X')).rejects.toThrow(/aborted/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('rejects a load when the read request fails', async () => {
+    const get: any = { error: new Error('read failed') }
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => ({
+        objectStore: () => ({
+          get: () => { queueMicrotask(() => get.onerror?.()); return get },
+        }),
+      }),
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.loadGame('slot_read_error')).rejects.toThrow('read failed')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('rejects listing saves when reading the metadata store fails', async () => {
+    const getAll: any = { error: new Error('metadata read failed') }
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => ({
+        objectStore: () => ({
+          getAll: () => { queueMicrotask(() => getAll.onerror?.()); return getAll },
+        }),
+      }),
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.listSaves()).rejects.toThrow('metadata read failed')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('rejects listing saves when reading the slot keys fails', async () => {
+    const meta: any = { result: [] }
+    const keys: any = { error: new Error('keys read failed') }
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => ({
+        objectStore: () => ({
+          getAll: () => { queueMicrotask(() => meta.onsuccess?.()); return meta },
+          getAllKeys: () => { queueMicrotask(() => keys.onerror?.()); return keys },
+        }),
+      }),
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.listSaves()).rejects.toThrow('keys read failed')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('still lists a backfilled slot when the metadata mirror write fails', async () => {
+    const meta: any = { result: [] }
+    const keys: any = { result: ['slot_orphan_write'] }
+    const save = {
+      id: 'slot_orphan_write', name: 'Orphan', lastSaved: 7, creatureCount: 0,
+      version: 3, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+    }
+    const get: any = { result: save }
+    const db: any = {
+      close: vi.fn(),
+      transaction: (names: string | string[], mode?: string) => {
+        if (mode === 'readwrite') {
+          const tx: any = { objectStore: () => ({ put: vi.fn() }) }
+          // Best effort: a failed mirror write resolves and is retried next time.
+          queueMicrotask(() => tx.onerror?.())
+          return tx
+        }
+        if (Array.isArray(names) ? names[0] === 'slot_meta' : names === 'slot_meta') {
+          return { objectStore: () => ({ getAll: () => { queueMicrotask(() => meta.onsuccess?.()); return meta } }) }
+        }
+        return {
+          objectStore: () => ({
+            getAllKeys: () => { queueMicrotask(() => keys.onsuccess?.()); return keys },
+            get: () => { queueMicrotask(() => get.onsuccess?.()); return get },
+          }),
+        }
+      },
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      expect(await fresh.listSaves()).toEqual([
+        { id: 'slot_orphan_write', name: 'Orphan', lastSaved: 7, creatureCount: 0 },
+      ])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('rejects a delete when the transaction errors or aborts', async () => {
+    let mode: 'error' | 'abort' = 'error'
+    const tx: any = { objectStore: () => ({ delete: vi.fn() }), error: new Error('delete failed') }
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => {
+        queueMicrotask(() => {
+          if (mode === 'error') tx.onerror?.()
+          else tx.onabort?.()
+        })
+        return tx
+      },
+    }
+    const request: any = {}
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.() })
+        return request
+      }),
+    })
+    vi.resetModules()
+    try {
+      const fresh = await import('./saveSystem')
+      await expect(fresh.deleteGame('slot_delete_error')).rejects.toThrow('delete failed')
+
+      mode = 'abort'
+      tx.error = null
+      await expect(fresh.deleteGame('slot_delete_abort')).rejects.toThrow(/aborted/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('closes cleanly when there is no open connection to close', async () => {
+    await closeSaveDB()
+    await expect(closeSaveDB()).resolves.toBeUndefined()
+  })
+
+  it('treats unusable terrain payloads as absent', () => {
+    expect(parseImportedSave(JSON.stringify({ creatures: [], plants: [], terrain: 'junk' })).terrain).toBeUndefined()
+    expect(parseImportedSave(JSON.stringify({ creatures: [], plants: [], terrain: {} })).terrain).toBeUndefined()
+  })
+
+  it('rejects parsed JSON that is not an object', () => {
+    expect(() => parseImportedSave('null')).toThrow(/not a Darwin/)
+    expect(() => parseImportedSave('42')).toThrow(/not a Darwin/)
+  })
+
+  it('rejects imported creatures that are not objects', () => {
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [null], plants: [] }))).toThrow(/invalid creature/)
+  })
+
+  it('treats non-array entity data as empty and accepts lineage without a parent', () => {
+    const migrated = migrateSave({
+      id: 'slot_junk_entities', name: 'Junk', lastSaved: 1, creatureCount: 0,
+      version: 3, creatures: 'nope', plants: 42, timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      lineage: [{ id: 'root', name: 'Root', generation: 1 }],
+    } as any)
+    expect(migrated.creatures).toEqual([])
+    expect(migrated.plants).toEqual([])
+    expect(migrated.lineage).toHaveLength(1)
+  })
+
+  it('names imported saves when the file carries no usable name', async () => {
+    await importSave('slot_unnamed', JSON.stringify({ creatures: [], plants: [], name: 42 }))
+    expect((await loadGame('slot_unnamed'))?.name).toBe('Imported Ecosystem')
+
+    await importSave('slot_blank_name', JSON.stringify({ creatures: [], plants: [], name: '   ' }))
+    expect((await loadGame('slot_blank_name'))?.name).toBe('Imported Ecosystem')
+
+    await importSave('slot_long_name', JSON.stringify({ creatures: [], plants: [], name: 'x'.repeat(80) }))
+    expect((await loadGame('slot_long_name'))?.name).toHaveLength(60)
+  })
 })

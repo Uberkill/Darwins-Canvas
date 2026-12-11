@@ -190,4 +190,207 @@ describe('collectionDB', () => {
 
     expect(await getCollectionMetadata()).toEqual([]);
   });
+
+  it('numbers legacy collections above their highest catalog id when the counter is missing', async () => {
+    const db = await getCollectionDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(['collection_meta', 'collection_progress'], 'readwrite');
+      tx.objectStore('collection_meta').put({ id: 'legacy_a', name: 'Legacy A', catalogId: 9, dateSaved: 1 });
+      tx.objectStore('collection_meta').put({ id: 'legacy_b', name: 'Legacy B', dateSaved: 2 });
+      tx.objectStore('collection_progress').delete('catalog_counter');
+      tx.oncomplete = () => resolve();
+    });
+
+    await saveToCollection({
+      name: 'Numbered', size: 'MEDIUM', movement: 'CRAWLER', diet: 'HERBIVORE',
+      drawingData: 'data:,', decals: [],
+    });
+
+    const meta = await getCollectionMetadata();
+    expect(meta.find((m) => m.name === 'Numbered')?.catalogId).toBe(10);
+  });
+
+  it('rejects when the database open request itself fails', async () => {
+    const request: any = { error: new Error('quota exceeded') };
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => request.onerror?.());
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.getCollectionMetadata()).rejects.toThrow('quota exceeded');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('closes a connection that succeeds after the open was reported blocked', async () => {
+    const close = vi.fn();
+    const request: any = { result: { close } };
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => {
+          request.onblocked?.();
+          // A late success must not leak the connection the caller rejected.
+          request.onsuccess?.();
+        });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.getCollectionMetadata()).rejects.toThrow(/blocked by another tab/);
+      expect(close).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('closes the cached connection when another tab upgrades the database', async () => {
+    await getCollectionDB();
+
+    const upgrade = indexedDB.open('DarwinCollectionDB', 5);
+    await new Promise<void>((resolve, reject) => {
+      upgrade.onsuccess = () => { upgrade.result.close(); resolve(); };
+      upgrade.onerror = () => reject(upgrade.error);
+      // If the cached connection were not closed, the upgrade would block here.
+      upgrade.onblocked = () => reject(new Error('cached connection was not closed'));
+    });
+    await new Promise<void>((resolve) => {
+      const request = indexedDB.deleteDatabase('DarwinCollectionDB');
+      request.onsuccess = () => resolve();
+      request.onerror = () => resolve();
+      request.onblocked = () => resolve();
+    });
+
+    // The versionchange handler dropped the cached promise, so this reopens.
+    expect(await getCollectionMetadata()).toEqual([]);
+  });
+
+  it('closes cleanly when there is no cached connection', async () => {
+    await closeCollectionDB();
+    await expect(closeCollectionDB()).resolves.toBeUndefined();
+  });
+
+  it('rejects a capture when the catalog counter read fails', async () => {
+    const counter: any = { error: new Error('counter read failed') };
+    const store = {
+      get: () => { queueMicrotask(() => counter.onerror?.()); return counter; },
+      getAll: () => ({ result: [] }),
+      put: vi.fn(),
+    };
+    const db: any = { close: vi.fn(), transaction: () => ({ objectStore: () => store }) };
+    const request: any = {};
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.(); });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.saveToCollection({
+        name: 'X', size: 'MEDIUM', movement: 'CRAWLER', diet: 'HERBIVORE', drawingData: 'data:,', decals: [],
+      })).rejects.toThrow('counter read failed');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('rejects a capture when the existing-entry scan fails', async () => {
+    const counter: any = { result: undefined };
+    const all: any = { error: new Error('scan failed') };
+    const store = {
+      get: () => { queueMicrotask(() => counter.onsuccess?.()); return counter; },
+      getAll: () => { queueMicrotask(() => all.onerror?.()); return all; },
+      put: vi.fn(),
+    };
+    const db: any = { close: vi.fn(), transaction: () => ({ objectStore: () => store }) };
+    const request: any = {};
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.(); });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.saveToCollection({
+        name: 'X', size: 'MEDIUM', movement: 'CRAWLER', diet: 'HERBIVORE', drawingData: 'data:,', decals: [],
+      })).rejects.toThrow('scan failed');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('rejects every read when its request fails', async () => {
+    const failingRequest = () => {
+      const request: any = { error: new Error('read failed') };
+      queueMicrotask(() => request.onerror?.());
+      return request;
+    };
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => ({ objectStore: () => ({ get: failingRequest, getAll: failingRequest }) }),
+    };
+    const request: any = {};
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.(); });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.getCollectionMetadata()).rejects.toThrow('read failed');
+      await expect(fresh.getCollectionBlob('x')).rejects.toThrow('read failed');
+      await expect(fresh.getCollectionThumbnail('x')).rejects.toThrow('read failed');
+      await expect(fresh.getUnlockedMilestones()).rejects.toThrow('read failed');
+      await expect(fresh.getScenarioBestScores()).rejects.toThrow('read failed');
+      await expect(fresh.getRewards()).rejects.toThrow('read failed');
+      await expect(fresh.updateUserNotes('x', 'note')).rejects.toThrow('read failed');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('rejects writes when the transaction errors or aborts', async () => {
+    let mode: 'error' | 'abort' = 'error';
+    const tx: any = { objectStore: () => ({ put: vi.fn(), delete: vi.fn() }), error: new Error('write failed') };
+    const db: any = {
+      close: vi.fn(),
+      transaction: () => {
+        queueMicrotask(() => {
+          if (mode === 'error') tx.onerror?.();
+          else tx.onabort?.();
+        });
+        return tx;
+      },
+    };
+    const request: any = {};
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => { request.result = db; request.onsuccess?.(); });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.saveUnlockedMilestones(['a'])).rejects.toThrow('write failed');
+
+      mode = 'abort';
+      tx.error = null;
+      await expect(fresh.deleteFromCollection('x')).rejects.toThrow(/aborted/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
