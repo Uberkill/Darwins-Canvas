@@ -28,6 +28,25 @@ describe('calculateCreatureStats', () => {
     expect(stats.braveryBonus).toBeCloseTo(0.5)
   })
 
+  it('applies every decal style modifier', () => {
+    const styles = [
+      'CARNIVORE_EYE', 'HERBIVORE_EYE', 'INSECT_EYE', 'NOCTURNAL_EYE', 'AQUATIC_EYE',
+      'CARNIVORE_JAW', 'HERBIVORE_JAW', 'BEAK', 'PROBOSCIS', 'BALEEN',
+    ]
+    const decals = styles.map((style) => ({
+      x: 0, y: 0, scale: 1, rotation: 0, style,
+      type: style.endsWith('EYE') ? 'EYE' : 'MOUTH',
+    })) as Decal[]
+
+    const all = calculateCreatureStats('MEDIUM', 'CRAWLER', 'OMNIVORE', decals)
+    const none = calculateCreatureStats('MEDIUM', 'CRAWLER', 'OMNIVORE', [])
+
+    expect(all.sight).not.toBe(none.sight)
+    expect(all.damage).not.toBe(none.damage)
+    expect(all.speed).not.toBe(none.speed)
+    expect(all.drain).not.toBe(none.drain)
+  })
+
   it('correctly calculates negative bravery for bug eyes', () => {
     const decals: Decal[] = [
       { x: 0, y: 0, scale: 1, rotation: 0, style: 'INSECT_EYE', type: 'EYE' },

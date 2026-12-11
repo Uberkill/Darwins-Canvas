@@ -1,10 +1,58 @@
 import { describe, it, expect } from 'vitest';
-import { hexToRgb, floodFill, mirrorXPositions, hitTestDecal, clampDecalCenter, checkIsEmpty } from './drawingUtils';
+import { hexToRgb, floodFill, mirrorXPositions, hitTestDecal, clampDecalCenter, checkIsEmpty, getPixelBounds } from './drawingUtils';
 import type { Decal } from '../types';
 
 function makeDecal(x: number, y: number, scale = 100): Decal {
   return { type: 'EYE', style: 'CARNIVORE_EYE', x, y, scale, rotation: 0 };
 }
+
+describe('flood fill edge cases', () => {
+  it('ignores out-of-bounds start points', () => {
+    const data = new Uint8ClampedArray(4 * 4 * 4);
+    const before = data.slice();
+    floodFill(data, -1, 0, 1, 2, 3, 4, 4);
+    floodFill(data, 4, 0, 1, 2, 3, 4, 4);
+    expect(data).toEqual(before);
+  });
+
+  it('does not fill a pixel that already has the fill colour', () => {
+    const data = new Uint8ClampedArray(4 * 4 * 4);
+    data[0] = 255; data[3] = 255;
+    const before = data.slice();
+    floodFill(data, 0, 0, 255, 0, 0, 4, 4);
+    expect(data).toEqual(before);
+  });
+
+  it('dilates the boundary so anti-aliased edges are covered', () => {
+    const width = 6, height = 6;
+    const data = new Uint8ClampedArray(width * height * 4);
+    // Opaque wall at x=3 splits the canvas.
+    for (let y = 0; y < height; y++) data[(y * width + 3) * 4 + 3] = 255;
+
+    floodFill(data, 0, 0, 255, 0, 0, width, height);
+
+    // The unreachable pixel right of the wall was dilated into the fill colour.
+    const idx = (2 * width + 4) * 4;
+    expect(data[idx + 3]).toBe(255);
+    expect(data[idx]).toBe(255);
+  });
+});
+
+describe('getPixelBounds', () => {
+  it('unions drawn pixels with decal extents', () => {
+    const width = 4, height = 4;
+    const data = new Uint8ClampedArray(width * height * 4);
+    data[(1 * width + 2) * 4 + 3] = 255;
+    const ctx = { getImageData: () => ({ data }) } as unknown as CanvasRenderingContext2D;
+
+    const bounds = getPixelBounds(ctx, width, height, [makeDecal(10, 10, 4)]);
+
+    expect(bounds.minX).toBe(2);
+    expect(bounds.maxX).toBe(12);
+    expect(bounds.minY).toBe(1);
+    expect(bounds.maxY).toBe(12);
+  });
+});
 
 describe('drawingUtils', () => {
   describe('hexToRgb', () => {

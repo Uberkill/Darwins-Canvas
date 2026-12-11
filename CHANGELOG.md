@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: journal templates, lore, drawing utils and decal stats
+
+### Added
+- `journal`: every known template formats with its data.
+- `loreGenerator`: the remaining diet/movement/age branches and one insight per trait combination (lineage, caloric drain, evasion, tank).
+- `drawingUtils`: out-of-bounds and already-filled flood fills, the boundary dilation pass, and pixel bounds unioning drawn pixels with decal extents.
+- `creatureFactory`: every decal style modifier applied at once changes sight, damage, speed and drain.
+
+### Changed
+- Whole-tree coverage rose from 90.5% to 91.2% statements (93.3% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 873 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: title screen flows
 
 ### Added

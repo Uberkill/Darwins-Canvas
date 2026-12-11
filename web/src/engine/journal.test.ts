@@ -32,4 +32,30 @@ describe('journal', () => {
     expect(formatJournalEntry({ t: 1, type: 'PERISHED', textKey: 'mysteryEvent' }))
       .toBe('mysteryEvent')
   })
+
+  it('formats every known template', () => {
+    const cases: Array<[string, Record<string, string | number>, RegExp]> = [
+      ['oldAge', { name: 'Aged' }, /Aged died of old age/],
+      ['perished', { name: 'Weak' }, /Weak perished/],
+      ['newGeneration', { generation: 3, name: 'Mom' }, /Generation 3 was born/],
+      ['levelUp', { name: 'Strong', level: 4 }, /reached level 4/],
+      ['immigration', { name: 'Wanderer', diet: 'omnivore' }, /migrated in as a omnivore/],
+      ['weather', { weather: 'storm' }, /Weather turned to storm/],
+      ['smite', { name: 'Target' }, /You smote Target/],
+      ['heal', { name: 'Hurt' }, /You healed Hurt/],
+      ['lure', {}, /lured/],
+      ['clone', { name: 'Copy' }, /You cloned Copy/],
+      ['summon', { name: 'New' }, /You released New/],
+      ['milestone', { name: 'First steps' }, /Milestone unlocked/],
+      ['matedBirth', { name: 'Baby', parents: 'A and B' }, /born to A and B/],
+      ['eventMeteor', {}, /meteor/i],
+      ['eventPlague', {}, /plague/i],
+      ['eventBloom', {}, /bloomed/i],
+      ['eventMigration', {}, /migrants/i],
+      ['eventColdSnap', {}, /cold snap/i],
+    ]
+    for (const [textKey, data, expected] of cases) {
+      expect(formatJournalEntry({ t: 1, type: 'EVENT', textKey, data })).toMatch(expected)
+    }
+  })
 })
