@@ -263,3 +263,84 @@ describe('spawnBaby', () => {
     expect(baby.hungerDrainRate).toBeCloseTo(10)
   })
 })
+
+describe('checkReproduction guards', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(() => resetRandom())
+
+  it('does nothing at the global population cap', () => {
+    const world = createMockWorld({ worldWidth: 100, worldHeight: 100, creatures: [adult('HERBIVORE')] })
+
+    expect(checkReproduction(world, 1 / 60)).toEqual([])
+  })
+
+  it('counts down a reproduction cooldown before courting again', () => {
+    const parent = adult('HERBIVORE', { reproductionCooldown: 1 })
+    const world = makeWorld([parent])
+
+    checkReproduction(world, 0.5)
+
+    expect(parent.reproductionCooldown).toBeCloseTo(0.5)
+  })
+
+  it('does not court or bud while hungry or too young', () => {
+    setRandomFn(() => 0)
+    const hungry = adult('HERBIVORE', { hunger: 0 })
+    const young = adult('HERBIVORE', { age: 1, x: 2000 })
+
+    expect(checkReproduction(makeWorld([hungry]), 1 / 60)).toEqual([])
+    expect(checkReproduction(makeWorld([young]), 1 / 60)).toEqual([])
+  })
+
+  it('skips creatures the caller excluded', () => {
+    setRandomFn(() => 0)
+    const solo = adult('HERBIVORE')
+    const world = makeWorld([solo])
+
+    expect(checkReproduction(world, 1 / 60, new Set([solo.id]))).toEqual([])
+  })
+
+  it('drops a courtship whose mate vanished', () => {
+    const lonely = adult('HERBIVORE', { courtshipTimer: 1, mateId: 'gone' })
+    const world = makeWorld([lonely])
+
+    checkReproduction(world, 1 / 60)
+
+    expect(lonely.courtshipTimer).toBe(0)
+    expect(lonely.mateId).toBeNull()
+  })
+
+  it('cannot court across diets', () => {
+    setRandomFn(() => 1) // no budding
+    const herb = adult('HERBIVORE', { id: 'h' })
+    const carn = adult('CARNIVORE', { id: 'c', x: 1050 })
+    const world = makeWorld([herb, carn])
+
+    checkReproduction(world, 1 / 60)
+
+    expect(herb.mateId ?? null).toBeNull()
+    expect(carn.mateId ?? null).toBeNull()
+  })
+
+  it('records a mated birth with a heart effect', () => {
+    const a = adult('HERBIVORE', { id: 'a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100 })
+    const world = makeWorld([a, b])
+
+    dance(world)
+
+    expect(world.visualEffects?.some((e) => e.type === 'HEART')).toBe(true)
+    expect(world.journal?.some((e) => e.textKey === 'matedBirth')).toBe(true)
+  })
+
+  it('assigns parental care to a budded baby', () => {
+    setRandomFn(() => 0)
+    const solo = adult('HERBIVORE')
+    const world = makeWorld([solo])
+
+    const [baby] = checkReproduction(world, 1 / 60)
+
+    expect(solo.careTimer).toBeGreaterThan(0)
+    expect(solo.careTargetId).toBe(baby.id)
+  })
+})
