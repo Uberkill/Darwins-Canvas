@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: audio engine guards and update prompt states
+
+### Added
+- `audioEngine`: the missing-context and unsupported-Web-Audio guards, asset loading skipped when already in flight, equal-track and missing-context crossfade guards, crossfade cleanup and blocked-playback recovery, UI tick/pop throttling, recorded sfx for every sound, silent output without a gain node, suspended-context resumes, the procedural timer branches, creature-event debouncing, missing-camera and level-up culling, deck track restore, idle-deck clicks after a crossfade, and playback-rate edges.
+- `UpdatePrompt`: the update-available event, the waiting-service-worker activation path, the PWA fallback when no worker waits or the API is absent, the minimized pill's updating state, and a second update click while one is running.
+
+### Changed
+- Whole-tree coverage rose from 94.4% to 95.0% statements (96.4% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 995 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: save and collection IndexedDB error paths
 
 ### Added

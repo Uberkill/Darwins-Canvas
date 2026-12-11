@@ -5,7 +5,7 @@ import { worldRef } from './worldRef';
 // Mock dependencies
 vi.mock('../constants/audioConfig', () => ({
   AUDIO_ASSETS: {
-    sfx: { testSfx: 'test.mp3' },
+    sfx: { testSfx: 'test.mp3', silentSfx: '' },
     bgm: { dayTheme: 'day.mp3', nightTheme: 'night.mp3' }
   }
 }));
@@ -303,5 +303,273 @@ describe('audioEngine', () => {
     audio.playLevelUp(0, 0);
 
     expect(ctx.createOscillator).toHaveBeenCalled();
+  });
+
+  it('ignores visibility changes after the context is gone', () => {
+    audio.startBGM();
+    (audio as any).ctx = null;
+    expect(() => document.dispatchEvent(new Event('visibilitychange'))).not.toThrow();
+  });
+
+  it('does not resume the context when BGM is not playing', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    (audio as any).isBgmPlaying = false;
+    ctx.resume.mockClear();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(ctx.resume).not.toHaveBeenCalled();
+    hidden.mockRestore();
+  });
+
+  it('warns instead of throwing when Web Audio is unavailable', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const original = window.AudioContext;
+    vi.stubGlobal('AudioContext', class { constructor() { throw new Error('unsupported'); } });
+    vi.stubGlobal('webkitAudioContext', undefined);
+    try {
+      audio.startBGM();
+      expect(warn).toHaveBeenCalledWith('Web Audio API not supported', expect.any(Error));
+      expect((audio as any).ctx).toBeNull();
+    } finally {
+      vi.stubGlobal('AudioContext', original);
+      vi.stubGlobal('webkitAudioContext', MockAudioContext);
+      warn.mockRestore();
+    }
+  });
+
+  it('skips asset loading when it is already in flight or has no context', () => {
+    audio.startBGM();
+    expect(() => (audio as any).loadCustomAssets()).not.toThrow();
+    (audio as any).ctx = null;
+    expect(() => (audio as any).loadCustomAssets()).not.toThrow();
+  });
+
+  it('does not crossfade to the track that is already playing', () => {
+    (audio as any).deckA = new MockAudio();
+    (audio as any).deckB = new MockAudio();
+    (audio as any).fadeGainA = mockGain;
+    (audio as any).fadeGainB = mockGain;
+    audio.startBGM();
+
+    audio.updateTimeOfDay(0.1); // day theme is already current
+    expect((audio as any).currentTrackSrc).toBe('day.mp3');
+
+    audio.stopBGM();
+    audio.updateTimeOfDay(0.6);
+    expect((audio as any).currentTrackSrc).toBe('day.mp3');
+  });
+
+  it('guards a crossfade without a context', () => {
+    expect(() => (audio as any).crossfadeTo('day.mp3')).not.toThrow();
+  });
+
+  it('cleans up the old deck after the crossfade finishes', async () => {
+    vi.useFakeTimers();
+    try {
+      (audio as any).deckA = new MockAudio();
+      (audio as any).deckB = new MockAudio();
+      (audio as any).fadeGainA = mockGain;
+      (audio as any).fadeGainB = mockGain;
+      audio.startBGM();
+      audio.updateTimeOfDay(0.6);
+
+      await vi.advanceTimersByTimeAsync(3000);
+
+      expect((audio as any).deckA.pause).toHaveBeenCalled();
+      expect((audio as any).isTransitioning).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('recovers when the crossfade playback is blocked', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    audio.startBGM();
+    // loadCustomAssets replaces the decks during init, so stub the rejection after it.
+    (audio as any).deckB.play.mockRejectedValueOnce(new Error('autoplay'));
+
+    audio.updateTimeOfDay(0.6);
+
+    await vi.waitFor(() => expect((audio as any).isTransitioning).toBe(false));
+    warn.mockRestore();
+  });
+
+  it('throttles the UI tick and pop', () => {
+    audio.startBGM();
+    audio.playUITick();
+    audio.playUIPop();
+
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+    audio.playUITick();
+    audio.playUIPop();
+
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('plays recorded sfx for every sound when buffers are loaded', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    (audio as any).sfxBuffers = {
+      godLure: {}, godSmite: {}, godFeed: {}, godHeal: {}, godClone: {}, uiClick: {},
+      creatureEat: {}, creatureHurt: {}, creatureAttack: {}, creatureSleep: {}, levelUp: {},
+    };
+
+    audio.playPop();
+    audio.playZap();
+    audio.playCrunch();
+    audio.playSpawn();
+    audio.playGodTool('HEAL');
+    audio.playUIClick();
+    audio.playCreatureEvent('EAT', 0, 0, 1, 'HERBIVORE');
+    audio.playCreatureEvent('HURT', 0, 0, 1, 'CARNIVORE');
+    audio.playCreatureEvent('ATTACK', 0, 0, 1, 'OMNIVORE');
+    audio.playCreatureEvent('SLEEP', 0, 0, 1, 'HERBIVORE');
+    audio.playLevelUp(0, 0);
+
+    expect(ctx.createBufferSource).toHaveBeenCalled();
+  });
+
+  it('stays silent without an output gain node', () => {
+    audio.startBGM();
+    (audio as any).sfxGain = null;
+
+    expect(() => {
+      audio.playPop();
+      audio.playZap();
+      audio.playCrunch();
+      audio.playSpawn();
+      audio.playGodTool('HEAL');
+      audio.playUIClick();
+      audio.playCreatureEvent('EAT', 0, 0, 1, 'HERBIVORE');
+      audio.playLevelUp(0, 0);
+    }).not.toThrow();
+  });
+
+  it('resumes a suspended context on BGM start and UI clicks', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    ctx.state = 'suspended';
+    ctx.resume.mockClear();
+
+    audio.startBGM();
+    audio.playUIClick();
+
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+  });
+
+  it('clears the procedural BGM timer when a deck starts', async () => {
+    audio.startBGM();
+    const deck = (audio as any).deckA;
+    deck.paused = true;
+    (audio as any).bgmTimeoutId = 123;
+
+    audio.startBGM();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect((audio as any).bgmTimeoutId).toBeNull();
+  });
+
+  it('does not schedule a procedural note when BGM is stopped', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+    (audio as any).isBgmPlaying = false;
+
+    (audio as any).playNextBgmNote();
+
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('keeps the existing procedural timer when starting again without decks', () => {
+    audio.startBGM();
+    (audio as any).deckA = null;
+    (audio as any).deckB = null;
+    (audio as any).bgmTimeoutId = 5;
+
+    audio.startBGM();
+
+    expect((audio as any).bgmTimeoutId).toBe(5);
+  });
+
+  it('debounces repeated creature events', () => {
+    audio.startBGM();
+    audio.playCreatureEvent('EAT', 0, 0, 1, 'HERBIVORE');
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    audio.playCreatureEvent('EAT', 0, 0, 1, 'HERBIVORE');
+
+    expect(ctx.createOscillator).not.toHaveBeenCalled();
+  });
+
+  it('skips spatial handling when the world has no camera', () => {
+    audio.startBGM();
+    const camera = worldRef.current.camera;
+    (worldRef.current as any).camera = null;
+    try {
+      expect(() => {
+        audio.playCreatureEvent('EAT', 0, 0, 1, 'HERBIVORE');
+        audio.playLevelUp(0, 0);
+      }).not.toThrow();
+    } finally {
+      worldRef.current.camera = camera;
+    }
+  });
+
+  it('restores the deck track before resuming it on a click', async () => {
+    audio.startBGM();
+    const deck = (audio as any).deckA;
+    deck.paused = true;
+    deck.src = '';
+    (audio as any).currentTrackSrc = 'day.mp3';
+
+    audio.playUIClick();
+    await Promise.resolve();
+
+    expect(deck.src).toBe('day.mp3');
+  });
+
+  it('uses the idle deck for a UI click after a crossfade', async () => {
+    (audio as any).deckA = new MockAudio();
+    (audio as any).deckB = new MockAudio();
+    (audio as any).fadeGainA = mockGain;
+    (audio as any).fadeGainB = mockGain;
+    audio.startBGM();
+    (audio as any).activeDeck = 'B';
+    (audio as any).deckB.paused = true;
+
+    audio.playUIClick();
+    await Promise.resolve();
+
+    expect((audio as any).deckB.play).toHaveBeenCalled();
+  });
+
+  it('culls level-up chimes far from the camera', () => {
+    audio.startBGM();
+    const ctx = (audio as any).ctx;
+    ctx.createOscillator.mockClear();
+
+    worldRef.current.camera.x = 100000;
+    try {
+      audio.playLevelUp(0, 0);
+      expect(ctx.createOscillator).not.toHaveBeenCalled();
+    } finally {
+      worldRef.current.camera.x = 0;
+    }
+  });
+
+  it('sets playback rate without decks', () => {
+    audio.startBGM();
+    (audio as any).deckA = null;
+    (audio as any).deckB = null;
+
+    audio.setPlaybackRate(2);
+    expect((audio as any).currentPlaybackRate).toBe(2);
+
+    audio.setPlaybackRate(2); // unchanged rate is a no-op
+    expect((audio as any).currentPlaybackRate).toBe(2);
   });
 });
