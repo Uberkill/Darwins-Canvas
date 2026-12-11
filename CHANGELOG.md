@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: lore card, confirm dialog and scenario result modal
+
+### Added
+- `CreatureLoreCard`: stats with fallbacks, the lore profile and epitaph, every insight icon, notes saved on blur and synced to the collection store, and a failed notes save logged.
+- `ConfirmModal`: button confirm/cancel, Escape and Enter (including a focused button owning Enter), and backdrop clicks that cancel while inside clicks do not.
+- `ScenarioResultModal`: hidden while unfinished, win with a new best, a higher previous best or no record, the loss copy, and both actions (keep watching, return to title).
+
+### Changed
+- Whole-tree coverage rose from 95.7% to 95.9% statements (97.2% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1035 unit tests passed, 5 probes skipped, across 143 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: creation settings, audio controller and scenario runner
 
 ### Added

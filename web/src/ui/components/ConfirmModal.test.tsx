@@ -1,45 +1,78 @@
-import { render, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { ConfirmModal } from './ConfirmModal'
 import { useUIStore } from '../../store/useUIStore'
 
-describe('ConfirmModal keyboard handling', () => {
+describe('ConfirmModal', () => {
   beforeEach(() => {
     useUIStore.setState({ confirmDialog: null })
   })
 
-  it('does not confirm on Enter while Cancel is focused', () => {
+  it('renders nothing without a dialog', () => {
+    const { container } = render(<ConfirmModal />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('confirms and cancels through the buttons', () => {
     const onConfirm = vi.fn()
     const onCancel = vi.fn()
-    useUIStore.getState().requestConfirm('Delete this ecosystem?', onConfirm, onCancel)
+    const { rerender } = render(<ConfirmModal />)
+
+    useUIStore.getState().requestConfirm('Delete this?', onConfirm, onCancel)
+    rerender(<ConfirmModal />)
+    expect(screen.getByText('Delete this?')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }))
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+    expect(useUIStore.getState().confirmDialog).toBeNull()
+
+    useUIStore.getState().requestConfirm('Delete this?', onConfirm, onCancel)
+    rerender(<ConfirmModal />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(useUIStore.getState().confirmDialog).toBeNull()
+  })
+
+  it('cancels on Escape and confirms on Enter outside a button', () => {
+    const onConfirm = vi.fn()
+    const onCancel = vi.fn()
+    const { rerender } = render(<ConfirmModal />)
+
+    useUIStore.getState().requestConfirm('Sure?', onConfirm, onCancel)
+    rerender(<ConfirmModal />)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(onCancel).toHaveBeenCalledTimes(1)
+
+    useUIStore.getState().requestConfirm('Sure?', onConfirm, onCancel)
+    rerender(<ConfirmModal />)
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    fireEvent.keyDown(window, { key: 'Enter' })
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('lets a focused button handle Enter itself', () => {
+    const onConfirm = vi.fn()
+    useUIStore.getState().requestConfirm('Sure?', onConfirm)
     render(<ConfirmModal />)
 
-    // The focus trap focuses the first button, which is Cancel.
-    expect(document.activeElement?.textContent).toBe('Cancel')
-
+    screen.getByRole('button', { name: 'Cancel' }).focus()
     fireEvent.keyDown(window, { key: 'Enter' })
 
     expect(onConfirm).not.toHaveBeenCalled()
   })
 
-  it('confirms on Enter when focus is not on a dialog button', () => {
-    const onConfirm = vi.fn()
-    useUIStore.getState().requestConfirm('Delete this ecosystem?', onConfirm)
-    render(<ConfirmModal />)
-
-    ;(document.activeElement as HTMLElement | null)?.blur()
-    fireEvent.keyDown(window, { key: 'Enter' })
-
-    expect(onConfirm).toHaveBeenCalledTimes(1)
-  })
-
-  it('cancels on Escape', () => {
+  it('cancels on a backdrop click but not on a click inside the dialog', () => {
     const onCancel = vi.fn()
-    useUIStore.getState().requestConfirm('Delete this ecosystem?', vi.fn(), onCancel)
-    render(<ConfirmModal />)
+    useUIStore.getState().requestConfirm('Sure?', vi.fn(), onCancel)
+    const { container, rerender } = render(<ConfirmModal />)
 
-    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.click(screen.getByText('Sure?'))
+    expect(onCancel).not.toHaveBeenCalled()
+    expect(useUIStore.getState().confirmDialog).not.toBeNull()
 
+    fireEvent.click(container.querySelector('.confirm-backdrop')!)
     expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(useUIStore.getState().confirmDialog).toBeNull()
+    rerender(<ConfirmModal />)
   })
 })
