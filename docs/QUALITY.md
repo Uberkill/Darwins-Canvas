@@ -47,6 +47,7 @@ First results:
 
 - `saveSystem.ts`: **79.6%** mutation score after triage - 262 killed, 72 survived, 19 timed out (the first run scored 77.3%; the survivor-driven tests added the metadata mirror, DB close/reopen and import validation).
 - `graphScrub.ts` (validation run): **90.5%** - 4 survivors, all equivalent mutants.
+- `reproduction.ts`: **53.1%** after triage - 188 killed, 166 survived (was 36.4%: the tests executed the code but asserted few outcomes; the newborn-contract suite nearly doubled it). Still below the break threshold, so the run exits non-zero on purpose.
 
 Survivors are triaged, not chased: a survivor that reveals a missing assertion
 gets a test, while equivalent mutants - mutations no test could ever
