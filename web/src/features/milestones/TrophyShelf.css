@@ -59,6 +59,25 @@
   border-style: dashed;
 }
 
+@media (max-height: 500px) and (orientation: landscape) {
+  .trophy-shelf {
+    padding: 4px 10px;
+    gap: 8px;
+  }
+  .trophy-shelf-header {
+    font-size: 0.7rem;
+    gap: 6px;
+  }
+  .trophy-shelf-row {
+    gap: 4px;
+  }
+  .trophy-chip {
+    width: 26px;
+    height: 26px;
+    border-width: 2px;
+  }
+}
+
 .trophy-chip.unlocked {
   background: var(--color-tertiary);
   border-color: var(--color-text);

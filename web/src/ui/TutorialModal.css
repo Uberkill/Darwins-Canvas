@@ -310,7 +310,8 @@
     border: none;
   }
   .tutorial-header {
-    padding: 8px 14px;
+    padding: 6px 12px;
+    border-bottom-width: 2px;
     gap: 8px;
   }
   .tutorial-tab {
@@ -323,18 +324,27 @@
     height: 44px;
   }
   .quickstart-view {
-    padding: 12px;
-    gap: 10px;
+    padding: 10px;
+    gap: 8px;
   }
   .quickstart-step {
-    padding: 12px;
-    gap: 12px;
+    padding: 8px 12px;
+    gap: 10px;
+    border-width: 2px;
     flex-direction: row;
     text-align: left;
   }
   .quickstart-icon {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
+  }
+  .quickstart-text h3 {
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .quickstart-text p {
+    font-size: 12px;
+    line-height: 1.3;
   }
 }
 

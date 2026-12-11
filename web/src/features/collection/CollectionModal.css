@@ -305,38 +305,43 @@
 
 @media (max-width: 768px), (max-height: 500px) {
   .collection-modal-overlay {
-    padding: 8px;
+    padding: 4px;
   }
 
   .collection-modal-container {
-    border-width: 4px;
-    border-radius: 16px;
-    box-shadow: 0 6px 0 var(--color-text);
+    border-width: 3px;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 var(--color-text);
   }
 
   .collection-modal-header {
-    padding: 8px 14px;
-    border-bottom-width: 3px;
+    padding: 6px 12px;
+    border-bottom-width: 2px;
   }
 
   .collection-modal-title {
-    font-size: 18px;
+    font-size: 16px;
     letter-spacing: 1px;
   }
 
   .collection-close-btn {
     width: 44px;
     height: 44px;
-    border-width: 3px;
+    border-width: 2px;
+  }
+
+  .collection-storage-row {
+    margin-bottom: 4px;
+    font-size: 11px;
   }
 
   .collection-hero-pane {
-    padding: 10px;
-    border-right-width: 3px;
+    padding: 8px;
+    border-right-width: 2px;
   }
 
   .collection-details-pane {
-    padding: 10px;
+    padding: 8px;
     overflow-y: auto;
   }
 }

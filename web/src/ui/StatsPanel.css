@@ -369,12 +369,43 @@
 
 /* Landscape phones / short windows: keep the graph small enough to stay useful. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .stats-kpi-row {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .stats-layout-new {
     gap: 8px;
   }
+  .stats-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .kpi-card {
+    padding: 6px 10px;
+    gap: 8px;
+    border-width: 2px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 3px 0 var(--color-border);
+  }
+  .kpi-card.carnivore { box-shadow: 0 3px 0 var(--color-primary); }
+  .kpi-card.omnivore { box-shadow: 0 3px 0 var(--color-tertiary); }
+  .kpi-card.herbivore { box-shadow: 0 3px 0 var(--color-secondary); }
+  .kpi-info span {
+    font-size: 10px;
+  }
+  .kpi-info strong {
+    font-size: 1.35rem;
+  }
+  .stats-graph-section {
+    gap: 6px;
+  }
+  .stats-tabs {
+    gap: 6px;
+  }
+  .export-btn {
+    margin-right: 0;
+    padding: 6px 12px;
+    font-size: 11px;
+  }
   .graph-container-styled {
-    min-height: 120px;
+    min-height: 110px;
+    padding: 8px;
   }
 }
