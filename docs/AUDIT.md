@@ -121,14 +121,15 @@ Each row is one verified, tested batch pushed to `main`.
 - Human playtesting for feel and balance - automated probes can only show
   numbers, not fun.
 
-### Open investigation
+### Resolved during the quality campaign
 
 - **Simulation nondeterminism tied to creature IDs.** The soak determinism
-  test intermittently diverges (3 of 8 paired runs on one measurement). With
-  `crypto.randomUUID` stubbed to a deterministic counter, 0 of 8 diverge -
-  so some engine path branches on ID values. The seeded RNG is not the cause;
-  a tick-by-tick bisect with stubbed IDs is the next step. Until then the soak
-  test can flake, and it should not be muted.
+  test intermittently diverged (3 of 8 paired runs). With `crypto.randomUUID`
+  stubbed, 0 of 8 diverged. Root cause: `collision.ts` ordered each combat pair
+  with `a.id >= b.id` - a string comparison of random UUIDs - so the order of
+  side effects (death handling, plant spawns, seeded-random draws) flipped
+  between runs. Pairs are now ordered by array position; six consecutive soak
+  runs are stable.
 
 ### Blocked on credentials
 

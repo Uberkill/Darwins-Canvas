@@ -11,9 +11,19 @@ import { pushJournal } from './journal'
  * Includes real-time combat damage exchange.
  */
 
+// Pair orientation must not depend on random UUIDs: `a.id >= b.id` made the
+// order of the two creatures in a pair depend on their UUIDs, and the order
+// cascades (death handling, plant spawns, journal order) into different
+// outcomes for the same seed. Array position is stable within a tick.
+// Reused per call so the loop stays allocation-free.
+const creatureOrder = new Map<Creature, number>()
+
 export function runCollision(world: WorldState, _dt: number): void {
   const deletedCreatureIds = world.scratchpad.deletedCreatureIds;
   const deletedPlantIds    = world.scratchpad.deletedPlantIds;
+
+  creatureOrder.clear()
+  for (let i = 0; i < world.creatures.length; i++) creatureOrder.set(world.creatures[i], i)
 
   // We compute range per-creature now based on their dynamic size
 
@@ -30,7 +40,10 @@ export function runCollision(world: WorldState, _dt: number): void {
 
     for (let j = 0; j < nearbyCreatures.length; j++) {
       const b = nearbyCreatures[j]
-      if (a.id >= b.id) continue; // Prevent self-collision and duplicate pair processing
+      // Prevent self-collision and process each pair once, lowest index first.
+      const aIndex = creatureOrder.get(a) ?? 0
+      const bIndex = creatureOrder.get(b) ?? Number.MAX_SAFE_INTEGER
+      if (aIndex >= bIndex) continue
       if (deletedCreatureIds.has(b.id) || b.health <= 0) continue
 
       // Z-Gate Hitbox: strictly enforce absolute height. Airborne creatures cannot attack or be attacked.

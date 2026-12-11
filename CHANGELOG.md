@@ -3,6 +3,15 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: deterministic combat pair order
+
+### Fixed
+- `collision.ts` ordered each creature pair with `a.id >= b.id` - a string comparison of random UUIDs - so the order of side effects (death handling, plant spawns, seeded-random draws) flipped between runs with the same seed. That was the intermittent soak-determinism failure. Pairs are now ordered by array position (a reused Map, no allocation).
+
+### Verified
+- Six consecutive soak runs pass (previously ~1 in 3 failed)
+- Lint and strict TypeScript clean
+
 ## [Unreleased] - Feature: apex boss encounters
 
 ### Added
