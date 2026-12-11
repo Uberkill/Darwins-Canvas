@@ -8,10 +8,9 @@ is the short version.
 
 - Location: `C:\Users\oob\.gemini\antigravity\scratch\Darwins-Canvas`
 - `main` is clean and pushed (see `git log -1` for the latest batch commit).
-- One local change is kept out of every commit on purpose:
-  `.github/workflows/deploy.yml` (the CI gate), because the current git
-  credential is an OAuth app without the `workflow` scope. Push it with a
-  workflow-scoped token.
+- The CI gate (`.github/workflows/deploy.yml` - a `verify` job running lint,
+  typecheck, unit coverage, e2e and the build before deploy) is committed and
+  pushed; the git credential now carries the `workflow` scope.
 
 ## Where the work stands
 
@@ -70,7 +69,6 @@ Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
 
 Blocked on the outside world:
 
-- CI gate push - needs a workflow-scoped credential
 - Physical-device matrix (iOS Safari, iPad, low-end Android)
 - Human playtesting for feel and balance
 
