@@ -123,6 +123,11 @@ export function checkReproduction(
 
     if (creature.hunger < threshold) continue
 
+    // Predator-prey feedback: a carnivore does not court or bud when prey is
+    // scarce relative to its own kind - without this the pack breeds past its
+    // food supply and eats the ecosystem bare (the closed-ecosystem probe).
+    if (isCarnivore && currentHerbivores + currentOmnivores < currentCarnivores * 2) continue
+
     // Global cap check
     if (world.creatures.length + babies.length >= getGlobalPopulationCap(world.worldWidth, world.worldHeight)) break
     

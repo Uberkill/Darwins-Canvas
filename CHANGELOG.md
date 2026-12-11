@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Balance: predator-prey feedback on carnivore breeding
+
+### Changed
+- Carnivores no longer court or bud while prey (herbivores + omnivores) is below twice the carnivore count. On the closed-ecosystem probe the cycle now turns over instead of ending in carnivore monoculture: carnivores die out around 12 minutes and herbivores/omnivores recover (15 min: H 29, O 8, C 1) - previously carnivores persisted on the plant fallback forever. The herbivore crash around minute 4 still happens; the ecosystem now rebounds after it.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1142 unit tests passed, 5 probes skipped, across 150 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Balance: carnivores rest instead of hunting non-stop
 
 ### Changed

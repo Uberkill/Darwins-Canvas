@@ -343,4 +343,21 @@ describe('checkReproduction guards', () => {
     expect(solo.careTimer).toBeGreaterThan(0)
     expect(solo.careTargetId).toBe(baby.id)
   })
+
+  it('stops carnivores breeding while prey is scarce', () => {
+    setRandomFn(() => 1) // no budding
+    const c1 = adult('CARNIVORE', { id: 'c1' })
+    const c2 = adult('CARNIVORE', { id: 'c2', x: 1100 })
+    const world = makeWorld([c1, c2])
+
+    checkReproduction(world, 1 / 60)
+    expect(c1.mateId ?? null).toBeNull()
+
+    // Enough prey for the pack to sustain itself.
+    world.creatures.push(...[1000, 1050, 1100, 1150].map((x, i) =>
+      adult('HERBIVORE', { id: `h${i}`, x, y: 1000 })))
+    for (let i = 0; i < 3; i++) checkReproduction(world, 1 / 60)
+
+    expect(c1.mateId).toBe('c2')
+  })
 })
