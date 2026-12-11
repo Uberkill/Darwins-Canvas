@@ -45,13 +45,14 @@ Stryker plugin for Vitest 4 yet). `npm run mutate:save` mutates
 
 First results:
 
-- `saveSystem.ts`: **77.3%** mutation score - 260 killed, 80 survived, 13 timed out.
-- `graphScrub.ts` (validation run): **88.1%** - 34 killed, 5 survived.
+- `saveSystem.ts`: **79.6%** mutation score after triage - 262 killed, 72 survived, 19 timed out (the first run scored 77.3%; the survivor-driven tests added the metadata mirror, DB close/reopen and import validation).
+- `graphScrub.ts` (validation run): **90.5%** - 4 survivors, all equivalent mutants.
 
 Survivors are triaged, not chased: a survivor that reveals a missing assertion
-gets a test (the first two were the graph tie-break and the save-metadata
-backfill write), while equivalent mutants - mutations no test could ever
-distinguish - are documented and left alone.
+gets a test, while equivalent mutants - mutations no test could ever
+distinguish - are documented and left alone. The remaining `saveSystem`
+survivors are mostly IndexedDB error handlers that fake-indexeddb cannot
+trigger.
 
 ## Next steps, in priority order
 
