@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { checkReproduction } from './reproduction'
+import { checkReproduction, spawnBaby } from './reproduction'
+import { generateTintedImage } from '../renderer/imageCache'
 import { createMockWorld, createMockCreature } from '../test/factories'
 import { SpatialGrid } from './SpatialGrid'
 import { setRandomFn, resetRandom } from './random'
-import { COURTSHIP_DURATION } from '../constants'
+import { COURTSHIP_DURATION, STARTING_HUNGER } from '../constants'
+import { calculateCreatureStats } from './creatureFactory'
 import type { Creature, LineageNode } from '../types'
 
 vi.mock('../renderer/imageCache', () => ({
@@ -138,5 +140,126 @@ describe('checkReproduction', () => {
     checkReproduction(world, 1 / 60)
 
     expect(a.mateId).toBe('b')
+  })
+})
+
+describe('spawnBaby', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(() => resetRandom())
+
+  it('returns a fresh newborn, not a copy of the parent', () => {
+    const parent = adult('HERBIVORE', {
+      id: 'p', health: 100, hunger: 100, kills: 9, foodEaten: 9, level: 4,
+      direction: { vx: 1, vy: 0 }, hitTimer: 1, eatingTimer: 1, mateId: 'm',
+      bondId: 'b', careTimer: 5, speechUntil: 99,
+    })
+
+    const baby = spawnBaby(parent, 2000, 1000, 12)
+
+    expect(baby.id).not.toBe('p')
+    expect(baby.parentId).toBe('p')
+    expect(baby.generation).toBe(parent.generation + 1)
+    expect(baby.age).toBe(0)
+    expect(baby.level).toBe(1)
+    expect(baby.kills).toBe(0)
+    expect(baby.foodEaten).toBe(0)
+    expect(baby.currentScale).toBe(0.5)
+    expect(baby.health).toBe(baby.maxHealth)
+    expect(baby.hunger).toBe(STARTING_HUNGER)
+    expect(baby.stamina).toBe(100)
+    expect(baby.maxStamina).toBe(100)
+    expect(baby.state).toBe('IDLE')
+    expect(baby.behavior).toBe('WANDERING')
+    expect(baby.mood).toBe('HAPPY')
+    expect(baby.intent).toBe('Just born!')
+    expect(baby.direction).toEqual({ vx: -1, vy: -0 })
+    expect(baby.reproductionCooldown).toBe(12)
+    expect(baby.mateId).toBeNull()
+    expect(baby.bondId).toBeNull()
+    expect(baby.careTimer).toBe(0)
+    expect(baby.careTargetId).toBeNull()
+    expect(baby.speechUntil).toBe(0)
+    expect(baby.hitTimer).toBe(0)
+    expect(baby.eatingTimer).toBe(0)
+    expect(baby.z).toBe(0)
+    expect(baby.targetId).toBeNull()
+  })
+
+  it('charges the budding parent but not a mated one', () => {
+    const budder = adult('HERBIVORE', { hunger: 100, health: 100 })
+    spawnBaby(budder, 2000, 1000, 5)
+    expect(budder.hunger).toBe(60)
+    expect(budder.health).toBe(90)
+
+    const mated = adult('HERBIVORE', { hunger: 100, health: 100 })
+    spawnBaby(mated, 2000, 1000, 5, adult('HERBIVORE', { id: 'other' }))
+    expect(mated.hunger).toBe(100)
+    expect(mated.health).toBe(100)
+  })
+
+  it('keeps the baby inside the world', () => {
+    const parent = adult('HERBIVORE', { x: 0, y: 0, direction: { vx: -1, vy: -1 } })
+
+    const baby = spawnBaby(parent, 2000, 1000, 5)
+
+    expect(baby.x).toBe(10)
+    expect(baby.y).toBe(10)
+  })
+
+  it('generates a tinted image for every baked frame', () => {
+    const parent = adult('HERBIVORE', {
+      bakedSprites: { IDLE: 'i', SLEEPING: 's', EATING: 'e', FIGHTING: 'f' },
+    })
+
+    spawnBaby(parent, 2000, 1000, 5)
+
+    expect(generateTintedImage).toHaveBeenCalledTimes(4)
+  })
+
+  it('gives carnivores a longer potential lifespan', () => {
+    const herb = spawnBaby(adult('HERBIVORE'), 2000, 1000, 5)
+    const carn = spawnBaby(adult('CARNIVORE'), 2000, 1000, 5)
+
+    expect(herb.maxAge).toBeGreaterThanOrEqual(300 * 0.8)
+    expect(herb.maxAge).toBeLessThanOrEqual(300 * 1.2)
+    expect(carn.maxAge).toBeGreaterThanOrEqual(420 * 0.8)
+  })
+
+  it('clamps mutated stats to three times the species baseline', () => {
+    setRandomFn(() => 0.5) // no mutation
+    const parent = adult('HERBIVORE')
+    parent.baseStats.speed = 100000
+
+    const baby = spawnBaby(parent, 2000, 1000, 5)
+
+    const baseline = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [])
+    expect(baby.speed).toBeLessThanOrEqual(baseline.speed * 3)
+    expect(baby.speed).toBeGreaterThanOrEqual(10)
+  })
+
+  it('keeps bravery within 0..1', () => {
+    setRandomFn(() => 1)
+    expect(spawnBaby(adult('HERBIVORE', { bravery: 1 }), 2000, 1000, 5).bravery).toBe(1)
+
+    setRandomFn(() => 0)
+    expect(spawnBaby(adult('HERBIVORE', { bravery: 0 }), 2000, 1000, 5).bravery).toBe(0)
+  })
+
+  it('wraps the hue shift into 0..359', () => {
+    setRandomFn(() => 1)
+
+    const baby = spawnBaby(adult('HERBIVORE', { hueShift: 359 }), 2000, 1000, 5)
+
+    expect(baby.hueShift).toBeGreaterThanOrEqual(0)
+    expect(baby.hueShift).toBeLessThan(360)
+  })
+
+  it('derives metabolic cost from the mutated stats', () => {
+    setRandomFn(() => 0.5) // exact midpoint: every factor is 1
+    const parent = adult('HERBIVORE', { baseDrainRate: 10 })
+
+    const baby = spawnBaby(parent, 2000, 1000, 5)
+
+    expect(baby.hungerDrainRate).toBeCloseTo(10)
   })
 })
