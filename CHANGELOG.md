@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: scenario store rewards and update-check timeouts
+
+### Added
+- `useScenarioStore`: finishing without an active run, a failed best-score load keeping the previous records, a failed record write logged, and the daily reward paid once per day.
+- `CheckForUpdatesButton`: a service worker that never becomes ready, the update-ready notice timing out, and the installing-worker wait timing out.
+
+### Changed
+- Whole-tree coverage rose from 96.4% to 96.6% statements (97.7% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1067 unit tests passed, 5 probes skipped, across 144 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: pause menu flows and collection modal failures
 
 ### Added

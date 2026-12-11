@@ -1,9 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import 'fake-indexeddb/auto'
 import { useScenarioStore } from './useScenarioStore'
 import { shouldPayDailyReward } from './scenarioDefinitions'
 import { useEngineStore } from '../../store/useEngineStore'
-import { getCollectionDB, getScenarioBestScores, saveScenarioBestScores } from '../collection/collectionDB'
+import { useRewardsStore } from '../rewards/useRewardsStore'
+import { getCollectionDB, getScenarioBestScores, saveScenarioBestScores, closeCollectionDB } from '../collection/collectionDB'
 import type { Scenario } from './scenarioTypes'
 
 const scenario: Scenario = {
@@ -91,5 +92,65 @@ describe('useScenarioStore', () => {
     expect(useScenarioStore.getState().activeScenario).toBeNull()
     expect(useScenarioStore.getState().status).toBeNull()
     expect(useEngineStore.getState().timeScale).toBe(1)
+  })
+
+  it('does nothing when finishing without an active scenario', () => {
+    useScenarioStore.setState({ activeScenario: null })
+
+    useScenarioStore.getState().finish('won', 10)
+
+    expect(useEngineStore.getState().timeScale).toBe(1)
+  })
+
+  it('keeps the previous best when loading fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    useScenarioStore.setState({ best: { keep: 5 } })
+    await closeCollectionDB()
+    const open = vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new Error('denied') })
+    try {
+      await useScenarioStore.getState().loadBest()
+      expect(error).toHaveBeenCalledWith('Failed to load scenario records', expect.any(Error))
+      expect(useScenarioStore.getState().best).toEqual({ keep: 5 })
+    } finally {
+      open.mockRestore()
+      error.mockRestore()
+    }
+  })
+
+  it('logs when a new record cannot be persisted', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await closeCollectionDB()
+    const open = vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new Error('denied') })
+    try {
+      useScenarioStore.getState().start(scenario)
+      useScenarioStore.getState().finish('won', 10)
+      await vi.waitFor(() =>
+        expect(error).toHaveBeenCalledWith('Failed to save scenario records', expect.any(Error)),
+      )
+    } finally {
+      open.mockRestore()
+      error.mockRestore()
+    }
+  })
+
+  it('pays the daily reward once per day', () => {
+    localStorage.removeItem('darwins-canvas-daily-reward-date')
+    const awardOnce = vi.fn().mockResolvedValue(undefined)
+    const original = useRewardsStore.getState().awardOnce
+    useRewardsStore.setState({ awardOnce })
+    const daily: Scenario = { ...scenario, isDaily: true }
+    try {
+      useScenarioStore.getState().start(daily)
+      useScenarioStore.getState().finish('won', 10)
+      expect(awardOnce).toHaveBeenCalledTimes(1)
+      expect(awardOnce.mock.calls[0][0]).toMatch(/^scenario:daily:/)
+
+      // The same day pays nothing a second time.
+      useScenarioStore.getState().start(daily)
+      useScenarioStore.getState().finish('won', 20)
+      expect(awardOnce).toHaveBeenCalledTimes(1)
+    } finally {
+      useRewardsStore.setState({ awardOnce: original })
+    }
   })
 })

@@ -140,6 +140,77 @@ describe('CheckForUpdatesButton', () => {
     expect(screen.getByText('Update Ready')).toBeTruthy();
   });
 
+  it('fails when the service worker never becomes ready', async () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { ready: new Promise(() => {}) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+    expect(screen.getByText('Checking...')).toBeTruthy();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(screen.getByText('Check Failed')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByText('Check for Updates')).toBeTruthy();
+  });
+
+  it('returns to idle after the update-ready notice', async () => {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { ready: Promise.resolve({ waiting: {}, update: vi.fn() }) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+    expect(screen.getByText('Update Ready')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.getByText('Check for Updates')).toBeTruthy();
+  });
+
+  it('stops waiting for an installing worker after the timeout', async () => {
+    const installing: any = {
+      state: 'installing',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    const registration: any = { waiting: null, installing, update: vi.fn().mockResolvedValue(undefined) };
+    Object.defineProperty(navigator, 'serviceWorker', {
+      value: { ready: Promise.resolve(registration) },
+      writable: true,
+      configurable: true,
+    });
+
+    render(<CheckForUpdatesButton />);
+    await act(async () => {
+      fireEvent.click(screen.getByText('Check for Updates'));
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(800);
+    });
+
+    expect(screen.getByText('Up to Date')).toBeTruthy();
+  });
+
   it('waits for an installing worker to finish', async () => {
     let stateChange: (() => void) | null = null;
     const installing: any = {
