@@ -120,6 +120,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - 968 unit tests passed, 5 probes skipped, across 137 files
 - 32 Playwright e2e tests
 
+## [Unreleased] - Mutation testing set up
+
+### Added
+- `web/stryker.config.json` with Stryker's command runner (no Vitest 4 plugin exists yet) and `npm run mutate:save`, scoped to `saveSystem.ts`.
+- Mutation-driven tests: the graph scrubber's exact-tie preference, and the save-metadata backfill now asserts the metadata is **written**, not just reported.
+
+### Changed
+- First mutation scores: `saveSystem.ts` 77.3% (260 killed, 80 survived, 13 timed out), `graphScrub.ts` 90.5% after the tie-break test (4 equivalent mutants documented).
+- Whole-tree coverage is now 96.6% statements (97.7% lines); the gate tracks 95/88/94/96.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1064 unit tests passed, 5 probes skipped, across 143 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: creation canvas cursors, camera keys, graph markers and stats tabs
 
 ### Added

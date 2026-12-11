@@ -45,6 +45,20 @@ describe('saveSystem Compatibility', () => {
 
     const entry = saves.find((s) => s.id === 'slot_orphan')
     expect(entry?.name).toBe('Orphan')
+
+    // The backfill must also WRITE the metadata back, not just report it.
+    const stored = await new Promise<{ name?: string } | undefined>((resolve, reject) => {
+      const request = indexedDB.open('darwins-canvas-saves')
+      request.onsuccess = () => {
+        const db = request.result
+        const tx = db.transaction('slot_meta', 'readonly')
+        const get = tx.objectStore('slot_meta').get('slot_orphan')
+        get.onsuccess = () => { db.close(); resolve(get.result as { name?: string } | undefined) }
+        get.onerror = () => { db.close(); reject(get.error) }
+      }
+      request.onerror = () => reject(request.error)
+    })
+    expect(stored?.name).toBe('Orphan')
   })
 
   it('migrates legacy payloads missing the version and new fields', () => {

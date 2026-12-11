@@ -24,4 +24,8 @@ describe('graphScrub', () => {
     expect(indexForTime(times, 33)).toBe(3)
     expect(indexForTime(times, 100)).toBe(4)
   })
+
+  it('prefers the earlier point on an exact tie', () => {
+    expect(indexForTime([0, 10], 5)).toBe(0)
+  })
 })

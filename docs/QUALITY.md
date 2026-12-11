@@ -37,6 +37,22 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
 - **Fault injection**: forcing error paths (IndexedDB aborts, blocked opens).
 - **Hardware-in-the-loop / device farm**: real phones.
 
+## Mutation testing (set up)
+
+`web/stryker.config.json` uses Stryker's command runner (there is no official
+Stryker plugin for Vitest 4 yet). `npm run mutate:save` mutates
+`src/utils/saveSystem.ts` and runs its two test files per mutant.
+
+First results:
+
+- `saveSystem.ts`: **77.3%** mutation score - 260 killed, 80 survived, 13 timed out.
+- `graphScrub.ts` (validation run): **88.1%** - 34 killed, 5 survived.
+
+Survivors are triaged, not chased: a survivor that reveals a missing assertion
+gets a test (the first two were the graph tie-break and the save-metadata
+backfill write), while equivalent mutants - mutations no test could ever
+distinguish - are documented and left alone.
+
 ## Next steps, in priority order
 
 1. **Mutation testing on the critical paths** - start with
