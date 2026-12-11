@@ -280,6 +280,10 @@ describe('useTerrainPainter', () => {
     result.current.draftTerrainRef.current!.fill(9);
     act(() => { result.current.renderMinimap(); });
     expect(ctx.fillStyle).toBe('#D6A675'); // unknown falls back to DIRT
+
+    result.current.draftTerrainRef.current!.fill(4);
+    act(() => { result.current.renderMinimap(); });
+    expect(ctx.fillStyle).toBe('#2F6B3A'); // THICKET
   });
 
   it('preserves the draft across a resize', () => {

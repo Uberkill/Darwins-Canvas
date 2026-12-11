@@ -37,7 +37,7 @@ changed, and each fix carries a regression test where the environment allows
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1118 passed, 5 diagnostic probes skipped, 147 files |
+| Unit tests | 1121 passed, 5 diagnostic probes skipped, 147 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | PWA offline e2e | 1 passed (production service worker) |
 | Production build | succeeds |

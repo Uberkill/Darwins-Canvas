@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices } from 'lucide-react';
+import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices, Trees } from 'lucide-react';
 import { type MapType } from '../../utils/terrainGenerator';
 import { useTerrainPainter } from '../../hooks/useTerrainPainter';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
@@ -15,7 +15,7 @@ interface WorldSetupModalProps {
   onClose: () => void;
 }
 
-type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK';
+type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK' | 'THICKET';
 
 export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   const [multiplier, setMultiplier] = useState<number>(2);
@@ -251,6 +251,10 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                 <button className={`setup-tool-btn ${activeBrush === 'ROCK' ? 'active' : ''}`} onClick={() => setActiveBrush('ROCK')}>
                   <div className="icon-circle icon-lakes" style={{width:32,height:32}}><Eraser size={16}/></div>
                   Rock
+                </button>
+                <button className={`setup-tool-btn ${activeBrush === 'THICKET' ? 'active' : ''}`} onClick={() => setActiveBrush('THICKET')}>
+                  <div className="icon-circle icon-pangaea" style={{width:32,height:32}}><Trees size={16}/></div>
+                  Thicket
                 </button>
               </div>
               

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getTerrainAt, findLandDirection } from './terrainQuery'
+import { getTerrainAt, findLandDirection, isHiddenInThicket } from './terrainQuery'
 import { createMockWorld } from '../test/factories'
 
 function makeWorld(terrain: number[], tw = 5, th = 5) {
@@ -51,5 +51,18 @@ describe('terrainQuery', () => {
     world.scratchpad.terrain![3 * 7 + 0] = 1 // land three cells west
     expect(findLandDirection(world, 350, 350, 2)).toBeNull()
     expect(findLandDirection(world, 350, 350, 3)).not.toBeNull()
+  })
+
+  it('hides a creature in a thicket from viewers outside one', () => {
+    const terrain = new Array(25).fill(2) // all grass
+    terrain[2 * 5 + 2] = 4 // thicket at cell (2,2)
+    const world = makeWorld(terrain)
+
+    // Target in the bush, viewer on open grass: hidden.
+    expect(isHiddenInThicket(world, 250, 250, 50, 50)).toBe(true)
+    // Viewer also in a thicket: sees it.
+    expect(isHiddenInThicket(world, 250, 250, 250, 250)).toBe(false)
+    // Target not in a thicket: never hidden.
+    expect(isHiddenInThicket(world, 50, 50, 250, 250)).toBe(false)
   })
 })

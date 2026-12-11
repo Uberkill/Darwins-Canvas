@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from 'react'
-import { X, Wand2, Save, Paintbrush, AlertCircle, Sprout, Pickaxe, Waves, Mountain, Globe2, Map, Dices } from 'lucide-react'
+import { X, Wand2, Save, Paintbrush, AlertCircle, Sprout, Pickaxe, Waves, Mountain, Trees, Globe2, Map, Dices } from 'lucide-react'
 import { worldRef } from '../engine/worldRef'
 import { type MapType } from '../utils/terrainGenerator'
 import { useTerrainPainter } from '../hooks/useTerrainPainter'
 
-type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK';
+type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK' | 'THICKET';
 
 const TERRAIN_COLORS: Record<TerrainType, string> = {
   WATER: '#4CA8D1',
   DIRT:  '#D6A675',
   GRASS: '#84C270',
   ROCK:  '#979A9E',
+  THICKET: '#2F6B3A',
 };
 
 const TERRAIN_ICONS: Record<TerrainType, React.ElementType> = {
@@ -18,6 +19,7 @@ const TERRAIN_ICONS: Record<TerrainType, React.ElementType> = {
   DIRT:  Pickaxe,
   WATER: Waves,
   ROCK:  Mountain,
+  THICKET: Trees,
 };
 
 const MAP_TYPE_LABELS: Record<MapType, { label: string, Icon: React.ElementType }> = {
@@ -118,7 +120,7 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
 
         <div>
           <div className="section-title">Paint Terrain</div>
-          {(['GRASS', 'DIRT', 'WATER', 'ROCK'] as TerrainType[]).map(t => {
+          {(['GRASS', 'DIRT', 'WATER', 'ROCK', 'THICKET'] as TerrainType[]).map(t => {
             const active = activeBrush === t;
             const Icon = TERRAIN_ICONS[t];
             return (

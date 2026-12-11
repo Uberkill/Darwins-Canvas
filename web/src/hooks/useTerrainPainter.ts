@@ -2,13 +2,14 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { TERRAIN_CELL_SIZE, worldRef } from '../engine/worldRef';
 import { TerrainGenerator, type MapType } from '../utils/terrainGenerator';
 
-type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK';
+type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK' | 'THICKET';
 
 const TERRAIN_VALUES: Record<TerrainType, number> = {
   WATER: 0,
   DIRT: 1,
   GRASS: 2,
   ROCK: 3,
+  THICKET: 4,
 };
 
 const TERRAIN_COLORS: Record<TerrainType, string> = {
@@ -16,6 +17,7 @@ const TERRAIN_COLORS: Record<TerrainType, string> = {
   DIRT: '#D6A675',  // Soft brown
   GRASS: '#84C270', // Soft green
   ROCK: '#979A9E',  // Soft gray
+  THICKET: '#2F6B3A', // Deep bush green
 };
 
 interface UseTerrainPainterProps {
@@ -120,6 +122,7 @@ export function useTerrainPainter({
           case 1: ctx.fillStyle = TERRAIN_COLORS.DIRT; break;
           case 2: ctx.fillStyle = TERRAIN_COLORS.GRASS; break;
           case 3: ctx.fillStyle = TERRAIN_COLORS.ROCK; break;
+          case 4: ctx.fillStyle = TERRAIN_COLORS.THICKET; break;
           default: ctx.fillStyle = TERRAIN_COLORS.DIRT; break;
         }
         ctx.fillRect(x, y, 1, 1);

@@ -9,6 +9,7 @@ import { TERRAIN_CELL_SIZE } from './worldRef'
  * the ecosystem.
  */
 const WATER = 0
+const THICKET = 4
 
 export function getTerrainAt(world: WorldState, x: number, y: number): number | null {
   const terrain = world.scratchpad.terrain
@@ -49,6 +50,24 @@ export function isPathBlockedByWater(
     }
   }
   return false
+}
+
+/**
+ * True when the target is hidden in a thicket from the viewer's position.
+ *
+ * Thickets are cover: a creature standing in one cannot be targeted by a
+ * predator that is not itself in a thicket. (The roadmap's "same thicket cell"
+ * is simplified to "any thicket" - one bush reads the same as another.)
+ */
+export function isHiddenInThicket(
+  world: WorldState,
+  targetX: number,
+  targetY: number,
+  viewerX: number,
+  viewerY: number,
+): boolean {
+  if (getTerrainAt(world, targetX, targetY) !== THICKET) return false
+  return getTerrainAt(world, viewerX, viewerY) !== THICKET
 }
 
 /**

@@ -67,6 +67,9 @@ describe('WorldBuilderTab', () => {
 
     expect(water).toHaveClass('active')
     expect(grass).not.toHaveClass('active')
+
+    fireEvent.click(screen.getByRole('button', { name: /Thicket/ }))
+    expect(screen.getByRole('button', { name: /Thicket/ })).toHaveClass('active')
   })
 
   it('updates the brush size from the slider', () => {

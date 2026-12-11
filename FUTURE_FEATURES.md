@@ -46,7 +46,7 @@ This document outlines the architectural implementation plan for the three major
 ---
 
 ## Feature 3: Paintable Terrain & Biomes
-> **Status: shipped.** Implemented as a 100px-cell `Uint8Array` terrain grid (`worldRef.ts`), painted in the World Builder (`useTerrainPainter.ts`), generated with simplex noise (`terrainGenerator.ts`), and consumed by movement, life, spawner and rendering. The planned "thicket stealth" behavior is not implemented; water slows/drowns and rock slows instead. The original design notes are kept below for history.
+> **Status: shipped.** Implemented as a 100px-cell `Uint8Array` terrain grid (`worldRef.ts`), painted in the World Builder (`useTerrainPainter.ts`), generated with simplex noise (`terrainGenerator.ts`), and consumed by movement, life, spawner and rendering. Thicket stealth is now shipped too: a `THICKET` terrain (value 4, painted in the World Builder) hides creatures from hunters outside a thicket (`isHiddenInThicket` in `terrainQuery.ts`, used by perception). Water slows/drowns and rock drains metabolism instead. The original design notes are kept below for history.
 *Concept: God Tools include a Terrain Brush to paint rivers and thickets, directly affecting movement and AI.*
 
 ### Architectural Plan

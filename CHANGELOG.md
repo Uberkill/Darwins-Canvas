@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: thicket stealth
+
+### Added
+- A `THICKET` terrain (value 4) paintable in both the World Builder and World Setup, rendered as its own dark-green bake layer and minimap colour. Creatures standing in a thicket are hidden from hunters that are not themselves in one (`isHiddenInThicket`, wired into perception's hunt targeting). The roadmap's "same thicket cell" rule is simplified to "any thicket".
+
+### Verified
+- Lint and strict TypeScript clean
+- 1121 unit tests passed, 5 probes skipped, across 147 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: ink-based stats
 
 ### Added

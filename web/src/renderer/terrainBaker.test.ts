@@ -103,6 +103,13 @@ describe('TerrainBaker', () => {
     expect(ctx.drawImage).not.toHaveBeenCalled()
   })
 
+  it('bakes the thicket layer', () => {
+    new TerrainBaker().bake(terrainWorld([4, 4, 4, 4]))
+
+    // Four layers now, three draws each.
+    expect(drawImageCalls()).toBe(12)
+  })
+
   it('reuses the bake for unchanged terrain and rebakes after invalidate', () => {
     const world = terrainWorld([0, 1, 2, 3])
     const baker = new TerrainBaker()

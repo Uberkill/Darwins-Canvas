@@ -131,9 +131,9 @@ export class TerrainBaker {
     if (this.isBaked && terrainHash === this.lastTerrainHash) return;
     this.lastTerrainHash = terrainHash;
 
-    // TERRAIN_COLORS mapping: 0=Water, 1=Dirt, 2=Grass, 3=Rock
-    const colors = ['#4CA8D1', '#D6A675', '#84C270', '#979A9E'];
-    const highlightColors = ['#45A3CC', '#CF6A48', '#2AB35B', '#42494F'];
+    // TERRAIN_COLORS mapping: 0=Water, 1=Dirt, 2=Grass, 3=Rock, 4=Thicket
+    const colors = ['#4CA8D1', '#D6A675', '#84C270', '#979A9E', '#2F6B3A'];
+    const highlightColors = ['#45A3CC', '#CF6A48', '#2AB35B', '#42494F', '#24552D'];
 
     // 1. Fill entire base with Water (index 0). Use the baked dimensions: the
     // canvas may be smaller than the world when the bake is downscaled.
@@ -151,8 +151,8 @@ export class TerrainBaker {
     const blurEl = document.querySelector<SVGFEGaussianBlurElement>('#terrain-metaball-filter feGaussianBlur');
     if (blurEl) blurEl.setAttribute('stdDeviation', String(15 * bakeScale));
 
-    // 2. Render Dirt, Grass, Rock
-    for (let layerIdx = 1; layerIdx <= 3; layerIdx++) {
+    // 2. Render Dirt, Grass, Rock, Thicket
+    for (let layerIdx = 1; layerIdx <= 4; layerIdx++) {
       this.offscreenCtx.clearRect(0, 0, bakeW, bakeH);
       this.thresholdCtx.clearRect(0, 0, bakeW, bakeH);
 

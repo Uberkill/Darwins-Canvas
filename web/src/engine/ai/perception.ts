@@ -1,6 +1,6 @@
 import type { Creature, WorldState, Plant } from '../../types'
 import { ALARM_RADIUS } from '../../constants'
-import { getTerrainAt, isPathBlockedByWater } from '../terrainQuery'
+import { getTerrainAt, isPathBlockedByWater, isHiddenInThicket } from '../terrainQuery'
 
 /**
  * perception.ts - what a creature can see, in priority order.
@@ -160,6 +160,8 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
       if (c.id === other.id || world.scratchpad.deletedCreatureIds.has(other.id)) continue
 
       if (hunts(c, other)) {
+        // Thicket cover: prey in a bush is invisible to a hunter outside one.
+        if (isHiddenInThicket(world, other.x, other.y, c.x, c.y)) continue
         const dx = other.x - c.x
         const dy = other.y - c.y
         const dSq = dx * dx + dy * dy
