@@ -26,6 +26,7 @@ This document outlines the architectural implementation plan for the three major
 ---
 
 ## Feature 2: Interactive Evolution
+> **Status: shipped** as the Evolution Lab (`ui/EvolutionPrompt.tsx`, `ui/EvolutionModal.tsx`, `utils/evolutionUtils.ts`). A level-10 creature that has not evolved offers an "Evolve" prompt; the body is locked under a drawing layer with a 6000-pixel ink budget; saving re-bakes its sprites, and since babies inherit `drawingData`, the upgrade spreads through the lineage. `Creature.hasEvolved` persists in saves.
 *Concept: When a creature survives against all odds and hits Level 10, the game pauses and pulls the player back into the canvas to physically draw evolutionary upgrades onto it.*
 
 ### Architectural Plan

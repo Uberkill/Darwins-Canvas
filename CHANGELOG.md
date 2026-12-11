@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: Interactive Evolution (the Evolution Lab)
+
+### Added
+- Apex evolution: a living level-10 creature that has not evolved shows an "Evolve" prompt in the notice stack. The Evolution Lab locks its body under a fresh drawing layer with a 6000-pixel ink budget, counts ink per stroke, and re-bakes the sprites on save - the upgraded look is permanent and, because babies inherit `drawingData`, it spreads through the lineage. `Creature.hasEvolved` is persisted in saves.
+- `ui/EvolutionPrompt.tsx` (1 Hz candidate poll), `ui/EvolutionModal.tsx`, `utils/evolutionUtils.ts`, the `APEX_LEVEL` and `EVOLUTION_INK_BUDGET` constants, and the `Creature.hasEvolved` field.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1111 unit tests passed, 5 probes skipped, across 146 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Quality campaign wrap-up
 
 Final state after the audit, coverage and mutation campaigns:

@@ -158,6 +158,11 @@ export const ALARM_RADIUS = 150;            // px a predator alarm call reaches
 
 // ─── Macro Systems (Day/Night & Weather) ─────────────────────────────────────
 export const DAY_NIGHT_CYCLE_DURATION = 120; // 120 real seconds for a full 24h cycle (1 min day, 1 min night)
+
+/** Level at which a creature becomes eligible for the Evolution Lab. */
+export const APEX_LEVEL = 10;
+/** Maximum painted pixels allowed when evolving a creature. */
+export const EVOLUTION_INK_BUDGET = 6000;
 export const NIGHT_SIGHT_PENALTY = 0.4; // 60% reduction in sight radius
 
 // ─── Habitat pressure (grass feeds, rock costs) ──────────────────────────────

@@ -80,6 +80,8 @@ export interface Creature {
   kills:     number;        // Lifetime kills
   foodEaten: number;        // Lifetime plants eaten
   level:     number;        // 1 to 10, computed from kills and foodEaten
+  /** Set once the player has evolved it in the Evolution Lab; never resets. */
+  hasEvolved?: boolean;
   mood:      MoodType;      // Current emotional state
   intent:    string;        // "Inner thoughts" text
 

@@ -31,6 +31,7 @@ import { useMilestones } from './features/milestones/useMilestones'
 import { MilestoneToast } from './features/milestones/MilestoneToast'
 import { WorldEventBanner } from './features/events/WorldEventBanner'
 import { DirectorPrompt } from './features/director/DirectorPrompt'
+import { EvolutionPrompt } from './ui/EvolutionPrompt'
 import { useScenarioRunner } from './features/scenarios/useScenarioRunner'
 import { ScenarioHUD } from './features/scenarios/ScenarioHUD'
 import { ScenarioResultModal } from './features/scenarios/ScenarioResultModal'
@@ -269,6 +270,7 @@ function App() {
       <div className="notice-stack">
         <MilestoneToast />
         <DirectorPrompt isPlaying={isPlaying} />
+        <EvolutionPrompt />
       </div>
 
       {/* Expedition result */}
