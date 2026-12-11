@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: apex boss encounters
+
+### Added
+- A boss HUD in the notice stack that watches the strongest living boss (level 5+): name, level, health bar, a Watch button that selects and tracks it, and a dismiss that lasts until a new boss appears. When the watched boss vanishes it writes a journal entry ("Boss X has fallen") and awards a one-time reward (`BOSS_DEFEAT_REWARD`).
+- `utils/bossUtils.ts` (`findBoss` - highest level, ties broken by health ratio), `BOSS_LEVEL`, and the `bossFell` journal template.
+
+### Open finding
+- The soak determinism test is intermittently failing; a probe showed creature UUIDs leaking into simulation outcomes (0/8 diverging runs with UUIDs stubbed, 3/8 without). Documented in `docs/AUDIT.md` under Open investigation - the test is left unmuted on purpose.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1150+ unit tests passing (the flaky soak test may need a re-run)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Balance: predator-prey feedback on carnivore breeding
 
 ### Changed

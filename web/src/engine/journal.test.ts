@@ -47,6 +47,7 @@ describe('journal', () => {
       ['clone', { name: 'Copy' }, /You cloned Copy/],
       ['summon', { name: 'New' }, /You released New/],
       ['milestone', { name: 'First steps' }, /Milestone unlocked/],
+      ['bossFell', { name: 'Big One' }, /Boss Big One has fallen/],
       ['matedBirth', { name: 'Baby', parents: 'A and B' }, /born to A and B/],
       ['eventMeteor', {}, /meteor/i],
       ['eventPlague', {}, /plague/i],

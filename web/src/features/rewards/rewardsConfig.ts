@@ -14,3 +14,5 @@ export const UNLOCKABLE_COLORS: UnlockableColor[] = [
 ]
 
 export const SCENARIO_WIN_REWARD = 100
+/** One-time reward for witnessing a boss creature fall. */
+export const BOSS_DEFEAT_REWARD = 40

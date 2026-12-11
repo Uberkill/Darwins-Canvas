@@ -163,6 +163,8 @@ export const DAY_NIGHT_CYCLE_DURATION = 120; // 120 real seconds for a full 24h 
 
 /** Level at which a creature becomes eligible for the Evolution Lab. */
 export const APEX_LEVEL = 10;
+/** Level at which a creature is a boss: aura, HUD and journal milestone. */
+export const BOSS_LEVEL = 5;
 /** Maximum painted pixels allowed when evolving a creature. */
 export const EVOLUTION_INK_BUDGET = 6000;
 export const NIGHT_SIGHT_PENALTY = 0.4; // 60% reduction in sight radius
