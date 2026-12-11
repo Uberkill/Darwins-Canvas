@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: collection store, dust tints and entity field repair
+
+### Added
+- `useCollectionStore`: closing clears the selection, notes update only the matching entry, storage estimates (present and failing), a failed metadata load, and a selection that points at another entry while removing.
+- `dust`: the dusk and dawn tints and the left-edge particle wrap.
+- `entityValidation`: optional fields repaired by type (name, parent, drawing, direction, decals, target, intent, baked sprites) and records rejected for invalid ids, positions or stats.
+
+### Changed
+- Whole-tree coverage rose from 95.0% to 95.3% statements (96.6% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1006 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: audio engine guards and update prompt states
 
 ### Added

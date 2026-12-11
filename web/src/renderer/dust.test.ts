@@ -74,4 +74,27 @@ describe('DustField', () => {
 
     expect(dayFill).not.toBe(nightFill)
   })
+
+  it('tints the sprite through dusk and dawn', () => {
+    const duskCtx = createFakeContext()
+    stubCanvasContext(duskCtx)
+    new DustField(1).draw(duskCtx, 1, 0.016, true, 800, 600, createMockWorld({ timeOfDay: 0.52 }))
+    expect(duskCtx.fillStyle).toBe('rgba(240, 224, 195, 1.0)')
+
+    const dawnCtx = createFakeContext()
+    stubCanvasContext(dawnCtx)
+    new DustField(1).draw(dawnCtx, 1, 0.016, true, 800, 600, createMockWorld({ timeOfDay: 0.92 }))
+    expect(dawnCtx.fillStyle).toBe('rgba(195, 191, 240, 1.0)')
+  })
+
+  it('wraps particles that drift past the left edge', () => {
+    const field = new DustField(1)
+    const ctx = createFakeContext()
+
+    // Negative dt is the only way a particle crosses the left edge.
+    field.draw(ctx, 1, -1000, true, 800, 600, createMockWorld())
+
+    const firstX = (ctx.drawImage as any).mock.calls[0][1]
+    expect(firstX).toBeGreaterThan(0)
+  })
 })

@@ -54,6 +54,47 @@ describe('sanitizeCreature', () => {
     expect(clean.movement).toBe('CRAWLER')
     expect(clean.diet).toBe('HERBIVORE')
   })
+
+  it('repairs optional fields instead of trusting their types', () => {
+    const clean = sanitizeCreature({
+      ...createMockCreature(),
+      name: '',
+      parentId: 7,
+      drawingData: 42,
+      direction: null,
+      decals: 'nope',
+      targetId: 5,
+      intent: 9,
+      bakedSprites: { IDLE: 'x' },
+    })!
+    expect(clean.name).toBe('Unknown')
+    expect(clean.parentId).toBeNull()
+    expect(clean.drawingData).toBe('')
+    expect(clean.direction).toEqual({ vx: 0, vy: 0 })
+    expect(clean.decals).toEqual([])
+    expect(clean.targetId).toBeNull()
+    expect(clean.intent).toBe('')
+    expect(clean.bakedSprites).toBeUndefined()
+
+    const withIds = sanitizeCreature({
+      ...createMockCreature(),
+      parentId: 'parent',
+      targetId: 'prey',
+      decals: [null],
+    })!
+    expect(withIds.parentId).toBe('parent')
+    expect(withIds.targetId).toBe('prey')
+    expect(withIds.decals).toEqual([])
+  })
+
+  it('rejects records with invalid identifiers or stats', () => {
+    expect(sanitizeCreature({ ...createMockCreature(), id: '' })).toBeNull()
+    expect(sanitizeCreature({ ...createMockCreature(), y: Infinity })).toBeNull()
+    expect(sanitizeCreature({
+      ...createMockCreature(),
+      baseStats: { speed: NaN, sightRadius: 1, maxHealth: 1, renderScale: 1, damage: 1 },
+    })).toBeNull()
+  })
 })
 
 describe('sanitizePlant', () => {
@@ -70,5 +111,10 @@ describe('sanitizePlant', () => {
     const clean = sanitizePlant({ id: 'p', x: 1, y: 1, type: 'MEAT', growthStage: 5 })!
     expect(clean.growthStage).toBe(1)
     expect(clean.type).toBe('MEAT')
+  })
+
+  it('rejects plants that are not objects or have no valid position', () => {
+    expect(sanitizePlant(null)).toBeNull()
+    expect(sanitizePlant({ id: 'p', x: 1, y: NaN })).toBeNull()
   })
 })
