@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { Dices, X, PaintBucket, ArrowRight, Trash2, BringToFront, SendToBack } from 'lucide-react'
 import { generateRandomName } from '../utils/nameGenerator'
 import { getDecalDataUrl } from '../renderer/decals'
+import { analyzeInk } from '../utils/inkStats'
+import { InkRadar } from './InkRadar'
+import type { InkAnalysis } from '../types'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 
 interface CreationCanvasProps {
@@ -23,6 +26,17 @@ export function CreationCanvas({
 }: CreationCanvasProps) {
   const [showCursor, setShowCursor] = useState(false)
   const [cursorPos, setCursorPos] = useState({ x: -100, y: -100, scale: 1 })
+  const [inkAnalysis, setInkAnalysis] = useState<InkAnalysis | null>(null)
+
+  /** Ends a stroke, then refreshes the live stat preview from the pixels. */
+  const handleStrokeEnd = (e: React.PointerEvent<HTMLElement>) => {
+    drawing.onPointerUp(e)
+    const canvas = drawing.canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (canvas && ctx) {
+      setInkAnalysis(analyzeInk(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height))
+    }
+  }
 
   const selectedDecal = drawing.selectedDecal !== null
     ? drawing.decals[drawing.selectedDecal] ?? null
@@ -106,8 +120,8 @@ export function CreationCanvas({
             drawing.onPointerMove(e)
           }}
           onPointerDown={drawing.onPointerDown}
-          onPointerUp={drawing.onPointerUp}
-          onPointerCancel={drawing.onPointerUp}
+          onPointerUp={handleStrokeEnd}
+          onPointerCancel={handleStrokeEnd}
         >
           <canvas
             ref={drawing.canvasRef}
@@ -115,6 +129,8 @@ export function CreationCanvas({
             style={{ cursor: 'none', display: 'block', width: '100%', height: '100%', touchAction: 'none' }}
             aria-label="Drawing space"
           />
+
+          <InkRadar analysis={inkAnalysis} />
 
           {/* Symmetry guide: the invisible axis the strokes mirror across */}
           {drawing.symmetry && (

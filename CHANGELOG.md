@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the live ink radar
+
+### Added
+- The creation lab now shows a live three-axis radar (health, speed, metabolism) under the drawing, refreshed from the ink analysis every time a stroke ends - so the player sees a dense blob turning into a tank and a wide flat drawing into a sprinter as they draw. `inkRadarPoints` is a pure, tested helper.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1140 unit tests passed, 5 probes skipped, across 150 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the in-game thicket brush
 
 ### Added

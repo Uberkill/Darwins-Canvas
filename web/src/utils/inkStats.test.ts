@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { analyzeInk, inkModifiers } from './inkStats'
+import { analyzeInk, inkModifiers, inkRadarPoints } from './inkStats'
 
 function canvasData(width: number, height: number, paint: Array<[number, number]>): Uint8ClampedArray {
   const data = new Uint8ClampedArray(width * height * 4)
@@ -48,5 +48,22 @@ describe('inkModifiers', () => {
   it('clamps extreme input', () => {
     expect(inkModifiers({ inkVolume: 100000, inkRatio: 100, coverage: 1 }))
       .toEqual({ health: 2, speed: 1, drain: 1.5 })
+  })
+})
+
+describe('inkRadarPoints', () => {
+  it('draws a symmetric triangle when neutral', () => {
+    const points = inkRadarPoints({ health: 1, speed: 1, drain: 1 }).split(' ')
+
+    expect(points).toHaveLength(3)
+    // The HP vertex sits on the vertical axis, half-way up.
+    expect(points[0]).toBe('60.0,35.0')
+  })
+
+  it('pushes the health vertex outward for a tank', () => {
+    const neutral = inkRadarPoints({ health: 1, speed: 1, drain: 1 }).split(' ')[0]
+    const tank = inkRadarPoints({ health: 4, speed: 1, drain: 1 }).split(' ')[0]
+
+    expect(Number(tank.split(',')[1])).toBeLessThan(Number(neutral.split(',')[1]))
   })
 })

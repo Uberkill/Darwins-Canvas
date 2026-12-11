@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CreationCanvas } from './CreationCanvas'
+import { stubCanvasContext } from '../test/fakeCanvas'
 import type { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 import type { Decal } from '../types'
 
@@ -176,5 +177,18 @@ describe('CreationCanvas', () => {
 
     // The square's drawing handler must not see the button presses.
     expect(drawing.onPointerDown).not.toHaveBeenCalled()
+  })
+
+  it('previews the stats from the drawn ink when a stroke ends', () => {
+    render(<CreationCanvas name="" drawing={makeDrawing()} {...baseProps} />)
+    const ctx = stubCanvasContext() as any
+    ctx.getImageData.mockReturnValue({ data: new Uint8ClampedArray(300 * 150 * 4).fill(255) })
+
+    fireEvent.pointerUp(document.querySelector('.canvas-square')!)
+
+    // Full coverage in a 2:1 box: health x3.33, speed x0.67, metabolism x1.5.
+    expect(screen.getByText('HP 233%')).toBeInTheDocument()
+    expect(screen.getByText('SPD -33%')).toBeInTheDocument()
+    expect(screen.getByText('MET 50%')).toBeInTheDocument()
   })
 })

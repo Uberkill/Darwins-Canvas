@@ -48,6 +48,25 @@ export interface InkModifiers {
   drain: number
 }
 
+/** How far a modifier can swing from neutral (1) before the axis is full. */
+const RADAR_SPANS: Array<[keyof InkModifiers, number]> = [
+  ['health', 3],
+  ['speed', 1],
+  ['drain', 0.5],
+]
+
+/**
+ * SVG polygon points for the three-axis ink radar: HP on top, then speed and
+ * metabolism clockwise. Neutral (all 1) is a symmetric triangle at half radius.
+ */
+export function inkRadarPoints(mods: InkModifiers, radius = 42, cx = 60, cy = 56): string {
+  return RADAR_SPANS.map(([key, span], i) => {
+    const fraction = Math.max(0.08, Math.min(1, 0.5 + (mods[key] - 1) / (2 * span)))
+    const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 3
+    return `${(cx + Math.cos(angle) * radius * fraction).toFixed(1)},${(cy + Math.sin(angle) * radius * fraction).toFixed(1)}`
+  }).join(' ')
+}
+
 /**
  * Turns the analysis into stat multipliers.
  *

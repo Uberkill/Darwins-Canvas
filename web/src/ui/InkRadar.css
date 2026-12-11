@@ -1,0 +1,49 @@
+.ink-radar {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 8;
+  width: 118px;
+  padding: 6px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.ink-radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ink-radar-grid {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1.5;
+}
+
+.ink-radar-shape {
+  fill: rgba(132, 194, 112, 0.45);
+  stroke: var(--color-secondary-shadow);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  transition: all 0.15s ease-out;
+}
+
+.ink-radar-label {
+  font-size: 10px;
+  font-weight: 900;
+  fill: var(--color-text);
+  text-anchor: middle;
+}
+
+.ink-radar-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+}
