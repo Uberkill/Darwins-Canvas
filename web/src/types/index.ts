@@ -381,10 +381,22 @@ export interface PendingCreature {
   movement:    MovementType;
   diet:        DietType;
   decals:      Decal[];
+  /** Shape analysis of the drawing, folded into the stats on spawn. */
+  inkStats?:   InkAnalysis;
   bakedSprites?: {
     IDLE: string;
     SLEEPING: string;
     EATING: string;
     FIGHTING: string;
   };
+}
+
+/** Shape analysis of a creature drawing. */
+export interface InkAnalysis {
+  /** Non-transparent pixels. */
+  inkVolume: number;
+  /** Bounding-box width / height of the drawn pixels (1 when empty). */
+  inkRatio: number;
+  /** Drawn pixels as a fraction of the analysed canvas. */
+  coverage: number;
 }

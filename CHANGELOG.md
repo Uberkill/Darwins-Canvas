@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: ink-based stats
+
+### Added
+- The drawn shape now shapes the creature: on release the ink is analysed (`utils/inkStats.ts` - volume, bounding-box aspect ratio, coverage) and folded into `calculateCreatureStats`. A dense blob spawns as a slow tank with more health and a faster metabolism; a wide flat drawing as a fragile sprinter. Empty or neutral drawings are unchanged, and the modifiers are clamped.
+- `PendingCreature.inkStats` and the `InkAnalysis` type.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1118 unit tests passed, 5 probes skipped, across 147 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: Interactive Evolution (the Evolution Lab)
 
 ### Added

@@ -7,6 +7,7 @@ This document outlines the architectural implementation plan for the three major
 ---
 
 ## Feature 1: Procedural Stats (Ink-Based Physics)
+> **Status: shipped for the stat derivation** (`utils/inkStats.ts`): the drawn ink is analysed on release (volume, bounding-box aspect ratio, coverage) and folded into `calculateCreatureStats` - a dense blob spawns as a slow tank with a faster metabolism, a wide flat drawing as a fragile sprinter. The planned live radar chart in the creation lab is not built yet.
 *Concept: A creature's physical drawing dictates its biological stats. Giant ink blobs become slow tanks; thin squiggles become fragile speedsters.*
 
 ### Architectural Plan

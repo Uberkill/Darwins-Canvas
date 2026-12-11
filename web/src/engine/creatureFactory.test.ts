@@ -47,6 +47,22 @@ describe('calculateCreatureStats', () => {
     expect(all.drain).not.toBe(none.drain)
   })
 
+  it('folds the drawing shape into the stats', () => {
+    const plain = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [])
+    const tank = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [], { inkVolume: 400, inkRatio: 1, coverage: 0.25 })
+
+    expect(tank.maxHealth).toBeGreaterThan(plain.maxHealth)
+    expect(tank.speed).toBeLessThan(plain.speed)
+    expect(tank.drain).toBeGreaterThan(plain.drain)
+  })
+
+  it('leaves the stats untouched for an empty drawing', () => {
+    const plain = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [])
+    const empty = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [], { inkVolume: 0, inkRatio: 1, coverage: 0 })
+
+    expect(empty).toEqual(plain)
+  })
+
   it('correctly calculates negative bravery for bug eyes', () => {
     const decals: Decal[] = [
       { x: 0, y: 0, scale: 1, rotation: 0, style: 'INSECT_EYE', type: 'EYE' },

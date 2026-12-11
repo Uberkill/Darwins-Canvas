@@ -6,12 +6,21 @@ import { useEngineStore } from '../store/useEngineStore'
 import { bakeCreatureSprites } from '../renderer/baker'
 
 vi.mock('../hooks/useDrawingCanvas', () => ({
-  useDrawingCanvas: () => ({
-    isEmpty: false,
-    decals: [],
-    exportBase64: () => ({ image: 'data:image/png;base64,', adjustedDecals: [] }),
-    clear: vi.fn(),
-  }),
+  useDrawingCanvas: () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4
+    canvas.height = 4
+    const data = new Uint8ClampedArray(4 * 4 * 4)
+    data[3] = 255 // one painted pixel
+    canvas.getContext = (() => ({ getImageData: () => ({ data }) })) as any
+    return {
+      isEmpty: false,
+      decals: [],
+      canvasRef: { current: canvas },
+      exportBase64: () => ({ image: 'data:image/png;base64,', adjustedDecals: [] }),
+      clear: vi.fn(),
+    }
+  },
 }))
 
 vi.mock('../renderer/baker', () => ({
@@ -63,6 +72,7 @@ describe('CreationPanel release', () => {
     expect(useEngineStore.getState().pendingCreature).toMatchObject({
       diet: 'HERBIVORE', size: 'MEDIUM', movement: 'CRAWLER', bakedSprites: baked,
       name: expect.any(String),
+      inkStats: { inkVolume: 1, inkRatio: 1 },
     })
   })
 })

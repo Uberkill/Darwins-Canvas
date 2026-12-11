@@ -1,5 +1,6 @@
 import { random } from './random';
-import type { Creature, PendingCreature, CreatureSize, MovementType, DietType, Decal } from '../types'
+import type { Creature, PendingCreature, CreatureSize, MovementType, DietType, Decal, InkAnalysis } from '../types'
+import { inkModifiers } from '../utils/inkStats'
 import {
   BASE_SPEED, STARTING_HUNGER, SIZE_STATS,
   PACER_MOVE_DURATION, HERBIVORE_BASE_HUNGER_DRAIN, CARNIVORE_BASE_HUNGER_DRAIN,
@@ -11,7 +12,8 @@ export function calculateCreatureStats(
   size: CreatureSize,
   _movement: MovementType,
   diet: DietType,
-  decals: Decal[]
+  decals: Decal[],
+  ink?: InkAnalysis,
 ) {
   const stats = SIZE_STATS[size]
   
@@ -46,11 +48,13 @@ export function calculateCreatureStats(
 
   // Diet-based speed: carnivores are apex hunters, omnivores are opportunistic
   const dietSpeedMult = diet === 'CARNIVORE' ? 1.1 : diet === 'OMNIVORE' ? 1.05 : 1.0
-  const speed = Math.min(BASE_SPEED * stats.speedMultiplier * decalSpeedMult * dietSpeedMult, BASE_SPEED * 3)
-  const drain = Math.max(0.5, baseDrain * stats.hungerDrainMultiplier * decalDrainMult)
+  // The drawn shape folds in last: mass makes tanks, wide boxes make sprinters.
+  const inkMult = ink ? inkModifiers(ink) : { health: 1, speed: 1, drain: 1 }
+  const speed = Math.min(BASE_SPEED * stats.speedMultiplier * decalSpeedMult * dietSpeedMult * inkMult.speed, BASE_SPEED * 3)
+  const drain = Math.max(0.5, baseDrain * stats.hungerDrainMultiplier * decalDrainMult * inkMult.drain)
   const damage = Math.min(baseDamage * stats.damageMultiplier * decalDamageMult, baseDamage * 5)
   const sight = Math.min(SIGHT_RADIUS * decalSightMult, 800)
-  const maxHealth = BASE_HEALTH * stats.healthMultiplier
+  const maxHealth = BASE_HEALTH * stats.healthMultiplier * inkMult.health
   const braveryBonus = Math.max(0.0, Math.min(1.0, decalBravery))
 
   return { speed, drain, damage, sight, braveryBonus, maxHealth, renderScale: stats.renderScale }
@@ -65,7 +69,7 @@ export function buildCreature(
   const angle = random() * Math.PI * 2
   const decals = pending.decals || []
   
-  const computed = calculateCreatureStats(pending.size, pending.movement, pending.diet, decals)
+  const computed = calculateCreatureStats(pending.size, pending.movement, pending.diet, decals, pending.inkStats)
   const initialBravery = Math.max(0.0, Math.min(1.0, 0.5 + computed.braveryBonus + (random() * 0.4 - 0.2)))
 
   return {

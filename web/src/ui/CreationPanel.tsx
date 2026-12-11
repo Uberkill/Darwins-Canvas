@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import type { CreatureSize, MovementType, DietType } from '../types'
 import { useDrawingCanvas } from '../hooks/useDrawingCanvas'
 import { generateRandomName } from '../utils/nameGenerator'
+import { analyzeInk } from '../utils/inkStats'
 import { bakeCreatureSprites } from '../renderer/baker'
 import { CreationTools } from './CreationTools'
 import { CreationSettings } from './CreationSettings'
@@ -47,6 +48,14 @@ export function CreationPanel() {
     setIsBaking(true)
     try {
       const { image: dataURL, adjustedDecals } = drawing.exportBase64()
+
+      // The shape of the drawing becomes part of the creature's biology:
+      // a fat blob spawns as a tank, a wide flat one as a sprinter.
+      const canvas = drawing.canvasRef.current
+      const ctx = canvas?.getContext('2d')
+      const inkStats = canvas && ctx
+        ? analyzeInk(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height)
+        : undefined
       
       // Auto-generate name if left blank
       const finalName = name.trim() || generateRandomName()
@@ -63,6 +72,7 @@ export function CreationPanel() {
         // Must be the CROPPED decals: bakedSprites were rendered against the
         // cropped body image, so the originals would be offset on re-use.
         decals: adjustedDecals,
+        inkStats,
         bakedSprites 
       })
       
