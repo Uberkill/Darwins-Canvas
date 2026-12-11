@@ -22,12 +22,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 944 passed, 5 diagnostic probes skipped, 137 files |
+| Unit tests | 1067 passed, 5 diagnostic probes skipped, 144 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **94.0% statements / 95.8% lines**, enforced by the
+Whole-tree unit coverage: **96.6% statements / 97.7% lines**, enforced by the
 gate in `web/vite.config.ts` (currently 88/80/82/90).
 
 ## Commands
@@ -46,11 +46,14 @@ Balance/diagnostic probes are skipped unless `BALANCE_PROBES=1`.
 
 Coverage (diminishing returns, all defensive paths):
 
-- `engine/audioEngine.ts` - a few asset-loading guards
-- `utils/saveSystem.ts`, `features/collection/collectionDB.ts` - IndexedDB
-  error/abort/blocked handlers
-- `ui/components/UpdatePrompt.tsx` - a few minimised-state branches
 - `main.tsx` and `design-system.tsx` - entry and dev-showcase files, left at zero
+- `ui/components/UpdatePrompt.tsx` - only the controller-change reload lines
+  (jsdom cannot navigate)
+- `ui/PauseMenuModal.tsx` - `isSaving` guards that the disabled buttons make
+  unreachable through the UI
+- Scattered single branches in `engine/ai/perception.ts`,
+  `hooks/useTerrariumInput.ts`, `engine/reproduction.ts`,
+  `utils/drawingUtils.ts`, `utils/terrainGenerator.ts` and `ui/CreationPanel.tsx`
 
 Blocked on the outside world:
 
