@@ -26,8 +26,7 @@ describe('saveSystem Compatibility', () => {
     expect((await listSaves()).some((s) => s.id === 'slot_delete')).toBe(false)
   })
 
-  it('backfills metadata for slots written before the metadata store existed', async () => {
-    await saveGame('slot_orphan', createMockWorld(), 'Orphan')
+  it('backfills metadata for slots written before the metadata store existed', async () => {    await saveGame('slot_orphan', createMockWorld(), 'Orphan')
     // Remove the metadata mirror behind saveSystem's back.
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open('darwins-canvas-saves')
@@ -600,3 +599,70 @@ describe('saveSystem Compatibility', () => {
     expect((await loadGame('slot_long_name'))?.name).toHaveLength(60)
   })
 })
+
+describe('saveSystem hardening', () => {
+  const readMeta = async (slotId: string) => new Promise<{ name?: string } | undefined>((resolve, reject) => {
+    const request = indexedDB.open('darwins-canvas-saves');
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('slot_meta', 'readonly');
+      const get = tx.objectStore('slot_meta').get(slotId);
+      get.onsuccess = () => { db.close(); resolve(get.result as { name?: string } | undefined); };
+      get.onerror = () => { db.close(); reject(get.error); };
+    };
+    request.onerror = () => reject(request.error);
+  });
+
+  it('mirrors save metadata into the metadata store', async () => {
+    await saveGame('slot_mirror', createMockWorld(), 'Mirrored');
+
+    expect((await readMeta('slot_mirror'))?.name).toBe('Mirrored');
+  });
+
+  it('closes the cached connection and reopens transparently', async () => {
+    await closeSaveDB(); // nothing open
+    await saveGame('slot_close', createMockWorld(), 'Close me');
+
+    await closeSaveDB();
+
+    expect(await loadGame('slot_close')).not.toBeNull();
+  });
+
+  it('rejects malformed imports', () => {
+    expect(() => parseImportedSave('not json')).toThrow('not valid JSON');
+    expect(() => parseImportedSave('null')).toThrow("not a Darwin's Canvas save");
+    expect(() => parseImportedSave('{"creatures":[]}')).toThrow("not a Darwin's Canvas save");
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [{}], plants: [] }))).toThrow('invalid creature data');
+  });
+
+  it('bounds what an imported file can allocate', () => {
+    const creature = { id: 'c', x: 1, y: 1 };
+    expect(() => parseImportedSave(JSON.stringify({ creatures: Array.from({ length: 5001 }, () => creature), plants: [] })))
+      .toThrow('too large');
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [], plants: Array.from({ length: 5001 }, () => ({})) })))
+      .toThrow('too large');
+  });
+
+  it('rejects unsupported world dimensions on import', () => {
+    for (const dims of [{ worldWidth: 100 }, { worldHeight: 30000 }, { worldWidth: 'wide' }, { worldWidth: Number.NaN }]) {
+      expect(() => parseImportedSave(JSON.stringify({ creatures: [], plants: [], ...dims })))
+        .toThrow('unsupported world size');
+    }
+    // Missing dimensions are legacy and allowed.
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [], plants: [] }))).not.toThrow();
+  });
+
+  it('normalizes terrain on import and rejects contradictory dimensions', () => {
+    const base = { creatures: [], plants: [] };
+
+    const asObject = parseImportedSave(JSON.stringify({ ...base, terrain: { 0: 1, 1: 2 } }));
+    expect(asObject.terrain).toBeInstanceOf(Uint8Array);
+    expect(Array.from(asObject.terrain!)).toEqual([1, 2]);
+
+    const asArray = parseImportedSave(JSON.stringify({ ...base, terrain: [3, 4] }));
+    expect(Array.from(asArray.terrain!)).toEqual([3, 4]);
+
+    expect(() => parseImportedSave(JSON.stringify({ ...base, terrain: [1, 2, 3], terrainWidth: 2, terrainHeight: 2 })))
+      .toThrow('invalid terrain');
+  });
+});
