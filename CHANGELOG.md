@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Balance: carnivores rest instead of hunting non-stop
+
+### Changed
+- Carnivores now stop hunting once they are 60% fed (`CARNIVORE_HUNT_HUNGER`, was a hard-coded 85). Measured on the closed-ecosystem probe: herbivores survive to ~6 minutes instead of ~3, and plants stay healthier early on. The ecosystem still collapses eventually - see below.
+
+### Findings (from the probes)
+- The herbivore collapse is predation, not starvation: plants stay plentiful while herbivores vanish, and a 1v1 carnivore beats a herbivore 10/10.
+- Carnivores reach level 5 within two minutes on kills, and can survive on the plant fallback after prey collapses - so they outlive everything. Remaining levers: predator-prey feedback on carnivore breeding, or XP from kills.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1141 unit tests passed, 5 probes skipped, across 150 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the live ink radar
 
 ### Added

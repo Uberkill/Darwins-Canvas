@@ -109,7 +109,9 @@ export const MAX_STEERING_FORCE  = 120; // max velocity change per second
 
 // ─── Reproduction ─────────────────────────────────────────────────────────────
 export const HERBIVORE_REPRO_THRESHOLD = 75;
-export const HERBIVORE_REPRO_COOLDOWN  = 15; 
+/** Carnivores stop hunting once this well fed. Lowered from 85: the closed
+ * ecosystem probe showed herbivores living ~2x longer before collapsing. */
+export const CARNIVORE_HUNT_HUNGER = 60;export const HERBIVORE_REPRO_COOLDOWN  = 15; 
 export const CARNIVORE_REPRO_THRESHOLD = 75;
 export const CARNIVORE_REPRO_COOLDOWN  = 45;
 export const OMNIVORE_REPRO_THRESHOLD  = 85;

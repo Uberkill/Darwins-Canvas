@@ -1,5 +1,5 @@
 import type { Creature, WorldState, Plant } from '../../types'
-import { ALARM_RADIUS } from '../../constants'
+import { ALARM_RADIUS, CARNIVORE_HUNT_HUNGER } from '../../constants'
 import { getTerrainAt, isPathBlockedByWater, isHiddenInThicket } from '../terrainQuery'
 
 /**
@@ -153,7 +153,7 @@ export function perceive(c: Creature, world: WorldState, _timeOfDay: number): Pe
   // 2. Check Hunting Meat (Aggression, only if not scared/lured)
   // Carnivores rest once well fed (>85 hunger); this branch used to be nested
   // inside a `hunger < 80` guard, making the satiation check unreachable.
-  if (targetType !== 'LURE' && targetType !== 'FLEE' && !isPanicking && c.hunger < 85) {
+  if (targetType !== 'LURE' && targetType !== 'FLEE' && !isPanicking && c.hunger < CARNIVORE_HUNT_HUNGER) {
     let bestScore = Infinity;
     for (let j = 0; j < nearbyCreatures.length; j++) {
       const other = nearbyCreatures[j]

@@ -31,8 +31,7 @@ describe('perceive', () => {
     expect(perceive(c, world, 0.1).targetType).not.toBe('LURE')
   })
 
-  it('cannot target prey hidden in a thicket', () => {
-    const hunter = createMockCreature({ id: 'hunter', diet: 'CARNIVORE', x: 150, y: 150, hunger: 50 })
+  it('cannot target prey hidden in a thicket', () => {    const hunter = createMockCreature({ id: 'hunter', diet: 'CARNIVORE', x: 150, y: 150, hunger: 50 })
     const prey = createMockCreature({ id: 'prey', diet: 'HERBIVORE', x: 250, y: 150 })
     const world = makeWorld([hunter, prey])
     // 5x5 cells at 100px: thicket over cell (2,1) where the prey stands.
@@ -46,5 +45,16 @@ describe('perceive', () => {
     // The hunter steps into a thicket too and can see it again.
     world.scratchpad.terrain[1 * 5 + 1] = 4
     expect(perceive(hunter, world, 0.1).targetType).toBe('HUNTS_MEAT')
+  })
+
+  it('stops hunting once well fed', () => {
+    const sated = createMockCreature({ id: 'sated', diet: 'CARNIVORE', x: 150, y: 150, hunger: 70 })
+    const prey = createMockCreature({ id: 'prey', diet: 'HERBIVORE', x: 250, y: 150 })
+    const world = makeWorld([sated, prey])
+
+    expect(perceive(sated, world, 0.1).targetType).not.toBe('HUNTS_MEAT')
+
+    sated.hunger = 50
+    expect(perceive(sated, world, 0.1).targetType).toBe('HUNTS_MEAT')
   })
 })
