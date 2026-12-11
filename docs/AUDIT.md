@@ -37,8 +37,8 @@ changed, and each fix carries a regression test where the environment allows
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 606 passed, 5 diagnostic probes skipped, 113 files |
-| Playwright e2e | 28 passed (desktop, phone, tablet) |
+| Unit tests | 1095 passed, 5 diagnostic probes skipped, 144 files |
+| Playwright e2e | 32 passed (desktop, phone, tablet) |
 | PWA offline e2e | 1 passed (production service worker) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
@@ -47,8 +47,13 @@ A follow-up coverage campaign (separate from the bug register) added tests for
 the previously untested core: the game loop, renderer, lighting and effect
 passes, sprite baker, creation canvas, Darwinpedia modal, camera system, god
 tools, milestones, expeditions and the App entry flow. Whole-tree coverage
-went from 55.4% at the first honest measurement to **74.3% statements / 75.8%
-lines**, and the coverage gate in `vite.config.ts` tracks that (73/65/69/74).
+went from 55.4% at the first honest measurement to **97.0% statements / 98.1%
+lines**, and the coverage gate in `vite.config.ts` tracks that (95/88/94/96).
+
+Mutation testing (Stryker, command runner) was added on top of the coverage
+work to check that the tests assert rather than just execute: `saveSystem.ts`
+scores 79.6%, `graphScrub.ts` 90.5% and `reproduction.ts` 57.6% after triage.
+The setup and the triage record live in `docs/QUALITY.md`.
 
 Reproduce:
 

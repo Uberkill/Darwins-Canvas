@@ -3,6 +3,15 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality campaign wrap-up
+
+Final state after the audit, coverage and mutation campaigns:
+
+- 1095 unit tests (5 diagnostic probes skipped) across 144 files, 32 Playwright e2e tests plus the PWA offline suite.
+- Whole-tree coverage: 55.4% -> **97.0% statements / 98.1% lines**, gate 95/88/94/96.
+- Mutation baselines on the critical paths: `saveSystem` 79.6%, `graphScrub` 90.5%, `reproduction` 57.6%.
+- Everything recorded in `docs/HANDOVER.md`, `docs/QUALITY.md`, `docs/AUDIT.md` and `docs/decisions/`.
+
 ## [Unreleased] - Test coverage: map variants, entity lists and plant clamping
 
 ### Added

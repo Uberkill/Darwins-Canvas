@@ -22,13 +22,15 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1067 passed, 5 diagnostic probes skipped, 144 files |
+| Unit tests | 1095 passed, 5 diagnostic probes skipped, 144 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.6% statements / 97.7% lines**, enforced by the
-gate in `web/vite.config.ts` (currently 95/88/94/96).
+Whole-tree unit coverage: **97.0% statements / 98.1% lines**, enforced by the
+gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
+(Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
+`graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
 
 ## Commands
 
@@ -57,9 +59,14 @@ Coverage (diminishing returns, all defensive paths):
   (jsdom cannot navigate)
 - `ui/PauseMenuModal.tsx` - `isSaving` guards that the disabled buttons make
   unreachable through the UI
-- Scattered single branches in `engine/ai/perception.ts`,
-  `hooks/useTerrariumInput.ts`, `engine/reproduction.ts`,
-  `utils/drawingUtils.ts`, `utils/terrainGenerator.ts` and `ui/CreationPanel.tsx`
+- Single-digit branches spread across the engine and UI - the biggest are
+  `hooks/useTerrariumInput.ts`, `utils/drawingUtils.ts`,
+  `hooks/useTerrainPainter.ts`, the rewards/milestone store error handlers,
+  `ui/TutorialModal.tsx`, `hooks/useFocusTrap.ts`, `engine/collision.ts`,
+  `renderer/canvasUtils.ts` and `engine/systems/CameraSystem.ts`
+
+Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
+`reproduction` is the one furthest from done (57.6%).
 
 Blocked on the outside world:
 
