@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import 'fake-indexeddb/auto';
-import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, updateUserNotes, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
+import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, closeCollectionDB, updateUserNotes, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
 
 describe('collectionDB', () => {
   beforeEach(async () => {
@@ -177,5 +177,17 @@ describe('collectionDB', () => {
 
   it('rejects notes for an entry that no longer exists', async () => {
     await expect(updateUserNotes('missing', 'x')).rejects.toThrow('Record not found');
+  });
+
+  it('closes the cached connection and reopens after a failed open request', async () => {
+    await getCollectionDB();
+    await closeCollectionDB();
+
+    // One transient open failure must not disable the collection for the session.
+    const open = vi.spyOn(indexedDB, 'open').mockImplementationOnce(() => { throw new Error('transient') });
+    await expect(getCollectionMetadata()).rejects.toThrow('transient');
+    open.mockRestore();
+
+    expect(await getCollectionMetadata()).toEqual([]);
   });
 });

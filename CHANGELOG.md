@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: save metadata backfill and collection reopen
+
+### Added
+- `saveSystem`: metadata is rebuilt for slots written before the metadata store existed.
+- `collectionDB`: closing the cached connection, and reopening after a transient failed open request instead of staying disabled.
+
+### Changed
+- Whole-tree coverage rose from 92.8% to 92.9% statements (94.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 915 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: animation helpers, lighting cache and update registration
 
 ### Added

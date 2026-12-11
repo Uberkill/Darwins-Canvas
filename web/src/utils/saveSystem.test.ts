@@ -26,6 +26,27 @@ describe('saveSystem Compatibility', () => {
     expect((await listSaves()).some((s) => s.id === 'slot_delete')).toBe(false)
   })
 
+  it('backfills metadata for slots written before the metadata store existed', async () => {
+    await saveGame('slot_orphan', createMockWorld(), 'Orphan')
+    // Remove the metadata mirror behind saveSystem's back.
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open('darwins-canvas-saves')
+      request.onsuccess = () => {
+        const db = request.result
+        const tx = db.transaction('slot_meta', 'readwrite')
+        tx.objectStore('slot_meta').delete('slot_orphan')
+        tx.oncomplete = () => { db.close(); resolve() }
+        tx.onerror = () => reject(tx.error)
+      }
+      request.onerror = () => reject(request.error)
+    })
+
+    const saves = await listSaves()
+
+    const entry = saves.find((s) => s.id === 'slot_orphan')
+    expect(entry?.name).toBe('Orphan')
+  })
+
   it('migrates legacy payloads missing the version and new fields', () => {
     const migrated = migrateSave({
       id: 'slot_legacy',
