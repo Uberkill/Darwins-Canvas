@@ -125,3 +125,17 @@
   padding: 4px 8px;
   white-space: nowrap;
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .scenario-picker {
+    max-height: 64cqh;
+    gap: 8px;
+  }
+  .scenario-picker-title {
+    font-size: 1.35rem;
+  }
+  .scenario-card {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+}

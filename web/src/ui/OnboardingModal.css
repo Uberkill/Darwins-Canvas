@@ -182,3 +182,32 @@
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .onboarding-modal {
+    max-height: 96cqh;
+  }
+  .onboarding-content {
+    padding: 14px 18px;
+  }
+  .onboarding-icon-container {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 10px;
+  }
+  .onboarding-title {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+  }
+  .onboarding-description {
+    font-size: 0.95rem;
+  }
+  .onboarding-footer {
+    padding: 10px 16px;
+    flex-shrink: 0;
+  }
+  .btn-skip,
+  .btn-next {
+    min-height: 44px;
+  }
+}

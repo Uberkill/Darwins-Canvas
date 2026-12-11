@@ -137,3 +137,16 @@
   padding: 16px;
   font-size: 0.85rem;
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .journal-entries {
+    max-height: 42cqh;
+    gap: 8px;
+  }
+}
+
+@media (pointer: coarse) {
+  .journal-filter {
+    min-height: 44px;
+  }
+}
