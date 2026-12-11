@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: world setup confirmations and map selection
+
+### Added
+- Six `WorldSetupModal` tests: confirming before a map switch or scale change discards hand-painted changes, ignoring the already-active scale, re-rolling (with and without paint), clearing the canvas when switching to the blank canvas, and selecting every map type.
+
+### Changed
+- Whole-tree coverage rose from 91.2% to 91.6% statements (93.6% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 879 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: journal templates, lore, drawing utils and decal stats
 
 ### Added

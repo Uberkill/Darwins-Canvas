@@ -23,12 +23,13 @@ const mockGenerateProcedural = vi.fn();
 const mockClearCanvas = vi.fn();
 const mockCancelGeneration = vi.fn();
 const mockDraftTerrainRef = { current: new Uint8Array(100) };
+const mockIsDirtyRef = { current: false };
 
 vi.mock('../../hooks/useTerrainPainter', () => ({
   useTerrainPainter: () => ({
     canvasRef: { current: null },
     cursorRef: { current: null },
-    isDirtyRef: { current: false },
+    isDirtyRef: mockIsDirtyRef,
     isGenerating: false,
     generateProcedural: mockGenerateProcedural,
     cancelGeneration: mockCancelGeneration,
@@ -45,6 +46,7 @@ describe('WorldSetupModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockIsDirtyRef.current = false;
     (useUIStore as any).mockImplementation((selector: any) => {
       if (typeof selector === 'function') {
         return mockRequestConfirm;
@@ -105,5 +107,71 @@ describe('WorldSetupModal', () => {
     const slider = screen.getByRole('slider');
     fireEvent.change(slider, { target: { value: 10 } });
     expect(screen.getByText('10')).toBeInTheDocument();
+  });
+
+  it('confirms before discarding hand-painted changes on a map switch', () => {
+    mockIsDirtyRef.current = true;
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+
+    fireEvent.click(screen.getByText('Archipelago'));
+
+    expect(mockRequestConfirm).toHaveBeenCalledWith(
+      expect.stringMatching(/Switching maps/),
+      expect.any(Function),
+    );
+    expect(mockGenerateProcedural).toHaveBeenCalledWith('archipelago', true);
+  });
+
+  it('confirms before discarding hand-painted changes on a scale change', () => {
+    mockIsDirtyRef.current = true;
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+
+    fireEvent.click(screen.getByText('Small'));
+
+    expect(mockRequestConfirm).toHaveBeenCalledWith(
+      expect.stringMatching(/Changing world size/),
+      expect.any(Function),
+    );
+  });
+
+  it('ignores selecting the scale that is already active', () => {
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+
+    fireEvent.click(screen.getByText('Standard'));
+
+    expect(mockRequestConfirm).not.toHaveBeenCalled();
+  });
+
+  it('re-rolls the map, confirming first when painted', () => {
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+    mockGenerateProcedural.mockClear();
+    fireEvent.click(screen.getByTitle('Re-roll Map Seed'));
+    expect(mockGenerateProcedural).toHaveBeenCalledTimes(1);
+
+    mockIsDirtyRef.current = true;
+    fireEvent.click(screen.getByTitle('Re-roll Map Seed'));
+    expect(mockRequestConfirm).toHaveBeenCalledWith(
+      expect.stringMatching(/Re-rolling/),
+      expect.any(Function),
+    );
+  });
+
+  it('clears the canvas when switching to the blank canvas', () => {
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+
+    fireEvent.click(screen.getByText('Blank Canvas'));
+
+    expect(mockClearCanvas).toHaveBeenCalled();
+  });
+
+  it('selects every map type', () => {
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+    mockGenerateProcedural.mockClear();
+
+    for (const name of ['Great Lakes', 'Archipelago', 'Pangaea', 'Chaos']) {
+      fireEvent.click(screen.getByText(name));
+    }
+
+    expect(mockGenerateProcedural).toHaveBeenCalledTimes(4);
   });
 });
