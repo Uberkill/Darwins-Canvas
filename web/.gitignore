@@ -26,5 +26,9 @@ dist-ssr
 # Playwright
 .artifacts/
 
+# Stryker
+.stryker-tmp/
+reports/
+
 # TypeScript incremental build info
 *.tsbuildinfo

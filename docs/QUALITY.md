@@ -69,8 +69,9 @@ distinguish - are documented and left alone.
    the 60fps requirement is tested.
 6. **Flake quarantine policy** - a flake is excluded from the gate, owned and
    dated; the Bloom-cap soak "flake" was a real bug.
-7. **ADRs** - record the load-bearing decisions (one running tab, Darwinpedia
-   cap, contrast kept, canvas pointer-mapping invariant).
+7. **ADRs** - the load-bearing decisions are recorded in `docs/decisions/`
+   (one running tab, Darwinpedia cap, contrast kept, canvas pointer mapping,
+   deterministic rendering).
 8. **Docs check in CI** - link checking and a stale-claim pass, matching the
    no-unverified-links rule.
 
