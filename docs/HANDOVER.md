@@ -28,7 +28,7 @@ long coverage campaign followed it. Latest full verification:
 | Production dependencies | 0 vulnerabilities |
 
 Whole-tree unit coverage: **96.6% statements / 97.7% lines**, enforced by the
-gate in `web/vite.config.ts` (currently 88/80/82/90).
+gate in `web/vite.config.ts` (currently 95/88/94/96).
 
 ## Commands
 
@@ -39,8 +39,14 @@ From `web/`:
 - `npm run test:e2e` - Playwright (starts its own server)
 - `npm run lint`, `npx tsc -p tsconfig.app.json --noEmit`
 - `npm run build`
+- `npm run mutate:save` - Stryker mutation testing for `saveSystem`
+  (`web/stryker.config.json`); other targets run with
+  `--mutate <file> --commandRunner.command "npx vitest run <test file>"`
 
 Balance/diagnostic probes are skipped unless `BALANCE_PROBES=1`.
+
+The testing and documentation strategy (with the vocabulary and next steps)
+is in `docs/QUALITY.md`; the load-bearing decisions are in `docs/decisions/`.
 
 ## What is left
 
