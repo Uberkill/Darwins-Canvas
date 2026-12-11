@@ -1507,7 +1507,15 @@ body {
     overflow-y: auto;
     padding: 8px;
     padding-bottom: 8px;
+    gap: 8px;
     border-radius: var(--radius-md);
+  }
+
+  .col-settings .btn-action {
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
   }
 
   .col-canvas-area {

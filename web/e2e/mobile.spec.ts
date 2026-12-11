@@ -203,6 +203,13 @@ test.describe('Touch devices', () => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
 
+    // Title screen: EXPEDITIONS / PLAY must not collide with bottom-corner-controls.
+    const stackBox = await page.locator('.button-stack').boundingBox();
+    const cornerBox = await page.locator('.bottom-corner-controls').boundingBox();
+    expect(stackBox).not.toBeNull();
+    expect(cornerBox).not.toBeNull();
+    expect(stackBox!.y + stackBox!.height).toBeLessThanOrEqual(cornerBox!.y + 1);
+
     // World Setup: preview bar (.world-setup-tools) and Start button must stay visible.
     await page.locator('.title-screen .btn-massive').tap();
     await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
