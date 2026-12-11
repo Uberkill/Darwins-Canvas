@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: creation canvas cursors, camera keys, graph markers and stats tabs
+
+### Added
+- `CreationCanvas`: the name field, brush/eraser/fill cursors (and the cursor hidden on leave and for touch), and the decal edit buttons not reaching the drawing surface.
+- `useCameraControls`: every key cleared on key up, for both WASD and the arrow keys.
+- `MetricsGraph`: every marker type's class.
+- `StatsPanel`: every metric tab, the export URL revoked after the download, and journal entries passed to the graph as markers.
+
+### Changed
+- Whole-tree coverage rose from 93.6% to 94.0% statements (95.8% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 944 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: title screen menus and drawing-canvas guards
 
 ### Added

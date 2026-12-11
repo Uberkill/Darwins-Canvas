@@ -59,6 +59,21 @@ describe('useCameraControls keyboard handling', () => {
     expect(keys().right).toBe(false)
   })
 
+  it('clears each key on key up', () => {
+    renderHook(() => useCameraControls())
+    const cases: Array<[string, 'up' | 'down' | 'left' | 'right']> = [
+      ['ArrowUp', 'up'], ['ArrowDown', 'down'], ['ArrowLeft', 'left'], ['ArrowRight', 'right'],
+      ['w', 'up'], ['s', 'down'], ['a', 'left'], ['d', 'right'],
+    ]
+
+    for (const [key, dir] of cases) {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key }))
+      expect(keys()[dir]).toBe(true)
+      window.dispatchEvent(new KeyboardEvent('keyup', { key }))
+      expect(keys()[dir]).toBe(false)
+    }
+  })
+
   it('pans the camera, scaled by zoom and pointer count', () => {
     worldRef.current = createMockWorld({ camera: { x: 100, y: 200, zoom: 2 } })
     const { result } = renderHook(() => useCameraControls())

@@ -53,6 +53,31 @@ describe('MetricsGraph', () => {
     expect(markers[0]).toHaveClass('marker-danger')
   })
 
+  it('styles every marker type', () => {
+    const { container } = render(
+      <MetricsGraph
+        history={history}
+        lines={lines}
+        markers={[
+          { t: 10, type: 'KILL' },
+          { t: 20, type: 'EXTINCTION' },
+          { t: 30, type: 'WEATHER' },
+          { t: 40, type: 'MILESTONE' },
+          { t: 50, type: 'PLAYER_TOOL' },
+          { t: 55, type: 'BORN' },
+        ]}
+      />,
+    )
+
+    const classes = [...container.querySelectorAll('.graph-marker')].map((m) => m.getAttribute('class'))
+    expect(classes[0]).toContain('marker-danger')
+    expect(classes[1]).toContain('marker-danger')
+    expect(classes[2]).toContain('marker-weather')
+    expect(classes[3]).toContain('marker-milestone')
+    expect(classes[4]).toContain('marker-player')
+    expect(classes[5]).toContain('marker-life')
+  })
+
   it('shows a readout under the pointer and hides it on leave', () => {
     const { container } = render(<MetricsGraph history={history} lines={lines} />)
     const graph = container.querySelector('.population-graph-container') as HTMLElement

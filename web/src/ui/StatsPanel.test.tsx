@@ -142,4 +142,36 @@ describe('StatsPanel', () => {
 
     expect(useUIStore.getState().isStatsOpen).toBe(true)
   })
+
+  it('switches every metric tab', () => {
+    open()
+
+    for (const name of ['Births', 'Starvations', 'Hunted', 'Calories', 'Diversity', 'Populations']) {
+      fireEvent.click(screen.getByRole('button', { name }))
+      expect(screen.getByRole('button', { name })).toHaveClass('active')
+    }
+  })
+
+  it('revokes the export URL after the download starts', () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:csv'), revokeObjectURL: vi.fn() })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    open()
+
+    fireEvent.click(screen.getByRole('button', { name: /Export CSV/ }))
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled()
+
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:csv')
+  })
+
+  it('passes journal entries to the graph as markers', () => {
+    worldRef.current = createMockWorld()
+    worldRef.current.analytics.history = history
+    worldRef.current.journal = [{ t: 30, type: 'KILL', textKey: 'kill', data: {} }]
+    useUIStore.setState({ isStatsOpen: true })
+    const { container } = render(<StatsPanel />)
+
+    expect(container.querySelector('.graph-marker')).not.toBeNull()
+  })
 })

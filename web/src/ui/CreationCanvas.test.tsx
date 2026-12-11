@@ -113,4 +113,68 @@ describe('CreationCanvas', () => {
 
     expect(baseProps.closePanel).toHaveBeenCalled()
   })
+
+  it('updates the name field', () => {
+    render(<CreationCanvas name="Bob" drawing={makeDrawing()} {...baseProps} />)
+
+    fireEvent.change(screen.getByLabelText('Creature Name'), { target: { value: 'Bobbo' } })
+
+    expect(baseProps.setName).toHaveBeenCalledWith('Bobbo')
+  })
+
+  const brushCursor = () =>
+    [...document.querySelectorAll<HTMLElement>('.canvas-square div')].find((el) => el.style.borderRadius === '50%')
+
+  it('shows the brush cursor on a mouse move and hides it on leave', () => {
+    const drawing = makeDrawing()
+    render(<CreationCanvas name="" drawing={drawing} {...baseProps} />)
+    const square = document.querySelector('.canvas-square')!
+
+    fireEvent.pointerMove(square, { pointerType: 'mouse', clientX: 10, clientY: 10 })
+
+    expect(brushCursor()?.style.backgroundColor).toBe('rgb(74, 59, 50)')
+
+    fireEvent.pointerLeave(square)
+
+    expect(brushCursor()).toBeUndefined()
+    expect(drawing.onPointerUp).toHaveBeenCalled()
+  })
+
+  it('shows a distinct eraser cursor', () => {
+    render(<CreationCanvas name="" drawing={makeDrawing({ activeTool: 'ERASER' })} {...baseProps} />)
+
+    fireEvent.pointerMove(document.querySelector('.canvas-square')!, { pointerType: 'mouse', clientX: 1, clientY: 1 })
+
+    expect(brushCursor()?.style.border).toContain('3px')
+  })
+
+  it('shows the fill bucket cursor', () => {
+    render(<CreationCanvas name="" drawing={makeDrawing({ activeTool: 'FILL' })} {...baseProps} />)
+
+    fireEvent.pointerMove(document.querySelector('.canvas-square')!, { pointerType: 'mouse', clientX: 1, clientY: 1 })
+
+    expect(document.querySelector('.canvas-square svg.lucide-paint-bucket')).not.toBeNull()
+  })
+
+  it('hides the cursor for touch input', () => {
+    render(<CreationCanvas name="" drawing={makeDrawing()} {...baseProps} />)
+    const square = document.querySelector('.canvas-square')!
+
+    fireEvent.pointerEnter(square, { pointerType: 'mouse' })
+    fireEvent.pointerMove(square, { pointerType: 'touch', clientX: 1, clientY: 1 })
+
+    expect(brushCursor()).toBeUndefined()
+  })
+
+  it('stops pointer propagation on the decal edit buttons', () => {
+    const drawing = makeDrawing({ decals: [decal(100), decal(200), decal(300)], selectedDecal: 1 })
+    render(<CreationCanvas name="" drawing={drawing} {...baseProps} />)
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Bring part forward' }))
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Send part backward' }))
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Remove selected part' }))
+
+    // The square's drawing handler must not see the button presses.
+    expect(drawing.onPointerDown).not.toHaveBeenCalled()
+  })
 })
