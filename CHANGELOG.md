@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: map variants, entity lists and plant clamping
+
+### Added
+- `terrainGenerator`: the archipelago and great-lakes variants (distinct output, multi-value maps, deterministic per seed).
+- `entityManager`: `setEntities` replacing the lists and clearing pending deletions, and `flushDeadEntities` clearing dragged/hovered ids that pointed at a removed creature.
+- `worldRef`: plants clamped inward from every edge.
+
+### Changed
+- Whole-tree coverage rose from 96.8% to 97.0% statements (98.1% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1095 unit tests passed, 5 probes skipped, across 144 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Mutation triage: reproduction round two
 
 ### Added

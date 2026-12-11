@@ -165,3 +165,24 @@ describe('worldRef', () => {
     expect(worldRef.current.historyTimer).toBe(0);
   });
 });
+
+describe('clampEntitiesToWorld plants', () => {
+  it('scatters plants inward from every edge', () => {
+    worldRef.current.worldWidth = 1000
+    worldRef.current.worldHeight = 1000
+    worldRef.current.plants = [
+      { id: 'left', x: -10, y: 500 },
+      { id: 'right', x: 5000, y: 500 },
+      { id: 'top', x: 500, y: -10 },
+      { id: 'bottom', x: 500, y: 5000 },
+    ] as any
+
+    clampEntitiesToWorld(worldRef.current)
+
+    const [left, right, top, bottom] = worldRef.current.plants
+    expect(left.x).toBeGreaterThanOrEqual(50)
+    expect(right.x).toBeLessThanOrEqual(950)
+    expect(top.y).toBeGreaterThanOrEqual(50)
+    expect(bottom.y).toBeLessThanOrEqual(950)
+  })
+})

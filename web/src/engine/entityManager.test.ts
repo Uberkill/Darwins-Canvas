@@ -1,11 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, clearEntities, resetWorld } from './entityManager'
+import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, clearEntities, resetWorld, setEntities } from './entityManager'
 import { SpatialGrid } from './SpatialGrid'
 import type { WorldState, Creature, Plant } from '../types'
 
 describe('entityManager', () => {
   let world: WorldState
-
   beforeEach(() => {
     world = {
       creatures: [],
@@ -112,5 +111,43 @@ describe('entityManager', () => {
     expect(world.scratchpad.pendingImmigrations).toEqual([])
     expect(world.scratchpad.immigrationTimer).toBe(0)
     expect(world.plantSpawnTimer).toBe(0)
+  })
+})
+
+describe('entityManager list operations', () => {
+  it('replaces the entity lists and clears pending deletions', () => {
+    const world = {
+      creatures: [{ id: 'old' }],
+      plants: [{ id: 'pold' }],
+      draggedEntityId: 'old',
+      hoveredEntityId: 'old',
+      scratchpad: { deletedCreatureIds: new Set(['old']), deletedPlantIds: new Set(['pold']) },
+    } as unknown as WorldState
+    const creatures = [{ id: 'new' }] as unknown as Creature[]
+    const plants = [{ id: 'pnew' }] as unknown as Plant[]
+
+    setEntities(world, creatures, plants)
+
+    expect(world.creatures).toBe(creatures)
+    expect(world.plants).toBe(plants)
+    expect(world.scratchpad.deletedCreatureIds.size).toBe(0)
+    expect(world.draggedEntityId).toBeNull()
+    expect(world.hoveredEntityId).toBeNull()
+  })
+
+  it('clears dragged and hovered ids pointing at a removed creature', () => {
+    const world = {
+      creatures: [{ id: 'dead' }],
+      plants: [],
+      draggedEntityId: 'dead',
+      hoveredEntityId: 'dead',
+      scratchpad: { deletedCreatureIds: new Set(['dead']), deletedPlantIds: new Set() },
+    } as unknown as WorldState
+
+    flushDeadEntities(world)
+
+    expect(world.creatures).toHaveLength(0)
+    expect(world.draggedEntityId).toBeNull()
+    expect(world.hoveredEntityId).toBeNull()
   })
 })

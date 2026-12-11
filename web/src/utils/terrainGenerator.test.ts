@@ -58,3 +58,22 @@ describe('TerrainGenerator', () => {
     expect(Math.max(...rows)).toBeGreaterThanOrEqual(13)
   })
 })
+
+describe('TerrainGenerator map variants', () => {
+  it('generates the archipelago and great-lakes variants', async () => {
+    const islands = await TerrainGenerator.generateAsync(24, 24, 'archipelago', () => {}, () => false, seeded(11))
+    const lakes = await TerrainGenerator.generateAsync(24, 24, 'great-lakes', () => {}, () => false, seeded(11))
+
+    expect(islands).not.toEqual(lakes)
+    expect(new Set(islands).size).toBeGreaterThan(1)
+    expect(new Set(lakes).size).toBeGreaterThan(1)
+  })
+
+  it('is deterministic per seed for both variants', async () => {
+    for (const type of ['archipelago', 'great-lakes'] as const) {
+      const a = await TerrainGenerator.generateAsync(16, 16, type, () => {}, () => false, seeded(5))
+      const b = await TerrainGenerator.generateAsync(16, 16, type, () => {}, () => false, seeded(5))
+      expect(a).toEqual(b)
+    }
+  })
+})
