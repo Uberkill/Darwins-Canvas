@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: terrain painter branches and app globals
+
+### Added
+- `useTerrainPainter`: committing a clean draft, refusing a commit on a dimension mismatch (keeping the draft dirty), rock and unknown minimap cells through the stable render wrapper, draft preservation across a resize, seeding from matching live terrain, pointer events without a native event, no painting while generating, zero-dimension generation, and progress ignored after cancellation.
+- `App`: UI tick/pop sounds for interactive targets, and returning to the title screen on `QUIT_TO_TITLE` (with the entry flow factored into a helper).
+
+### Changed
+- Whole-tree coverage rose from 91.6% to 91.9% statements (93.8% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 890 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: world setup confirmations and map selection
 
 ### Added
