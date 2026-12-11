@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: time controls, camera controls and the event banner
+
+### Added
+- `TimeControls`: the day counter and sun at mount, following the world clock per frame (day roll-over and the moon), pause/resume with the previous speed, and every speed button with its click sound.
+- `CameraControls`: the zoom percentage, zoom in capped at 4x, half-step zoom out with its world-fit floor, floor re-centering, and stopping tracking.
+- `WorldEventBanner`: no banner without an event, the pending warning countdown, the active event remaining time, the flash that clears after three seconds, pending over active, and an icon per event type.
+
+### Changed
+- Whole-tree coverage rose from 91.9% to 92.4% statements (94.3% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 906 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: terrain painter branches and app globals
 
 ### Added
