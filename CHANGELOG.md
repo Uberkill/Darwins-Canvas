@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: title screen menus and drawing-canvas guards
+
+### Added
+- `TitleScreen`: Escape closing a submenu, the close button plus each modal's own close, the field guide button, a failed world start staying on the title, the expedition picker without saves, and following the pause menu's requested menu.
+- `useDrawingCanvas`: the guarded operations with no canvas at all, pointer moves without an active stroke, a failed undo being logged, and the crop falling back when the offscreen context is missing.
+
+### Changed
+- Whole-tree coverage rose from 93.3% to 93.6% statements (95.4% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 933 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: simulate edges, image tinting and undo decoding
 
 ### Added

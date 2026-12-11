@@ -5,6 +5,8 @@ import 'fake-indexeddb/auto';
 import { TitleScreen } from './TitleScreen';
 import { useSaves } from '../hooks/useSaves';
 import { worldRef } from '../engine/worldRef';
+import { useUIStore } from '../store/useUIStore';
+import { useEngineStore } from '../store/useEngineStore';
 import { SCENARIOS } from '../features/scenarios/scenarioDefinitions';
 import { startScenario } from '../features/scenarios/startScenario';
 
@@ -29,13 +31,15 @@ vi.mock('../store/useUIStore', () => {
     return {
       getState: () => ({ 
         setTargetZoom: vi.fn(),
-        isOnboardingOpen: false
+        isOnboardingOpen: false,
+        openTutorial: vi.fn()
       })
     };
   });
   (storeFn as any).getState = () => ({
     setTargetZoom: vi.fn(),
-    isOnboardingOpen: false
+    isOnboardingOpen: false,
+    openTutorial: vi.fn()
   });
   return { useUIStore: storeFn };
 });
@@ -378,6 +382,99 @@ describe('TitleScreen', () => {
     render(<TitleScreen onPlay={mockOnPlay} />);
 
     expect(screen.getByRole('status')).toHaveTextContent(/Could not read your saved worlds/);
+  });
+
+  it('closes a submenu with Escape', () => {
+    render(<TitleScreen onPlay={mockOnPlay} />);
+    fireEvent.click(screen.getByText('New Game'));
+    expect(screen.getByTestId('save-slots-modal')).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    expect(screen.queryByTestId('save-slots-modal')).not.toBeInTheDocument();
+  });
+
+  it('closes the menu from its close button and from each modal', () => {
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Menu' }));
+    expect(screen.queryByTestId('save-slots-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('Settings'));
+    fireEvent.click(screen.getByText('Close Settings'));
+    expect(screen.queryByTestId('settings-modal')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('Patch Notes'));
+    fireEvent.click(screen.getByText('Close Patch Notes'));
+    expect(screen.queryByTestId('patch-notes-modal')).not.toBeInTheDocument();
+  });
+
+  it('opens the field guide from its corner button', () => {
+    const openTutorial = vi.fn();
+    const store = useUIStore as any;
+    const original = store.getState;
+    store.getState = () => ({ setTargetZoom: vi.fn(), openTutorial });
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Field Guide' }));
+
+    expect(openTutorial).toHaveBeenCalled();
+    store.getState = original;
+  });
+
+  it('closes the world setup and stays put when starting fails', async () => {
+    (useSaves as any).mockReturnValue({
+      saves: { slot_1: { name: 'Save 1' } },
+      hasSaves: true,
+      savesLoaded: true,
+      mostRecentSlot: 'slot_1',
+      executePlay: vi.fn().mockRejectedValue(new Error('storage gone')),
+      removeSave: vi.fn(),
+    });
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(screen.getByText('Play Slot 1 (New)'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Start World'));
+      await Promise.resolve();
+    });
+
+    expect(error).toHaveBeenCalledWith('Failed to start ecosystem:', expect.any(Error));
+    expect(mockOnPlay).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('opens the expedition picker when there are no saves', () => {
+    (useSaves as any).mockReturnValue({
+      saves: {},
+      hasSaves: false,
+      savesLoaded: true,
+      mostRecentSlot: null,
+      executePlay: vi.fn(),
+      removeSave: vi.fn(),
+    });
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('Expeditions'));
+
+    expect(screen.getByRole('heading', { name: 'Expeditions' })).toBeInTheDocument();
+  });
+
+  it('follows the pause menu back to a requested menu', () => {
+    const store = useEngineStore as any;
+    const original = store.getMockImplementation?.();
+    const clear = vi.fn();
+    store.mockImplementation((selector: any) => selector ? selector({ pendingTitleMenu: 'SCENARIOS' }) : undefined);
+    store.getState = () => ({ setPendingTitleMenu: clear, setPendingMapName: vi.fn() });
+
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    expect(screen.getByRole('heading', { name: 'Expeditions' })).toBeInTheDocument();
+    expect(clear).toHaveBeenCalled();
+    store.mockImplementation(original);
   });
 
   it('fades out with a farewell on quit', () => {

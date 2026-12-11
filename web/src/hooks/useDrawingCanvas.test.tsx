@@ -1,4 +1,5 @@
 import { render, act, fireEvent } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { useDrawingCanvas, type DrawingCanvasHandle } from './useDrawingCanvas'
 import { stubCanvasContext } from '../test/fakeCanvas'
@@ -308,5 +309,59 @@ describe('useDrawingCanvas', () => {
 
     expect(exported.image).toBe('data:image/png;base64,baked')
     expect(exported.adjustedDecals).toEqual([])
+  })
+
+  it('guards every operation when the canvas is gone', () => {
+    const { result } = renderHook(() => useDrawingCanvas(8, '#ff0000'))
+    const pe = (over: Record<string, unknown> = {}) => ({
+      pointerId: 1, pointerType: 'mouse', pressure: 0.5,
+      nativeEvent: { clientX: 100, clientY: 100 },
+      target: null,
+      ...over,
+    }) as any
+
+    expect(() => {
+      act(() => result.current.onPointerDown(pe()))
+      act(() => result.current.onPointerMove(pe()))
+      act(() => result.current.onPointerUp())
+      act(() => result.current.deleteSelectedDecal())
+      act(() => result.current.clear())
+      act(() => { void result.current.undo() })
+    }).not.toThrow()
+    expect(result.current.exportBase64()).toEqual({ image: '', adjustedDecals: [] })
+  })
+
+  it('ignores pointer moves without an active stroke', () => {
+    renderCanvas()
+
+    expect(() => act(() => handle.onPointerMove(pe()))).not.toThrow()
+  })
+
+  it('logs a failed undo', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    renderCanvas()
+    act(() => handle.setActiveTool('STAMP'))
+    act(() => handle.setActiveStamp({ type: 'EYE', style: 'DIRT_EYE' }))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()))
+    vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new Error('decode')))
+
+    await act(async () => { await handle.undo() })
+
+    expect(error).toHaveBeenCalledWith('Undo failed', expect.any(Error))
+    error.mockRestore()
+  })
+
+  it('returns empty when the crop canvas has no context', () => {
+    renderCanvas()
+    act(() => handle.setActiveTool('STAMP'))
+    act(() => handle.setActiveStamp({ type: 'EYE', style: 'DIRT_EYE' }))
+    act(() => handle.onPointerDown(pe({ nativeEvent: { clientX: 500, clientY: 500 } })))
+    act(() => handle.onPointerUp(pe()));
+    (HTMLCanvasElement.prototype.getContext as any).mockReturnValueOnce(null)
+
+    const exported = handle.exportBase64()
+
+    expect(exported).toEqual({ image: '', adjustedDecals: [] })
   })
 })
