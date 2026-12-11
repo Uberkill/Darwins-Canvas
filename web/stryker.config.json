@@ -6,8 +6,8 @@
   },
   "mutate": ["src/utils/saveSystem.ts"],
   "coverageAnalysis": "off",
-  "reporters": ["clear-text", "progress"],
-  "timeoutMS": 120000,
-  "concurrency": 2,
+  "reporters": ["clear-text", "progress", "json"],
+  "timeoutMS": 30000,
+  "concurrency": 4,
   "thresholds": { "high": 90, "low": 80, "break": 70 }
 }
