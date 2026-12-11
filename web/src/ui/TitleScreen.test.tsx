@@ -1,13 +1,18 @@
 
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import 'fake-indexeddb/auto';
 import { TitleScreen } from './TitleScreen';
 import { useSaves } from '../hooks/useSaves';
+import { worldRef } from '../engine/worldRef';
+import { SCENARIOS } from '../features/scenarios/scenarioDefinitions';
+import { startScenario } from '../features/scenarios/startScenario';
 
 // Mock audio
 vi.mock('../engine/audioEngine', () => ({
   audio: {
     startBGM: vi.fn(),
+    playUIClick: vi.fn(),
   }
 }));
 
@@ -54,6 +59,10 @@ vi.mock('../utils/terrainGenerator', () => ({
   TerrainGenerator: {
     generateAsync: vi.fn().mockResolvedValue(new Uint8Array(100)),
   }
+}));
+
+vi.mock('../features/scenarios/startScenario', () => ({
+  startScenario: vi.fn().mockResolvedValue(undefined),
 }));
 
 // Mock components
@@ -253,5 +262,138 @@ describe('TitleScreen', () => {
     
     // our mock UI store requestConfirm immediately calls the callback
     expect(mockRemoveSave).toHaveBeenCalledWith('slot_1');
+  });
+
+  it('does not enter the world when the load fails', async () => {
+    (useSaves as any).mockReturnValue({
+      saves: { slot_1: { name: 'Save 1' } },
+      hasSaves: true,
+      savesLoaded: true,
+      mostRecentSlot: 'slot_1',
+      executePlay: vi.fn().mockResolvedValue(false),
+      removeSave: vi.fn(),
+    });
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('Load Game'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Play Slot 1 (Load)'));
+      await Promise.resolve();
+    });
+
+    expect(mockOnPlay).not.toHaveBeenCalled();
+  });
+
+  it('reports a thrown load error instead of entering the world', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    (useSaves as any).mockReturnValue({
+      saves: { slot_1: { name: 'Save 1' } },
+      hasSaves: true,
+      savesLoaded: true,
+      mostRecentSlot: 'slot_1',
+      executePlay: vi.fn().mockRejectedValue(new Error('storage gone')),
+      removeSave: vi.fn(),
+    });
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('Load Game'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Play Slot 1 (Load)'));
+      await Promise.resolve();
+    });
+
+    expect(error).toHaveBeenCalledWith('Failed to load ecosystem:', expect.any(Error));
+    expect(mockOnPlay).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it('discards pre-generated terrain that no longer matches the world', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    worldRef.current.scratchpad.preGeneratedTerrain = { tw: 9999, th: 9999, data: new Uint8Array(1) };
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('New Game'));
+    fireEvent.click(screen.getByText('Play Slot 1 (New)'));
+    await act(async () => {
+      fireEvent.click(screen.getByText('Start World'));
+      await Promise.resolve();
+    });
+    act(() => { vi.runAllTimers(); });
+
+    expect(warn).toHaveBeenCalled();
+    expect(worldRef.current.scratchpad.preGeneratedTerrain).toBeUndefined();
+    expect(mockOnPlay).toHaveBeenCalled();
+    warn.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it('opens the expedition picker from a saved game and starts one', async () => {
+    vi.useFakeTimers();
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('Expeditions'));
+    expect(screen.getByRole('heading', { name: 'Expeditions' })).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByText(SCENARIOS[0].name));
+      await Promise.resolve();
+    });
+    act(() => { vi.runAllTimers(); });
+
+    expect(startScenario).toHaveBeenCalled();
+    expect(mockOnPlay).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('stays on the title screen when an expedition fails to start', async () => {
+    vi.useFakeTimers();
+    vi.mocked(startScenario).mockRejectedValueOnce(new Error('boom'));
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByText('Expeditions'));
+    await act(async () => {
+      fireEvent.click(screen.getByText(SCENARIOS[0].name));
+      await Promise.resolve();
+    });
+    act(() => { vi.runAllTimers(); });
+
+    expect(error).toHaveBeenCalledWith('Failed to start expedition:', expect.any(Error));
+    expect(mockOnPlay).not.toHaveBeenCalled();
+    error.mockRestore();
+    vi.useRealTimers();
+  });
+
+  it('warns when the saved worlds could not be read', () => {
+    (useSaves as any).mockReturnValue({
+      saves: {},
+      hasSaves: false,
+      savesLoaded: true,
+      savesError: true,
+      mostRecentSlot: null,
+      executePlay: vi.fn(),
+      removeSave: vi.fn(),
+    });
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    expect(screen.getByRole('status')).toHaveTextContent(/Could not read your saved worlds/);
+  });
+
+  it('fades out with a farewell on quit', () => {
+    vi.useFakeTimers();
+    // jsdom actually tears down the document on window.close(); the app's
+    // fallback is what we are testing here.
+    const close = vi.spyOn(window, 'close').mockImplementation(() => {});
+    const original = document.body.innerHTML;
+    render(<TitleScreen onPlay={mockOnPlay} />);
+
+    fireEvent.click(screen.getByTitle('Quit'));
+    act(() => { vi.advanceTimersByTime(600); });
+
+    expect(document.body.textContent).toContain("Thanks for playing Darwin's Canvas");
+    document.body.innerHTML = original;
+    close.mockRestore();
+    vi.useRealTimers();
   });
 });

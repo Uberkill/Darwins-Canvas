@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: title screen flows
+
+### Added
+- Seven `TitleScreen` tests: a failed load (returned false and thrown) never entering the world, mismatched pre-generated terrain discarded with a warning, the expedition picker opening and starting a scenario (plus a failed start staying on the title), the saves-error warning, and the quit farewell fade.
+
+### Changed
+- Whole-tree coverage rose from 90.3% to 90.5% statements (92.7% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 865 unit tests passed, 5 probes skipped, across 134 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: the audio engine's remaining paths
 
 ### Added
