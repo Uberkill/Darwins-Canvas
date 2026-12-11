@@ -1,0 +1,65 @@
+# Quality: testing and documentation
+
+How Darwin's Canvas is tested and documented today, and the deliberate next
+steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
+`CHANGELOG.md`, this file is about the approach.
+
+## Inventory (current)
+
+- **Unit / integration**: Vitest + jsdom, 130+ test files, whole-tree coverage
+  gated at 88/80/82/90 in `web/vite.config.ts`. Shared harnesses:
+  `src/test/fakeCanvas.ts` (fake 2D context, image loader), `src/test/raf.ts`
+  (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
+- **End-to-end**: Playwright across desktop, phone and tablet projects
+  (`web/e2e/`), plus a PWA offline suite against the production service worker.
+- **Simulation probes**: balance and soak suites that are skipped unless
+  `BALANCE_PROBES=1`.
+- **Docs**: `docs/architecture.md`, `docs/design.md`, `docs/style-guide.md`,
+  `docs/TERRAIN_SYSTEM_ARCHITECTURE.md`, `docs/AUDIT.md` (register),
+  `docs/HANDOVER.md`, `CHANGELOG.md`, `README.md`, `FUTURE_FEATURES.md`.
+
+## Vocabulary worth using
+
+- **Test pyramid**: many unit, fewer integration, few e2e.
+  https://martinfowler.com/articles/practical-test-pyramid.html
+- **Mutation testing** (mutation score, surviving mutants): measures whether
+  tests assert, not just execute. https://stryker-mutator.io
+- **Property-based testing** (arbitrary, invariant, shrinking):
+  https://fast-check.dev
+- **Flaky-test policy** (quarantine, retry budget): a flake is a bug.
+  https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html
+- **Visual regression** (screenshot baselines):
+  https://playwright.dev/docs/test-snapshots
+- **ADR** (Architecture Decision Record):
+  https://adr.github.io
+- **Characterization / golden-master test**: pin behaviour by recording it.
+- **Living documentation**: docs kept true by machinery, not discipline.
+- **Fault injection**: forcing error paths (IndexedDB aborts, blocked opens).
+- **Hardware-in-the-loop / device farm**: real phones.
+
+## Next steps, in priority order
+
+1. **Mutation testing on the critical paths** - start with
+   `saveSystem`, `collectionDB`, reproduction and the tab lock. Coverage is
+   already high; this is the honest measure of assertion quality.
+2. **Golden-master simulation tests** - record a seeded run's world digest
+   and replay it; the engine is deterministic by design, so refactors must
+   reproduce it exactly.
+3. **Visual-regression baselines** - one screenshot per device profile for the
+   HUD, creation lab and modals, while the mobile CSS is still moving.
+4. **Accessibility scan in e2e** - automated checks alongside the documented
+   contrast limitation.
+5. **Frame-time budget probe** - assert a p95 frame time for a busy world, so
+   the 60fps requirement is tested.
+6. **Flake quarantine policy** - a flake is excluded from the gate, owned and
+   dated; the Bloom-cap soak "flake" was a real bug.
+7. **ADRs** - record the load-bearing decisions (one running tab, Darwinpedia
+   cap, contrast kept, canvas pointer-mapping invariant).
+8. **Docs check in CI** - link checking and a stale-claim pass, matching the
+   no-unverified-links rule.
+
+## Invariants to keep
+
+- No batch is committed until lint, typecheck, coverage and e2e all pass.
+- Read a file (and any existing test) before writing or overwriting it.
+- Probes are honest: they report, they do not assert a fantasy ecosystem.
