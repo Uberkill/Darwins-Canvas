@@ -1,7 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CreationPanel } from './CreationPanel'
 import { useUIStore } from '../store/useUIStore'
+import { useEngineStore } from '../store/useEngineStore'
 import { bakeCreatureSprites } from '../renderer/baker'
 
 vi.mock('../hooks/useDrawingCanvas', () => ({
@@ -48,5 +49,20 @@ describe('CreationPanel release', () => {
     expect(console.error).toHaveBeenCalled()
     // The panel stays open so the drawn creature is not lost.
     expect(useUIStore.getState().isPanelOpen).toBe(true)
+  })
+
+  it('queues the creature and closes the panel on release', async () => {
+    const baked = { IDLE: 'i', SLEEPING: 's', EATING: 'e', FIGHTING: 'f' }
+    ;(bakeCreatureSprites as any).mockResolvedValue(baked)
+
+    render(<CreationPanel />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Release Creature' }))
+
+    await waitFor(() => expect(useUIStore.getState().isPanelOpen).toBe(false))
+    expect(useEngineStore.getState().pendingCreature).toMatchObject({
+      diet: 'HERBIVORE', size: 'MEDIUM', movement: 'CRAWLER', bakedSprites: baked,
+      name: expect.any(String),
+    })
   })
 })

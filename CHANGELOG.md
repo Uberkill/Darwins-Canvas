@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Mutation triage: reproduction round two
+
+### Added
+- `perception`: the lure branch - a reachable nearby lure becomes the target, one beyond the extended sight range does not.
+- `CreationPanel`: a successful release queues the creature with its baked sprites and closes the panel.
+
+### Changed
+- `reproduction.ts` mutation score rose from 53.1% to **57.6%** after the guard and mated-birth tests (204 killed, 150 survived); recorded in `docs/QUALITY.md`.
+- Whole-tree coverage is now 96.8% statements (98.0% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1090 unit tests passed, 5 probes skipped, across 144 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: scenario store rewards and update-check timeouts
 
 ### Added
