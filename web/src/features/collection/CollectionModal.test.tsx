@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { CollectionModal } from './CollectionModal'
 import { useCollectionStore } from './useCollectionStore'
@@ -120,6 +120,43 @@ describe('CollectionModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete creature from collection' }))
 
     expect(removeCreature).toHaveBeenCalledWith('collect_1')
+  })
+
+  it('closes from the close button', () => {
+    const closeCollection = vi.fn()
+    useCollectionStore.setState({ isOpen: true, closeCollection })
+    render(<CollectionModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close Collection' }))
+
+    expect(closeCollection).toHaveBeenCalled()
+  })
+
+  it('logs a failed blob load and falls back to the empty pane', async () => {
+    ;(getCollectionBlob as any).mockRejectedValue(new Error('db gone'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()], selectedId: 'collect_1' })
+    render(<CollectionModal />)
+
+    await waitFor(() => expect(error).toHaveBeenCalledWith('Failed to load creature blob', expect.any(Error)))
+    expect(screen.getByText(/Select a creature from the catalog/)).toBeInTheDocument()
+    error.mockRestore()
+  })
+
+  it('logs a failed delete', async () => {
+    const removeCreature = vi.fn().mockRejectedValue(new Error('nope'))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()], selectedId: 'collect_1', removeCreature })
+    useUIStore.setState({ requestConfirm: (_message, onConfirm) => onConfirm() })
+    render(<CollectionModal />)
+    await screen.findAllByAltText('Chunky Potato')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete creature from collection' }))
+
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith('Failed to delete creature from collection', expect.any(Error)),
+    )
+    error.mockRestore()
   })
 
   it('queues the selected creature for spawning', async () => {

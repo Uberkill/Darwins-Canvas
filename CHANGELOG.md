@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: pause menu flows and collection modal failures
+
+### Added
+- `PauseMenuModal`: a save list arriving after the picker closes, a manual save without a slot, an empty file picker change, overwriting an occupied slot after confirmation (ignoring unknown slot ids), an unencodable postcard and its no-slot name, the import button opening the picker, generated names for saves and exports, and a non-Error import rejection.
+- `CollectionModal`: the close button, a failed blob load falling back to the empty pane, and a logged failed delete.
+
+### Changed
+- Whole-tree coverage rose from 96.2% to 96.4% statements (97.6% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1060 unit tests passed, 5 probes skipped, across 144 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: tracking, autosave, colour palette and god toolbar
 
 ### Added
