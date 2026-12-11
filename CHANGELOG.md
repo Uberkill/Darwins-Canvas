@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: creation settings, audio controller and scenario runner
+
+### Added
+- `CreationSettings`: the live stats preview toggled open and closed, the eye/mouth hints, and the release button for empty, baking, over-budget and ready states.
+- `AudioController`: the time-scale to playback-rate mapping, the paused-panel rate, tab-hide muting with the saved volumes restored, and listener cleanup.
+- `useScenarioRunner`: idle when not playing, evaluation every second, finishing with a score on a win and without one on a loss, skipping once the scenario ends, and clearing the interval on unmount.
+
+### Changed
+- Whole-tree coverage rose from 95.3% to 95.7% statements (96.9% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1019 unit tests passed, 5 probes skipped, across 140 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: collection store, dust tints and entity field repair
 
 ### Added
