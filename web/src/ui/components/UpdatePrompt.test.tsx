@@ -4,13 +4,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 const pwa = vi.hoisted(() => ({
   needRefresh: false,
   updateServiceWorker: vi.fn(),
+  options: null as { onRegistered?: (r?: unknown) => void; onRegisterError?: (e: Error) => void } | null,
 }))
 
 vi.mock('virtual:pwa-register/react', () => ({
-  useRegisterSW: () => ({
-    needRefresh: [pwa.needRefresh],
-    updateServiceWorker: pwa.updateServiceWorker,
-  }),
+  useRegisterSW: (options: typeof pwa.options) => {
+    pwa.options = options
+    return {
+      needRefresh: [pwa.needRefresh],
+      updateServiceWorker: pwa.updateServiceWorker,
+    }
+  },
 }))
 
 const saves = vi.hoisted(() => ({ saveGame: vi.fn() }))
@@ -86,5 +90,17 @@ describe('UpdatePrompt', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/Could not save your ecosystem/)
     expect(pwa.updateServiceWorker).not.toHaveBeenCalled()
+  })
+
+  it('logs service-worker registration results', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    render(<UpdatePrompt />)
+
+    pwa.options?.onRegistered?.({ scope: '/' })
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('SW Registered'))
+
+    pwa.options?.onRegisterError?.(new Error('nope'))
+    expect(log).toHaveBeenCalledWith('SW registration error', expect.any(Error))
+    log.mockRestore()
   })
 })

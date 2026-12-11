@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: animation helpers, lighting cache and update registration
+
+### Added
+- `math2_5d`: every spawn-drop bounce phase, wobble only while moving with a valid direction, hopper squash/stretch across the jump (including wrapped phases and the non-hopper reset), and bake-scale input validation.
+- `LightingPass`: the boss aura branch, gradient reuse across frames and the cache dropped on resize.
+- `UpdatePrompt`: the service-worker registration callbacks.
+
+### Changed
+- Whole-tree coverage rose from 92.4% to 92.8% statements (94.8% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 913 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: time controls, camera controls and the event banner
 
 ### Added
