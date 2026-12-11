@@ -99,6 +99,53 @@ describe('useAutosave', () => {
     expect(event.defaultPrevented).toBe(false)
   })
 
+  it('clears the saved badge two seconds after the last save', async () => {
+    renderHook(() => useAutosave(true))
+
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS * 2)
+    expect(useEngineStore.getState().saveStatus).toBe('saved')
+
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(useEngineStore.getState().saveStatus).toBe('idle')
+  })
+
+  it('saves when the tab becomes hidden', () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    renderHook(() => useAutosave(true))
+
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(saveGame).toHaveBeenCalledTimes(1)
+
+    visibility.mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(saveGame).toHaveBeenCalledTimes(1)
+    visibility.mockRestore()
+  })
+
+  it('ignores an older save failing after a newer one started', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const resolvers: Array<() => void> = []
+    const rejecters: Array<(error: Error) => void> = []
+    ;(saveGame as any).mockImplementation(() => new Promise<void>((resolve, reject) => {
+      resolvers.push(resolve)
+      rejecters.push(reject)
+    }))
+
+    renderHook(() => useAutosave(true))
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+    await vi.advanceTimersByTimeAsync(AUTOSAVE_INTERVAL_MS)
+
+    rejecters[0](new Error('stale'))
+    await Promise.resolve()
+    expect(consoleError).not.toHaveBeenCalled()
+    expect(useEngineStore.getState().saveStatus).toBe('saving')
+
+    resolvers[1]()
+    await Promise.resolve()
+    expect(useEngineStore.getState().saveStatus).toBe('saved')
+    consoleError.mockRestore()
+  })
+
   it('ignores an older save completing while a newer one is in flight', async () => {
     const resolvers: Array<() => void> = []
     ;(saveGame as any).mockImplementation(() => new Promise<void>((resolve) => resolvers.push(resolve)))

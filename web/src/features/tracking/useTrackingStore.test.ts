@@ -78,4 +78,35 @@ describe('useTrackingStore', () => {
     useTrackingStore.getState().untrackCreature('a');
     expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).trackedIds).toEqual([]);
   });
+
+  it('ignores corrupt persisted tracking data', () => {
+    localStorage.setItem('darwins-canvas-tracking', '{not json');
+
+    useTrackingStore.getState().restoreForWorld(new Set());
+
+    expect(useTrackingStore.getState().trackedIds.size).toBe(0);
+    expect(useTrackingStore.getState().unreadReports).toBe(0);
+  });
+
+  it('sanitizes persisted tracking fields', () => {
+    localStorage.setItem('darwins-canvas-tracking', JSON.stringify({ trackedIds: ['a', 5], unreadReports: -3 }));
+
+    useTrackingStore.getState().restoreForWorld(new Set(['a']));
+
+    expect([...useTrackingStore.getState().trackedIds]).toEqual(['a']);
+    expect(useTrackingStore.getState().unreadReports).toBe(0);
+  });
+
+  it('increments and clears unread reports persistently', () => {
+    useTrackingStore.getState().tagCreature('a');
+
+    useTrackingStore.getState().incrementUnread();
+    useTrackingStore.getState().incrementUnread();
+    expect(useTrackingStore.getState().unreadReports).toBe(2);
+    expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).unreadReports).toBe(2);
+
+    useTrackingStore.getState().clearUnread();
+    expect(useTrackingStore.getState().unreadReports).toBe(0);
+    expect(JSON.parse(localStorage.getItem('darwins-canvas-tracking')!).unreadReports).toBe(0);
+  });
 });

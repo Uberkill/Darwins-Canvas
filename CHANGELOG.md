@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: tracking, autosave, colour palette and god toolbar
+
+### Added
+- `useTrackingStore`: corrupt persisted data, field sanitizing, and unread-report increments/clears written back to storage.
+- `useAutosave`: the saved badge clearing after two seconds, muting saves only while the tab is hidden, and a stale failed save ignored after a newer one started.
+- `ColorPalette`: picking base and unlocked colours, repeated locked-colour notices, and an affordable unlock confirmed and purchased.
+- `GodToolbar`: every tool rendered, a click activating one (with audio and queue clearing), and pointer events stopped from reaching the canvas.
+
+### Changed
+- Whole-tree coverage rose from 95.9% to 96.2% statements (97.5% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1047 unit tests passed, 5 probes skipped, across 144 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: lore card, confirm dialog and scenario result modal
 
 ### Added
