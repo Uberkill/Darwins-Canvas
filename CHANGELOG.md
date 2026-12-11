@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: family tree viewer
+
+### Added
+- A Family Tree modal opened from the creature inspector's lineage section: it walks the bounded lineage registry up to the oldest recorded ancestor and breadth-first down the descendants, marking each member living or perished, with an empty state. The tree builder (`utils/lineageTree.ts`) is cycle-safe for corrupt saves and bounds the depth below the focus.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1131 unit tests passed, 5 probes skipped, across 149 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: thicket stealth
 
 ### Added

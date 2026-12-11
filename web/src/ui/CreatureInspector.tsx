@@ -8,11 +8,13 @@ import { useUIStore } from '../store/useUIStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
 import { audio } from '../engine/audioEngine';
 import { MoodIcon } from './MoodIcon';
+import { LineageTreeModal } from './LineageTreeModal';
 
 export const CreatureInspector: React.FC = () => {
   const selectedCreatureId = useUIStore((s) => s.selectedCreatureId);
   const setSelectedCreatureId = useUIStore((s) => s.setSelectedCreatureId);
   const [creature, setCreature] = useState<Creature | null>(null);
+  const [showTree, setShowTree] = useState(false);
   
   // Targeted selectors to prevent 60fps re-renders
   const isTrackingFull = useTrackingStore((s) => s.trackedIds.size >= 3);
@@ -187,6 +189,9 @@ export const CreatureInspector: React.FC = () => {
               ? `${descendants.length} living descendant${descendants.length === 1 ? '' : 's'}`
               : 'No living descendants'}
           </div>
+          <button className="inspector-lineage-open" onClick={() => setShowTree(true)}>
+            View full family tree
+          </button>
         </div>
       )}
 
@@ -284,6 +289,10 @@ export const CreatureInspector: React.FC = () => {
             })}
           </div>
         </div>
+      )}
+
+      {showTree && (
+        <LineageTreeModal focusId={creature.id} onClose={() => setShowTree(false)} />
       )}
 
     </div>

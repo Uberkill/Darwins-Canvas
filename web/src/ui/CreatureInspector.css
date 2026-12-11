@@ -390,3 +390,16 @@
   color: var(--color-secondary-shadow);
 }
 
+
+.inspector-lineage-open {
+  margin-top: 8px;
+  width: 100%;
+  min-height: 34px;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--color-text);
+  font-weight: 900;
+  font-size: 0.75rem;
+  cursor: pointer;
+}

@@ -22,7 +22,7 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1121 passed, 5 diagnostic probes skipped, 147 files |
+| Unit tests | 1131 passed, 5 diagnostic probes skipped, 149 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |

@@ -152,6 +152,9 @@ describe('CreatureInspector', () => {
     expect(await screen.findByText('Grandma')).toBeInTheDocument()
     expect(screen.getByText('Gen 2 - herbivore')).toBeInTheDocument()
     expect(screen.getByText('1 living descendant')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'View full family tree' }))
+    expect(screen.getByRole('dialog', { name: 'Family tree' })).toBeInTheDocument()
   })
 
   it('shows no descendants when none are alive', async () => {
