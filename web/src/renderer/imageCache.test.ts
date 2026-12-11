@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { getImage, preloadImage, releaseImage, generateTintedImage } from './imageCache';
+import { createFakeContext, stubCanvasContext } from '../test/fakeCanvas';
 
 class MockImage {
   onload: (() => void) | null = null;
@@ -54,5 +55,25 @@ describe('imageCache', () => {
   it('falls back to the original data when a 2D context is unavailable', async () => {
     const source = 'data:image/png;base64,ccc';
     await expect(generateTintedImage('cache-test-5', source, 45)).resolves.toBe(source);
+  });
+
+  it('bakes and caches a hue-shifted image', async () => {
+    vi.stubGlobal('Image', class extends MockImage { width = 64; height = 64 });
+    stubCanvasContext(createFakeContext(), 'data:image/png;base64,tinted');
+
+    const result = await generateTintedImage('cache-test-6', 'data:image/png;base64,ddd', 90);
+
+    expect(result).toBe('data:image/png;base64,tinted');
+    expect(getImage('cache-test-6', 'unused').src).toBe('data:image/png;base64,tinted');
+  });
+
+  it('falls back to the original when the tint source fails to load', async () => {
+    vi.stubGlobal('Image', class {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_value: string) { queueMicrotask(() => this.onerror?.()); }
+    });
+
+    await expect(generateTintedImage('cache-test-7', 'original', 30)).resolves.toBe('original');
   });
 });

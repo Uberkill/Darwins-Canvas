@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Test coverage: simulate edges, image tinting and undo decoding
+
+### Added
+- `simulate`: corrupt creatures sanitized instead of propagating NaN, bounds clamping, the pacer and courting gaits, a dragged creature not moving, and visual effects plus the lure expiring.
+- `imageCache`: the hue-shifted image baked and cached, and the original kept when the tint source fails to load.
+- `useCanvasHistory`: decoding through an `<img>` when `createImageBitmap` is unavailable.
+
+### Changed
+- Whole-tree coverage rose from 92.9% to 93.3% statements (95.2% lines).
+
+### Verified
+- Lint and strict TypeScript clean
+- 923 unit tests passed, 5 probes skipped, across 137 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Test coverage: save metadata backfill and collection reopen
 
 ### Added

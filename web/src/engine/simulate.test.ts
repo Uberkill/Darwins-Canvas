@@ -98,3 +98,56 @@ describe('simulate integration (Marathon Test)', () => {
     expect(hopper.z).toBe(0)
   })
 })
+
+describe('simulate edge paths', () => {
+  it('sanitizes corrupt creatures instead of propagating NaN', () => {
+    const broken = createMockCreature({ id: 'broken', health: Number.NaN })
+    const world = createMockWorld({ creatures: [broken] })
+
+    simulate(world, 1 / 60)
+
+    for (const c of world.creatures) {
+      expect(Number.isFinite(c.health)).toBe(true)
+      expect(Number.isFinite(c.maxHealth)).toBe(true)
+    }
+  })
+
+  it('clamps entities when the bounds changed', () => {
+    const stray = createMockCreature({ id: 'stray', x: 999999, y: 999999 })
+    const world = createMockWorld({ creatures: [stray], flags: { boundsChanged: true } })
+
+    simulate(world, 1 / 60)
+
+    expect(world.creatures[0].x).toBeLessThanOrEqual(world.worldWidth)
+    expect(world.creatures[0].y).toBeLessThanOrEqual(world.worldHeight)
+    expect(world.flags.boundsChanged).toBe(false)
+  })
+
+  it('drives the pacer and courting gaits', () => {
+    const courting = createMockCreature({ id: 'courting', behavior: 'COURTING' })
+    const pacer = createMockCreature({ id: 'pacer', movement: 'PACER' })
+    const world = createMockWorld({ creatures: [courting, pacer] })
+
+    expect(() => simulate(world, 1 / 60)).not.toThrow()
+  })
+
+  it('skips movement for a dragged creature', () => {
+    const dragged = createMockCreature({ id: 'dragged', x: 500, y: 500 })
+    const world = createMockWorld({ creatures: [dragged], draggedEntityId: 'dragged' })
+
+    simulate(world, 1 / 60)
+
+    expect(world.creatures.find((c) => c.id === 'dragged')).toMatchObject({ x: 500, y: 500 })
+  })
+
+  it('decays visual effects and expires the lure', () => {
+    const world = createMockWorld()
+    world.activeLure = { x: 1, y: 1, timer: 0.01 }
+    world.visualEffects = [{ id: 'e', type: 'HEAL', x: 1, y: 1, timer: 0.01, maxTimer: 1, seed: 1 }]
+
+    simulate(world, 1 / 60)
+
+    expect(world.activeLure).toBeNull()
+    expect(world.visualEffects).toHaveLength(0)
+  })
+})
