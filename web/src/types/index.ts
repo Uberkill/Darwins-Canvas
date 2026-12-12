@@ -147,6 +147,13 @@ export interface Devotion {
   fear: number;
 }
 
+/** One diplomacy record per unordered clan pair (`a < b`), -100..100. */
+export interface ClanRelation {
+  a: string;
+  b: string;
+  value: number;
+}
+
 /** A creature's current settlement job. Transient: lives in the scratchpad. */
 export interface WorkOrder {
   structureId: string;
@@ -353,6 +360,7 @@ export interface WorldState {
   lineage?: LineageNode[];   // capped ancestry registry
   clans?: Clan[];            // capped cultural registry
   structures?: Structure[];  // settlements
+  relations?: ClanRelation[]; // diplomacy between clans
   devotion: Devotion;        // the player's faith and fear, fed by the world
 }
 

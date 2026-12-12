@@ -7,6 +7,7 @@ import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManage
 import { pushJournal } from './journal'
 import { addCulture, CULTURE_KILL, CULTURE_MEAL } from './culture'
 import { WALL_DAMAGE_MULTIPLIER } from './settlements'
+import { adjustRelation, RELATION_KILL } from './relations'
 
 /**
  * collision.ts — food-chain collision detection.
@@ -133,6 +134,9 @@ export function runCollision(world: WorldState, _dt: number): void {
               b.eatingTimer = b.diet === 'CARNIVORE' ? 15.0 : 0.5
               b.kills += 1
               addCulture(world, b, CULTURE_KILL)
+              if (a.clanId && b.clanId && a.clanId !== b.clanId) {
+                adjustRelation(world, a.clanId, b.clanId, RELATION_KILL)
+              }
               pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [b.id, a.id], data: { predator: b.name, prey: a.name } })
             } else {
               pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [a.id], data: { name: a.name } })
@@ -157,6 +161,9 @@ export function runCollision(world: WorldState, _dt: number): void {
               a.eatingTimer = a.diet === 'CARNIVORE' ? 15.0 : 0.5
               a.kills += 1
               addCulture(world, a, CULTURE_KILL)
+              if (a.clanId && b.clanId && a.clanId !== b.clanId) {
+                adjustRelation(world, a.clanId, b.clanId, RELATION_KILL)
+              }
               pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [a.id, b.id], data: { predator: a.name, prey: b.name } })
             } else {
               pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [b.id], data: { name: b.name } })

@@ -5,6 +5,7 @@ import { random } from './random'
 import { TERRAIN_CELL_SIZE } from './worldRef'
 import { getPlantCap } from '../constants'
 import { creditDevotion, spendDevotion } from './devotion'
+import { adjustRelation, RELATION_RAID } from './relations'
 
 /**
  * settlements.ts - creatures that work together on a home.
@@ -439,11 +440,17 @@ function applyRaid(world: WorldState, structure: Structure, raiders: Creature[],
 
   let nearby = 0
   if (!sheltered) {
+    const byClan = new Map<string, number>()
     for (const raider of raiders) {
       if (raider.clanId === structure.clanId) continue
       const dx = raider.x - structure.x
       const dy = raider.y - structure.y
-      if (dx * dx + dy * dy <= RAID_RADIUS * RAID_RADIUS) nearby++
+      if (dx * dx + dy * dy > RAID_RADIUS * RAID_RADIUS) continue
+      nearby++
+      if (raider.clanId) byClan.set(raider.clanId, (byClan.get(raider.clanId) ?? 0) + 1)
+    }
+    for (const [clanId, count] of byClan) {
+      adjustRelation(world, structure.clanId, clanId, RELATION_RAID * count)
     }
   }
 

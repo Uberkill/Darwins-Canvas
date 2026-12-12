@@ -6,6 +6,7 @@ import { SpatialGrid } from './SpatialGrid'
 import { setRandomFn, resetRandom } from './random'
 import { COURTSHIP_DURATION, STARTING_HUNGER } from '../constants'
 import { calculateCreatureStats } from './creatureFactory'
+import { getRelation, RELATION_MATING } from './relations'
 import type { Creature, LineageNode } from '../types'
 
 vi.mock('../renderer/imageCache', () => ({
@@ -104,6 +105,29 @@ describe('checkReproduction', () => {
 
     expect(parent.mateId ?? null).toBeNull()
     expect(child.mateId ?? null).toBeNull()
+  })
+
+  it('does not court across clans at war', () => {
+    const a = adult('HERBIVORE', { id: 'a', clanId: 'clan-a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100, clanId: 'clan-b' })
+    const world = makeWorld([a, b])
+    world.relations = [{ a: 'clan-a', b: 'clan-b', value: -80 }]
+    setRandomFn(() => 1) // budding never fires
+
+    for (let i = 0; i < 120; i++) checkReproduction(world, 1 / 60)
+
+    expect(a.mateId ?? null).toBeNull()
+    expect(b.mateId ?? null).toBeNull()
+  })
+
+  it('warms relations when two clans mate', () => {
+    const a = adult('HERBIVORE', { id: 'a', clanId: 'clan-a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100, clanId: 'clan-b' })
+    const world = makeWorld([a, b])
+
+    dance(world)
+
+    expect(getRelation(world, 'clan-a', 'clan-b')).toBe(RELATION_MATING)
   })
 
   it('still buds when no partner exists', () => {

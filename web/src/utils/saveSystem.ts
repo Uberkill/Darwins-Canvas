@@ -1,4 +1,4 @@
-import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure, Devotion } from '../types'
+import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure, Devotion, ClanRelation } from '../types'
 import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 9
+export const SAVE_VERSION = 10
 
 export interface SaveSlotMetadata {
   id: string
@@ -38,6 +38,7 @@ export interface SaveSlotData extends SaveSlotMetadata {
   lineage?: LineageNode[];
   clans?: Clan[];
   structures?: Structure[];
+  relations?: ClanRelation[];
   devotion?: Devotion;
 }
 
@@ -204,6 +205,10 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
+  if (version < 10) {
+    migrated = { ...migrated, version: 10, relations: migrated.relations ?? [] }
+  }
+
   const creatures = Array.isArray(migrated.creatures)
     ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
     : []
@@ -220,6 +225,7 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
     clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan).map(sanitizeClan) : [],
     structures: Array.isArray(migrated.structures) ? migrated.structures.filter(isStructure) : [],
+    relations: sanitizeRelations(migrated.relations),
     devotion: {
       faith: Math.max(0, Number.isFinite(migrated.devotion?.faith) ? migrated.devotion!.faith : 0),
       fear: Math.max(0, Number.isFinite(migrated.devotion?.fear) ? migrated.devotion!.fear : 0),
@@ -279,6 +285,30 @@ const isStructure = (structure: unknown): structure is Structure => {
     (s.builtAt === undefined || Number.isFinite(s.builtAt))
 }
 
+const isRelation = (relation: unknown): relation is ClanRelation => {
+  const r = relation as ClanRelation
+  return !!r && typeof r === 'object' &&
+    typeof r.a === 'string' && typeof r.b === 'string' &&
+    Number.isFinite(r.value)
+}
+
+/** One record per unordered pair, ids ordered, value clamped to its range. */
+function sanitizeRelations(raw: unknown): ClanRelation[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<string>()
+  const relations: ClanRelation[] = []
+  for (const entry of raw) {
+    if (!isRelation(entry)) continue
+    const [a, b] = entry.a < entry.b ? [entry.a, entry.b] : [entry.b, entry.a]
+    if (a === b) continue
+    const key = `${a}|${b}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    relations.push({ a, b, value: Math.max(-100, Math.min(100, entry.value)) })
+  }
+  return relations
+}
+
 const isLineageNode = (node: unknown): node is LineageNode => {
   const n = node as LineageNode
   return !!n && typeof n === 'object' &&
@@ -335,6 +365,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     lineage: world.lineage ?? [],
     clans: world.clans ?? [],
     structures: world.structures ?? [],
+    relations: world.relations ?? [],
     devotion: world.devotion,
   }
 

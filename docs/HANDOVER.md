@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1361 passed, 5 diagnostic probes skipped, 171 files |
+| Unit tests | 1375 passed, 5 diagnostic probes skipped, 172 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.81% statements / 98.01% lines**, enforced by
+Whole-tree unit coverage: **96.81% statements / 98.04% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,36 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (clan relations)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Persisted pairwise clan relations (`engine/relations.ts`, `WorldState.relations`,
+  `SAVE_VERSION` 10): one record per unordered pair, -100..100, capped at 200.
+- Hooks: cross-clan mating +8, kills -12, raids -1 per raider, border friction
+  -0.05/s between nests within 450px, decay +0.03/s toward neutral.
+- War (-50) blocks cross-clan courtship.
+- The Clans tab shows the three strongest ties per clan.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1375 unit tests passed, 5 probes skipped, 172 files
+- Coverage 96.81% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Organised war: raids between clans, warriors, war exhaustion, peace deals, or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 5-8 (Darwinpedia cards, Hall of Fame, naming, share card).
+
+### Drift checks
+- Relations are one record per pair with `a < b`; always go through
+  `adjustRelation`/`getRelation`, never index the array directly.
+- `tickRelations` runs in the 1 Hz block after settlements; it prunes extinct
+  pairs and creates records only through friction or the event hooks.
+- `SAVE_VERSION` is 10; `sanitizeRelations` orders, dedupes and clamps imports.
 
 ## Session handover - 2026-12-12 (predator raids)
 

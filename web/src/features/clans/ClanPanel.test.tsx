@@ -44,6 +44,18 @@ describe('ClanPanel', () => {
     expect(screen.getByText(/1 living clan - 1 faded/)).toBeInTheDocument()
   })
 
+  it('shows a clan\'s strongest ties', () => {
+    worldRef.current.clans = [
+      { id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },
+      { id: 'b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 0 },
+    ]
+    worldRef.current.relations = [{ a: 'a', b: 'b', value: -80 }]
+
+    render(<ClanPanel />)
+
+    expect(screen.getByText(/War: Moss Folk -80/)).toBeInTheDocument()
+  })
+
   it('shows the memes a clan still holds and its culture progress', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,

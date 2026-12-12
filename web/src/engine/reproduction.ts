@@ -12,6 +12,7 @@ import { pushJournal } from './journal'
 import { sharesRecentAncestor } from './lineage'
 import { addCulture, CULTURE_BIRTH, inheritedKnowledge } from './culture'
 import { moveBabyToNest } from './settlements'
+import { adjustRelation, areAtWar, RELATION_MATING } from './relations'
 
 /**
  * reproduction.ts - ecosystem longevity.
@@ -90,6 +91,9 @@ export function checkReproduction(
           moveBabyToNest(world, creature, baby)
           babies.push(baby)
           addCulture(world, creature, CULTURE_BIRTH)
+          if (creature.clanId && mate.clanId && creature.clanId !== mate.clanId) {
+            adjustRelation(world, creature.clanId, mate.clanId, RELATION_MATING)
+          }
 
           pushJournal(world, {
             type: 'BORN', textKey: 'matedBirth', creatureIds: [baby.id],
@@ -181,6 +185,8 @@ function canCourt(world: WorldState, suitor: Creature, other: Creature, threshol
   if (other.reproductionCooldown > 0) return false
   if (other.age < ADULT_AGE) return false
   if (other.hunger < threshold) return false
+  // War closes borders: no courtship across enemy clans.
+  if (areAtWar(world, suitor.clanId, other.clanId)) return false
   // Close kin make poor mates.
   if (sharesRecentAncestor(world.lineage, suitor.id, other.id, 2)) return false
   return true

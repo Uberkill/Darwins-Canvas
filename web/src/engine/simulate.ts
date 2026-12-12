@@ -15,6 +15,7 @@ import { pushJournal } from './journal'
 import { tickClans } from './clans'
 import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './culture'
 import { tickSettlements, updateWork } from './settlements'
+import { tickRelations } from './relations'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -246,6 +247,7 @@ export function simulate(world: WorldState, dt: number): void {
       teachKnowledge(world);
     }
     tickSettlements(world);
+    tickRelations(world);
   }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────

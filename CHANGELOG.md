@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: clan relations
+
+### Added
+- Persisted pairwise clan relations (`relations.ts`, `WorldState.relations`, `SAVE_VERSION` 10): one record per pair, -100..100, capped at 200 strongest ties.
+- Cross-clan mating warms a pair; kills and predator raids cool it; neighboring settlements apply border friction; old grudges decay back toward neutral.
+- War (-50 or below) closes borders: creatures of enemy clans will not court each other.
+- The Clans tab shows each clan's three strongest ties as War, Wary, Friend or Ally chips.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1375 unit tests passed, 5 probes skipped, across 172 files
+- Coverage 96.81% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: predator raids on settlements
 
 ### Added

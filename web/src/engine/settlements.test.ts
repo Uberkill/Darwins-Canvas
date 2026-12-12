@@ -8,6 +8,7 @@ import {
   STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
+import { getRelation, RELATION_RAID } from './relations'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
 import type { Clan, Creature, Structure, WorldState } from '../types'
 
@@ -335,11 +336,12 @@ describe('settlements', () => {
 
   it('lets hungry predators damage a structure, and regrows it when they leave', () => {
     s.world.structures = [structure({ clanId: s.clan.id, health: 100, maxHealth: 100 })]
-    const raider = createMockCreature({ diet: 'CARNIVORE', x: 520, y: 500, hunger: 50 })
+    const raider = createMockCreature({ diet: 'CARNIVORE', x: 520, y: 500, hunger: 50, clanId: 'clan-b' })
     s.world.creatures = [s.a, s.b, raider]
 
     tickSettlements(s.world)
     expect(s.world.structures![0].health).toBe(100 - RAID_DAMAGE_PER_RAIDER)
+    expect(getRelation(s.world, s.clan.id, 'clan-b')).toBe(RELATION_RAID)
 
     raider.x = 5000
     tickSettlements(s.world)

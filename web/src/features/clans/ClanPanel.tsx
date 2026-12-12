@@ -2,12 +2,22 @@ import { useEffect, useState } from 'react'
 import type { Clan, Creature } from '../../types'
 import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
+import { otherClanId, relationsOf, stance } from '../../engine/relations'
+import type { Stance } from '../../engine/relations'
 import './ClanPanel.css'
+
+interface ClanTie {
+  id: string
+  name: string
+  value: number
+  stance: Stance
+}
 
 interface ClanRow {
   clan: Clan
   members: number
   known: string[]
+  ties: ClanTie[]
 }
 
 function readClans(): ClanRow[] {
@@ -19,12 +29,27 @@ function readClans(): ClanRow[] {
     else byClan.set(creature.clanId, [creature])
   }
 
-  const rows = (worldRef.current.clans ?? []).map((clan) => {
+  const clans = worldRef.current.clans ?? []
+  const names = new Map(clans.map((clan) => [clan.id, clan.name]))
+  const rows = clans.map((clan) => {
     const members = byClan.get(clan.id) ?? []
+    const ties = relationsOf(worldRef.current, clan.id)
+      .filter((relation) => stance(relation.value) !== 'NEUTRAL')
+      .slice(0, 3)
+      .map((relation) => {
+        const otherId = otherClanId(relation, clan.id)
+        return {
+          id: otherId,
+          name: names.get(otherId) ?? 'Unknown',
+          value: Math.round(relation.value),
+          stance: stance(relation.value),
+        }
+      })
     return {
       clan,
       members: members.length,
       known: knownBy(members, clan),
+      ties,
     }
   })
   return rows.sort((a, b) => {
@@ -66,7 +91,7 @@ export function ClanPanel() {
         <p className="clan-panel-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="clan-list">
-          {rows.map(({ clan, members, known }) => {
+          {rows.map(({ clan, members, known, ties }) => {
             const nextAt = ((clan.discovered?.length ?? 0) + 1) * CULTURE_PER_KNOWLEDGE
             const culturePct = Math.min(100, ((clan.culture ?? 0) / nextAt) * 100)
             const complete = (clan.discovered?.length ?? 0) >= KNOWLEDGE.length
@@ -95,6 +120,16 @@ export function ClanPanel() {
                           aria-label={`Culture ${Math.floor(clan.culture ?? 0)} of ${nextAt}`}
                         >
                           <span style={{ width: `${culturePct}%` }} />
+                        </span>
+                      )}
+                      {ties.length > 0 && (
+                        <span className="clan-ties">
+                          {ties.map((tie) => (
+                            <span key={tie.id} className={`clan-tie ${tie.stance.toLowerCase()}`}>
+                              {tie.stance === 'WAR' ? 'War' : tie.stance === 'WARY' ? 'Wary' : tie.stance === 'ALLY' ? 'Ally' : 'Friend'}
+                              : {tie.name} {tie.value > 0 ? '+' : ''}{tie.value}
+                            </span>
+                          ))}
                         </span>
                       )}
                     </>

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { runCollision } from './collision'
 import { createMockWorld, createMockCreature, createMockPlant } from '../test/factories'
 import { SpatialGrid } from './SpatialGrid'
+import { getRelation, RELATION_KILL } from './relations'
 
 vi.mock('./audioEngine', () => ({
   audio: {
@@ -41,9 +42,9 @@ describe('Collision — Food Chain Logic', () => {
   beforeEach(() => vi.clearAllMocks())
 
   it('carnivore kills herbivore: kills++, hunger resets to 100, meat plant spawned', () => {
-    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200 })
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200, clanId: 'clan-a' })
     // Give herbivore 1 health so one combat tick kills it
-    const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 1, damage: 0 })
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 1, damage: 0, clanId: 'clan-b' })
     carn.hunger = 50
     const world = makeWorld([carn, herb])
 
@@ -53,6 +54,7 @@ describe('Collision — Food Chain Logic', () => {
     expect(carn.kills).toBe(1)
     expect(carn.hunger).toBe(100)
     expect(world.plants.some(p => p.type === 'MEAT')).toBe(true)
+    expect(getRelation(world, 'clan-a', 'clan-b')).toBe(RELATION_KILL)
   })
 
   it('herbivore eats full-grown plant (growthStage=1.0): +60 hunger', () => {

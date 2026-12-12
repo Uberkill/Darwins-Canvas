@@ -94,6 +94,39 @@
   color: var(--color-text);
 }
 
+.clan-ties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.clan-tie {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+  background: var(--color-bg-base);
+}
+
+.clan-tie.ally,
+.clan-tie.friendly {
+  background: var(--color-secondary);
+  border-color: var(--color-text);
+}
+
+.clan-tie.war {
+  background: var(--color-danger);
+  border-color: var(--color-text);
+  color: white;
+}
+
+.clan-tie.wary {
+  background: #F0E4D6;
+}
+
 .clan-culture-bar {
   display: block;
   height: 4px;

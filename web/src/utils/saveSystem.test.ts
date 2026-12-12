@@ -130,6 +130,7 @@ describe('saveSystem Compatibility', () => {
     ]
     world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
     world.devotion = { faith: 9, fear: 4 }
+    world.relations = [{ a: 'clan-a', b: 'clan-b', value: -20 }]
 
     await saveGame('slot_clans', world, 'Clans')
     const loaded = await loadGame('slot_clans')
@@ -137,6 +138,7 @@ describe('saveSystem Compatibility', () => {
     expect(loaded?.clans).toEqual(world.clans)
     expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
     expect(loaded?.devotion).toEqual({ faith: 9, fear: 4 })
+    expect(loaded?.relations).toEqual(world.relations)
   })
 
   it('round-trips structures', async () => {
@@ -176,6 +178,34 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.version).toBe(SAVE_VERSION)
     expect(migrated.devotion).toEqual({ faith: 10, fear: 0 })
     expect(migrated.clans?.[0]).not.toHaveProperty('faith')
+  })
+
+  it('upgrades a v9 payload with no relations', () => {
+    const migrated = migrateSave({
+      id: 'slot_v9', name: 'V9', lastSaved: 1, creatureCount: 0,
+      version: 9, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      devotion: { faith: 3, fear: 1 },
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.relations).toEqual([])
+    expect(migrated.devotion).toEqual({ faith: 3, fear: 1 })
+  })
+
+  it('normalizes imported relations', () => {
+    const migrated = migrateSave({
+      id: 'slot_rel', name: 'Rel', lastSaved: 1, creatureCount: 0,
+      version: 10, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      relations: [
+        { a: 'b', b: 'a', value: 500 },
+        { a: 'a', b: 'b', value: 10 },
+        { a: 'a', b: 'a', value: 5 },
+        { a: 'a', b: 'c', value: 'lots' },
+        null,
+      ],
+    } as any)
+
+    expect(migrated.relations).toEqual([{ a: 'a', b: 'b', value: 100 }])
   })
 
   it('repairs malformed devotion', () => {

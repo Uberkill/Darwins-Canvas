@@ -89,6 +89,7 @@ export function resetWorld(world: WorldState): void {
   world.lineage = []
   world.clans = []
   world.structures = []
+  world.relations = []
   world.devotion = { faith: 0, fear: 0 }
   world.scratchpad.journalTimer = 0
   world.scratchpad.lastDietCounts = undefined
