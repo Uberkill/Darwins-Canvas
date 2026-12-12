@@ -42,6 +42,20 @@ describe('relations', () => {
     expect(stance(-50)).toBe('WAR')
   })
 
+  it('announces war once when a pair crosses the threshold', () => {
+    const world = worldWithClans('a', 'b')
+    world.journal = []
+
+    adjustRelation(world, 'a', 'b', -49)
+    expect(world.journal).toHaveLength(0)
+
+    adjustRelation(world, 'a', 'b', -2)
+    expect(world.journal![0].textKey).toBe('warDeclared')
+
+    adjustRelation(world, 'a', 'b', -2)
+    expect(world.journal).toHaveLength(1)
+  })
+
   it('calls a strongly negative pair war', () => {
     const world = worldWithClans('a', 'b')
     adjustRelation(world, 'a', 'b', -60)

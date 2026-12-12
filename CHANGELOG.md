@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: organised war
+
+### Added
+- War parties (`war.ts`): while a clan pair is at war, each side sends up to two adults to march on the other's nest and batter it at 6 HP/s. Clans with fewer than four adults do not march, and hungry warriors drop out.
+- War exhaustion: after three minutes at war a pair is forced into an uneasy peace (-20), war parties disband and the journal records it.
+- The journal announces war when a pair crosses the threshold. A sieged structure gets its own journal line.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1383 unit tests passed, 5 probes skipped, across 173 files
+- Coverage 96.75% statements / 97.98% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: clan relations
 
 ### Added

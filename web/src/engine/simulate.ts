@@ -16,6 +16,7 @@ import { tickClans } from './clans'
 import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './culture'
 import { tickSettlements, updateWork } from './settlements'
 import { tickRelations } from './relations'
+import { tickWar, updateWar } from './war'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -91,6 +92,7 @@ export function simulate(world: WorldState, dt: number): void {
   // Work overrides wandering, but not fleeing, courting, sleep or the water
   // escape (NavigationSystem already set those directions).
   updateWork(world, dt);
+  updateWar(world, dt);
 
   // ─── 3. Movement ──────────────────────────────────────────────────────────
   // Hoist terrain constants outside the loop — they are frame-constants.
@@ -248,6 +250,7 @@ export function simulate(world: WorldState, dt: number): void {
     }
     tickSettlements(world);
     tickRelations(world);
+    tickWar(world);
   }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────

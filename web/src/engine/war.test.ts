@@ -1,0 +1,107 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import {
+  PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, warPairKey, WARRIORS_PER_SIDE,
+} from './war'
+import { createMockCreature, createMockWorld } from '../test/factories'
+import type { WorldState } from '../types'
+
+function setup(): WorldState {
+  const world = createMockWorld({ worldWidth: 2000, worldHeight: 1000 })
+  world.clans = [
+    { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },
+    { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 0 },
+  ]
+  world.structures = [
+    { id: 'nest-a', type: 'NEST', x: 400, y: 500, clanId: 'clan-a', health: 120, maxHealth: 120, progress: 1, wood: 4 },
+    { id: 'nest-b', type: 'NEST', x: 1600, y: 500, clanId: 'clan-b', health: 120, maxHealth: 120, progress: 1, wood: 4 },
+  ]
+  world.relations = [{ a: 'clan-a', b: 'clan-b', value: -60 }]
+  world.journal = []
+  world.creatures = [
+    ...['a1', 'a2', 'a3', 'a4'].map((id) => createMockCreature({ id, clanId: 'clan-a', x: 400, y: 500, age: 60 })),
+    ...['b1', 'b2', 'b3', 'b4'].map((id) => createMockCreature({ id, clanId: 'clan-b', x: 1600, y: 500, age: 60 })),
+  ]
+  return world
+}
+
+describe('war', () => {
+  let world: WorldState
+
+  beforeEach(() => {
+    world = setup()
+  })
+
+  it('staffs both sides with a war party', () => {
+    tickWar(world)
+
+    const parties = [...world.scratchpad.warParties!.values()]
+    expect(parties.filter((party) => party.targetClanId === 'clan-b')).toHaveLength(WARRIORS_PER_SIDE)
+    expect(parties.filter((party) => party.targetClanId === 'clan-a')).toHaveLength(WARRIORS_PER_SIDE)
+  })
+
+  it('does not march from a clan too small to fight', () => {
+    world.creatures = world.creatures.filter((creature) => creature.clanId !== 'clan-a' || creature.id === 'a1')
+
+    tickWar(world)
+
+    const parties = [...world.scratchpad.warParties!.values()]
+    expect(parties.some((party) => party.targetClanId === 'clan-b')).toBe(false)
+    expect(parties.some((party) => party.targetClanId === 'clan-a')).toBe(true)
+  })
+
+  it('steers a warrior toward the enemy nest', () => {
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.direction = { vx: 0, vy: 0 }
+
+    updateWar(world, 1 / 60)
+
+    expect(warrior.direction.vx).toBeGreaterThan(0)
+  })
+
+  it('sieges the enemy nest once in reach', () => {
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.x = 1600
+    warrior.y = 500
+    const nest = world.structures!.find((structure) => structure.id === 'nest-b')!
+
+    updateWar(world, 1)
+
+    expect(nest.health).toBe(120 - WAR_SIEGE_DPS)
+  })
+
+  it('destroys a battered nest and journals it', () => {
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.x = 1600
+    warrior.y = 500
+    world.structures!.find((structure) => structure.id === 'nest-b')!.health = 1
+
+    updateWar(world, 1)
+
+    expect(world.scratchpad.deletedStructureIds.has('nest-b')).toBe(true)
+    expect(world.journal!.some((entry) => entry.textKey === 'structureSieged')).toBe(true)
+  })
+
+  it('drops a party when peace returns', () => {
+    tickWar(world)
+    world.relations![0].value = -10
+
+    updateWar(world, 1 / 60)
+
+    expect(world.scratchpad.warParties!.size).toBe(0)
+  })
+
+  it('exhausts a long war into peace', () => {
+    world.scratchpad.warTimers = new Map([[warPairKey('clan-a', 'clan-b'), WAR_TIMEOUT - 1]])
+
+    tickWar(world)
+
+    expect(world.relations![0].value).toBe(PEACE_VALUE)
+    expect(world.journal!.some((entry) => entry.textKey === 'warEnded')).toBe(true)
+  })
+})

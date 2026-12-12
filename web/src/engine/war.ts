@@ -1,0 +1,148 @@
+import type { WorldState } from '../types'
+import { getClan } from './clans'
+import { clanNest, clanStructures, STRUCTURE_DEFS } from './settlements'
+import { getRelation, WAR_AT } from './relations'
+import { killStructure } from './entityManager'
+import { pushJournal } from './journal'
+
+/**
+ * war.ts - organised conflict between clans.
+ *
+ * A clan pair below WAR_AT sends up to two adults to march on the other's
+ * settlement and batter its buildings. War drags on: after WAR_TIMEOUT the
+ * pair is exhausted into an uneasy peace. Orders and timers are transient
+ * scratchpad data keyed by creature id, never saved.
+ */
+export const WAR_TIMEOUT = 180
+export const WARRIORS_PER_SIDE = 2
+export const WAR_PARTY_MIN_MEMBERS = 4
+export const WAR_SIEGE_DPS = 6
+export const WAR_REACH = 40
+export const WAR_MIN_HUNGER = 25
+export const PEACE_VALUE = -20
+
+export function warPairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`
+}
+
+/** Fills a clan's war party up to its quota, targeting a given enemy clan. */
+function assignParty(world: WorldState, clanId: string, enemyId: string): void {
+  const parties = world.scratchpad.warParties ?? (world.scratchpad.warParties = new Map())
+  const members = world.creatures.filter((creature) =>
+    creature.clanId === clanId && creature.health > 0 && creature.age >= 30)
+  if (members.length < WAR_PARTY_MIN_MEMBERS) return
+
+  let marching = 0
+  for (const member of members) {
+    if (parties.get(member.id)?.targetClanId === enemyId) marching++
+  }
+  if (marching >= WARRIORS_PER_SIDE) return
+
+  const available = members
+    .filter((member) => !parties.has(member.id) && member.hunger > WAR_MIN_HUNGER)
+    .sort((x, y) => y.damage - x.damage || y.health - x.health)
+  for (const warrior of available) {
+    if (marching >= WARRIORS_PER_SIDE) break
+    parties.set(warrior.id, { targetClanId: enemyId })
+    world.scratchpad.workOrders?.delete(warrior.id)
+    marching++
+  }
+}
+
+/**
+ * Once per second: advance war clocks, force exhausted pairs into peace, and
+ * keep each side's war party staffed.
+ */
+export function tickWar(world: WorldState): void {
+  const relations = world.relations
+  if (!relations || relations.length === 0) return
+  const timers = world.scratchpad.warTimers ?? (world.scratchpad.warTimers = new Map())
+  const parties = world.scratchpad.warParties ?? (world.scratchpad.warParties = new Map())
+
+  const living = new Set(world.creatures.map((creature) => creature.id))
+  for (const id of [...parties.keys()]) {
+    if (!living.has(id)) parties.delete(id)
+  }
+
+  for (const relation of relations) {
+    const key = warPairKey(relation.a, relation.b)
+    if (relation.value > WAR_AT) {
+      timers.delete(key)
+      continue
+    }
+
+    const a = getClan(world, relation.a)
+    const b = getClan(world, relation.b)
+    if (!a || !b || a.extinctAt !== undefined || b.extinctAt !== undefined) {
+      timers.delete(key)
+      continue
+    }
+
+    const elapsed = (timers.get(key) ?? 0) + 1
+    if (elapsed >= WAR_TIMEOUT) {
+      relation.value = PEACE_VALUE
+      timers.delete(key)
+      for (const [id, party] of parties) {
+        if (party.targetClanId === a.id || party.targetClanId === b.id) parties.delete(id)
+      }
+      pushJournal(world, {
+        type: 'MILESTONE', textKey: 'warEnded',
+        data: { a: a.name, b: b.name },
+      })
+      continue
+    }
+    timers.set(key, elapsed)
+
+    assignParty(world, a.id, b.id)
+    assignParty(world, b.id, a.id)
+  }
+}
+
+/**
+ * Per frame: steer war parties to the enemy settlement and batter it once
+ * they arrive. Runs after work so a war order outranks a job.
+ */
+export function updateWar(world: WorldState, dt: number): void {
+  const parties = world.scratchpad.warParties
+  if (!parties || parties.size === 0) return
+
+  for (const creature of world.creatures) {
+    const party = parties.get(creature.id)
+    if (!party) continue
+    if (creature.health <= 0 || creature.hunger < WAR_MIN_HUNGER) {
+      parties.delete(creature.id)
+      continue
+    }
+    if (!creature.clanId || getRelation(world, creature.clanId, party.targetClanId) > WAR_AT) {
+      parties.delete(creature.id)
+      continue
+    }
+
+    const target = clanNest(world, party.targetClanId) ??
+      clanStructures(world, party.targetClanId).find((structure) => structure.progress >= 1)
+    if (!target) {
+      parties.delete(creature.id)
+      continue
+    }
+
+    const dx = target.x - creature.x
+    const dy = target.y - creature.y
+    const distSq = dx * dx + dy * dy
+    if (distSq > WAR_REACH * WAR_REACH) {
+      const dist = Math.sqrt(distSq) || 1
+      creature.direction.vx = dx / dist
+      creature.direction.vy = dy / dist
+      continue
+    }
+
+    target.health -= WAR_SIEGE_DPS * dt
+    if (target.health > 0) continue
+    target.health = 0
+    killStructure(world, target.id)
+    const defender = getClan(world, target.clanId)
+    pushJournal(world, {
+      type: 'MILESTONE', textKey: 'structureSieged',
+      data: { clan: defender?.name ?? 'A clan', structure: STRUCTURE_DEFS[target.type].name },
+    })
+  }
+}

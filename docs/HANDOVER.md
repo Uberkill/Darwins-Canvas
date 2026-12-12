@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1375 passed, 5 diagnostic probes skipped, 172 files |
+| Unit tests | 1383 passed, 5 diagnostic probes skipped, 173 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.81% statements / 98.04% lines**, enforced by
+Whole-tree unit coverage: **96.75% statements / 97.98% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,39 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (organised war)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- `engine/war.ts`: at war, each side staffs a party of up to two adults that
+  march on the enemy nest and batter it at 6 HP/s. Clans under four adults do
+  not march; hungry warriors drop out.
+- War exhaustion: three minutes at war forces the pair to -20 (uneasy peace),
+  disbands the parties and writes a journal line.
+- War declarations are journaled when a pair crosses the threshold; a sieged
+  structure gets its own line.
+- War parties and clocks are transient scratchpad data - no save schema change.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1383 unit tests passed, 5 probes skipped, 173 files
+- Coverage 96.75% statements / 97.98% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Trade and diplomacy beyond war (clan trade caravans, alliances), or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 5-8 (Darwinpedia cards, Hall of Fame, naming, share card).
+
+### Drift checks
+- War state is all transient (`scratchpad.warParties`, `warTimers`); the only
+  persisted diplomacy is `WorldState.relations`. `resetWorld` clears both maps.
+- `updateWar` runs after `updateWork` so war steering wins; assigning a party
+  deletes the warrior's work order.
+- War tuning lives at the top of `war.ts`; the exhaustion test seeds
+  `warTimers` directly instead of running 180 ticks.
 
 ## Session handover - 2026-12-12 (clan relations)
 

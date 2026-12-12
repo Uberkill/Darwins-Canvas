@@ -309,6 +309,10 @@ export interface WorldScratchpad {
   workOrders?: Map<string, WorkOrder>;
   /** Creatures standing inside a finished wall of their clan; refreshed at 1 Hz. */
   shelteredIds?: Set<string>;
+  /** Creature id -> the clan its war party marches on. Transient. */
+  warParties?: Map<string, { targetClanId: string }>;
+  /** Pair key -> seconds spent at war, for exhaustion. Transient. */
+  warTimers?: Map<string, number>;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

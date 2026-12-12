@@ -100,6 +100,8 @@ export function resetWorld(world: WorldState): void {
   // Creature objects and can target ghosts after loading a save.
   world.scratchpad.targetLock = undefined
   world.scratchpad.foodMemory = undefined
+  world.scratchpad.warParties = undefined
+  world.scratchpad.warTimers = undefined
   world.scratchpad.pendingImmigrations = []
   world.scratchpad.immigrationTimer = 0
   world.plantSpawnTimer = 0

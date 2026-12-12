@@ -1,4 +1,5 @@
 import type { ClanRelation, WorldState } from '../types'
+import { pushJournal } from './journal'
 
 /**
  * relations.ts - the diplomacy layer between clans.
@@ -52,7 +53,12 @@ export function adjustRelation(world: WorldState, a: string, b: string, delta: n
     relation = { a: x, b: y, value: 0 }
     world.relations.push(relation)
   }
+  const before = relation.value
   relation.value = Math.max(RELATION_MIN, Math.min(RELATION_MAX, relation.value + delta))
+  if (before > WAR_AT && relation.value <= WAR_AT) {
+    const nameOf = (id: string) => world.clans?.find((clan) => clan.id === id)?.name ?? 'A clan'
+    pushJournal(world, { type: 'MILESTONE', textKey: 'warDeclared', data: { a: nameOf(x), b: nameOf(y) } })
+  }
   if (world.relations.length > RELATION_CAP) pruneRelations(world)
   return relation.value
 }

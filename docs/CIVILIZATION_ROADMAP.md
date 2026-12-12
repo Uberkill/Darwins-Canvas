@@ -324,8 +324,9 @@ kindness and shrines, fear from smites), shown on the God Toolbar, spent on the
 Settlements-tab Blessing and on the priced Bless and Dread god tools. Clans now
 keep persisted pairwise relations: mating warms a pair, kills and raids cool
 it, border friction wears it down, wars close mating borders, and the Clans tab
-shows the strongest ties. Per-clan devotion meters, offerings, formal
-diplomacy and organized war remain.
+shows the strongest ties. War now has war parties that march on enemy nests and
+a war-exhaustion clock that forces peace. Per-clan devotion meters, offerings,
+trade and formal diplomacy remain.
 
 ### Phase 4 - Chronicle and share (medium)
 Chapter generation, the Hall of Fame, the saga postcard, civilization
