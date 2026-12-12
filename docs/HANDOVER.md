@@ -99,7 +99,7 @@ Latest commit: `e762f95`. `main` is clean and pushed.
 - 32 Playwright e2e tests
 
 ### Task list for the next agent (in order)
-1. Roadmap item 5 - Research tree (see `docs/ROADMAP.md`, "Queued implementation notes").
+1. Roadmap item 5 - Research tree - **done**, see the next session entry.
 2. Item 2 - Goal chips (generalize `FirstSteps`).
 3. Item 3 - "Why it died" post-mortems from analytics.
 4. Item 4 - Food web panel in Stats.
@@ -108,3 +108,34 @@ Each item: lint + typecheck + coverage gate + e2e green before commit, with a CH
 ### Drift checks
 - The CI gate is committed and pushed; the git credential carries the `workflow` scope.
 - Re-check `docs/QUALITY.md` mutation figures before quoting them - they predate this session's engine changes.
+
+## Session handover - 2026-12-12 (research tree)
+
+Latest commit: `2b02283`. `main` is clean and pushed.
+
+### Shipped this session
+- Roadmap item 5, the Research tree: 8 nodes across 3 tiers in the pause menu
+  (`features/research` for the config and the effect totals, `ui/ResearchPanel`
+  for the tree). Ownership is an id in the rewards `unlocks`, so purchases are
+  idempotent. Every node has a wired effect: a 4th Active Research pin,
+  starting plants/creature bonuses, the Bloom god tool, a 5x5 Thicket brush,
+  two creation decals and a wider World Builder brush.
+- Rewards now load when a world is entered, so all four consumers see the
+  player's tree from the first frame.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1198 unit tests passed, 5 probes skipped, 157 files
+- Coverage 96.9% statements / 98.03% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Roadmap item 2 - Goal chips (generalize `FirstSteps`).
+2. Item 3 - "Why it died" post-mortems from analytics.
+3. Item 4 - Food web panel in Stats.
+
+### Drift checks
+- `RESEARCH_LOCKED_GOD_TOOLS` / `RESEARCH_LOCKED_DECALS` must stay in sync with
+  the node effects; `researchConfig.test.ts` asserts it.
+- Starting bonuses apply to sandboxes only - expeditions must stay
+  seed-identical (the daily terrarium depends on it).
