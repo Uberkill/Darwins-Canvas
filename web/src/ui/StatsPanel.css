@@ -34,6 +34,9 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 2rem;
+  /* Room for the close button: it lives inside the panel now, because the
+     panel's overflow-y:auto used to clip it when it hung off the corner. */
+  padding-right: 64px;
 }
 
 .stats-title {
@@ -47,8 +50,8 @@
 
 .stats-close-btn {
   position: absolute;
-  top: -20px;
-  right: -20px;
+  top: 12px;
+  right: 12px;
   width: 56px;
   height: 56px;
   border-radius: 50%;

@@ -3,6 +3,26 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: interactive HUD badges and a consistency pass
+
+### Added
+- The creature-count badge is now a button that opens a live roster of the world's creatures; picking one selects it and opens its inspector.
+- The diversity badge now explains itself: the grade, the variety score, how many of the 27 diet × movement × size niches are filled, the diet split and the grade scale.
+
+### Fixed
+- The Ecosystem Analytics close button was clipped: it hung off a corner of a panel whose `overflow-y: auto` cut it off. It now sits inside the panel.
+- The creation tools column scrolled on a standard screen, hiding Undo and Clear below the fold. Tighter spacing keeps every tool visible.
+- The HUD badges meet the 44px touch-target floor now that they are buttons.
+- Darwinpedia labels were raised to readable sizes (sets strip, storage row, catalog names, epitaph).
+
+### Changed
+- The face-hint border uses the border token instead of a literal colour.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1157 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: deterministic combat pair order
 
 ### Fixed

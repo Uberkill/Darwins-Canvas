@@ -8,7 +8,7 @@
 .collection-set-chip {
   font-family: var(--font-body);
   font-weight: 900;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--color-text-muted);

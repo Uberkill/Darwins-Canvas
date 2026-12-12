@@ -26,7 +26,7 @@ import { useTerrariumInput } from './hooks/useTerrariumInput'
 import { useAutosave } from './hooks/useAutosave'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { useSingleTabWriter } from './hooks/useSingleTabWriter'
-import { useEcosystemGrade } from './hooks/useEcosystemGrade'
+import { EcosystemBadges } from './ui/EcosystemBadges'
 import { useMilestones } from './features/milestones/useMilestones'
 import { MilestoneToast } from './features/milestones/MilestoneToast'
 import { WorldEventBanner } from './features/events/WorldEventBanner'
@@ -63,7 +63,6 @@ function useCreatureCount(): number {
 function App() {
   const canvasRef     = useRef<HTMLCanvasElement>(null)
   const creatureCount = useCreatureCount()
-  const ecosystemGrade = useEcosystemGrade()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
   const uiScale       = useSettingsStore((s) => s.uiScale)
   const saveStatus    = useEngineStore((s) => s.saveStatus)
@@ -167,18 +166,7 @@ function App() {
           
           {isPlaying && <TimeControls />}
 
-          {creatureCount > 0 && (
-            <div className="creature-badge" style={{ pointerEvents: 'auto' }}>
-              {creatureCount} {creatureCount === 1 ? 'creature' : 'creatures'}
-            </div>
-          )}
-
-          {creatureCount > 0 && (
-            <div className="ecosystem-grade-badge" title="Biodiversity grade - balance diets, movement and sizes">
-              <span className={`grade-disc grade-${ecosystemGrade.toLowerCase()}`}>{ecosystemGrade}</span>
-              <span className="grade-text">Diversity</span>
-            </div>
-          )}
+          <EcosystemBadges creatureCount={creatureCount} />
         </div>
 
         {/* Active Research HUD */}

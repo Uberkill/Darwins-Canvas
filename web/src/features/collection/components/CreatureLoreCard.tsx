@@ -112,7 +112,7 @@ export const CreatureLoreCard: React.FC<Props> = ({ id, loreProfile, userNotes, 
             borderTop: '2px dashed #E2DDD5',
             fontWeight: 900,
             color: 'var(--color-text-muted)',
-            fontSize: '0.8rem',
+            fontSize: '0.85rem',
             textAlign: 'center',
           }}>
             {epitaph}

@@ -514,7 +514,7 @@ body {
 .col-tools {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
+  gap: var(--space-lg);
   align-self: stretch;
   /* Fill the pinned panel: a content-sized column would widen when a decal
      category opens, shrinking the 100cqmin drawing canvas mid-session. */
@@ -557,6 +557,17 @@ body {
 }
 .tool-btn--spaced {
   margin-top: var(--space-md);
+}
+/* The creation tools column is height-bound: tighter spacing keeps Undo and
+   Clear above the fold instead of hiding them behind a scroll. */
+.col-tools .tool-btn {
+  padding: 12px var(--space-md);
+}
+.col-tools .tool-btn--spaced {
+  margin-top: var(--space-sm);
+}
+.col-tools .section-title {
+  margin-bottom: var(--space-sm);
 }
 .icon-btn {
   background: white; padding: var(--space-md); border: 3px solid var(--color-border); border-radius: var(--radius-sm); cursor: pointer;
@@ -1340,7 +1351,7 @@ body {
   margin-bottom: var(--space-md);
   padding: 10px 12px;
   background: var(--color-panel);
-  border: 3px dashed #E2DDD5;
+  border: 3px dashed var(--color-border);
   border-radius: var(--radius-md);
   font-size: 13px;
   font-weight: 700;
@@ -1755,7 +1766,9 @@ body {
   .tutorial-close,
   .inspector-close,
   .tutorial-tab,
-  .stats-tabs button {
+  .stats-tabs button,
+  .creature-badge,
+  .ecosystem-grade-badge {
     min-width: 44px;
     min-height: 44px;
   }
