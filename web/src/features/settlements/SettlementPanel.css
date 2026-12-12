@@ -203,6 +203,16 @@
   color: white;
 }
 
+.settlement-devotion-chip {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
 .settlement-hint {
   margin: 0;
   font-size: var(--text-xs);

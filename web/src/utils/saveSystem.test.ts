@@ -125,8 +125,8 @@ describe('saveSystem Compatibility', () => {
   it('round-trips clans and creature knowledge', async () => {
     const world = createMockWorld()
     world.clans = [
-      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 } },
-      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 } },
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 }, devotion: 42 },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 }, devotion: 0 },
     ]
     world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
     world.devotion = { faith: 9, fear: 4 }
@@ -223,8 +223,8 @@ describe('saveSystem Compatibility', () => {
       id: 'slot_stock', name: 'Stock', lastSaved: 1, creatureCount: 0,
       version: 8, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
       clans: [
-        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: -3, stone: 'lots' } },
-        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, stockpile: { wood: 4, stone: 2 } },
+        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: -3, stone: 'lots' }, devotion: 'pious' },
+        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, stockpile: { wood: 4, stone: 2 }, devotion: 150 },
       ],
     } as any)
 
@@ -232,6 +232,20 @@ describe('saveSystem Compatibility', () => {
       { wood: 0, stone: 0 },
       { wood: 4, stone: 2 },
     ])
+    expect(migrated.clans?.map((clan) => clan.devotion)).toEqual([0, 100])
+  })
+
+  it('upgrades a v10 payload with zero devotion', () => {
+    const migrated = migrateSave({
+      id: 'slot_v10', name: 'V10', lastSaved: 1, creatureCount: 0,
+      version: 10, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      relations: [{ a: 'a', b: 'b', value: 12 }],
+      clans: [{ id: 'a', name: 'A', color: '#fff', foundedAt: 1 }],
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.clans?.[0].devotion).toBe(0)
+    expect(migrated.relations).toEqual([{ a: 'a', b: 'b', value: 12 }])
   })
 
   it('upgrades a v5 payload with no structures', () => {

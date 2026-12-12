@@ -10,8 +10,8 @@ import { pushJournal } from '../engine/journal';
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { currentResearchTotals } from '../features/research/researchEffects';
-import { creditFaith } from '../engine/settlements';
-import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from '../engine/devotion';
+import { creditFaith, creditFear } from '../engine/settlements';
+import { spendDevotion } from '../engine/devotion';
 import { GOD_TOOL_COSTS } from '../constants/godTools';
 
 /** Radius of the two priced powers: a local miracle, not a map-wide one. */
@@ -64,7 +64,7 @@ export function useGodTools() {
         const target = worldRef.current.creatures.find(c => c.id === hitId);
         killCreature(worldRef.current, hitId);
         worldRef.current.hoveredEntityId = null;
-        creditDevotion(worldRef.current, 'fear', FEAR_PER_SMITE);
+        if (target) creditFear(worldRef.current, target);
         pushJournal(worldRef.current, {
           type: 'PLAYER_TOOL', textKey: 'smite', creatureIds: [hitId],
           data: { name: target?.name ?? 'a creature' },

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1414 passed, 5 diagnostic probes skipped, 178 files |
+| Unit tests | 1418 passed, 5 diagnostic probes skipped, 178 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.74% statements / 97.96% lines**, enforced by
+Whole-tree unit coverage: **96.71% statements / 97.96% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,35 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (clan devotion and offerings)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- `Clan.devotion` (0-100, persisted, `SAVE_VERSION` 11): raised by shrine
+  ticks (+0.5), offerings (+2), heals (+2) and blessings (+10); shaken by
+  smites (-12).
+- Shrine offerings consume one stored wood or stone per interval for +1 faith
+  and +2 devotion; every 20 devotion adds +1 faith to the shrine's yield.
+- The Settlements tab shows the devotion chip.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1418 unit tests passed, 5 probes skipped, 178 files
+- Coverage 96.71% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. The Faith/Fear power tree (priced god powers beyond Bless/Dread), or
+2. Tier 2: predict-then-observe experiments, lesson mode, achievements album,
+   accessibility pass.
+
+### Drift checks
+- Devotion tuning lives in `settlements.ts` (`DEVOTION_*`); the save layer
+  clamps the persisted value to 0-100 independently.
+- Offerings compete with construction for the same stockpile: a shrine-rich
+  clan will build slower. That is the intended trade-off, not a bug.
 
 ## Session handover - 2026-12-12 (shareable creature card)
 

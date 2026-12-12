@@ -4,7 +4,7 @@ import { pushJournal } from './journal'
 import { random } from './random'
 import { TERRAIN_CELL_SIZE } from './worldRef'
 import { getPlantCap } from '../constants'
-import { creditDevotion, spendDevotion } from './devotion'
+import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from './devotion'
 import { adjustRelation, RELATION_RAID } from './relations'
 import { clanStockpile } from './clans'
 
@@ -85,6 +85,14 @@ export const SHRINE_INTERVAL = 10
 export const SHRINE_RADIUS = 220
 export const SHRINE_FAITH = 2
 export const SHRINE_HEAL = 8
+/** Devotion is capped and every 20 points add one faith to a shrine's offering. */
+export const DEVOTION_MAX = 100
+export const DEVOTION_PER_FAITH = 20
+export const DEVOTION_SHRINE = 0.5
+export const DEVOTION_OFFERING = 2
+export const DEVOTION_HEAL = 2
+export const DEVOTION_BLESSING = 10
+export const DEVOTION_SMITE = -12
 
 /** Faith the player's kindness earns a clan; every shrine amplifies it. */
 export const HEAL_FAITH = 3
@@ -154,7 +162,27 @@ export function creditFaith(world: WorldState, creature: Creature, amount = HEAL
     : 0
   const gained = amount + shrines * SHRINE_FAITH_BONUS
   creditDevotion(world, 'faith', gained)
+  creditClanDevotion(world, creature.clanId, DEVOTION_HEAL)
   return gained
+}
+
+/** A smite earns fear and shakes the victim clan's devotion to the player. */
+export function creditFear(world: WorldState, creature: Creature, amount = FEAR_PER_SMITE): number {
+  creditDevotion(world, 'fear', amount)
+  creditClanDevotion(world, creature.clanId, DEVOTION_SMITE)
+  return amount
+}
+
+export function clampDevotion(value: number): number {
+  return Math.max(0, Math.min(DEVOTION_MAX, value))
+}
+
+/** Moves one clan's devotion meter, clamped; no clan means no meter to move. */
+export function creditClanDevotion(world: WorldState, clanId: string | undefined, amount: number): void {
+  if (!clanId) return
+  const clan = world.clans?.find((entry) => entry.id === clanId)
+  if (!clan) return
+  clan.devotion = clampDevotion((clan.devotion ?? 0) + amount)
 }
 
 /**
@@ -166,6 +194,7 @@ export function blessSettlement(world: WorldState, clanId: string): boolean {
   const nest = clanNest(world, clanId)
   if (!clan || !nest) return false
   if (!spendDevotion(world, 'faith', BLESSING_COST)) return false
+  creditClanDevotion(world, clanId, DEVOTION_BLESSING)
 
   for (const member of world.creatures) {
     if (member.clanId !== clanId) continue
@@ -412,7 +441,18 @@ function applyShrine(world: WorldState, members: Creature[], structure: Structur
   const clan = world.clans?.find((entry) => entry.id === structure.clanId)
   if (!clan) return
   structure.lastActionAt = world.totalTime
-  creditDevotion(world, 'faith', SHRINE_FAITH)
+
+  // An offering turns stored materials into devotion; a poor shrine still prays.
+  const stock = clan.stockpile
+  let offered = false
+  if (stock && (stock.wood > 0 || stock.stone > 0)) {
+    if (stock.wood > 0) stock.wood -= 1
+    else stock.stone -= 1
+    offered = true
+  }
+  const devotion = clampDevotion((clan.devotion ?? 0) + DEVOTION_SHRINE + (offered ? DEVOTION_OFFERING : 0))
+  clan.devotion = devotion
+  creditDevotion(world, 'faith', SHRINE_FAITH + Math.floor(devotion / DEVOTION_PER_FAITH) + (offered ? 1 : 0))
 
   for (const member of members) {
     const dx = member.x - structure.x

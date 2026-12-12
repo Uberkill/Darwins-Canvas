@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 10
+export const SAVE_VERSION = 11
 
 export interface SaveSlotMetadata {
   id: string
@@ -209,6 +209,11 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     migrated = { ...migrated, version: 10, relations: migrated.relations ?? [] }
   }
 
+  if (version < 11) {
+    // Clan devotion is additive; the final clan pass below seeds it.
+    migrated = { ...migrated, version: 11 }
+  }
+
   const creatures = Array.isArray(migrated.creatures)
     ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
     : []
@@ -267,6 +272,7 @@ const sanitizeClan = (clan: Clan): Clan => {
       wood: Math.max(0, Number.isFinite(clan.stockpile?.wood) ? clan.stockpile!.wood : 0),
       stone: Math.max(0, Number.isFinite(clan.stockpile?.stone) ? clan.stockpile!.stone : 0),
     },
+    devotion: Math.max(0, Math.min(100, Number.isFinite(clan.devotion) ? clan.devotion! : 0)),
   }
 }
 

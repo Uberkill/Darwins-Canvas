@@ -38,7 +38,7 @@ describe('SettlementPanel', () => {
   it('shows a clan stage, building ladder, stockpile and next requirement', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 5, stone: 1 },
+      stockpile: { wood: 5, stone: 1 }, devotion: 30,
     }]
     worldRef.current.devotion = { faith: 4, fear: 2 }
     worldRef.current.creatures = [
@@ -61,6 +61,7 @@ describe('SettlementPanel', () => {
     expect(screen.getByText('Next: Farm')).toBeInTheDocument()
     expect(screen.getByLabelText('Stockpile: 5 wood, 1 stone')).toBeInTheDocument()
     expect(screen.getByLabelText('Faith 4, Fear 2')).toBeInTheDocument()
+    expect(screen.getByLabelText('Devotion: 30')).toBeInTheDocument()
     expect(screen.getByText('1 settlement - 1 structure')).toBeInTheDocument()
   })
 

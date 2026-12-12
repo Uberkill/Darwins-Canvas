@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: clan devotion and shrine offerings
+
+### Added
+- A per-clan devotion meter (0-100, persisted, `SAVE_VERSION` 11): shrines raise it, player heals raise it, smites shake it and blessings deepen it.
+- Shrine offerings: every interval a shrine turns one stored wood or stone into extra devotion and faith; every 20 devotion adds a faith to what that shrine yields.
+- The Settlements tab shows the devotion chip.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1418 unit tests passed, 5 probes skipped, across 178 files
+- Coverage 96.71% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: shareable creature card
 
 ### Added

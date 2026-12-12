@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   blessSettlement, BLESSING_COST, BLESSING_HEAL, BLESSING_PLANTS, BUILD_ORDER, canWork,
-  CARRY_CAPACITY, carryCapacity, clanNest, creditFaith, findLandNear, GATHER_TIME,
+  CARRY_CAPACITY, carryCapacity, clanNest, creditClanDevotion, creditFaith, creditFear,
+  DEVOTION_BLESSING, DEVOTION_MAX, DEVOTION_OFFERING, DEVOTION_SHRINE, DEVOTION_SMITE, DEVOTION_HEAL,
+  findLandNear, GATHER_TIME,
   GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
   moveBabyToNest, nearestPlant, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
   SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STRUCTURE_DEFS,
   STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
+import { FEAR_PER_SMITE } from './devotion'
 import { createClan } from './clans'
 import { getRelation, RELATION_RAID } from './relations'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -390,10 +393,42 @@ describe('settlements', () => {
   it('credits faith for a kindness, amplified by shrines', () => {
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH)
     expect(s.world.devotion.faith).toBe(HEAL_FAITH)
+    expect(s.clan.devotion).toBe(DEVOTION_HEAL)
 
     s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id })]
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH + SHRINE_FAITH_BONUS)
     expect(s.world.devotion.faith).toBe(HEAL_FAITH * 2 + SHRINE_FAITH_BONUS)
+    expect(s.clan.devotion).toBe(DEVOTION_HEAL * 2)
+  })
+
+  it('turns a smite into fear and shaken devotion', () => {
+    s.clan.devotion = 50
+
+    creditFear(s.world, s.a)
+
+    expect(s.world.devotion.fear).toBe(FEAR_PER_SMITE)
+    expect(s.clan.devotion).toBe(50 + DEVOTION_SMITE)
+  })
+
+  it('clamps a clan\'s devotion to its meter', () => {
+    s.clan.devotion = 95
+    creditClanDevotion(s.world, s.clan.id, 20)
+    expect(s.clan.devotion).toBe(DEVOTION_MAX)
+
+    creditClanDevotion(s.world, s.clan.id, -500)
+    expect(s.clan.devotion).toBe(0)
+  })
+
+  it('lets a shrine offer stock for extra faith and devotion', () => {
+    s.world.totalTime = SHRINE_INTERVAL
+    s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id })]
+    s.clan.stockpile = { wood: 2, stone: 1 }
+
+    tickSettlements(s.world)
+
+    expect(s.clan.stockpile).toEqual({ wood: 1, stone: 1 })
+    expect(s.clan.devotion).toBe(DEVOTION_SHRINE + DEVOTION_OFFERING)
+    expect(s.world.devotion.faith).toBe(SHRINE_FAITH + 1)
   })
 
   it('credits the base faith without a clan to amplify it', () => {
@@ -420,6 +455,7 @@ describe('settlements', () => {
     expect(blessSettlement(s.world, s.clan.id)).toBe(true)
 
     expect(s.world.devotion.faith).toBe(5)
+    expect(s.clan.devotion).toBe(DEVOTION_BLESSING)
     expect(s.a.health).toBe(40 + BLESSING_HEAL)
     expect(s.b.health).toBe(40 + BLESSING_HEAL)
     expect(s.world.plants).toHaveLength(BLESSING_PLANTS)

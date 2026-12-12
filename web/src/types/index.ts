@@ -182,6 +182,8 @@ export interface Clan {
   discovered?: string[];
   /** Materials banked at the clan's nest; building draws from here first. */
   stockpile?: ClanStockpile;
+  /** How much the clan worships the player, 0-100; raises the faith shrines yield. */
+  devotion?: number;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────
