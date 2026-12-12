@@ -46,6 +46,7 @@ import { TabLockOverlay } from './ui/components/TabLockOverlay';
 import { CollectionButton } from './features/collection/CollectionButton';
 import { CollectionModal } from './features/collection/CollectionModal';
 import { ActiveResearchHUD } from './features/tracking/ActiveResearchHUD';
+import { FirstSteps } from './features/quests/FirstSteps';
 import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 
@@ -171,6 +172,9 @@ function App() {
 
         {/* Active Research HUD */}
         {isPlaying && <ActiveResearchHUD />}
+
+        {/* Guided first session */}
+        {isPlaying && <FirstSteps />}
 
         {/* Active expedition objective and clock */}
         {isPlaying && <ScenarioHUD />}

@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: guided first session
+
+### Added
+- `FirstSteps`: a small HUD checklist for the first session - release a creature, watch one eat, see a birth - detected from the live world, persisted locally, dismissible, and paying 25 RP once when complete. The first item of the roadmap's Tier 1.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1163 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: world setup reads as a checklist
 
 ### Changed
