@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: chronicle clan pages
+
+### Added
+- The Chronicle tab toggles to clan pages: one consolidated card per living clan with members, stage, finished structures, surviving memes, culture, devotion and its strongest ally and rival.
+- Pages are derived on read (`features/chronicle/clanPage.ts`); extinct clans and ties to them are excluded.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1433 unit tests passed, 5 probes skipped, across 181 files
+- Coverage 96.73% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the chronicle
 
 ### Added

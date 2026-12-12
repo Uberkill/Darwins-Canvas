@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1430 passed, 5 diagnostic probes skipped, 180 files |
+| Unit tests | 1433 passed, 5 diagnostic probes skipped, 181 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.77% statements / 97.99% lines**, enforced by
+Whole-tree unit coverage: **96.73% statements / 97.94% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,32 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (chronicle clan pages)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- The Chronicle tab toggles between chapters and clan pages.
+- `buildClanPages(world)` consolidates each living clan: members, stage,
+  finished structures, surviving memes, culture, devotion, strongest ally and
+  rival. Ties to extinct clans are dropped. Nothing is stored.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1433 unit tests passed, 5 probes skipped, 181 files
+- Coverage 96.73% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. The saga postcard (last chronicle follow-up), or
+2. the Faith/Fear power tree, or
+3. Tier 2: predict-then-observe experiments, lesson mode, achievements album,
+   accessibility pass.
+
+### Drift checks
+- Clan pages are a reading view: never store them or add a second registry.
+- `livingIds` filters ties so an extinct clan cannot appear as an ally.
 
 ## Session handover - 2026-12-12 (the chronicle)
 

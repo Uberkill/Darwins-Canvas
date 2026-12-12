@@ -1,8 +1,8 @@
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ChroniclePanel } from './ChroniclePanel'
 import { worldRef } from '../../engine/worldRef'
-import { createMockWorld } from '../../test/factories'
+import { createMockCreature, createMockWorld } from '../../test/factories'
 
 describe('ChroniclePanel', () => {
   const original = worldRef.current
@@ -35,6 +35,19 @@ describe('ChroniclePanel', () => {
     expect(screen.getByRole('heading', { name: 'The Ember Kin and Moss Folk clans are at war' })).toBeInTheDocument()
     expect(screen.getByText('You bloomed a patch of plants')).toBeInTheDocument()
     expect(screen.getByText('1 chapter in this world')).toBeInTheDocument()
+  })
+
+  it('shows clan pages on the clans view', () => {
+    worldRef.current.clans = [
+      { id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0, devotion: 3 },
+    ]
+    worldRef.current.creatures = [createMockCreature({ clanId: 'a' })]
+    render(<ChroniclePanel />)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Clans' }))
+
+    expect(screen.getByText('Ember Kin')).toBeInTheDocument()
+    expect(screen.getByText(/Devotion 3/)).toBeInTheDocument()
   })
 
   it('refreshes once per second', () => {

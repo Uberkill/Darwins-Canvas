@@ -127,6 +127,7 @@ Players can save individual creatures to a persistent catalog:
 ### Chronicle
 - Derived from the journal (`features/chronicle`): entries are cut into chapters by a 180-second silence or a 12-entry cap, and each chapter is titled by its most significant event (war, siege, lost structure, extinction, discovery, disaster - in that order).
 - The Chronicle tab in the pause menu lists chapters newest first with their time range and every formatted event. Nothing is stored, so it can never disagree with the journal.
+- The same tab toggles to clan pages: one consolidated card per living clan with members, stage, finished structures, surviving memes, culture, devotion and its strongest ally and rival. Derived on read like the chapters; extinct clans stay in the Clans tab as history.
 
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
