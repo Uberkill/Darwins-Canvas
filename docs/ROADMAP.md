@@ -35,8 +35,10 @@ Every feature below should serve at least two of those.
    links to a real idea: carrying capacity, invasive species, keystone
    predators, island gigantism.~~ Shipped: a Species view in the Darwinpedia
    with 27 archetype cards, revealed as they are collected.
-6. **Hall of Fame.** Legendary creatures (bosses, record lifespan, most kills)
-   persist across saves with their story and family tree.
+6. **Hall of Fame.** ~~Legendary creatures (bosses, record lifespan, most
+   kills) persist across saves with their story and family tree.~~ Shipped: a
+   ranked cross-world registry in the Darwinpedia's Legends view (epitaph and
+   traits; the full family tree is still open).
 7. **Naming and dynasties.** Rename creatures; lineages get family names, so
    the journal reads like a saga instead of UUIDs.
 8. **Shareable creature card.** Export a card PNG (postcard infrastructure

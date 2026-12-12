@@ -228,7 +228,7 @@
   box-shadow: 0 3px 0 var(--color-text);
 }
 
-.collection-catalog-pane.species-view {
+.collection-catalog-pane.cards-view {
   display: block;
   overflow-y: auto;
   max-height: 32vh;

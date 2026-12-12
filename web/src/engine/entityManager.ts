@@ -6,6 +6,7 @@ import { resetAnalytics } from './worldRef'
 import { registerLineage, markLineageDeath } from './lineage'
 import { ensureCreatureClan } from './clans'
 import { GRIEF_DURATION } from '../constants'
+import { useHallOfFameStore } from '../features/hallOfFame/useHallOfFameStore'
 
 // Fast monotonic counter for plant IDs.
 // Plants only exist within a single session — they are never written to
@@ -146,6 +147,9 @@ export function flushDeadEntities(world: WorldState): void {
         // Tag & Track hook
         TrackingManager.checkDeath(c);
         markLineageDeath(world, c.id)
+        // Every death passes here, combat or natural: the one place a legend
+        // can be recorded without double-counting.
+        useHallOfFameStore.getState().record(world, c)
         world.scratchpad.targetLock?.delete(c.id)
         world.scratchpad.foodMemory?.delete(c.id)
         // A bonded mate mourns the loss.

@@ -7,6 +7,7 @@ import { useUIStore } from '../../store/useUIStore'
 import { useEngineStore } from '../../store/useEngineStore'
 import { useMilestoneStore } from '../milestones/useMilestoneStore'
 import { useRewardsStore } from '../rewards/useRewardsStore'
+import { useHallOfFameStore } from '../hallOfFame/useHallOfFameStore'
 import type { CollectionMeta } from './collectionDB'
 
 vi.mock('./collectionDB', async (importOriginal) => {
@@ -56,6 +57,7 @@ describe('CollectionModal', () => {
     })
     useMilestoneStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
     useRewardsStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
+    useHallOfFameStore.setState({ entries: [] })
     useUIStore.setState({ confirmDialog: null })
     vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
       matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
@@ -129,8 +131,12 @@ describe('CollectionModal', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Species' }))
     expect(screen.getByText('1 of 27 species documented')).toBeInTheDocument()
 
+    fireEvent.click(screen.getByRole('tab', { name: 'Hall of Fame' }))
+    expect(screen.getByText(/No legends yet/)).toBeInTheDocument()
+
     fireEvent.click(screen.getByRole('tab', { name: 'Creatures' }))
     expect(screen.queryByText('1 of 27 species documented')).not.toBeInTheDocument()
+    expect(screen.queryByText(/No legends yet/)).not.toBeInTheDocument()
   })
 
   it('closes from the close button', () => {

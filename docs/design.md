@@ -93,6 +93,7 @@ Players can save individual creatures to a persistent catalog:
 - **Lore Generation:** Saving a creature generates a deterministic backstory based on its lifetime statistics (e.g., kills, food eaten).
 - **Spawning:** Saved creatures can be spawned back into any terrarium state.
 - **Species cards:** a header toggle switches the catalog to the species shelf - all 27 diet/movement/size archetypes (`speciesCards.ts`), each with a readable name and a real-world ecological parallel (carrying capacity, keystone predators, island gigantism...). Only collected archetypes are revealed; the rest stay locked.
+- **Hall of Fame:** every death passes `flushDeadEntities`, which records legendary creatures (5+ kills, 200+ seconds old or level 5+) into a capped, ranked localStorage registry (`features/hallOfFame`). It survives every world and save slot; the Legends view shows rank, name, traits, clan, lifetime stats and epitaph.
 
 ## Story & Lineage
 

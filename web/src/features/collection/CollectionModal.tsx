@@ -20,6 +20,7 @@ import { Confetti } from './components/Confetti';
 import { TrophyShelf } from '../milestones/TrophyShelf';
 import { CollectionSetsStrip } from './CollectionSetsStrip';
 import { SpeciesGrid } from './components/SpeciesGrid';
+import { HallOfFameGrid } from '../hallOfFame/HallOfFameGrid';
 
 function formatMegabytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -30,7 +31,7 @@ export const CollectionModal: React.FC = () => {
   const requestConfirm = useUIStore(s => s.requestConfirm);
   const [blob, setBlob] = useState<CollectionBlob | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [view, setView] = useState<'creatures' | 'species'>('creatures');
+  const [view, setView] = useState<'creatures' | 'species' | 'legends'>('creatures');
   const containerRef = useRef<HTMLDivElement>(null);
   useFocusTrap(containerRef, isOpen);
 
@@ -107,6 +108,13 @@ export const CollectionModal: React.FC = () => {
               onClick={() => { audio.playUIClick(); setView('species'); }}
             >
               Species
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'legends'}
+              onClick={() => { audio.playUIClick(); setView('legends'); }}
+            >
+              Hall of Fame
             </button>
           </div>
           <button className="collection-close-btn" aria-label="Close Collection" onClick={() => { audio.playUIClick(); closeCollection(); }}>
@@ -201,9 +209,11 @@ export const CollectionModal: React.FC = () => {
             </div>
 
             {/* Bottom Area (Catalog) */}
-            <div className={`collection-catalog-pane ${view === 'species' ? 'species-view' : ''}`}>
+            <div className={`collection-catalog-pane ${view === 'creatures' ? '' : 'cards-view'}`}>
               {view === 'species' ? (
                 <SpeciesGrid metadata={metadata} />
+              ) : view === 'legends' ? (
+                <HallOfFameGrid />
               ) : (
                 <>
                   <CollectionSetsStrip metadata={metadata} />

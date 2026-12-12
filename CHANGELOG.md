@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: Hall of Fame
+
+### Added
+- Legendary creatures are recorded at death into a capped, ranked, cross-world registry (`features/hallOfFame`, localStorage): 5+ kills, 200+ seconds of life or level 5+ earns a place, and the 60 strongest are kept.
+- A Legends view in the Darwinpedia shows rank, name, traits, clan, lifetime stats and epitaph. It survives every world and save slot.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1402 unit tests passed, 5 probes skipped, across 177 files
+- Coverage 96.7% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: Darwinpedia species cards
 
 ### Added
