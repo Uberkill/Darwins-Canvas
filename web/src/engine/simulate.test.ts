@@ -82,6 +82,21 @@ describe('simulate integration (Marathon Test)', () => {
     expect(world.journal?.some(e => e.textKey === 'drowned')).toBe(true)
   })
 
+  it('does not blame drowning when an event dealt the killing damage', () => {
+    const victim = createMockCreature({
+      health: -1, hunger: 60, age: 5, maxAge: 600, x: 150, y: 150, lastDamageCause: 'EVENT',
+    })
+    const world = createMockWorld({ creatures: [victim] })
+    world.scratchpad.terrain = new Uint8Array(20 * 10) // all water
+    world.scratchpad.terrainWidth = 20
+    world.scratchpad.terrainHeight = 10
+
+    simulate(world, 1 / 60)
+
+    expect(world.journal?.some(e => e.textKey === 'perished')).toBe(true)
+    expect(world.journal?.some(e => e.textKey === 'drowned')).toBe(false)
+  })
+
   it('leaves an unexplained natural death as perished', () => {
     const creature = createMockCreature({ health: -1, hunger: 60, age: 5, maxAge: 600 })
     const world = createMockWorld({ creatures: [creature] })

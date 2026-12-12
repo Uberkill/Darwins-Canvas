@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Flag, X } from 'lucide-react'
 import { useGoalsStore } from './useGoalsStore'
 import { readGoalSnapshot } from './goalSnapshot'
@@ -17,9 +17,10 @@ export function GoalChips() {
   const activeIds = useGoalsStore((state) => state.activeIds)
   const progress = useGoalsStore((state) => state.progress)
   const completedIds = useGoalsStore((state) => state.completedIds)
-  const dismissed = useGoalsStore((state) => state.dismissed)
+  const lastCompleted = useGoalsStore((state) => state.lastCompleted)
   const update = useGoalsStore((state) => state.update)
-  const dismiss = useGoalsStore((state) => state.dismiss)
+  // Dismissal is view state: a new world starts with the card again.
+  const [dismissed, setDismissed] = useState(false)
   // Deltas are measured from the moment this card mounts (one world session).
   const baseline = useRef<GoalBaseline | null>(null)
 
@@ -37,12 +38,16 @@ export function GoalChips() {
   if (goals.length === 0) return null
 
   return (
-    <div className="goal-chips" role="status" aria-label="Goals">
+    <div className="goal-chips" role="group" aria-label="Goals">
+      {/* Only completions are announced, not every progress tick. */}
+      <span className="sr-only" role="status">
+        {lastCompleted ? `Goal complete: ${lastCompleted}` : ''}
+      </span>
       <div className="goal-chips-header">
         <Flag size={18} />
         <span>Goals</span>
         <span className="goal-chips-count">{completedIds.length}/{GOALS.length}</span>
-        <button className="goal-chips-dismiss" onClick={dismiss} aria-label="Dismiss goals">
+        <button className="goal-chips-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss goals">
           <X size={14} />
         </button>
       </div>

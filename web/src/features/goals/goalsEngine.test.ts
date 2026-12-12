@@ -5,23 +5,23 @@ import type { GoalSnapshot } from './goalsEngine'
 
 function snapshot(over: Partial<GoalSnapshot> = {}): GoalSnapshot {
   return {
-    creatureCount: 0, foodEaten: 0, births: 0, kills: 0, species: 0, maxGeneration: 1,
+    creatureCount: 0, releases: 0, births: 0, foodEaten: 0, kills: 0, species: 0, maxGeneration: 1,
     ...over,
   }
 }
 
 describe('goalProgress', () => {
-  const baseline = snapshot({ creatureCount: 5, foodEaten: 10, births: 8, kills: 2, species: 4, maxGeneration: 3 })
+  const baseline = snapshot({ creatureCount: 5, releases: 5, foodEaten: 10, births: 8, kills: 2, species: 4, maxGeneration: 3 })
 
   it('measures delta metrics against the baseline', () => {
-    expect(goalProgress(goalById('starter-release')!, snapshot({ creatureCount: 7 }), baseline)).toBe(2)
+    expect(goalProgress(goalById('starter-release')!, snapshot({ releases: 7 }), baseline)).toBe(2)
     expect(goalProgress(goalById('starter-feed')!, snapshot({ foodEaten: 14 }), baseline)).toBe(4)
     expect(goalProgress(goalById('starter-birth')!, snapshot({ births: 10 }), baseline)).toBe(2)
     expect(goalProgress(goalById('first-hunt')!, snapshot({ kills: 3 }), baseline)).toBe(1)
   })
 
   it('never goes negative when the world shrinks', () => {
-    expect(goalProgress(goalById('starter-release')!, snapshot({ creatureCount: 1 }), baseline)).toBe(0)
+    expect(goalProgress(goalById('starter-release')!, snapshot({ releases: 1 }), baseline)).toBe(0)
     expect(goalProgress(goalById('starter-feed')!, snapshot({ foodEaten: 0 }), baseline)).toBe(0)
   })
 
@@ -75,7 +75,7 @@ describe('advanceGoals', () => {
   })
 
   it('completes a goal and rotates the next one in', () => {
-    const result = advanceGoals(empty, snapshot({ creatureCount: 1 }), snapshot())
+    const result = advanceGoals(empty, snapshot({ releases: 1 }), snapshot())
     expect(result.completedNow.map((goal) => goal.id)).toEqual(['starter-release'])
     expect(result.completedIds).toContain('starter-release')
     expect(result.activeIds).not.toContain('starter-release')
@@ -85,7 +85,7 @@ describe('advanceGoals', () => {
   it('completes several goals in one snapshot', () => {
     const result = advanceGoals(
       empty,
-      snapshot({ creatureCount: 1, foodEaten: 1, births: 1 }),
+      snapshot({ releases: 1, foodEaten: 1, births: 1 }),
       snapshot(),
     )
     expect(result.completedNow).toHaveLength(3)

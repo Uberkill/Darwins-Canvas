@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: review findings on the goals, post-mortem and food web batch
+
+### Fixed
+- Goals dismissal is view state again, so it resets when a new world opens instead of hiding goals for the rest of the app session.
+- Goal detectors are honest: "See a birth" counts lineage entries above generation 1 and "Release a creature" counts generation-1 entries, instead of both reading any population change.
+- The hunt goal reads kills from the 1-hour analytics window rather than the 200-entry journal, so a full journal cannot stall it.
+- Death attribution keeps the killing damage source: an event death in water is no longer reported as drowning (creatures carry an optional `lastDamageCause`).
+- Goal rewards are queued in localStorage before payout and retried on the next load if the rewards write never landed (`awardOnce` keys keep retries safe).
+- The goal card moves under the header on narrow screens, clearing the centred notice stack and the FAB.
+- Goal completions use a dedicated visually-hidden live region instead of making the whole card a status region, so progress ticks are not announced.
+- The toolbar and digit hotkeys share one ordered tool list (`constants/godTools.ts`), so adding a tool cannot remap shortcuts.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1239 unit tests passed, 5 probes skipped, across 162 files
+- Coverage 96.89% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Features: goal chips, death post-mortems and the food web
 
 ### Added

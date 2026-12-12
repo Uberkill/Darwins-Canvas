@@ -142,6 +142,24 @@
   }
 }
 
+/* Narrow screens: the bottom-left corner collides with the centred notice
+   stack (post-mortems, milestones, Director tips). Dock under the header on
+   the left, mirroring the research HUD on the right. */
+@media (max-width: 768px) {
+  .goal-chips {
+    top: calc(max(24px, env(safe-area-inset-top)) + 120px);
+    bottom: auto;
+    left: max(12px, env(safe-area-inset-left));
+    width: 230px;
+    max-width: calc(50vw - 30px);
+    padding: 8px 10px;
+  }
+
+  .goal-label {
+    font-size: 10px;
+  }
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .goal-chips {
     display: none;

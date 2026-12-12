@@ -18,7 +18,8 @@ describe('GoalChips', () => {
       activeIds: fillActiveGoals([], []),
       completedIds: [],
       progress: {},
-      dismissed: false,
+      pendingRewards: [],
+      lastCompleted: null,
     })
     useRewardsStore.setState({ awardOnce: vi.fn(), loaded: true })
   })
@@ -38,10 +39,13 @@ describe('GoalChips', () => {
 
     act(() => {
       worldRef.current.creatures.push(createMockCreature({ foodEaten: 2 }))
-      worldRef.current.lineage!.push({
-        id: 'l1', name: 'Kid', parentId: null, generation: 2,
-        diet: 'HERBIVORE', movement: 'CRAWLER', size: 'MEDIUM', hueShift: 0, bornAt: 0,
-      })
+      const node = {
+        name: 'Node', parentId: null, diet: 'HERBIVORE' as const,
+        movement: 'CRAWLER' as const, size: 'MEDIUM' as const, hueShift: 0, bornAt: 0,
+      }
+      worldRef.current.lineage!.push({ ...node, id: 'l1', generation: 1 })
+      worldRef.current.lineage!.push({ ...node, id: 'l2', generation: 2 })
+      worldRef.current.analytics.currentSecondAccumulator.huntedHerb += 1
       vi.advanceTimersByTime(500)
     })
 

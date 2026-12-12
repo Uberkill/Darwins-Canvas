@@ -105,6 +105,8 @@ export interface Creature {
     damage: number;
   };
   hitTimer: number; // time remaining for damage flash/shake
+  /** Last non-combat damage source, so a natural death can be attributed honestly. */
+  lastDamageCause?: 'EVENT' | 'DROWNED' | 'STARVED';
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────

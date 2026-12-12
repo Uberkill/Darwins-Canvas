@@ -11,8 +11,11 @@ import type { GoalDefinition } from './goalsConfig'
  */
 export interface GoalSnapshot {
   creatureCount: number
-  foodEaten: number
+  /** Lineage entries at generation 1: starter cast, releases and immigrants. */
+  releases: number
+  /** Lineage entries above generation 1: actual births. */
   births: number
+  foodEaten: number
   kills: number
   species: number
   maxGeneration: number
@@ -23,7 +26,7 @@ export type GoalBaseline = GoalSnapshot
 export function goalProgress(goal: GoalDefinition, snapshot: GoalSnapshot, baseline: GoalBaseline): number {
   switch (goal.metric) {
     case 'release':
-      return Math.max(0, snapshot.creatureCount - baseline.creatureCount)
+      return Math.max(0, snapshot.releases - baseline.releases)
     case 'feed':
       return Math.max(0, snapshot.foodEaten - baseline.foodEaten)
     case 'birth':

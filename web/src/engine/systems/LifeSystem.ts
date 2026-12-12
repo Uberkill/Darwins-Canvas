@@ -126,6 +126,9 @@ export const LifeSystem = {
 
       // Terrain Traps (Drowning & Panic)
       if (isDrowning) {
+        // Only blame drowning when it lands on a living creature: a corpse
+        // killed by an event this tick must keep that cause.
+        if (creature.health > 0) creature.lastDamageCause = 'DROWNED';
         creature.health -= 5 * dt; // Take 5 DPS drowning damage
         creature.panicTimer = Math.max(creature.panicTimer, 1.0); // Stay panicked
         // Brief, occasional flash (seeded for determinism). A 10% roll every
@@ -184,6 +187,7 @@ export const LifeSystem = {
       if (creature.hunger > 80 && !isDrowning) {
         creature.health = Math.min(creature.maxHealth, creature.health + PASSIVE_HEAL_RATE * dt)
       } else if (creature.hunger <= 0) {
+        if (creature.health > 0) creature.lastDamageCause = 'STARVED'
         creature.health -= STARVATION_DAMAGE * dt
       }
 

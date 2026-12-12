@@ -173,8 +173,8 @@ export function simulate(world: WorldState, dt: number): void {
       } else if (c.age >= c.maxAge) {
         pushJournal(world, { type: 'OLD_AGE', textKey: 'oldAge', creatureIds: [c.id], data: { name: c.name } });
       } else {
-        // Attribute the remaining natural deaths: water is the one cause the
-        // toast can teach something specific about.
+        // Attribute the remaining natural deaths from the last damage source,
+        // falling back to the terrain it died on.
         const px = Math.floor(c.x / TERRAIN_CELL_SIZE);
         const py = Math.floor(c.y / TERRAIN_CELL_SIZE);
         const tw = terrainTw ?? 0;
@@ -182,9 +182,10 @@ export function simulate(world: WorldState, dt: number): void {
         const inWater = !!terrainData && tw > 0 && th > 0 &&
           px >= 0 && px < tw && py >= 0 && py < th &&
           terrainData[py * tw + px] === 0;
+        const drowned = c.lastDamageCause !== 'EVENT' && (c.lastDamageCause === 'DROWNED' || inWater);
         pushJournal(world, {
           type: 'PERISHED',
-          textKey: inWater ? 'drowned' : 'perished',
+          textKey: drowned ? 'drowned' : 'perished',
           creatureIds: [c.id],
           data: { name: c.name },
         });

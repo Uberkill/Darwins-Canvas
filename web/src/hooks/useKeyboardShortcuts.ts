@@ -6,9 +6,10 @@ import { useCollectionStore } from '../features/collection/useCollectionStore';
 import { audio } from '../engine/audioEngine';
 import { isInteractiveTarget, isTypingTarget } from '../utils/inputGuards';
 import { isGodToolUnlocked } from '../features/research/researchEffects';
+import { GOD_TOOL_ORDER } from '../constants/godTools';
 
-/** Digit hotkeys follow the God Toolbar's visual order. */
-export const TOOL_HOTKEYS: GodTool[] = ['POINTER', 'GRAB', 'SMITE', 'HEAL', 'FEED', 'LURE', 'CLONE', 'THICKET', 'BLOOM'];
+/** Digit hotkeys follow the God Toolbar's visual order (one shared list). */
+export const TOOL_HOTKEYS: GodTool[] = GOD_TOOL_ORDER;
 
 function isModalOpen(): boolean {
   const ui = useUIStore.getState();

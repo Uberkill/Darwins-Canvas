@@ -99,6 +99,22 @@ describe('DeathPostMortems', () => {
     expect(screen.queryByText('Two starved')).not.toBeInTheDocument()
   })
 
+  it('caps the queue, dropping the oldest deaths', () => {
+    render(<DeathPostMortems />)
+
+    for (let i = 0; i < 6; i++) {
+      push({ type: 'STARVED', textKey: 'starved', data: { name: `C${i}` } })
+    }
+    tick()
+
+    // Only the newest four are kept, and they show one at a time.
+    expect(screen.getByText('C2 starved')).toBeInTheDocument()
+    expect(screen.queryByText('C0 starved')).not.toBeInTheDocument()
+
+    tick(4500)
+    expect(screen.getByText('C3 starved')).toBeInTheDocument()
+  })
+
   it('auto-dismisses after a few seconds', () => {
     render(<DeathPostMortems />)
 

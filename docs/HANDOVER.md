@@ -125,10 +125,13 @@ Latest commit: see `git log -1`. `main` is clean and pushed.
 - The roadmap queue is now empty; the next pick is Tier 1 item 6 (Darwinpedia
   species cards) or item 7 (Hall of Fame).
 
+### Follow-up fixes (same session)
+- Reviewed the batch and fixed the findings: dismissal lifecycle, birth/release detectors, kill-counter source, damage provenance for drowning, narrow-screen goal card, live-region noise, reward retry queue and the shared tool order.
+
 ### Verification (last full run)
 - Lint and strict TypeScript clean
-- 1236 unit tests passed, 5 probes skipped, 162 files
-- Coverage 96.86% statements / 98.03% lines (gate 95/88/94/96)
+- 1239 unit tests passed, 5 probes skipped, 162 files
+- Coverage 96.89% statements / 98.04% lines (gate 95/88/94/96)
 - 32 Playwright e2e tests
 
 ## Session handover - 2026-12-12 (research tree)

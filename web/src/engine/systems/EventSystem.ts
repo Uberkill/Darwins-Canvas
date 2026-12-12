@@ -102,6 +102,7 @@ export class EventSystem {
       const dy = creature.y - y
       if (dx * dx + dy * dy > radiusSq) continue
       creature.health -= METEOR_DAMAGE
+      creature.lastDamageCause = 'EVENT'
       creature.hitTimer = Math.max(creature.hitTimer, 0.5)
       creature.panicTimer = Math.max(creature.panicTimer, 2)
     }
@@ -180,6 +181,7 @@ export class EventSystem {
       for (const victim of pad.plagueVictims ?? []) {
         if (victim.health <= 0) continue
         victim.health -= PLAGUE_DPS * dt
+        victim.lastDamageCause = 'EVENT'
         victim.hitTimer = Math.max(victim.hitTimer, 0.2)
       }
     } else if (active.type === 'COLD_SNAP') {

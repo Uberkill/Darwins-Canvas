@@ -5,7 +5,7 @@ import { fillActiveGoals } from './goalsEngine'
 import type { GoalSnapshot } from './goalsEngine'
 
 function snapshot(over: Partial<GoalSnapshot> = {}): GoalSnapshot {
-  return { creatureCount: 0, foodEaten: 0, births: 0, kills: 0, species: 0, maxGeneration: 1, ...over }
+  return { creatureCount: 0, releases: 0, births: 0, foodEaten: 0, kills: 0, species: 0, maxGeneration: 1, ...over }
 }
 
 function resetStore(): void {
@@ -13,7 +13,8 @@ function resetStore(): void {
     activeIds: fillActiveGoals([], []),
     completedIds: [],
     progress: {},
-    dismissed: false,
+    pendingRewards: [],
+    lastCompleted: null,
   })
 }
 
@@ -25,7 +26,7 @@ describe('useGoalsStore', () => {
   })
 
   it('tracks progress and persists it', () => {
-    useGoalsStore.getState().update(snapshot({ creatureCount: 1 }), snapshot())
+    useGoalsStore.getState().update(snapshot({ releases: 1 }), snapshot())
 
     expect(useGoalsStore.getState().progress['starter-release']).toBe(1)
     const persisted = JSON.parse(localStorage.getItem('darwins-canvas-goals')!)
@@ -35,11 +36,11 @@ describe('useGoalsStore', () => {
 
   it('pays the First Steps reward once all starter goals complete', () => {
     const update = useGoalsStore.getState().update
-    update(snapshot({ creatureCount: 1 }), snapshot())
-    update(snapshot({ creatureCount: 1, foodEaten: 1 }), snapshot())
+    update(snapshot({ releases: 1 }), snapshot())
+    update(snapshot({ releases: 1, foodEaten: 1 }), snapshot())
     expect(useRewardsStore.getState().awardOnce).not.toHaveBeenCalled()
 
-    update(snapshot({ creatureCount: 1, foodEaten: 1, births: 1 }), snapshot())
+    update(snapshot({ releases: 1, foodEaten: 1, births: 1 }), snapshot())
 
     expect(useRewardsStore.getState().awardOnce).toHaveBeenCalledWith('quest:first-steps', 25)
   })
@@ -60,13 +61,27 @@ describe('useGoalsStore', () => {
     expect(localStorage.getItem('darwins-canvas-goals')).toBeNull()
   })
 
-  it('dismisses the card for the session', () => {
-    useGoalsStore.getState().dismiss()
-    expect(useGoalsStore.getState().dismissed).toBe(true)
+  it('retries a queued reward after a failed payout', () => {
+    const awardOnce = vi.fn()
+    useRewardsStore.setState({ awardOnce, loaded: true, awarded: [] })
+    useGoalsStore.setState({ pendingRewards: [{ key: 'goal:first-hunt', points: 10 }] })
+
+    useGoalsStore.getState().update(snapshot(), snapshot())
+
+    expect(awardOnce).toHaveBeenCalledWith('goal:first-hunt', 10)
+  })
+
+  it('drops a queued reward once the rewards store has it', () => {
+    useRewardsStore.setState({ loaded: true, awarded: ['goal:first-hunt'] })
+    useGoalsStore.setState({ pendingRewards: [{ key: 'goal:first-hunt', points: 10 }] })
+
+    useGoalsStore.getState().update(snapshot(), snapshot())
+
+    expect(useGoalsStore.getState().pendingRewards).toEqual([])
   })
 
   it('restores completed goals and rotates after a reload', async () => {
-    useGoalsStore.getState().update(snapshot({ creatureCount: 1 }), snapshot())
+    useGoalsStore.getState().update(snapshot({ releases: 1 }), snapshot())
     expect(useGoalsStore.getState().completedIds).toContain('starter-release')
     vi.resetModules()
 
