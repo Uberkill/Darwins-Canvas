@@ -124,6 +124,10 @@ Players can save individual creatures to a persistent catalog:
 - The Settlements tab in the pause menu is the civilization HUD: one card per living clan with the derived stage, the five-building ladder (built, building with live progress, open), the nest stockpile and the next requirement. The Clans tab keeps identity and culture.
 - The settlement stage (Wanderers, Camp, Settlement, Village, Town) is derived from finished structures, never stored. Work orders live in the scratchpad and are never saved; work yields to fleeing, courtship, sleep and the water escape.
 
+### Chronicle
+- Derived from the journal (`features/chronicle`): entries are cut into chapters by a 180-second silence or a 12-entry cap, and each chapter is titled by its most significant event (war, siege, lost structure, extinction, discovery, disaster - in that order).
+- The Chronicle tab in the pause menu lists chapters newest first with their time range and every formatted event. Nothing is stored, so it can never disagree with the journal.
+
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
 - Entries store a template key plus data, so old saves stay readable when copy changes.

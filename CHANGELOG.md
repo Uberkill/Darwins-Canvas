@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the chronicle
+
+### Added
+- A Chronicle tab in the pause menu: the journal cut into chapters by a 180-second silence or a 12-entry cap, newest first, each titled after its most significant event (war, siege, lost structure, extinction, discovery, disaster) with a time range and every formatted event.
+- Chapters are derived on read (`features/chronicle`) - nothing is stored, so they can never disagree with the journal.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1430 unit tests passed, 5 probes skipped, across 180 files
+- Coverage 96.77% statements / 97.99% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: war parties ignored walls
 
 ### Fixed

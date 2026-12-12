@@ -7,7 +7,7 @@ is the short version.
 ## Repo state
 
 - Location: `C:\Users\oob\.gemini\antigravity\scratch\Darwins-Canvas`
-- `main` is clean and pushed (see `git log -1` for the latest batch commit).
+- `main` is clean but **ahead of `origin/main`**: the batches after the last push are committed locally only. Pushing triggers the CI deploy workflow, so it waits for the user's go-ahead. (Older session entries below say "pushed" from when that was true.)
 - The CI gate (`.github/workflows/deploy.yml` - a `verify` job running lint,
   typecheck, unit coverage, e2e and the build before deploy) is committed and
   pushed; the git credential now carries the `workflow` scope.
@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1418 passed, 5 diagnostic probes skipped, 178 files |
+| Unit tests | 1430 passed, 5 diagnostic probes skipped, 180 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.71% statements / 97.96% lines**, enforced by
+Whole-tree unit coverage: **96.77% statements / 97.99% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,35 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (the chronicle)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `features/chronicle`: `buildChronicle` cuts the journal into chapters at a
+  180-second silence or 12 entries, titling each by its most significant event
+  (a fixed priority list). `formatChronicleTime` renders mm:ss.
+- A Chronicle tab in the pause menu, newest chapter first, with every event.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1430 unit tests passed, 5 probes skipped, 180 files
+- Coverage 96.77% statements / 97.99% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Chronicle follow-ups: clan pages (settlements, knowledge, allies, rivals per
+   clan) and the saga postcard, or
+2. the Faith/Fear power tree, or
+3. Tier 2: predict-then-observe experiments, lesson mode, achievements album,
+   accessibility pass.
+
+### Drift checks
+- Chapters are derived, never stored. If you add a new journal text key worth
+  titling a chapter, add it to `TITLE_PRIORITY` in `chronicle.ts`.
+- The journal is capped at 200 entries: the chronicle is the recent story, not
+  the full history.
 
 ## Session handover - 2026-12-12 (clan devotion and offerings)
 

@@ -90,8 +90,9 @@ Every feature below should serve at least two of those.
 24. **Faith and the player.** Devotion from creature experience, Faith/Fear
     currencies, and priced god powers.
 25. **Diplomacy and war.** Territory, relations, raids, alliances and peace.
-26. **The chronicle.** Journal chapters, clan pages, the Hall of Fame and a
-    shareable saga postcard.
+26. **The chronicle.** ~~Journal chapters, clan pages, the Hall of Fame and a
+    shareable saga postcard.~~ Partly shipped: journal chapters in the pause
+    menu and the Hall of Fame; clan pages and the saga postcard are open.
 
 ## Queued implementation notes
 
