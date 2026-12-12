@@ -1364,6 +1364,14 @@ body {
   margin-top: 1px;
 }
 
+.release-hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--color-danger);
+}
+
 @media (pointer: coarse) {
   .decal-edit-btn {
     width: 44px;

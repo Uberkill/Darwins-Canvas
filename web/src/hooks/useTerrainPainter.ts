@@ -243,12 +243,16 @@ export function useTerrainPainter({
     if (!cursorRef.current || !canvasRef.current || !isPaintingAllowed || !nativeEvent) return;
     const canvas = canvasRef.current;
     
-    // The radius in internal canvas pixels is exactly brushSize (since 1 cell = 1 pixel)
-    const radiusPx = brushSize * (canvas.offsetWidth / canvas.width);
+    // One cell is one internal pixel, but the CSS box can be scaled
+    // non-uniformly (the world preview is squashed to the in-game camera
+    // tilt), so each axis needs its own radius or the cursor lies about the
+    // painted area.
+    const radiusX = brushSize * (canvas.offsetWidth / canvas.width);
+    const radiusY = brushSize * (canvas.offsetHeight / canvas.height);
     
-    cursorRef.current.style.width = `${radiusPx * 2}px`;
-    cursorRef.current.style.height = `${radiusPx * 2}px`;
-    cursorRef.current.style.transform = `translate(${nativeEvent.offsetX - radiusPx}px, ${nativeEvent.offsetY - radiusPx}px)`;
+    cursorRef.current.style.width = `${radiusX * 2}px`;
+    cursorRef.current.style.height = `${radiusY * 2}px`;
+    cursorRef.current.style.transform = `translate(${nativeEvent.offsetX - radiusX}px, ${nativeEvent.offsetY - radiusY}px)`;
   }, [brushSize, isPaintingAllowed]);
 
   const handlePointerDown = (e: React.PointerEvent) => {

@@ -12,7 +12,8 @@ vi.mock('../../engine/worldRef', () => ({
 
 vi.mock('../../constants', () => ({
   getWorldWidth: () => 1000,
-  getWorldHeight: () => 1000
+  getWorldHeight: () => 1000,
+  CAMERA_TILT: 0.4
 }));
 
 vi.mock('../../store/useUIStore', () => ({

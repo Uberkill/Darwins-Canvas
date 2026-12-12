@@ -50,7 +50,9 @@
   width: 90%;
   max-width: 800px;
   height: 80%;
-  max-height: 600px;
+  /* Tall enough that the guide's sections fit without an inner scrollbar on a
+     normal screen; short screens still scroll inside. */
+  max-height: 780px;
   display: flex;
   flex-direction: column;
   overflow: hidden;

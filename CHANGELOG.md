@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: world setup clarity and a guided creation CTA
+
+### Changed
+- World setup's map preview now uses the in-game camera tilt instead of the raw terrain aspect, so it reads as a wide scene rather than a tall strip. The terrain cursor scales per axis to match the squashed canvas, so painting stays exact.
+- The terrain brushes are labelled chips with a colour-matched icon (Rock no longer shows an eraser), a pressed state, and the brush-size slider sits inline with a value pill - no scrolling needed to reach it.
+- Start Simulation shows a spinner and "Building your world..." plus a hint while terrain generation runs.
+
+### Added
+- The creation Release button now nudges and explains what is missing (draw first, bake, or DNA budget) instead of silently doing nothing when blocked.
+
+### Fixed
+- The field guide is taller (780px), so its content no longer needs an inner scrollbar on a normal screen.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1160 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: creatures stuck and flickering in water
 
 ### Fixed

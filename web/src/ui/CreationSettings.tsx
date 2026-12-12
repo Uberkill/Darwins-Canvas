@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ColorPalette } from './ColorPalette'
 import { BrushPicker } from './BrushPicker'
 import { TraitPicker } from './TraitPicker'
@@ -37,6 +37,36 @@ export function CreationSettings({
   isBaking
 }: CreationSettingsProps) {
   const [showStats, setShowStats] = useState(false)
+  const [releaseHint, setReleaseHint] = useState<string | null>(null)
+  const releaseRef = useRef<HTMLButtonElement>(null)
+
+  const releaseBlockedReason = isBaking
+    ? 'Give the sprite a moment to bake.'
+    : drawing.decals.length > 10
+      ? 'Remove a trait to fit the DNA budget.'
+      : drawing.isEmpty
+        ? 'Draw your creature first.'
+        : null
+
+  useEffect(() => {
+    if (!releaseBlockedReason) setReleaseHint(null)
+  }, [releaseBlockedReason])
+
+  const nudgeRelease = () => {
+    // Web Animations API: restarts on every press without class juggling.
+    // Optional call: jsdom (tests) has no animate().
+    releaseRef.current?.animate?.(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 320, easing: 'ease-in-out' },
+    )
+  }
 
   return (
     <div className="modal-card col-settings">
@@ -124,13 +154,25 @@ export function CreationSettings({
         </div>
       )}
 
-      <button 
-        className="btn-action" 
-        onClick={handleRelease}
-        disabled={drawing.isEmpty || isBaking || drawing.decals.length > 10}
+      <button
+        ref={releaseRef}
+        type="button"
+        className="btn-action"
+        aria-disabled={releaseBlockedReason !== null}
+        onClick={() => {
+          if (releaseBlockedReason) {
+            nudgeRelease()
+            setReleaseHint(releaseBlockedReason)
+            return
+          }
+          handleRelease()
+        }}
       >
         {isBaking ? 'Baking...' : drawing.decals.length > 10 ? 'Over DNA Budget!' : drawing.isEmpty ? 'Draw Something First' : 'Release Creature'}
       </button>
+      {releaseHint && (
+        <div className="release-hint" role="status">{releaseHint}</div>
+      )}
     </div>
   )
 }

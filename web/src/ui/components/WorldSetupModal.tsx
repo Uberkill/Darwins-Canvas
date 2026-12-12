@@ -1,12 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
-import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices, Trees } from 'lucide-react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
+import { Check, X, Map, Droplets, Mountain, Globe2, Eraser, Loader2, Dices, Trees, Sprout, Pickaxe } from 'lucide-react';
 import { type MapType } from '../../utils/terrainGenerator';
 import { useTerrainPainter } from '../../hooks/useTerrainPainter';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useEscapeKey } from '../../hooks/useEscapeKey';
 import { worldRef } from '../../engine/worldRef';
 import { TERRAIN_CELL_SIZE } from '../../engine/worldRef';
-import { getWorldWidth, getWorldHeight } from '../../constants';
+import { getWorldWidth, getWorldHeight, CAMERA_TILT } from '../../constants';
 import { useUIStore } from '../../store/useUIStore';
 import './WorldSetupModal.css';
 
@@ -16,6 +16,15 @@ interface WorldSetupModalProps {
 }
 
 type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK' | 'THICKET';
+
+/** One source of truth for the terrain brushes: label, swatch and icon. */
+const BRUSH_META: Record<TerrainType, { label: string; color: string; Icon: typeof Sprout }> = {
+  GRASS:   { label: 'Grass',   color: '#84C270', Icon: Sprout },
+  DIRT:    { label: 'Dirt',    color: '#D6A675', Icon: Pickaxe },
+  WATER:   { label: 'Water',   color: '#4CA8D1', Icon: Droplets },
+  ROCK:    { label: 'Rock',    color: '#979A9E', Icon: Mountain },
+  THICKET: { label: 'Thicket', color: '#2F6B3A', Icon: Trees },
+};
 
 export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
   const [multiplier, setMultiplier] = useState<number>(2);
@@ -182,15 +191,17 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                 </div>
               )}
               <div style={{ position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {/* The wrapper perfectly letterboxes itself via aspect-ratio, making manual math obsolete */}
-                <div style={{ 
-                  position: 'relative', 
-                  maxWidth: '100%', 
-                  maxHeight: '100%', 
-                  aspectRatio: `${worldDims.w} / ${worldDims.h}`,
-                  height: '100%', // this forces the flex child to expand to fit
-                  display: 'flex'
-                }}>
+                {/* The preview is squashed to the in-game camera tilt: the world
+                    is drawn in 2.5D, so a portrait terrain grid reads as a wide
+                    scene. Pointer mapping is proportional, so painting stays
+                    exact; the brush cursor scales per axis to match. */}
+                <div
+                  className="world-setup-map"
+                  style={{
+                    '--map-w': worldDims.w,
+                    '--map-h': worldDims.h * CAMERA_TILT,
+                  } as CSSProperties}
+                >
                   <canvas 
                     ref={canvasRef}
                     {...handlers}
@@ -208,17 +219,17 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                     style={{
                       position: 'absolute',
                       top: 0,
-                    left: 0,
-                    borderRadius: '50%',
-                    backgroundColor: activeBrush === 'WATER' ? '#4CA8D1' : activeBrush === 'DIRT' ? '#D6A675' : activeBrush === 'GRASS' ? '#84C270' : '#979A9E',
-                    opacity: 0,
-                    pointerEvents: 'none',
-                    zIndex: 10,
-                    boxShadow: '0 0 0 1px rgba(255,255,255,0.8), 0 0 0 2px rgba(0,0,0,0.5)',
-                    willChange: 'transform',
-                    display: isPaintingAllowed ? 'block' : 'none'
-                  }}
-                />
+                      left: 0,
+                      borderRadius: '50%',
+                      backgroundColor: BRUSH_META[activeBrush].color,
+                      opacity: 0,
+                      pointerEvents: 'none',
+                      zIndex: 10,
+                      boxShadow: '0 0 0 1px rgba(255,255,255,0.8), 0 0 0 2px rgba(0,0,0,0.5)',
+                      willChange: 'transform',
+                      display: isPaintingAllowed ? 'block' : 'none'
+                    }}
+                  />
                 </div>
                 {mapType !== 'custom' && (
                   <button 
@@ -236,30 +247,26 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
             {/* Game Tools Bar - Active for all maps now! */}
             <div className="world-setup-tools">
               <div className="brush-group">
-                <button className={`setup-tool-btn ${activeBrush === 'GRASS' ? 'active' : ''}`} onClick={() => setActiveBrush('GRASS')}>
-                  <div className="icon-circle icon-pangaea" style={{width:32,height:32}}><Map size={16}/></div>
-                  Grass
-                </button>
-                <button className={`setup-tool-btn ${activeBrush === 'DIRT' ? 'active' : ''}`} onClick={() => setActiveBrush('DIRT')}>
-                  <div className="icon-circle icon-custom" style={{width:32,height:32}}><Mountain size={16}/></div>
-                  Dirt
-                </button>
-                <button className={`setup-tool-btn ${activeBrush === 'WATER' ? 'active' : ''}`} onClick={() => setActiveBrush('WATER')}>
-                  <div className="icon-circle icon-archipelago" style={{width:32,height:32}}><Droplets size={16}/></div>
-                  Water
-                </button>
-                <button className={`setup-tool-btn ${activeBrush === 'ROCK' ? 'active' : ''}`} onClick={() => setActiveBrush('ROCK')}>
-                  <div className="icon-circle icon-lakes" style={{width:32,height:32}}><Eraser size={16}/></div>
-                  Rock
-                </button>
-                <button className={`setup-tool-btn ${activeBrush === 'THICKET' ? 'active' : ''}`} onClick={() => setActiveBrush('THICKET')}>
-                  <div className="icon-circle icon-pangaea" style={{width:32,height:32}}><Trees size={16}/></div>
-                  Thicket
-                </button>
+                {(Object.entries(BRUSH_META) as [TerrainType, typeof BRUSH_META[TerrainType]][]).map(([type, { label, color, Icon }]) => (
+                  <button
+                    key={type}
+                    type="button"
+                    className={`setup-tool-btn ${activeBrush === type ? 'active' : ''}`}
+                    onClick={() => setActiveBrush(type)}
+                    aria-pressed={activeBrush === type}
+                    style={{ '--terrain-color': color } as CSSProperties}
+                  >
+                    <span className="setup-tool-icon"><Icon size={18} /></span>
+                    {label}
+                  </button>
+                ))}
               </div>
               
               <div className="brush-size-group">
-                <div className="brush-size-label">Brush Size: <span style={{ color: 'var(--color-text-muted)' }}>{brushSize}</span></div>
+                <div className="brush-size-label">
+                  Brush Size
+                  <span className="brush-size-value">{brushSize}</span>
+                </div>
                 <input 
                   type="range" 
                   className="brush-slider" 
@@ -369,8 +376,15 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
               onClick={handleStart}
               disabled={isGenerating}
             >
-              Start Simulation
+              {isGenerating ? (
+                <><Loader2 size={20} className="lucide-spin" /> Building your world...</>
+              ) : 'Start Simulation'}
             </button>
+            {isGenerating && (
+              <p className="start-hint" role="status">
+                Generating the terrain first - large maps take a moment.
+              </p>
+            )}
           </div>
         </div>
       </div>

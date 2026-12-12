@@ -53,20 +53,25 @@ describe('CreationSettings', () => {
     expect(screen.queryByText(/No mouth/)).not.toBeInTheDocument()
   })
 
-  it('disables release while empty, baking or over budget', () => {
+  it('nudges instead of releasing while empty, baking or over budget', () => {
     const { rerender, props } = renderSettings({ drawing: makeDrawing([], true) })
-    expect(screen.getByRole('button', { name: 'Draw Something First' })).toBeDisabled()
+    const empty = screen.getByRole('button', { name: 'Draw Something First' })
+    expect(empty).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(empty)
+    expect(props.handleRelease).not.toHaveBeenCalled()
+    expect(screen.getByRole('status')).toHaveTextContent('Draw your creature first.')
 
     rerender(<CreationSettings {...props} isBaking drawing={makeDrawing([{}])} />)
-    expect(screen.getByRole('button', { name: 'Baking...' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Baking...' })).toHaveAttribute('aria-disabled', 'true')
 
     rerender(<CreationSettings {...props} drawing={makeDrawing(Array.from({ length: 11 }, () => ({})))} />)
-    expect(screen.getByRole('button', { name: 'Over DNA Budget!' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Over DNA Budget!' })).toHaveAttribute('aria-disabled', 'true')
 
     rerender(<CreationSettings {...props} drawing={makeDrawing([{}])} />)
     const release = screen.getByRole('button', { name: 'Release Creature' })
-    expect(release).toBeEnabled()
+    expect(release).toHaveAttribute('aria-disabled', 'false')
     fireEvent.click(release)
     expect(props.handleRelease).toHaveBeenCalled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
