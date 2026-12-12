@@ -7,6 +7,7 @@ import { useUIStore } from '../store/useUIStore'
 import { createMockWorld, createMockCreature } from '../test/factories'
 import { useRewardsStore } from '../features/rewards/useRewardsStore'
 import { HEAL_FAITH } from '../engine/settlements'
+import { FEAR_PER_SMITE } from '../engine/devotion'
 
 vi.mock('../engine/audioEngine', () => ({
   audio: {
@@ -78,6 +79,7 @@ describe('useGodTools', () => {
 
     expect(worldRef.current.scratchpad.deletedCreatureIds.has('victim')).toBe(true)
     expect(worldRef.current.journal?.some((e) => e.textKey === 'smite')).toBe(true)
+    expect(worldRef.current.devotion.fear).toBe(FEAR_PER_SMITE)
   })
 
   it('heals the clicked creature to full', () => {
@@ -95,18 +97,58 @@ describe('useGodTools', () => {
     expect(hurt.hunger).toBeGreaterThanOrEqual(80)
   })
 
-  it('credits the healed creature\'s clan with faith', () => {
-    worldRef.current.clans = [{
-      id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 0, stone: 0 }, faith: 0,
-    }]
-    const hurt = createMockCreature({ id: 'hurt', health: 1, clanId: 'clan-a' })
+  it('credits faith when healing', () => {
+    const hurt = createMockCreature({ id: 'hurt', health: 1 })
     worldRef.current.creatures = [hurt]
     const { result } = renderHook(() => useGodTools())
 
     result.current.handleGodToolClick({ x: 0, y: 0 }, 'hurt', 'HEAL')
 
-    expect(worldRef.current.clans![0].faith).toBe(HEAL_FAITH)
+    expect(worldRef.current.devotion.faith).toBe(HEAL_FAITH)
+  })
+
+  it('blesses the living for faith', () => {
+    worldRef.current.devotion = { faith: 10, fear: 0 }
+    const near = createMockCreature({ id: 'near', x: 100, y: 100, health: 10, hunger: 10 })
+    const far = createMockCreature({ id: 'far', x: 1000, y: 1000, health: 10, hunger: 10 })
+    worldRef.current.creatures = [near, far]
+    worldRef.current.plants = []
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 100, y: 100 }, null, 'BLESS')
+
+    expect(worldRef.current.devotion.faith).toBe(0)
+    expect(near.health).toBe(near.maxHealth)
+    expect(near.hunger).toBe(50)
+    expect(far.health).toBe(10)
+    expect(worldRef.current.plants).toHaveLength(3)
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'bless')).toBe(true)
+  })
+
+  it('strikes dread for fear', () => {
+    worldRef.current.devotion = { faith: 0, fear: 10 }
+    const near = createMockCreature({ id: 'near', x: 100, y: 100, panicTimer: 0 })
+    const far = createMockCreature({ id: 'far', x: 1000, y: 1000, panicTimer: 0 })
+    worldRef.current.creatures = [near, far]
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 100, y: 100 }, null, 'DREAD')
+
+    expect(worldRef.current.devotion.fear).toBe(0)
+    expect(near.panicTimer).toBe(4)
+    expect(far.panicTimer).toBe(0)
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'dread')).toBe(true)
+  })
+
+  it('does nothing for a power that cannot be paid for', () => {
+    worldRef.current.devotion = { faith: 0, fear: 0 }
+    const near = createMockCreature({ id: 'near', x: 100, y: 100, panicTimer: 0 })
+    worldRef.current.creatures = [near]
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 100, y: 100 }, null, 'DREAD')
+
+    expect(near.panicTimer).toBe(0)
   })
 
   it('drops food at the clicked point', () => {

@@ -76,6 +76,7 @@ function createInitialWorldState(): WorldState {
     historyTimer: 0,
     journal: [],
     lineage: [],
+    devotion: { faith: 0, fear: 0 },
   }
 }
 

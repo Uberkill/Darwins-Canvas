@@ -327,35 +327,36 @@ describe('settlements', () => {
     tickSettlements(s.world)
     tickSettlements(s.world) // the interval guard: no second offering yet
 
-    expect(s.clan.faith).toBe(SHRINE_FAITH)
+    expect(s.world.devotion.faith).toBe(SHRINE_FAITH)
     expect(s.a.health).toBe(50 + SHRINE_HEAL)
     expect(s.b.health).toBe(50)
   })
 
   it('credits faith for a kindness, amplified by shrines', () => {
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH)
-    expect(s.clan.faith).toBe(HEAL_FAITH)
+    expect(s.world.devotion.faith).toBe(HEAL_FAITH)
 
     s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id })]
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH + SHRINE_FAITH_BONUS)
-    expect(s.clan.faith).toBe(HEAL_FAITH * 2 + SHRINE_FAITH_BONUS)
+    expect(s.world.devotion.faith).toBe(HEAL_FAITH * 2 + SHRINE_FAITH_BONUS)
   })
 
-  it('credits no faith to a creature without a clan', () => {
-    expect(creditFaith(s.world, createMockCreature())).toBe(0)
+  it('credits the base faith without a clan to amplify it', () => {
+    expect(creditFaith(s.world, createMockCreature())).toBe(HEAL_FAITH)
+    expect(s.world.devotion.faith).toBe(HEAL_FAITH)
   })
 
   it('refuses to bless without a nest or enough faith', () => {
     expect(blessSettlement(s.world, s.clan.id)).toBe(false)
 
     s.world.structures = [structure({ clanId: s.clan.id })]
-    s.clan.faith = BLESSING_COST - 1
+    s.world.devotion.faith = BLESSING_COST - 1
     expect(blessSettlement(s.world, s.clan.id)).toBe(false)
   })
 
   it('spends faith to mend members and seed food around the nest', () => {
     s.world.structures = [structure({ clanId: s.clan.id, x: 500, y: 500 })]
-    s.clan.faith = BLESSING_COST + 5
+    s.world.devotion.faith = BLESSING_COST + 5
     s.a.health = 40
     s.b.health = 40
     s.b.x = 2000
@@ -363,7 +364,7 @@ describe('settlements', () => {
 
     expect(blessSettlement(s.world, s.clan.id)).toBe(true)
 
-    expect(s.clan.faith).toBe(5)
+    expect(s.world.devotion.faith).toBe(5)
     expect(s.a.health).toBe(40 + BLESSING_HEAL)
     expect(s.b.health).toBe(40 + BLESSING_HEAL)
     expect(s.world.plants).toHaveLength(BLESSING_PLANTS)

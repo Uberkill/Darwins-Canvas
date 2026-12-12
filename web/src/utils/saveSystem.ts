@@ -1,4 +1,4 @@
-import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure } from '../types'
+import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure, Devotion } from '../types'
 import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 8
+export const SAVE_VERSION = 9
 
 export interface SaveSlotMetadata {
   id: string
@@ -38,6 +38,7 @@ export interface SaveSlotData extends SaveSlotMetadata {
   lineage?: LineageNode[];
   clans?: Clan[];
   structures?: Structure[];
+  devotion?: Devotion;
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -185,8 +186,22 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
   }
 
   if (version < 8) {
-    // Faith is additive too; the same final clan pass seeds it.
+    // Faith used to live on clans; the v9 branch folds it into the devotion pool.
     migrated = { ...migrated, version: 8 }
+  }
+
+  if (version < 9) {
+    // One pool replaced per-clan faith: carry every worshipper's points over
+    // so a long-running save does not lose its devotion.
+    const carriedFaith = (Array.isArray(migrated.clans) ? migrated.clans : []).reduce((sum, clan) => {
+      const faith = (clan as { faith?: unknown })?.faith
+      return sum + (typeof faith === 'number' && Number.isFinite(faith) ? faith : 0)
+    }, 0)
+    migrated = {
+      ...migrated,
+      version: 9,
+      devotion: migrated.devotion ?? { faith: carriedFaith, fear: 0 },
+    }
   }
 
   const creatures = Array.isArray(migrated.creatures)
@@ -205,6 +220,10 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
     clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan).map(sanitizeClan) : [],
     structures: Array.isArray(migrated.structures) ? migrated.structures.filter(isStructure) : [],
+    devotion: {
+      faith: Math.max(0, Number.isFinite(migrated.devotion?.faith) ? migrated.devotion!.faith : 0),
+      fear: Math.max(0, Number.isFinite(migrated.devotion?.fear) ? migrated.devotion!.fear : 0),
+    },
   }
 }
 
@@ -229,15 +248,21 @@ const isClan = (clan: unknown): clan is Clan => {
       (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
 }
 
-/** Repairs persisted resources; saves written before v7/v8 have none at all. */
-const sanitizeClan = (clan: Clan): Clan => ({
-  ...clan,
-  stockpile: {
-    wood: Math.max(0, Number.isFinite(clan.stockpile?.wood) ? clan.stockpile!.wood : 0),
-    stone: Math.max(0, Number.isFinite(clan.stockpile?.stone) ? clan.stockpile!.stone : 0),
-  },
-  faith: Math.max(0, Number.isFinite(clan.faith) ? clan.faith! : 0),
-})
+/**
+ * Repairs persisted clan resources. Legacy per-clan `faith` is dropped: the
+ * v9 migration already folded it into the world's devotion pool.
+ */
+const sanitizeClan = (clan: Clan): Clan => {
+  const clean = { ...clan } as Clan & { faith?: number }
+  delete clean.faith
+  return {
+    ...clean,
+    stockpile: {
+      wood: Math.max(0, Number.isFinite(clan.stockpile?.wood) ? clan.stockpile!.wood : 0),
+      stone: Math.max(0, Number.isFinite(clan.stockpile?.stone) ? clan.stockpile!.stone : 0),
+    },
+  }
+}
 
 const VALID_STRUCTURE_TYPES: Structure['type'][] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY', 'WALL', 'SHRINE']
 
@@ -310,6 +335,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     lineage: world.lineage ?? [],
     clans: world.clans ?? [],
     structures: world.structures ?? [],
+    devotion: world.devotion,
   }
 
   await writeSave(data)

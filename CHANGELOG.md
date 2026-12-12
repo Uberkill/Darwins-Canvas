@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: devotion, Faith and Fear, and priced god powers
+
+### Added
+- One persisted devotion pool on the world (`WorldState.devotion`, `SAVE_VERSION` 9): faith from kindness (heals, shrine offerings) and fear from smites. The God Toolbar shows both meters.
+- Two priced god tools: Bless (10 faith - heals and feeds a radius, seeds plants) and Dread (10 fear - panics a radius). Unaffordable tools are disabled.
+- The Settlements-tab Blessing now spends the same faith pool; every shrine still amplifies the faith a heal earns.
+- Old per-clan faith is folded into the pool on load, so no save loses its devotion.
+
+### Changed
+- Clan records no longer carry faith; `sanitizeClan` drops the legacy field.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1356 unit tests passed, 5 probes skipped, across 171 files
+- Coverage 96.82% statements / 98.01% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: faith from deeds and the blessing
 
 ### Added

@@ -10,7 +10,6 @@ interface SettlementRow {
   workers: number
   stage: { level: number; label: string }
   stockpile: ClanStockpile
-  faith: number
   structures: Partial<Record<StructureType, Structure>>
   next?: StructureType
 }
@@ -48,7 +47,6 @@ function readSettlements(): SettlementRow[] {
         workers: workers.get(clan.id) ?? 0,
         stage: settlementStage(mine),
         stockpile: clan.stockpile ?? { wood: 0, stone: 0 },
-        faith: Math.floor(clan.faith ?? 0),
         structures: byType,
         next: BUILD_ORDER.find((type) => !byType[type]),
       }
@@ -81,6 +79,7 @@ export function SettlementPanel() {
     setRows(readSettlements())
   }
 
+  const devotion = worldRef.current.devotion
   const settlements = rows.filter((row) => row.stage.level > 0).length
   const built = rows.reduce((sum, row) =>
     sum + BUILD_ORDER.filter((type) => slotState(row.structures[type]) === 'built').length, 0)
@@ -91,11 +90,19 @@ export function SettlementPanel() {
         {settlements} settlement{settlements === 1 ? '' : 's'} - {built} structure{built === 1 ? '' : 's'}
       </div>
 
+      <div
+        className="settlement-devotion"
+        aria-label={`Faith ${devotion.faith}, Fear ${devotion.fear}`}
+      >
+        <span className="settlement-devotion-item faith">Faith {devotion.faith}</span>
+        <span className="settlement-devotion-item fear">Fear {devotion.fear}</span>
+      </div>
+
       {rows.length === 0 ? (
         <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="settlement-list">
-          {rows.map(({ clan, members, workers, stage, stockpile, faith, structures, next }) => (
+          {rows.map(({ clan, members, workers, stage, stockpile, structures, next }) => (
             <li key={clan.id} className="settlement-card">
               <div className="settlement-head">
                 <span className="settlement-dot" style={{ background: clan.color }} aria-hidden="true" />
@@ -134,7 +141,7 @@ export function SettlementPanel() {
                 <button
                   className="settlement-bless"
                   onClick={() => bless(clan.id)}
-                  disabled={faith < BLESSING_COST}
+                  disabled={devotion.faith < BLESSING_COST}
                   aria-label={`Bless ${clan.name}`}
                 >
                   Bless ({BLESSING_COST} faith)
@@ -151,11 +158,7 @@ export function SettlementPanel() {
                 >
                   Wood {stockpile.wood} - Stone {stockpile.stone}
                 </span>
-                {faith > 0 && (
-                  <span className="settlement-faith" aria-label={`Faith: ${faith}`}>
-                    Faith {faith}
-                  </span>
-                )}
+
               </div>
             </li>
           ))}

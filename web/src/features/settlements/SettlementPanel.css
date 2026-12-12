@@ -175,14 +175,28 @@
   color: var(--color-text);
 }
 
-.settlement-faith {
-  padding: 1px 8px;
+.settlement-devotion {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+}
+
+.settlement-devotion-item {
+  padding: 2px 9px;
   border-radius: var(--radius-full);
-  background: var(--color-tertiary);
-  border: 1.5px solid var(--color-border);
+  border: 2px solid var(--color-text);
   font-size: 10px;
   font-weight: 900;
   color: var(--color-text);
+}
+
+.settlement-devotion-item.faith {
+  background: var(--color-tertiary);
+}
+
+.settlement-devotion-item.fear {
+  background: var(--color-text);
+  color: white;
 }
 
 .settlement-hint {

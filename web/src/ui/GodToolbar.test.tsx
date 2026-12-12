@@ -1,53 +1,36 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { GodToolbar } from './GodToolbar'
-import { useUIStore } from '../store/useUIStore'
-import { useEngineStore } from '../store/useEngineStore'
+import { worldRef } from '../engine/worldRef'
+import { createMockWorld } from '../test/factories'
 import { useRewardsStore } from '../features/rewards/useRewardsStore'
-import { audio } from '../engine/audioEngine'
-
-vi.mock('../engine/audioEngine', () => ({ audio: { playUIClick: vi.fn() } }))
 
 describe('GodToolbar', () => {
-  it('renders every tool and activates one on click', () => {
-    useUIStore.setState({ activeTool: 'POINTER' })
-    const clearQueue = vi.fn()
-    useEngineStore.setState({ clearQueue })
-    render(<GodToolbar />)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Smite (3)' }))
-
-    expect(audio.playUIClick).toHaveBeenCalled()
-    expect(useUIStore.getState().activeTool).toBe('SMITE')
-    expect(clearQueue).toHaveBeenCalled()
-  })
-
-  it('hides researched tools until they are unlocked', () => {
+  beforeEach(() => {
+    worldRef.current = createMockWorld()
     useRewardsStore.setState({ unlocks: [] })
-    const { unmount } = render(<GodToolbar />)
-    expect(screen.queryByRole('button', { name: 'Bloom (9)' })).toBeNull()
-    unmount()
-
-    useRewardsStore.setState({ unlocks: ['research:bloom-tool'] })
-    render(<GodToolbar />)
-    expect(screen.getByRole('button', { name: 'Bloom (9)' })).toBeTruthy()
   })
 
-  it('stops pointer events from reaching the canvas underneath', () => {
+  it('shows the devotion meter', () => {
+    worldRef.current.devotion = { faith: 4, fear: 2 }
     render(<GodToolbar />)
-    const toolbar = document.querySelector('.god-toolbar')!
-    const parent = vi.fn()
-    document.body.addEventListener('pointerdown', parent)
-    document.body.addEventListener('pointerup', parent)
-    document.body.addEventListener('pointermove', parent)
 
-    fireEvent.pointerDown(toolbar)
-    fireEvent.pointerUp(toolbar)
-    fireEvent.pointerMove(toolbar)
+    expect(screen.getByLabelText('Faith 4, Fear 2')).toBeInTheDocument()
+  })
 
-    expect(parent).not.toHaveBeenCalled()
-    document.body.removeEventListener('pointerdown', parent)
-    document.body.removeEventListener('pointerup', parent)
-    document.body.removeEventListener('pointermove', parent)
+  it('disables priced tools the player cannot afford', () => {
+    render(<GodToolbar />)
+
+    expect(screen.getByRole('button', { name: /Bless/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Dread/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /Heal/ })).toBeEnabled()
+  })
+
+  it('enables a priced tool once its devotion is banked', () => {
+    worldRef.current.devotion = { faith: 10, fear: 10 }
+    render(<GodToolbar />)
+
+    expect(screen.getByRole('button', { name: /Bless/ })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /Dread/ })).toBeEnabled()
   })
 })

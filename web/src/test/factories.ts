@@ -38,6 +38,7 @@ export function createMockWorld(overrides: Partial<WorldState> = {}): WorldState
       history: []
     },
     historyTimer: 0,
+    devotion: { faith: 0, fear: 0 },
     ...overrides
   }
 }

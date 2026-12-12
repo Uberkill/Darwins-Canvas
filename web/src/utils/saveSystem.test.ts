@@ -125,16 +125,18 @@ describe('saveSystem Compatibility', () => {
   it('round-trips clans and creature knowledge', async () => {
     const world = createMockWorld()
     world.clans = [
-      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 }, faith: 3 },
-      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 }, faith: 0 },
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 } },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 } },
     ]
     world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
+    world.devotion = { faith: 9, fear: 4 }
 
     await saveGame('slot_clans', world, 'Clans')
     const loaded = await loadGame('slot_clans')
 
     expect(loaded?.clans).toEqual(world.clans)
     expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
+    expect(loaded?.devotion).toEqual({ faith: 9, fear: 4 })
   })
 
   it('round-trips structures', async () => {
@@ -161,15 +163,29 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.clans?.[0].stockpile).toEqual({ wood: 0, stone: 0 })
   })
 
-  it('upgrades a v7 payload with zero faith', () => {
+  it('folds per-clan faith into the devotion pool on upgrade', () => {
     const migrated = migrateSave({
-      id: 'slot_v7', name: 'V7', lastSaved: 1, creatureCount: 0,
-      version: 7, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
-      clans: [{ id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: 2, stone: 1 } }],
+      id: 'slot_v8', name: 'V8', lastSaved: 1, creatureCount: 0,
+      version: 8, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [
+        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, faith: 6 },
+        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, faith: 4 },
+      ],
     } as any)
 
     expect(migrated.version).toBe(SAVE_VERSION)
-    expect(migrated.clans?.[0]).toMatchObject({ faith: 0, stockpile: { wood: 2, stone: 1 } })
+    expect(migrated.devotion).toEqual({ faith: 10, fear: 0 })
+    expect(migrated.clans?.[0]).not.toHaveProperty('faith')
+  })
+
+  it('repairs malformed devotion', () => {
+    const migrated = migrateSave({
+      id: 'slot_dev', name: 'Dev', lastSaved: 1, creatureCount: 0,
+      version: 9, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      devotion: { faith: -2, fear: 'lots' },
+    } as any)
+
+    expect(migrated.devotion).toEqual({ faith: 0, fear: 0 })
   })
 
   it('repairs malformed clan resources instead of dropping the clan', () => {
@@ -177,8 +193,8 @@ describe('saveSystem Compatibility', () => {
       id: 'slot_stock', name: 'Stock', lastSaved: 1, creatureCount: 0,
       version: 8, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
       clans: [
-        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: -3, stone: 'lots' }, faith: 'much' },
-        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, stockpile: { wood: 4, stone: 2 }, faith: 6 },
+        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: -3, stone: 'lots' } },
+        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, stockpile: { wood: 4, stone: 2 } },
       ],
     } as any)
 
@@ -186,7 +202,6 @@ describe('saveSystem Compatibility', () => {
       { wood: 0, stone: 0 },
       { wood: 4, stone: 2 },
     ])
-    expect(migrated.clans?.map((clan) => clan.faith)).toEqual([0, 6])
   })
 
   it('upgrades a v5 payload with no structures', () => {

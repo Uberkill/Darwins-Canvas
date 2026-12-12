@@ -38,8 +38,9 @@ describe('SettlementPanel', () => {
   it('shows a clan stage, building ladder, stockpile and next requirement', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 5, stone: 1 }, faith: 4,
+      stockpile: { wood: 5, stone: 1 },
     }]
+    worldRef.current.devotion = { faith: 4, fear: 2 }
     worldRef.current.creatures = [
       createMockCreature({ clanId: 'a' }),
       createMockCreature({ clanId: 'a' }),
@@ -59,7 +60,7 @@ describe('SettlementPanel', () => {
     expect(screen.getByLabelText('Farm: empty')).toBeInTheDocument()
     expect(screen.getByText('Next: Farm')).toBeInTheDocument()
     expect(screen.getByLabelText('Stockpile: 5 wood, 1 stone')).toBeInTheDocument()
-    expect(screen.getByLabelText('Faith: 4')).toBeInTheDocument()
+    expect(screen.getByLabelText('Faith 4, Fear 2')).toBeInTheDocument()
     expect(screen.getByText('1 settlement - 1 structure')).toBeInTheDocument()
   })
 
@@ -80,25 +81,27 @@ describe('SettlementPanel', () => {
   it('blesses a clan when it can afford it', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 0, stone: 0 }, faith: 20,
+      stockpile: { wood: 0, stone: 0 },
     }]
     worldRef.current.structures = [structure({ clanId: 'a', x: 0, y: 0 })]
+    worldRef.current.devotion = { faith: 20, fear: 0 }
     render(<SettlementPanel />)
 
     const button = screen.getByRole('button', { name: 'Bless Ember Kin' })
     expect(button).toBeEnabled()
     fireEvent.click(button)
 
-    expect(worldRef.current.clans![0].faith).toBe(5)
-    expect(screen.getByLabelText('Faith: 5')).toBeInTheDocument()
+    expect(worldRef.current.devotion.faith).toBe(5)
+    expect(screen.getByLabelText('Faith 5, Fear 0')).toBeInTheDocument()
   })
 
   it('disables the blessing below its cost', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 0, stone: 0 }, faith: 3,
+      stockpile: { wood: 0, stone: 0 },
     }]
     worldRef.current.structures = [structure({ clanId: 'a', x: 0, y: 0 })]
+    worldRef.current.devotion = { faith: 3, fear: 0 }
     render(<SettlementPanel />)
 
     expect(screen.getByRole('button', { name: 'Bless Ember Kin' })).toBeDisabled()

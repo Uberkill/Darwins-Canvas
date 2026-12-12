@@ -4,6 +4,7 @@ import { pushJournal } from './journal'
 import { random } from './random'
 import { TERRAIN_CELL_SIZE } from './worldRef'
 import { getPlantCap } from '../constants'
+import { creditDevotion, spendDevotion } from './devotion'
 
 /**
  * settlements.ts - creatures that work together on a home.
@@ -149,11 +150,11 @@ export function isInsideWall(walls: Structure[], x: number, y: number): boolean 
  */
 export function creditFaith(world: WorldState, creature: Creature, amount = HEAL_FAITH): number {
   const clan = world.clans?.find((entry) => entry.id === creature.clanId)
-  if (!clan) return 0
-  const shrines = clanStructures(world, clan.id)
-    .filter((structure) => structure.type === 'SHRINE' && structure.progress >= 1).length
+  const shrines = clan
+    ? clanStructures(world, clan.id).filter((structure) => structure.type === 'SHRINE' && structure.progress >= 1).length
+    : 0
   const gained = amount + shrines * SHRINE_FAITH_BONUS
-  clan.faith = (clan.faith ?? 0) + gained
+  creditDevotion(world, 'faith', gained)
   return gained
 }
 
@@ -164,8 +165,8 @@ export function creditFaith(world: WorldState, creature: Creature, amount = HEAL
 export function blessSettlement(world: WorldState, clanId: string): boolean {
   const clan = world.clans?.find((entry) => entry.id === clanId)
   const nest = clanNest(world, clanId)
-  if (!clan || !nest || (clan.faith ?? 0) < BLESSING_COST) return false
-  clan.faith = (clan.faith ?? 0) - BLESSING_COST
+  if (!clan || !nest) return false
+  if (!spendDevotion(world, 'faith', BLESSING_COST)) return false
 
   for (const member of world.creatures) {
     if (member.clanId !== clanId) continue
@@ -412,7 +413,7 @@ function applyShrine(world: WorldState, members: Creature[], structure: Structur
   const clan = world.clans?.find((entry) => entry.id === structure.clanId)
   if (!clan) return
   structure.lastActionAt = world.totalTime
-  clan.faith = (clan.faith ?? 0) + SHRINE_FAITH
+  creditDevotion(world, 'faith', SHRINE_FAITH)
 
   for (const member of members) {
     const dx = member.x - structure.x

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1348 passed, 5 diagnostic probes skipped, 170 files |
+| Unit tests | 1356 passed, 5 diagnostic probes skipped, 171 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.89% statements / 98.09% lines**, enforced by
+Whole-tree unit coverage: **96.82% statements / 98.01% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,38 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (devotion and priced powers)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- One devotion pool on the world (faith and fear), persisted as `SAVE_VERSION`
+  9 and shown in the God Toolbar.
+- Heals earn faith, smites earn fear, shrines amplify heals. The
+  Settlements-tab Blessing spends faith; the new Bless and Dread god tools
+  spend 10 of their resource as radius miracles (unaffordable tools disabled).
+- Per-clan faith was folded into the pool by the migration and dropped from
+  the clan record.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1356 unit tests passed, 5 probes skipped, 171 files
+- Coverage 96.82% statements / 98.01% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Per-clan devotion meters (faith/fear per clan), offerings and Faith/Fear
+   powers beyond the two tools, or
+2. Tier 1 items 6-8 (Darwinpedia cards, Hall of Fame, naming/dynasties).
+
+### Drift checks
+- `SAVE_VERSION` is 9; `migrateSave` folds clan faith into `devotion` and
+  `sanitizeClan` deletes the legacy field.
+- The toolbar meter reads `worldRef` at 1 Hz; costs live in
+  `constants/godTools.ts` for both the button and the handler.
+- Short-screen toolbar layout: 3 grid columns at max-height 500, 4 at 360 -
+  the e2e HUD overlap test is the guard.
 
 ## Session handover - 2026-12-12 (faith from deeds, the blessing)
 

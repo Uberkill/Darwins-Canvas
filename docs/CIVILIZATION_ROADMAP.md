@@ -318,10 +318,10 @@ step.
 Stages, the knowledge tree and its loss, shrines and faith, diplomacy and war.
 Deliverable: two clans with different cultures can fight and trade.
 
-*Progress:* the faith seed is shipped - shrines bank faith, the player's heal
-tool earns it (each shrine amplifies), and the Settlements tab spends it on a
-Blessing that mends members and seeds food. Faith/Fear powers, diplomacy and
-war remain.
+*Progress:* faith is a real economy - one persisted devotion pool (faith from
+kindness and shrines, fear from smites), shown on the God Toolbar, spent on the
+Settlements-tab Blessing and on the priced Bless and Dread god tools. Per-clan
+devotion meters, offerings, diplomacy and war remain.
 
 ### Phase 4 - Chronicle and share (medium)
 Chapter generation, the Hall of Fame, the saga postcard, civilization

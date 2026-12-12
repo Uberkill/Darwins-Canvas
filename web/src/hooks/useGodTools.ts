@@ -11,6 +11,11 @@ import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { currentResearchTotals } from '../features/research/researchEffects';
 import { creditFaith } from '../engine/settlements';
+import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from '../engine/devotion';
+import { GOD_TOOL_COSTS } from '../constants/godTools';
+
+/** Radius of the two priced powers: a local miracle, not a map-wide one. */
+const POWER_RADIUS = 250;
 
 export function useGodTools() {
   const handleSummon = (pt: { x: number, y: number }): boolean => {
@@ -59,6 +64,7 @@ export function useGodTools() {
         const target = worldRef.current.creatures.find(c => c.id === hitId);
         killCreature(worldRef.current, hitId);
         worldRef.current.hoveredEntityId = null;
+        creditDevotion(worldRef.current, 'fear', FEAR_PER_SMITE);
         pushJournal(worldRef.current, {
           type: 'PLAYER_TOOL', textKey: 'smite', creatureIds: [hitId],
           data: { name: target?.name ?? 'a creature' },
@@ -185,6 +191,47 @@ export function useGodTools() {
         worldRef.current.flags.terrainChanged = true;
         pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'thicket' });
         audio.playUIClick();
+      }
+    } else if (activeTool === 'BLESS') {
+      const cost = GOD_TOOL_COSTS.BLESS;
+      if (cost && spendDevotion(worldRef.current, cost.resource, cost.amount)) {
+        audio.playGodTool('HEAL');
+        for (const c of worldRef.current.creatures) {
+          const dx = c.x - pt.x, dy = c.y - pt.y;
+          if (dx * dx + dy * dy > POWER_RADIUS * POWER_RADIUS) continue;
+          c.health = c.maxHealth;
+          c.hunger = Math.min(100, c.hunger + 40);
+          c.panicTimer = 0;
+        }
+        // Fixed offsets, not the PRNG: a blessing must not perturb a seeded run.
+        const offsets: [number, number][] = [[40, 0], [-20, 34], [-20, -34]];
+        for (const [ox, oy] of offsets) {
+          spawnPlant(worldRef.current, {
+            id: nextPlantId(),
+            type: 'PLANT',
+            x: Math.max(10, Math.min(worldRef.current.worldWidth - 10, pt.x + ox)),
+            y: Math.max(10, Math.min(worldRef.current.worldHeight - 10, pt.y + oy)),
+            growthStage: 1,
+            wobblePhase: 0,
+          });
+        }
+        pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'bless' });
+      }
+    } else if (activeTool === 'DREAD') {
+      const cost = GOD_TOOL_COSTS.DREAD;
+      if (cost && spendDevotion(worldRef.current, cost.resource, cost.amount)) {
+        audio.playGodTool('SMITE');
+        for (const c of worldRef.current.creatures) {
+          const dx = c.x - pt.x, dy = c.y - pt.y;
+          if (dx * dx + dy * dy > POWER_RADIUS * POWER_RADIUS) continue;
+          c.panicTimer = Math.max(c.panicTimer, 4);
+        }
+        if (!worldRef.current.visualEffects) worldRef.current.visualEffects = [];
+        worldRef.current.visualEffects.push({
+          id: crypto.randomUUID(), type: 'LIGHTNING',
+          x: pt.x, y: pt.y, timer: 0.8, maxTimer: 0.8, seed: random(),
+        });
+        pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'dread' });
       }
     }
   };

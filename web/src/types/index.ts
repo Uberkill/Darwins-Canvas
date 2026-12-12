@@ -141,6 +141,12 @@ export interface ClanStockpile {
   stone: number;
 }
 
+/** The player's standing with the living world: worshipped and feared. */
+export interface Devotion {
+  faith: number;
+  fear: number;
+}
+
 /** A creature's current settlement job. Transient: lives in the scratchpad. */
 export interface WorkOrder {
   structureId: string;
@@ -169,8 +175,6 @@ export interface Clan {
   discovered?: string[];
   /** Materials banked at the clan's nest; building draws from here first. */
   stockpile?: ClanStockpile;
-  /** Devotion earned at shrines; the seed of the Phase 3 faith economy. */
-  faith?: number;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────
@@ -349,10 +353,11 @@ export interface WorldState {
   lineage?: LineageNode[];   // capped ancestry registry
   clans?: Clan[];            // capped cultural registry
   structures?: Structure[];  // settlements
+  devotion: Devotion;        // the player's faith and fear, fed by the world
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────
-export type GodTool = 'POINTER' | 'SMITE' | 'HEAL' | 'FEED' | 'LURE' | 'GRAB' | 'CLONE' | 'THICKET' | 'BLOOM';
+export type GodTool = 'POINTER' | 'SMITE' | 'HEAL' | 'FEED' | 'LURE' | 'GRAB' | 'CLONE' | 'THICKET' | 'BLOOM' | 'BLESS' | 'DREAD';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 

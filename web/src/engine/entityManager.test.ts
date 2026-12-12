@@ -41,7 +41,8 @@ describe('entityManager', () => {
       },
       historyTimer: 0,
       mouseX: 0,
-      mouseY: 0
+      mouseY: 0,
+      devotion: { faith: 0, fear: 0 },
     }
   })
 
