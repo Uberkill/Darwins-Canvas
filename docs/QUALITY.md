@@ -6,8 +6,8 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
 
 ## Inventory (current)
 
-- **Unit / integration**: Vitest + jsdom, 130+ test files, whole-tree coverage
-  gated at 88/80/82/90 in `web/vite.config.ts`. Shared harnesses:
+- **Unit / integration**: Vitest + jsdom, 169 test files, whole-tree coverage
+  gated at 95/88/94/96 in `web/vite.config.ts`. Shared harnesses:
   `src/test/fakeCanvas.ts` (fake 2D context, image loader), `src/test/raf.ts`
   (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
 - **End-to-end**: Playwright across desktop, phone and tablet projects

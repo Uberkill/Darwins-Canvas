@@ -20,6 +20,7 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 8. **ImmigrationSystem.ts (queue):** Physics checks for extinction and pushes diets to `scratchpad.pendingImmigrations`. The game loop drains the queue between fixed steps and spawns the creatures; no IndexedDB access is involved.
 9. **terrainGenerator.ts:** Asynchronous procedural map generation powered by the `simplex-noise` library. Uses radial falloff math to sculpt Pangaea and Archipelago continents. Yields to the event loop with `setTimeout(0)` between chunks to keep the UI responsive.
 10. **AI decision stack (`ai/`):** `perception.ts` (what can be seen, priority-ordered), `targeting.ts` (target commitment, food memory), and `creatureState.ts` (the single owner of behavior/mood/intent via a priority table with hysteresis). `Thoughts.ts` only composes them.
+11. **Culture & settlement systems:** `clans.ts` (bounded cultural registry, membership derived from the living world), `culture.ts` (knowledge memes, teaching within range, loss when the last holder dies) and `settlements.ts` (structures, the gather/haul/build work AI, and per-second building effects). They run on the same fixed step; work steers creatures but yields to survival behaviours.
 
 ## Presentation Layer (Audio & VFX)
 - **VFX & 2.5D Math (`math2_5d.ts`):** All visual math (isometric camera tilt, shadows, wobble, and breathing scaling) is extracted into pure, stateless mathematical functions in `math2_5d.ts`. They NEVER mutate core physics (`creature.z` or `creature.y`). This separation ensures rendering remains stateless and safely fuzz-testable.
@@ -30,7 +31,7 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 - Serializes the entire `WorldState` to IndexedDB save slots (settings persist separately to `localStorage`).
 - Saves are versioned (`SAVE_VERSION`) and migrated on load; writes resolve on transaction completion with strict durability.
 - Slots can be exported and re-imported as `.darwin.json` files (validated, terrain-normalized, migrated on import).
-- The event journal (200 entries) and lineage registry (500 nodes) are persisted with each slot; both are hard-capped so save size stays bounded.
+- The event journal (200 entries), lineage registry (500 nodes), clan registry (60 clans) and settlement structures are persisted with each slot; all are hard-capped so save size stays bounded.
 - Contains thorough versioning to migrate old saves.
 
 ## Performance Constraints

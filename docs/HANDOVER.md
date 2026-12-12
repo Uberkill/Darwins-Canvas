@@ -21,13 +21,13 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1140 passed, 5 diagnostic probes skipped, 150 files |
+| Unit tests | 1326 passed, 5 diagnostic probes skipped, 169 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **97.0% statements / 98.1% lines**, enforced by the
-gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
+Whole-tree unit coverage: **96.83% statements / 98.06% lines**, enforced by
+the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
 
