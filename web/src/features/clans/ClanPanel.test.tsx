@@ -56,6 +56,7 @@ describe('ClanPanel', () => {
 
     expect(screen.getByText('1 member - 1 structure')).toBeInTheDocument()
     expect(screen.getByText('Camp')).toBeInTheDocument()
+    expect(screen.getByText('Nest')).toBeInTheDocument()
   })
 
   it('shows the memes a clan still holds and its culture progress', () => {

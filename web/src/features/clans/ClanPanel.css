@@ -89,6 +89,23 @@
   color: white;
 }
 
+.clan-buildings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.clan-building {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: white;
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+}
+
 .clan-knowledge {
   display: flex;
   flex-wrap: wrap;

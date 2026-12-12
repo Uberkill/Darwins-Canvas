@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: clan buildings in the Clans tab
+
+### Added
+- The Clans tab lists each living clan's finished buildings beside its settlement stage.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1326 unit tests passed, 5 probes skipped, across 169 files
+- Coverage 96.83% statements / 98.06% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the stone economy and mines
 
 ### Added
