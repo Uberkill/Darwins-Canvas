@@ -80,3 +80,31 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12
+
+Latest commit: `e762f95`. `main` is clean and pushed.
+
+### Shipped this session
+- UI/UX audit (`docs/UI_UX_AUDIT.md`) plus design-token fixes (missing `--font-heading`, `--text-*` scale, `--shadow-btn-red`, colour/radius drift).
+- World Setup: in-game camera-tilt map preview, colour-matched brush chips, inline brush-size slider, readiness summary, clearer Start state.
+- Creature inspector: valid placeholder drawing data URLs (raw `#` truncated the SVG), preview no longer flex-collapsed.
+- Water escape: shore search runs to the map edge, no passive healing while drowning, occasional instead of near-permanent flash.
+- `FirstSteps` guided first-session checklist (roadmap item 1): 25 RP reward, persisted progress. Commit `285b333`.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1163 unit tests passed, 5 probes skipped, 153 files
+- Coverage 96.86% statements / 98.02% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Roadmap item 5 - Research tree (see `docs/ROADMAP.md`, "Queued implementation notes").
+2. Item 2 - Goal chips (generalize `FirstSteps`).
+3. Item 3 - "Why it died" post-mortems from analytics.
+4. Item 4 - Food web panel in Stats.
+Each item: lint + typecheck + coverage gate + e2e green before commit, with a CHANGELOG entry.
+
+### Drift checks
+- The CI gate is committed and pushed; the git credential carries the `workflow` scope.
+- Re-check `docs/QUALITY.md` mutation figures before quoting them - they predate this session's engine changes.
