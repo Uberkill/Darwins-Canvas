@@ -106,6 +106,30 @@
   color: var(--color-text-muted);
 }
 
+.clan-stock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.clan-stock-item {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: #FFF6DE;
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.clan-next {
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+}
+
 .clan-knowledge {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: carry capacity and the clan stockpile
+
+### Added
+- Carry capacity by creature size (SMALL 1, MEDIUM 3, LARGE 8): a worker keeps harvesting until its load is full, then hauls the whole load in one trip - size finally matters outside combat.
+- Plant lumber yield by maturity: a fully grown plant gives 2 wood, a sprout 1.
+- The clan stockpile (`Clan.stockpile`, `SAVE_VERSION` 7): the finished nest is the depot, surplus deliveries bank there, and construction loads from it before sending workers into the wild.
+- The Clans tab shows the nest stockpile and the next building in the settlement order.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1333 unit tests passed, 5 probes skipped, across 169 files
+- Coverage 96.89% statements / 98.09% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: clan buildings in the Clans tab
 
 ### Added

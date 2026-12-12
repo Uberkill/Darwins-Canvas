@@ -125,8 +125,8 @@ describe('saveSystem Compatibility', () => {
   it('round-trips clans and creature knowledge', async () => {
     const world = createMockWorld()
     world.clans = [
-      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'] },
-      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [] },
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 } },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 } },
     ]
     world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
 
@@ -148,6 +148,33 @@ describe('saveSystem Compatibility', () => {
     const loaded = await loadGame('slot_structures')
 
     expect(loaded?.structures).toEqual(world.structures)
+  })
+
+  it('upgrades a v6 payload with empty clan stockpiles', () => {
+    const migrated = migrateSave({
+      id: 'slot_v6', name: 'V6', lastSaved: 1, creatureCount: 0,
+      version: 6, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [{ id: 'a', name: 'A', color: '#fff', foundedAt: 1 }],
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.clans?.[0].stockpile).toEqual({ wood: 0, stone: 0 })
+  })
+
+  it('repairs malformed stockpiles instead of dropping the clan', () => {
+    const migrated = migrateSave({
+      id: 'slot_stock', name: 'Stock', lastSaved: 1, creatureCount: 0,
+      version: 7, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [
+        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, stockpile: { wood: -3, stone: 'lots' } },
+        { id: 'b', name: 'B', color: '#fff', foundedAt: 1, stockpile: { wood: 4, stone: 2 } },
+      ],
+    } as any)
+
+    expect(migrated.clans?.map((clan) => clan.stockpile)).toEqual([
+      { wood: 0, stone: 0 },
+      { wood: 4, stone: 2 },
+    ])
   })
 
   it('upgrades a v5 payload with no structures', () => {

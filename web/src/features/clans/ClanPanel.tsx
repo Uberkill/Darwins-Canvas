@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Clan, Creature } from '../../types'
 import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
-import { BUILD_ORDER, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
+import { BUILD_ORDER, nextStructureType, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
 import './ClanPanel.css'
 
 interface ClanRow {
@@ -12,6 +12,9 @@ interface ClanRow {
   structures: number
   stage: { level: number; label: string }
   buildings: string[]
+  next?: string
+  stockpile: { wood: number; stone: number }
+  hasNest: boolean
 }
 
 function readClans(): ClanRow[] {
@@ -27,6 +30,7 @@ function readClans(): ClanRow[] {
   const rows = (worldRef.current.clans ?? []).map((clan) => {
     const members = byClan.get(clan.id) ?? []
     const mine = structures.filter((structure) => structure.clanId === clan.id)
+    const nextType = nextStructureType(mine)
     return {
       clan,
       members: members.length,
@@ -36,6 +40,9 @@ function readClans(): ClanRow[] {
       buildings: BUILD_ORDER.filter((type) =>
         mine.some((structure) => structure.type === type && structure.progress >= 1))
         .map((type) => STRUCTURE_DEFS[type].name),
+      next: nextType ? STRUCTURE_DEFS[nextType].name : undefined,
+      stockpile: clan.stockpile ?? { wood: 0, stone: 0 },
+      hasNest: mine.some((structure) => structure.type === 'NEST' && structure.progress >= 1),
     }
   })
   return rows.sort((a, b) => {
@@ -77,7 +84,7 @@ export function ClanPanel() {
         <p className="clan-panel-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="clan-list">
-          {rows.map(({ clan, members, known, structures: built, stage, buildings }) => {
+          {rows.map(({ clan, members, known, structures: built, stage, buildings, next, stockpile, hasNest }) => {
             const nextAt = ((clan.discovered?.length ?? 0) + 1) * CULTURE_PER_KNOWLEDGE
             const culturePct = Math.min(100, ((clan.culture ?? 0) / nextAt) * 100)
             const complete = (clan.discovered?.length ?? 0) >= KNOWLEDGE.length
@@ -98,6 +105,18 @@ export function ClanPanel() {
                         <span className="clan-buildings">
                           {buildings.map((name) => <span key={name} className="clan-building">{name}</span>)}
                         </span>
+                      )}
+                      {hasNest && (
+                        <span
+                          className="clan-stock"
+                          aria-label={`Stockpile: ${stockpile.wood} wood, ${stockpile.stone} stone`}
+                        >
+                          <span className="clan-stock-item">Wood {stockpile.wood}</span>
+                          <span className="clan-stock-item">Stone {stockpile.stone}</span>
+                        </span>
+                      )}
+                      {next && built > 0 && (
+                        <span className="clan-next">Next: {next}</span>
                       )}
                       {known.length > 0 && (
                         <span className="clan-knowledge">

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  BUILD_ORDER, canWork, clanNest, findLandNear, GATHER_TIME, GRANARY_INTERVAL, GRANARY_MEAL,
-  HAUL_TIME, HUT_HUNGER_PER_SECOND, moveBabyToNest, nearestPlant, settlementStage,
-  STRUCTURE_DEFS, tickSettlements, updateWork,
+  BUILD_ORDER, canWork, CARRY_CAPACITY, carryCapacity, clanNest, findLandNear, GATHER_TIME,
+  GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HUT_HUNGER_PER_SECOND, moveBabyToNest, nearestPlant,
+  plantWoodYield, settlementStage, STRUCTURE_DEFS, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -74,37 +74,112 @@ describe('settlements', () => {
     expect(s.world.scratchpad.workOrders!.size).toBe(0)
   })
 
-  it('gathers, hauls and builds a nest end to end', () => {
+  it('gathers a full load, hauls it and builds a nest end to end', () => {
     const def = STRUCTURE_DEFS.NEST
-    s.world.plants = Array.from({ length: def.woodCost + 1 }, (_, i) =>
+    s.world.plants = Array.from({ length: def.woodCost }, (_, i) =>
       createMockPlant({ x: 500 + i, y: 510 }))
     tickSettlements(s.world)
     s.world.scratchpad.workOrders!.delete(s.b.id) // one worker keeps the math readable
     const site = s.world.structures![0]
     const worker = s.a
+    const order = s.world.scratchpad.workOrders!.get(worker.id)!
 
-    for (let wood = 0; wood < def.woodCost; wood++) {
-      worker.x = 500
-      worker.y = 505
-      updateWork(s.world, GATHER_TIME) // chop
-      expect(s.world.scratchpad.workOrders!.get(worker.id)!.phase).toBe('HAUL')
+    // MEDIUM carries 3, a mature plant yields 2: the second chop fills the load.
+    worker.x = order.gatherX
+    worker.y = order.gatherY
+    updateWork(s.world, GATHER_TIME)
+    expect(order.carried).toBe(2)
+    expect(order.phase).toBe('GATHER')
 
-      worker.x = site.x
-      worker.y = site.y
-      updateWork(s.world, HAUL_TIME) // deliver
-    }
-
-    expect(site.wood).toBe(def.woodCost)
-    expect(s.world.scratchpad.workOrders!.get(worker.id)!.phase).toBe('BUILD')
+    worker.x = order.gatherX
+    worker.y = order.gatherY
+    updateWork(s.world, GATHER_TIME)
+    expect(order.carried).toBe(4)
+    expect(order.phase).toBe('HAUL')
 
     worker.x = site.x
     worker.y = site.y
+    updateWork(s.world, HAUL_TIME)
+
+    expect(site.wood).toBe(def.woodCost)
+    expect(order.phase).toBe('BUILD')
+
     updateWork(s.world, def.buildTime)
 
     expect(site.progress).toBe(1)
     expect(site.builtAt).toBe(s.world.totalTime)
     expect(s.world.journal!.some((entry) => entry.textKey === 'structureBuilt')).toBe(true)
     expect(s.world.scratchpad.workOrders!.has(worker.id)).toBe(false)
+  })
+
+  it('scales carry capacity with creature size', () => {
+    expect(CARRY_CAPACITY).toEqual({ SMALL: 1, MEDIUM: 3, LARGE: 8 })
+    expect(carryCapacity(createMockCreature({ size: 'SMALL' }))).toBe(1)
+    expect(carryCapacity(createMockCreature({ size: 'MEDIUM' }))).toBe(3)
+    expect(carryCapacity(createMockCreature({ size: 'LARGE' }))).toBe(8)
+  })
+
+  it('yields more lumber from a mature plant', () => {
+    expect(plantWoodYield(createMockPlant({ growthStage: 0.4 }))).toBe(1)
+    expect(plantWoodYield(createMockPlant({ growthStage: 1 }))).toBe(2)
+  })
+
+  it('lets a large worker bank the surplus at its nest', () => {
+    s.world.structures = [
+      structure({ id: 'nest', type: 'NEST', clanId: s.clan.id, x: 500, y: 500 }),
+      structure({ id: 'farm', type: 'FARM', clanId: s.clan.id, x: 600, y: 500, progress: 0, wood: 0 }),
+    ]
+    s.world.plants = Array.from({ length: 6 }, (_, i) => createMockPlant({ x: 500 + i, y: 510 }))
+    const worker = s.a
+    worker.size = 'LARGE'
+
+    tickSettlements(s.world)
+    s.world.scratchpad.workOrders!.delete(s.b.id)
+    const order = s.world.scratchpad.workOrders!.get(worker.id)!
+
+    for (let i = 0; i < 4; i++) {
+      worker.x = order.gatherX
+      worker.y = order.gatherY
+      updateWork(s.world, GATHER_TIME)
+    }
+
+    expect(order.carried).toBe(8)
+    expect(order.phase).toBe('HAUL')
+
+    worker.x = 600
+    worker.y = 500
+    updateWork(s.world, HAUL_TIME)
+
+    expect(s.world.structures!.find((entry) => entry.id === 'farm')!.wood).toBe(STRUCTURE_DEFS.FARM.woodCost)
+    expect(s.clan.stockpile).toEqual({ wood: 2, stone: 0 })
+  })
+
+  it('loads from the nest stores before harvesting', () => {
+    s.world.structures = [
+      structure({ id: 'nest', type: 'NEST', clanId: s.clan.id, x: 500, y: 500 }),
+      structure({ id: 'hut', type: 'HUT', clanId: s.clan.id, x: 600, y: 500, progress: 0, wood: 0, stone: 0 }),
+    ]
+    s.clan.stockpile = { wood: 5, stone: 0 }
+    s.world.plants = []
+
+    tickSettlements(s.world)
+    s.world.scratchpad.workOrders!.delete(s.b.id)
+    const order = s.world.scratchpad.workOrders!.get(s.a.id)!
+
+    expect(order.fromStockpile).toBe(true)
+    expect(order.gatherX).toBe(500)
+    expect(order.gatherY).toBe(500)
+
+    s.a.x = 500
+    s.a.y = 500
+    updateWork(s.world, GATHER_TIME)
+    expect(order.carried).toBe(3)
+    expect(s.clan.stockpile!.wood).toBe(2)
+
+    s.a.x = 600
+    s.a.y = 500
+    updateWork(s.world, HAUL_TIME)
+    expect(s.world.structures!.find((entry) => entry.id === 'hut')!.wood).toBe(3)
   })
 
   it('moves down the build order as structures finish', () => {

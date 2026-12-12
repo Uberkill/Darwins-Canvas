@@ -107,6 +107,8 @@ Players can save individual creatures to a persistent catalog:
 
 ### Structures & Work
 - Settlements are `world.structures` (persisted, validated, depth-sorted with the other entities): a clan builds in a fixed order (nest, farm, mine, hut, granary), up to three fed adults gather wood from plants and stone from rock (mining turns the cell to dirt), haul it to the site and build.
+- **Carry capacity by size** (SMALL 1, MEDIUM 3, LARGE 8): a worker keeps harvesting until its load is full, then hauls the whole load in one trip. A mature plant yields 2 lumber, a sprout 1. Size finally matters outside combat.
+- **The clan stockpile** (`Clan.stockpile`, persisted): the finished nest is the depot. Surplus deliveries bank there, construction loads from it before sending anyone into the wild, and the Clans tab shows wood and stone beside the next building. Building therefore competes with feeding: every unit of lumber is a plant a herbivore could have eaten.
 - Finished structures act every second: the nest anchors the clan and is the newborn spawn point, farms grow food (cap-aware), mines dig out nearby rock and deliver stone, huts shelter and feed nearby members, granaries feed one starving member per interval.
 - The settlement stage (Wanderers, Camp, Settlement, Village, Town) is derived from finished structures, never stored. Work orders live in the scratchpad and are never saved; work yields to fleeing, courtship, sleep and the water escape.
 

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1326 passed, 5 diagnostic probes skipped, 169 files |
+| Unit tests | 1333 passed, 5 diagnostic probes skipped, 169 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.83% statements / 98.06% lines**, enforced by
+Whole-tree unit coverage: **96.89% statements / 98.09% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,37 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (carry capacity and stockpile)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Carry capacity by creature size (SMALL 1, MEDIUM 3, LARGE 8): a worker
+  harvests until its load is full, then hauls the whole load in one trip.
+  Mature plants yield 2 lumber, sprouts 1.
+- The clan stockpile (`Clan.stockpile`, `SAVE_VERSION` 7): the finished nest
+  is the depot; surplus deliveries bank there and construction loads from it
+  before harvesting wild plants or rock.
+- The Clans tab shows the stockpile and the next building in the settle order.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1333 unit tests passed, 5 probes skipped, 169 files
+- Coverage 96.89% statements / 98.09% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. The full settlement HUD (a panel with stage, structures, stockpile, next
+   requirement) rather than the chip in the Clans tab.
+2. Structures beyond the five: walls and shrines, tying into defence and faith.
+3. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view.
+
+### Drift checks
+- `SAVE_VERSION` is 7. Clan stockpiles are normalized for every version in
+  `migrateSave`, so a v6 save and a malformed import both load with zeros.
+- Carry capacity lives in `settlements.ts` (`CARRY_CAPACITY`); `Creature.size`
+  is the only input, so creators that bypass `calculateCreatureStats` still work.
 
 ## Session handover - 2026-12-12
 

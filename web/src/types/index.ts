@@ -135,6 +135,12 @@ export interface Structure {
   lastActionAt?: number;
 }
 
+/** Materials a clan keeps at its nest, ready for the next structure. */
+export interface ClanStockpile {
+  wood: number;
+  stone: number;
+}
+
 /** A creature's current settlement job. Transient: lives in the scratchpad. */
 export interface WorkOrder {
   structureId: string;
@@ -143,6 +149,10 @@ export interface WorkOrder {
   gatherX: number;
   gatherY: number;
   timer: number;
+  /** Units in hand. A haul delivers the whole load, not one unit. */
+  carried: number;
+  /** True while loading from the clan's nest stores instead of a wild source. */
+  fromStockpile: boolean;
 }
 
 // ─── Clans (cultural identity on top of lineage) ─────────────────────────────
@@ -157,6 +167,8 @@ export interface Clan {
   culture?: number;
   /** Knowledge ids the clan has discovered (holders may still die out). */
   discovered?: string[];
+  /** Materials banked at the clan's nest; building draws from here first. */
+  stockpile?: ClanStockpile;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────

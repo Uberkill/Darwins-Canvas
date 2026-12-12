@@ -1,4 +1,4 @@
-import type { Creature, Structure, StructureType, WorldState } from '../types'
+import type { ClanStockpile, Creature, CreatureSize, Plant, Structure, StructureType, WorldState, WorkOrder } from '../types'
 import { killPlant, nextPlantId, spawnPlant, spawnStructure } from './entityManager'
 import { pushJournal } from './journal'
 import { random } from './random'
@@ -41,6 +41,21 @@ export const MAX_WORKERS_PER_CLAN = 3
 export const WORK_MIN_HUNGER = 35
 export const MAX_STRUCTURES = 240
 
+/**
+ * How many units one trip can move. This is why size matters off the
+ * battlefield: a LARGE builder hauls a whole nest's worth of lumber in one walk.
+ */
+export const CARRY_CAPACITY: Record<CreatureSize, number> = { SMALL: 1, MEDIUM: 3, LARGE: 8 }
+
+export function carryCapacity(creature: Creature): number {
+  return CARRY_CAPACITY[creature.size] ?? 1
+}
+
+/** A mature plant is worth more lumber than a sprout. */
+export function plantWoodYield(plant: Plant): number {
+  return 1 + Math.floor(plant.growthStage)
+}
+
 export const FARM_INTERVAL = 6
 export const FARM_RADIUS = 140
 export const HUT_RADIUS = 150
@@ -56,11 +71,23 @@ export function clanStructures(world: WorldState, clanId: string): Structure[] {
   return (world.structures ?? []).filter((structure) => structure.clanId === clanId)
 }
 
-/** The clan's finished nest, if any - the settlement's anchor. */
+/** The clan's finished nest, if any - the settlement's anchor and depot. */
 export function clanNest(world: WorldState, clanId: string | undefined): Structure | undefined {
   if (!clanId) return undefined
   return (world.structures ?? []).find((structure) =>
     structure.clanId === clanId && structure.type === 'NEST' && structure.progress >= 1)
+}
+
+/** The clan's banked materials, created on demand for pre-stockpile saves. */
+export function clanStockpile(world: WorldState, clanId: string): ClanStockpile | undefined {
+  const clan = world.clans?.find((entry) => entry.id === clanId)
+  if (!clan) return undefined
+  clan.stockpile ??= { wood: 0, stone: 0 }
+  return clan.stockpile
+}
+
+function stockKey(resource: 'WOOD' | 'STONE'): keyof ClanStockpile {
+  return resource === 'WOOD' ? 'wood' : 'stone'
 }
 
 /** The next structure in the build order the clan has not started yet. */
@@ -361,30 +388,53 @@ export function tickSettlements(world: WorldState): void {
       site = createBlueprint(world, clanId, nextType, point.x, point.y)
     }
 
-    const def = STRUCTURE_DEFS[site.type]
+    const depot = clanNest(world, clanId)
     const workers = group.filter(canWork).slice(0, MAX_WORKERS_PER_CLAN)
     for (const worker of workers) {
       if (orders.has(worker.id) && orders.get(worker.id)!.structureId === site.id) continue
-      const needed = neededResource(site, def)
-      if (!needed) {
-        orders.set(worker.id, {
-          structureId: site.id, phase: 'BUILD', resource: 'WOOD',
-          gatherX: site.x, gatherY: site.y, timer: 0,
-        })
-        continue
-      }
-      let resource = needed
-      let point = findGatherPoint(world, worker, resource)
-      if (!point) {
-        resource = needed === 'WOOD' ? 'STONE' : 'WOOD'
-        point = findGatherPoint(world, worker, resource)
-      }
-      if (!point) continue
-      orders.set(worker.id, {
-        structureId: site.id, phase: 'GATHER', resource,
-        gatherX: point.x, gatherY: point.y, timer: 0,
-      })
+      const order = assignWorkOrder(world, worker, site, depot)
+      if (order) orders.set(worker.id, order)
     }
+  }
+}
+
+/**
+ * Picks a worker's next job: build when the site is supplied, load from the
+ * nest stores when they hold the missing material, otherwise harvest wild.
+ */
+function assignWorkOrder(
+  world: WorldState,
+  worker: Creature,
+  site: Structure,
+  depot: Structure | undefined,
+): WorkOrder | null {
+  const def = STRUCTURE_DEFS[site.type]
+  const needed = neededResource(site, def)
+  if (!needed) {
+    return {
+      structureId: site.id, phase: 'BUILD', resource: 'WOOD',
+      gatherX: site.x, gatherY: site.y, timer: 0, carried: 0, fromStockpile: false,
+    }
+  }
+
+  const stock = depot ? clanStockpile(world, site.clanId) : undefined
+  if (stock && stock[stockKey(needed)] > 0) {
+    return {
+      structureId: site.id, phase: 'GATHER', resource: needed,
+      gatherX: depot!.x, gatherY: depot!.y, timer: 0, carried: 0, fromStockpile: true,
+    }
+  }
+
+  let resource = needed
+  let point = findGatherPoint(world, worker, resource)
+  if (!point) {
+    resource = needed === 'WOOD' ? 'STONE' : 'WOOD'
+    point = findGatherPoint(world, worker, resource)
+  }
+  if (!point) return null
+  return {
+    structureId: site.id, phase: 'GATHER', resource,
+    gatherX: point.x, gatherY: point.y, timer: 0, carried: 0, fromStockpile: false,
   }
 }
 
@@ -424,50 +474,15 @@ export function updateWork(world: WorldState, dt: number): void {
     order.timer += dt
     if (order.phase === 'GATHER') {
       if (order.timer < GATHER_TIME) continue
-      if (order.resource === 'WOOD') {
-        const plant = world.plants.find((entry) =>
-          entry.type !== 'MEAT' &&
-          !world.scratchpad.deletedPlantIds.has(entry.id) &&
-          Math.hypot(entry.x - order.gatherX, entry.y - order.gatherY) < 20)
-        if (!plant) { orders.delete(creature.id); continue }
-        killPlant(world, plant.id)
-      } else {
-        const terrain = world.scratchpad.terrain
-        const tw = world.scratchpad.terrainWidth
-        const th = world.scratchpad.terrainHeight
-        if (!terrain || !tw || !th) { orders.delete(creature.id); continue }
-        const px = Math.floor(order.gatherX / TERRAIN_CELL_SIZE)
-        const py = Math.floor(order.gatherY / TERRAIN_CELL_SIZE)
-        if (px < 0 || px >= tw || py < 0 || py >= th || terrain[py * tw + px] !== 3) {
-          orders.delete(creature.id)
-          continue
-        }
-        terrain[py * tw + px] = 1 // mined out
-        world.flags.terrainChanged = true
-      }
-      order.phase = 'HAUL'
       order.timer = 0
+      if (!fillLoad(world, creature, order, site)) { orders.delete(creature.id); continue }
+      if (keepGathering(world, creature, order, site, def)) continue
+      order.phase = 'HAUL'
     } else if (order.phase === 'HAUL') {
       if (order.timer < HAUL_TIME) continue
-      if (order.resource === 'WOOD') site.wood += 1
-      else site.stone = (site.stone ?? 0) + 1
       order.timer = 0
-      const needed = neededResource(site, def)
-      if (!needed) {
-        order.phase = 'BUILD'
-      } else {
-        let resource = needed
-        let point = findGatherPoint(world, creature, resource)
-        if (!point) {
-          resource = needed === 'WOOD' ? 'STONE' : 'WOOD'
-          point = findGatherPoint(world, creature, resource)
-        }
-        if (!point) { orders.delete(creature.id); continue }
-        order.phase = 'GATHER'
-        order.resource = resource
-        order.gatherX = point.x
-        order.gatherY = point.y
-      }
+      deliverLoad(world, order, site, def)
+      if (!retargetOrder(world, creature, order, site, def)) orders.delete(creature.id)
     } else {
       site.progress = Math.min(1, site.progress + dt / def.buildTime)
       if (site.progress >= 1) {
@@ -482,6 +497,122 @@ export function updateWork(world: WorldState, dt: number): void {
       }
     }
   }
+}
+
+/**
+ * Loads the worker's hands up to its carry capacity, from the nest stores or a
+ * wild source. Returns false only when the worker has nothing and no source.
+ */
+function fillLoad(world: WorldState, creature: Creature, order: WorkOrder, site: Structure): boolean {
+  const room = Math.max(0, carryCapacity(creature) - order.carried)
+
+  if (order.fromStockpile) {
+    const stock = clanStockpile(world, site.clanId)
+    if (!stock) return order.carried > 0
+    const key = stockKey(order.resource)
+    const load = Math.min(room, stock[key])
+    if (load <= 0) return order.carried > 0
+    stock[key] -= load
+    order.carried += load
+    return true
+  }
+
+  if (order.resource === 'WOOD') {
+    const plant = world.plants.find((entry) =>
+      entry.type !== 'MEAT' &&
+      !world.scratchpad.deletedPlantIds.has(entry.id) &&
+      Math.hypot(entry.x - order.gatherX, entry.y - order.gatherY) < 20)
+    if (!plant) return order.carried > 0
+    order.carried += plantWoodYield(plant)
+    killPlant(world, plant.id)
+    return true
+  }
+
+  const terrain = world.scratchpad.terrain
+  const tw = world.scratchpad.terrainWidth
+  const th = world.scratchpad.terrainHeight
+  if (!terrain || !tw || !th) return order.carried > 0
+  const px = Math.floor(order.gatherX / TERRAIN_CELL_SIZE)
+  const py = Math.floor(order.gatherY / TERRAIN_CELL_SIZE)
+  if (px < 0 || px >= tw || py < 0 || py >= th || terrain[py * tw + px] !== 3) {
+    return order.carried > 0
+  }
+  terrain[py * tw + px] = 1 // mined out
+  world.flags.terrainChanged = true
+  order.carried += 1
+  return true
+}
+
+/** True while the worker should keep loading instead of hauling what it has. */
+function keepGathering(
+  world: WorldState,
+  creature: Creature,
+  order: WorkOrder,
+  site: Structure,
+  def: StructureDef,
+): boolean {
+  if (order.carried >= carryCapacity(creature)) return false
+  if (!neededResource(site, def)) return false
+  // A load from stores already took all that fit or all that was left.
+  if (order.fromStockpile) return false
+
+  const point = findGatherPoint(world, creature, order.resource)
+  if (!point) return false
+  order.gatherX = point.x
+  order.gatherY = point.y
+  return true
+}
+
+/** Delivers the load to the site; surplus goes to the nest stores, if any. */
+function deliverLoad(world: WorldState, order: WorkOrder, site: Structure, def: StructureDef): void {
+  const remaining = order.resource === 'WOOD'
+    ? Math.max(0, def.woodCost - site.wood)
+    : Math.max(0, def.stoneCost - (site.stone ?? 0))
+  const deposit = Math.min(order.carried, remaining)
+
+  if (order.resource === 'WOOD') site.wood += deposit
+  else site.stone = (site.stone ?? 0) + deposit
+  order.carried -= deposit
+  if (order.carried <= 0) return
+
+  const stock = clanNest(world, site.clanId) ? clanStockpile(world, site.clanId) : undefined
+  if (stock) stock[stockKey(order.resource)] += order.carried
+  order.carried = 0
+}
+
+/** Chooses the next phase after a haul: build, load from stores, or harvest. */
+function retargetOrder(
+  world: WorldState,
+  creature: Creature,
+  order: WorkOrder,
+  site: Structure,
+  def: StructureDef,
+): boolean {
+  const needed = neededResource(site, def)
+  if (!needed) {
+    order.phase = 'BUILD'
+    return true
+  }
+
+  const depot = clanNest(world, site.clanId)
+  const stock = depot ? clanStockpile(world, site.clanId) : undefined
+  if (stock && stock[stockKey(needed)] > 0) {
+    order.phase = 'GATHER'
+    order.resource = needed
+    order.fromStockpile = true
+    order.gatherX = depot!.x
+    order.gatherY = depot!.y
+    return true
+  }
+
+  const point = findGatherPoint(world, creature, needed)
+  if (!point) return false
+  order.phase = 'GATHER'
+  order.resource = needed
+  order.fromStockpile = false
+  order.gatherX = point.x
+  order.gatherY = point.y
+  return true
 }
 
 /**

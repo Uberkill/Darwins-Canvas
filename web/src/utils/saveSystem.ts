@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 6
+export const SAVE_VERSION = 7
 
 export interface SaveSlotMetadata {
   id: string
@@ -178,6 +178,12 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
+  if (version < 7) {
+    // Clan stockpiles are additive; the final clan pass below normalizes them
+    // for every version, including imported current-version payloads.
+    migrated = { ...migrated, version: 7 }
+  }
+
   const creatures = Array.isArray(migrated.creatures)
     ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
     : []
@@ -192,7 +198,7 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     creatureCount: creatures.length,
     journal: Array.isArray(migrated.journal) ? migrated.journal.filter(isJournalEntry) : [],
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
-    clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan) : [],
+    clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan).map(sanitizeClan) : [],
     structures: Array.isArray(migrated.structures) ? migrated.structures.filter(isStructure) : [],
   }
 }
@@ -217,6 +223,15 @@ const isClan = (clan: unknown): clan is Clan => {
     (c.discovered === undefined ||
       (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
 }
+
+/** Repairs a persisted stockpile; saves written before v7 have none at all. */
+const sanitizeClan = (clan: Clan): Clan => ({
+  ...clan,
+  stockpile: {
+    wood: Math.max(0, Number.isFinite(clan.stockpile?.wood) ? clan.stockpile!.wood : 0),
+    stone: Math.max(0, Number.isFinite(clan.stockpile?.stone) ? clan.stockpile!.stone : 0),
+  },
+})
 
 const VALID_STRUCTURE_TYPES: Structure['type'][] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY']
 
