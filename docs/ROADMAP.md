@@ -71,6 +71,26 @@ Every feature below should serve at least two of those.
     backend or static daily seed files.
 20. **Classroom accounts.** Progress sync and teacher dashboards.
 
+## Queued implementation notes (5, then 2, 3, 4)
+
+- **5. Research tree.** The rewards back end already has `points`, `spent`,
+  `unlocks`, `awarded` and an idempotent `purchase(id, cost)`
+  (`features/rewards`). Add a `RESEARCH_NODES` config (id, tier, cost,
+  prerequisite, effect key), a Research modal opened from the pause menu, and
+  apply effects through the settings/rewards stores. Every node must do
+  something real (a tool, a habitat, a decal, a starting bonus) - no dead
+  unlocks.
+- **2. Goal chips.** Generalize `FirstSteps` into a small goals store: a set of
+  active goals with progress detectors (creature counts, births, deaths,
+  discoveries), rotating when completed. Reuse the FirstSteps card styling and
+  its localStorage persistence pattern.
+- **3. "Why it died" post-mortem.** `world.analytics` already separates
+  starvation, predation, old age and drowning; push a journal entry on death
+  and render a toast with the cause and the creature's name.
+- **4. Food web panel.** Add a tab to `StatsPanel` that derives one row per
+  cluster (`diet x movement x size`) from `digestWorld`, with predator/prey
+  links from diet and live counts. No new simulation data needed.
+
 ## How to choose
 
 Ship Tier 1 items one at a time behind the existing test gate. Measure:
