@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: creatures stuck and flickering in water
+
+### Fixed
+- The shore search gave up after 12 terrain cells, so a creature in a wider lake had no escape direction at all: a crawler with no steering force sat still in the water, and a pacer wandered in random bursts while drowning. The search now runs to the map edge, still ring by ring so the usual case costs one ring.
+- Passive healing (10 HP/s above 80 hunger) outpaced drowning damage (5 DPS), so well-fed creatures could loiter in water indefinitely. Drowning no longer regenerates health.
+- The drowning red flash rolled every tick against a 0.5s timer, keeping the shake almost permanently on; it is now an occasional 0.25s flash.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1160 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: creature previews were broken images
 
 ### Fixed

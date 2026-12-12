@@ -42,6 +42,18 @@ describe('terrainQuery', () => {
     expect(Math.hypot(dir!.vx, dir!.vy)).toBeCloseTo(1, 5)
   })
 
+  it('finds a shore far beyond the old radius by default', () => {
+    // 20x20 water with a land column on the left: the far side is 19 cells away.
+    const terrain = new Array(400).fill(0)
+    for (let y = 0; y < 20; y++) terrain[y * 20] = 1
+    const world = makeWorld(terrain, 20, 20)
+
+    const dir = findLandDirection(world, 1950, 1050)
+
+    expect(dir).not.toBeNull()
+    expect(dir!.vx).toBeLessThan(0)
+  })
+
   it('gives up when no land is within the search radius', () => {
     const terrain = new Array(49).fill(0) // 7x7 water
     const world = makeWorld(terrain, 7, 7)

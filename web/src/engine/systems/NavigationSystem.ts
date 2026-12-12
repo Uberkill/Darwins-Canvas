@@ -23,7 +23,7 @@ export const NavigationSystem = {
 
       // Drowning creatures abandon everything and swim for shore. Crawlers and
       // pacers take water damage (see LifeSystem); hoppers do not.
-      const shore = c.movement !== 'HOPPER' ? findLandDirection(world, c.x, c.y, 12) : null
+      const shore = c.movement !== 'HOPPER' ? findLandDirection(world, c.x, c.y) : null
       if (shore) c.panicTimer = Math.max(c.panicTimer, 1.0)
 
       // Courting creatures dance around their partner instead of thinking.

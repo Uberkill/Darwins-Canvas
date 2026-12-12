@@ -90,6 +90,53 @@ describe('water escape', () => {
     expect(c.health).toBeLessThan(c.maxHealth) // still takes drowning damage
   })
 
+  it('a creature deep in a large lake swims toward the shore instead of idling', () => {
+    // 30x30: water everywhere except the land border. The middle is 14 cells
+    // from shore - beyond the old fixed search radius, which left it treading.
+    const grid = 30
+    const terrain = new Uint8Array(grid * grid).fill(0)
+    for (let y = 0; y < grid; y++) {
+      for (let x = 0; x < grid; x++) {
+        if (x === 0 || y === 0 || x === grid - 1 || y === grid - 1) terrain[y * grid + x] = 2
+      }
+    }
+    const size = grid * CELL
+    const swimmer = createMockCreature({
+      x: size / 2, y: size / 2, movement: 'CRAWLER', diet: 'HERBIVORE',
+      hunger: 100, reproductionCooldown: 1e9,
+    })
+    const world = createMockWorld({
+      creatures: [swimmer],
+      worldWidth: size,
+      worldHeight: size,
+      camera: { x: size / 2, y: size / 2, zoom: 1 },
+    })
+    world.scratchpad.terrain = terrain
+    world.scratchpad.terrainWidth = grid
+    world.scratchpad.terrainHeight = grid
+    world.scratchpad.spatialGrid = new SpatialGrid(size, size, 150)
+    world.scratchpad.immigrationDisabled = true
+    world.scratchpad.spatialGrid.insertCreature(swimmer)
+
+    const distanceToShore = () => Math.min(swimmer.x, swimmer.y, size - swimmer.x, size - swimmer.y)
+    const before = distanceToShore()
+    for (let i = 0; i < 90; i++) simulate(world, 1 / 30)
+
+    expect(world.creatures).toContain(swimmer)
+    expect(swimmer.behavior).toBe('FLEEING')
+    expect(distanceToShore()).toBeLessThan(before - 50)
+  })
+
+  it('drowning is not cured by passive healing', () => {
+    const c = createMockCreature({ x: 450, y: 450, movement: 'CRAWLER', hunger: 100 })
+    const world = makeLakeWorld([c])
+
+    LifeSystem.update(world, 1, 1.0)
+
+    // 5 DPS drowning vs 10 HP/s passive heal: the heal must not win.
+    expect(c.health).toBeLessThan(c.maxHealth)
+  })
+
   it('a carnivore does not wade after prey it cannot reach without crossing water', () => {
     // Prey in the middle of the lake (endpoint check) and on the far shore
     // (path check): both used to drag the hunter into the water.

@@ -81,7 +81,7 @@ export function findLandDirection(
   world: WorldState,
   x: number,
   y: number,
-  maxRadius = 6,
+  maxRadius = Infinity,
 ): { vx: number; vy: number } | null {
   if (getTerrainAt(world, x, y) !== WATER) return null
 
@@ -91,11 +91,15 @@ export function findLandDirection(
   const originX = Math.floor(x / TERRAIN_CELL_SIZE)
   const originY = Math.floor(y / TERRAIN_CELL_SIZE)
 
+  // Nothing can be farther away than the map itself; this also keeps the
+  // default (no cap) from looping forever on an all-water map.
+  const limit = Math.min(maxRadius, Math.max(tw, th))
+
   let bestX = -1
   let bestY = -1
   let bestDistSq = Infinity
 
-  for (let r = 1; r <= maxRadius; r++) {
+  for (let r = 1; r <= limit; r++) {
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         // Only the ring itself: interior was checked at a smaller radius.

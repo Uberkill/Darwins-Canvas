@@ -128,7 +128,10 @@ export const LifeSystem = {
       if (isDrowning) {
         creature.health -= 5 * dt; // Take 5 DPS drowning damage
         creature.panicTimer = Math.max(creature.panicTimer, 1.0); // Stay panicked
-        if (random() < 0.1) creature.hitTimer = 0.5; // Flash red occasionally (seeded for determinism)
+        // Brief, occasional flash (seeded for determinism). A 10% roll every
+        // tick with a 0.5s timer kept the shake almost permanently on, which
+        // read as a glitch rather than distress.
+        if (creature.hitTimer <= 0 && random() < 0.05) creature.hitTimer = 0.25;
       } else if (terrainValue === 2) {
         // Grass is a habitat: grazing offsets a little metabolism.
         creature.hunger = Math.min(100, creature.hunger + GRASS_GRAZE_HUNGER_GAIN * dt);
@@ -175,8 +178,10 @@ export const LifeSystem = {
 
       creature.hunger -= creature.hungerDrainRate * drainMultiplier * dt
 
-      // Health Regeneration or Starvation
-      if (creature.hunger > 80) {
+      // Health Regeneration or Starvation. Drowning never regenerates: the
+      // 10 HP/s passive heal used to outpace the 5 DPS drowning damage and let
+      // well-fed creatures loiter in water forever.
+      if (creature.hunger > 80 && !isDrowning) {
         creature.health = Math.min(creature.maxHealth, creature.health + PASSIVE_HEAL_RATE * dt)
       } else if (creature.hunger <= 0) {
         creature.health -= STARVATION_DAMAGE * dt
