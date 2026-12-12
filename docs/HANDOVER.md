@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1409 passed, 5 diagnostic probes skipped, 177 files |
+| Unit tests | 1414 passed, 5 diagnostic probes skipped, 178 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.72% statements / 97.95% lines**, enforced by
+Whole-tree unit coverage: **96.74% statements / 97.96% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,33 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (shareable creature card)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- `utils/creatureCard.ts` composes a 600x800 PNG card (name, traits, kills,
+  food, age, insight, epitaph) from the Darwinpedia hero image.
+- The Share button on a collection entry exports it through the existing
+  `canvasToBlob` + `shareOrDownloadPostcard` pipeline (share sheet or download).
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1414 unit tests passed, 5 probes skipped, 178 files
+- Coverage 96.74% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Back to civilization: per-clan devotion meters and offerings, or
+2. Tier 2 items (predict-then-observe experiments, lesson mode, achievements
+   album, accessibility pass).
+
+### Drift notes
+- All Tier 1 items (1-8) are now shipped. The ROADMAP is the source of truth
+  for what is left.
+- The card draws the already-rendered hero image; do not add a second image
+  load path.
 
 ## Session handover - 2026-12-12 (naming and dynasties)
 

@@ -170,6 +170,26 @@
   box-shadow: 0 0 0 var(--color-text);
 }
 
+.collection-share-btn {
+  background-color: var(--color-blue);
+  border: 6px solid var(--color-text);
+  border-radius: 9999px;
+  width: 70px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--color-text);
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--color-text);
+  transition: all 0.1s;
+}
+
+.collection-share-btn:active {
+  transform: translateY(8px);
+  box-shadow: 0 0 0 var(--color-text);
+}
+
 .collection-delete-btn {
   background-color: var(--color-tertiary);
   border: 6px solid var(--color-text);

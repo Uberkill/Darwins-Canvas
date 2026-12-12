@@ -43,8 +43,9 @@ Every feature below should serve at least two of those.
    the journal reads like a saga instead of UUIDs.~~ Shipped: rename from the
    creature inspector, and a derived House name per lineage (journal prose is
    still open).
-8. **Shareable creature card.** Export a card PNG (postcard infrastructure
-   already exists) for the Darwinpedia entry.
+8. **Shareable creature card.** ~~Export a card PNG (postcard infrastructure
+   already exists) for the Darwinpedia entry.~~ Shipped: a Share button renders
+   a 600x800 portrait card and opens the share sheet or a download.
 
 ## Tier 2 - Next (medium effort)
 

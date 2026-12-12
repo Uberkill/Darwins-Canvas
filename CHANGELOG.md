@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: shareable creature card
+
+### Added
+- A Share button on the Darwinpedia entry renders a 600x800 PNG portrait card (`utils/creatureCard.ts`): name, traits, kills/food/age, lore insight and epitaph, handed to the native share sheet or a download through the postcard pipeline.
+- The card is composited on an offscreen canvas from the visible hero image, so nothing is re-fetched from the database.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1414 unit tests passed, 5 probes skipped, across 178 files
+- Coverage 96.74% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: naming and dynasties
 
 ### Added

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Trash2, Download } from 'lucide-react';
+import { X, Trash2, Download, Share2 } from 'lucide-react';
 import { useCollectionStore } from './useCollectionStore';
 import { getCollectionBlob, MAX_COLLECTION_ENTRIES } from './collectionDB';
 import type { CollectionBlob, CollectionMeta } from './collectionDB';
@@ -21,6 +21,8 @@ import { TrophyShelf } from '../milestones/TrophyShelf';
 import { CollectionSetsStrip } from './CollectionSetsStrip';
 import { SpeciesGrid } from './components/SpeciesGrid';
 import { HallOfFameGrid } from '../hallOfFame/HallOfFameGrid';
+import { drawCreatureCard } from '../../utils/creatureCard';
+import { canvasToBlob, shareOrDownloadPostcard } from '../../utils/postcard';
 
 function formatMegabytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -33,6 +35,7 @@ export const CollectionModal: React.FC = () => {
   const [showConfetti, setShowConfetti] = useState(false);
   const [view, setView] = useState<'creatures' | 'species' | 'legends'>('creatures');
   const containerRef = useRef<HTMLDivElement>(null);
+  const heroImageRef = useRef<HTMLImageElement>(null);
   useFocusTrap(containerRef, isOpen);
 
   useEffect(() => {
@@ -76,6 +79,25 @@ export const CollectionModal: React.FC = () => {
       setShowConfetti(false);
       closeCollection();
     }, 1500);
+  };
+
+  const handleShareCard = async () => {
+    if (!selectedMeta || !heroImageRef.current) return;
+    const canvas = drawCreatureCard(heroImageRef.current, {
+      name: selectedMeta.name,
+      diet: selectedMeta.diet,
+      movement: selectedMeta.movement,
+      size: selectedMeta.size,
+      kills: selectedMeta.kills ?? 0,
+      foodEaten: selectedMeta.foodEaten ?? 0,
+      age: selectedMeta.ageAtSave ?? 0,
+      insight: selectedMeta.loreProfile?.insightTitle,
+      epitaph: selectedMeta.epitaph,
+    });
+    const cardBlob = await canvasToBlob(canvas);
+    if (!cardBlob) return;
+    await shareOrDownloadPostcard(cardBlob, 'darwins-canvas-creature.png', `${selectedMeta.name} - Darwin's Canvas`);
+    audio.playUIPop();
   };
 
   const handleRemove = (e: React.MouseEvent) => {
@@ -162,12 +184,15 @@ export const CollectionModal: React.FC = () => {
                 {selectedMeta && blob ? (
                   <>
                     <TradingCard diet={selectedMeta.diet}>
-                      <img src={blob.bakedSprites?.IDLE || blob.drawingData} alt={selectedMeta.name} />
+                      <img ref={heroImageRef} src={blob.bakedSprites?.IDLE || blob.drawingData} alt={selectedMeta.name} />
                     </TradingCard>
                     
                     <h2 className="collection-card-title">{selectedMeta.name}</h2>
                     
                     <div className="collection-card-actions" style={{ position: 'relative' }}>
+                      <button className="collection-share-btn" onClick={handleShareCard} title="Share creature card" aria-label="Share creature card">
+                        <Share2 size={28} strokeWidth={3} />
+                      </button>
                       <button className="collection-delete-btn" onClick={handleRemove} title="Delete from Collection" aria-label="Delete creature from collection">
                         <Trash2 size={28} strokeWidth={3} />
                       </button>

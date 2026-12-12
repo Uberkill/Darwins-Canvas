@@ -23,6 +23,18 @@ vi.mock('../../engine/audioEngine', () => ({
   audio: { playUIPop: vi.fn(), playUIClick: vi.fn() },
 }))
 
+const card = vi.hoisted(() => ({ drawCreatureCard: vi.fn() }))
+vi.mock('../../utils/creatureCard', () => card)
+
+const postcard = vi.hoisted(() => ({
+  canvasToBlob: vi.fn(),
+  shareOrDownloadPostcard: vi.fn(),
+}))
+vi.mock('../../utils/postcard', () => postcard)
+
+import { drawCreatureCard } from '../../utils/creatureCard'
+import { canvasToBlob, shareOrDownloadPostcard } from '../../utils/postcard'
+
 const meta = (over: Partial<CollectionMeta> = {}): CollectionMeta => ({
   id: 'collect_1',
   catalogId: 1,
@@ -58,6 +70,9 @@ describe('CollectionModal', () => {
     useMilestoneStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
     useRewardsStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
     useHallOfFameStore.setState({ entries: [] })
+    vi.mocked(drawCreatureCard).mockReturnValue({} as HTMLCanvasElement)
+    vi.mocked(canvasToBlob).mockResolvedValue(new Blob(['png']))
+    vi.mocked(shareOrDownloadPostcard).mockResolvedValue(undefined)
     useUIStore.setState({ confirmDialog: null })
     vi.stubGlobal('matchMedia', vi.fn().mockImplementation((query: string) => ({
       matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
@@ -108,6 +123,23 @@ describe('CollectionModal', () => {
     expect(screen.getByText('10.0 MB / 100.0 MB used')).toBeInTheDocument()
     expect(screen.getByText(/Darwinpedia is full/)).toBeInTheDocument()
     expect(screen.getByText(/1 \/ 250 creatures/)).toBeInTheDocument()
+  })
+
+  it('shares the selected creature as a card', async () => {
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()], selectedId: 'collect_1' })
+    render(<CollectionModal />)
+    await screen.findAllByAltText('Chunky Potato')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share creature card' }))
+
+    await waitFor(() => expect(shareOrDownloadPostcard).toHaveBeenCalled())
+    expect(drawCreatureCard).toHaveBeenCalledWith(
+      expect.any(HTMLImageElement),
+      expect.objectContaining({ name: 'Chunky Potato', diet: 'HERBIVORE' }),
+    )
+    expect(shareOrDownloadPostcard).toHaveBeenCalledWith(
+      expect.any(Blob), 'darwins-canvas-creature.png', "Chunky Potato - Darwin's Canvas",
+    )
   })
 
   it('deletes the selected creature after confirmation', async () => {
