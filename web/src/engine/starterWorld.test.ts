@@ -41,9 +41,19 @@ describe('starterWorld', () => {
     expect(world.creatures).toContain(creature)
   })
 
-  it('draws a diet-colored placeholder', () => {
-    expect(starterDrawing('CARNIVORE')).toContain('#D84277')
-    expect(starterDrawing('HERBIVORE')).toContain('#00A67C')
-    expect(starterDrawing('OMNIVORE')).toContain('#8E5BD0')
+  it('draws a diet-colored placeholder that the browser can load', () => {
+    const cases = [
+      ['CARNIVORE', '#D84277'],
+      ['HERBIVORE', '#00A67C'],
+      ['OMNIVORE', '#8E5BD0'],
+    ] as const
+
+    for (const [diet, color] of cases) {
+      const drawing = starterDrawing(diet)
+      // A raw '#' would start a URL fragment and truncate the SVG.
+      expect(drawing).not.toContain('#')
+      expect(drawing.startsWith('data:image/svg+xml,')).toBe(true)
+      expect(decodeURIComponent(drawing.slice(drawing.indexOf(',') + 1))).toContain(color)
+    }
   })
 })

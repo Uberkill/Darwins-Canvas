@@ -12,6 +12,7 @@ import { JournalSystem } from './systems/JournalSystem'
 import { pushJournal } from './journal'
 import { getCollectionMetadata, getCollectionBlob } from '../features/collection/collectionDB'
 import { spawnCreature } from './entityManager'
+import { placeholderDrawing } from './starterWorld'
 import { buildCreature } from './creatureFactory'
 import { findLandSpawnPoint } from './spawnPoint'
 import { getRenderDpr } from '../constants'
@@ -159,7 +160,7 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
               if (!migrant) {
                 // Fallback to default colored circle if DB fetch fails or no matches found
                 const color = diet === 'HERBIVORE' ? 'green' : diet === 'CARNIVORE' ? 'red' : 'purple';
-                const svg = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="${color}"/></svg>`;
+                const svg = placeholderDrawing(color);
                 migrant = buildCreature({
                   name: 'Migrant ' + diet.charAt(0) + diet.slice(1).toLowerCase(),
                   diet, size: 'MEDIUM', movement: 'CRAWLER', drawingData: svg, decals: []

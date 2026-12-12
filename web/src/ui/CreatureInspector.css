@@ -104,6 +104,9 @@
 .inspector-preview {
   width: 100%;
   height: 160px;
+  /* The panel is a height-capped flex column: without this the preview is the
+     first item to be squashed to a sliver when the content is tall. */
+  flex-shrink: 0;
   background: var(--color-bg-base);
   border-radius: var(--radius-md);
   border: 4px dashed #E2DDD5;
@@ -118,6 +121,20 @@
   max-width: 80%;
   max-height: 80%;
   object-fit: contain;
+}
+
+.inspector-preview-fallback {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  border: 4px dashed var(--color-border);
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--color-text-muted);
 }
 
 .inspector-mood-icon {

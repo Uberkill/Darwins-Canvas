@@ -220,7 +220,7 @@ describe('useGameLoop', () => {
       await flush()
 
       expect(buildCreature).toHaveBeenCalledWith(
-        expect.objectContaining({ name: 'Migrant Carnivore', drawingData: expect.stringContaining('<svg') }),
+        expect.objectContaining({ name: 'Migrant Carnivore', drawingData: expect.stringContaining('image/svg+xml') }),
         worldRef.current.worldWidth,
         worldRef.current.worldHeight,
       )

@@ -25,10 +25,20 @@ export const STARTER_NAMES: Record<DietType, string> = {
   OMNIVORE: 'Scavenger',
 }
 
-/** Placeholder body for creatures that were not drawn by the player. */
+/**
+ * Placeholder body for creatures that were not drawn by the player.
+ *
+ * The SVG is percent-encoded on purpose: a raw '#' in the fill colour starts a
+ * URL fragment, so the browser received a truncated document and rendered
+ * nothing (broken image in the inspector, fallback shape in the terrarium).
+ */
+export function placeholderDrawing(color: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="${color}"/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
 export function starterDrawing(diet: DietType): string {
-  const color = STARTER_COLORS[diet]
-  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="50" cy="50" r="40" fill="${color}"/></svg>`
+  return placeholderDrawing(STARTER_COLORS[diet])
 }
 
 export interface StarterSpec {

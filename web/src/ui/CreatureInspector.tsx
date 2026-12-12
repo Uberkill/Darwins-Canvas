@@ -15,6 +15,13 @@ export const CreatureInspector: React.FC = () => {
   const setSelectedCreatureId = useUIStore((s) => s.setSelectedCreatureId);
   const [creature, setCreature] = useState<Creature | null>(null);
   const [showTree, setShowTree] = useState(false);
+  const [previewBroken, setPreviewBroken] = useState(false);
+
+  // A creature with no (or an unloadable) drawing gets a placeholder instead
+  // of the browser's broken-image icon plus alt text.
+  useEffect(() => {
+    setPreviewBroken(false);
+  }, [creature?.id]);
   
   // Targeted selectors to prevent 60fps re-renders
   const isTrackingFull = useTrackingStore((s) => s.trackedIds.size >= 3);
@@ -134,14 +141,21 @@ export const CreatureInspector: React.FC = () => {
 
       {/* Image Preview */}
       <div className="inspector-preview">
-        <img 
-          src={creature.drawingData} 
-          alt={creature.name} 
-          style={{
-            filter: `${lifespanPct >= 80 ? 'contrast(0.7) brightness(1.2)' : 'none'} hue-rotate(${creature.hueShift || 0}deg)`,
-            transform: `scale(${Math.min(1.5, Math.max(0.5, creature.currentScale))})`
-          }}
-        />
+        {previewBroken || !creature.drawingData ? (
+          <div className="inspector-preview-fallback" aria-hidden="true">
+            {creature.name.charAt(0).toUpperCase()}
+          </div>
+        ) : (
+          <img
+            src={creature.drawingData}
+            alt=""
+            onError={() => setPreviewBroken(true)}
+            style={{
+              filter: `${lifespanPct >= 80 ? 'contrast(0.7) brightness(1.2)' : 'none'} hue-rotate(${creature.hueShift || 0}deg)`,
+              transform: `scale(${Math.min(1.5, Math.max(0.5, creature.currentScale))})`
+            }}
+          />
+        )}
         <div className="inspector-mood-icon">
           <MoodIcon mood={creature.mood} size={24} />
         </div>

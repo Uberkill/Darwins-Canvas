@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: creature previews were broken images
+
+### Fixed
+- Starter and migrant placeholder drawings were unloadable: the SVG data URL embedded a raw `#` in the fill colour, which starts a URL fragment and truncates the document. Both the inspector preview and the in-world renderer fell back. The SVG is now percent-encoded (`placeholderDrawing`, shared by `starterWorld` and immigration).
+- The creature inspector's preview box was squashed to a sliver by the height-capped flex column, so even a valid drawing had no visible area. It keeps its 160px now, and a creature with no drawing shows an initial-letter placeholder instead of the broken-image icon and alt text.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1157 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: interactive HUD badges and a consistency pass
 
 ### Added
