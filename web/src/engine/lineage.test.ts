@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  registerLineage, markLineageDeath, getAncestry, getLivingDescendants, sharesRecentAncestor, LINEAGE_CAP,
+  registerLineage, markLineageDeath, getAncestry, getDynasty, getLivingDescendants,
+  renameCreature, sharesRecentAncestor, LINEAGE_CAP,
 } from './lineage'
 import type { Creature, LineageNode, WorldState } from '../types'
 
@@ -54,6 +55,37 @@ describe('lineage', () => {
     for (let i = 0; i < LINEAGE_CAP + 5; i++) registerLineage(world, asCreature({ id: `c${i}` }))
     expect(world.lineage).toHaveLength(LINEAGE_CAP)
     expect(world.lineage![0].id).toBe('c5')
+  })
+
+  it('names a dynasty after the earliest recorded ancestor', () => {
+    const lineage = [node('founder', null), node('child', 'founder'), node('grandchild', 'child')]
+
+    expect(getDynasty(lineage, 'grandchild')).toBe('House FOUNDER')
+    expect(getDynasty(lineage, 'founder')).toBe('House FOUNDER')
+    expect(getDynasty(lineage, 'missing')).toBeUndefined()
+  })
+
+  it('guards the dynasty walk against parent cycles', () => {
+    expect(getDynasty([node('a', 'b'), node('b', 'a')], 'a')).toBe('House B')
+  })
+
+  it('renames a creature and its registry node', () => {
+    const world = asWorld({
+      creatures: [asCreature({ id: 'a', name: 'Old' })],
+      lineage: [node('a', null)],
+    })
+
+    expect(renameCreature(world, 'a', '  New Name  ')).toBe(true)
+    expect(world.creatures[0].name).toBe('New Name')
+    expect(world.lineage![0].name).toBe('New Name')
+  })
+
+  it('ignores blank renames and unknown ids', () => {
+    const world = asWorld({ creatures: [asCreature({ id: 'a', name: 'Old' })] })
+
+    expect(renameCreature(world, 'a', '   ')).toBe(false)
+    expect(world.creatures[0].name).toBe('Old')
+    expect(renameCreature(world, 'gone', 'New')).toBe(false)
   })
 
   it('marks a death timestamp only once', () => {

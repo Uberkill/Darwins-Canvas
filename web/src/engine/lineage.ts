@@ -38,6 +38,40 @@ export function markLineageDeath(world: WorldState, id: string): void {
 }
 
 /**
+ * The house a creature belongs to: named after its earliest recorded ancestor.
+ * Derived from the registry on read - never stored, so old saves get dynasties
+ * for free and an evicted founder simply starts a new house.
+ */
+export function getDynasty(lineage: LineageNode[] | undefined, id: string): string | undefined {
+  const byId = new Map((lineage ?? []).map((node) => [node.id, node]))
+  const seen = new Set<string>()
+  let root: LineageNode | undefined
+  let cursor: string | null | undefined = id
+
+  while (cursor && !seen.has(cursor)) {
+    seen.add(cursor)
+    const node = byId.get(cursor)
+    if (!node) break
+    root = node
+    cursor = node.parentId
+  }
+
+  return root ? `House ${root.name}` : undefined
+}
+
+/** Renames the live creature and its registry node; blank names are ignored. */
+export function renameCreature(world: WorldState, id: string, name: string): boolean {
+  const trimmed = name.trim()
+  if (!trimmed) return false
+  const creature = world.creatures.find((entry) => entry.id === id)
+  const node = world.lineage?.find((entry) => entry.id === id)
+  if (!creature && !node) return false
+  if (creature) creature.name = trimmed
+  if (node) node.name = trimmed
+  return true
+}
+
+/**
  * Walks parents up from `id`. Returns closest ancestor first. A visited set
  * guards against corrupt saves that contain a parent cycle.
  */

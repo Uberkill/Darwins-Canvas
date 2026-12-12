@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { worldRef } from '../engine/worldRef';
-import { getAncestry, getLivingDescendants } from '../engine/lineage';
+import { getAncestry, getDynasty, getLivingDescendants, renameCreature } from '../engine/lineage';
 import type { Creature } from '../types';
-import { Target, X } from 'lucide-react';
+import { Check, Pencil, Target, X } from 'lucide-react';
 import './CreatureInspector.css';
 import { useUIStore } from '../store/useUIStore';
 import { useTrackingStore, maxTrackedFor } from '../features/tracking/useTrackingStore';
@@ -18,6 +18,8 @@ export const CreatureInspector: React.FC = () => {
   const [creature, setCreature] = useState<Creature | null>(null);
   const [showTree, setShowTree] = useState(false);
   const [previewBroken, setPreviewBroken] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
 
   // A creature with no (or an unloadable) drawing gets a placeholder instead
   // of the browser's broken-image icon plus alt text.
@@ -67,6 +69,17 @@ export const CreatureInspector: React.FC = () => {
 
   const clan = getClan(worldRef.current, creature.clanId);
   const clanMembers = clan ? worldRef.current.creatures.filter((c) => c.clanId === clan.id).length : 0;
+  const dynasty = getDynasty(worldRef.current.lineage, creature.id);
+
+  const commitRename = () => {
+    const trimmed = nameDraft.trim();
+    if (trimmed && trimmed !== creature.name) {
+      renameCreature(worldRef.current, creature.id, trimmed);
+      setCreature({ ...creature, name: trimmed });
+      audio.playUIPop();
+    }
+    setRenaming(false);
+  };
 
   const lifespanPct = Math.min(100, Math.max(0, Math.round((creature.age / creature.maxAge) * 100)));
   const healthPct = Math.min(100, Math.max(0, Math.round((creature.health / creature.maxHealth) * 100)));
@@ -110,7 +123,36 @@ export const CreatureInspector: React.FC = () => {
       <div className="inspector-header">
         <div>
           <h2 className="inspector-title">
-            {creature.name}
+            {renaming ? (
+              <span className="inspector-rename">
+                <input
+                  className="inspector-rename-input"
+                  aria-label="Creature name"
+                  value={nameDraft}
+                  maxLength={24}
+                  autoFocus
+                  onChange={(event) => setNameDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') commitRename();
+                    else if (event.key === 'Escape') setRenaming(false);
+                  }}
+                />
+                <button className="inspector-rename-save" aria-label="Save name" onClick={commitRename}>
+                  <Check size={16} strokeWidth={3} />
+                </button>
+              </span>
+            ) : (
+              <>
+                {creature.name}
+                <button
+                  className="inspector-rename-btn"
+                  aria-label="Rename creature"
+                  onClick={() => { setNameDraft(creature.name); setRenaming(true); }}
+                >
+                  <Pencil size={14} strokeWidth={3} />
+                </button>
+              </>
+            )}
             {creature.generation > 1 && (
               <span className="inspector-gen-badge">
                 Gen {creature.generation}
@@ -130,6 +172,7 @@ export const CreatureInspector: React.FC = () => {
           <p className="inspector-subtitle">
             {creature.diet} • {creature.movement} • Level {creature.level}
           </p>
+          {dynasty && <span className="inspector-house">{dynasty}</span>}
           <div className="inspector-xp-bar">
              <div className="inspector-xp-fill" style={{ width: `${xpPercent}%` }} />
              <span className="inspector-xp-text">

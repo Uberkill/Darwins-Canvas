@@ -4,11 +4,15 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const lineageMock = vi.hoisted(() => ({
   ancestry: [] as Array<Record<string, unknown>>,
   descendants: [] as Array<Record<string, unknown>>,
+  dynasty: undefined as string | undefined,
+  renameCreature: vi.fn(),
 }))
 
 vi.mock('../engine/lineage', () => ({
   getAncestry: () => lineageMock.ancestry,
   getLivingDescendants: () => lineageMock.descendants,
+  getDynasty: () => lineageMock.dynasty,
+  renameCreature: (...args: unknown[]) => lineageMock.renameCreature(...args),
 }))
 
 vi.mock('../engine/audioEngine', () => ({ audio: { playUIPop: vi.fn() } }))
@@ -32,6 +36,8 @@ describe('CreatureInspector', () => {
   beforeEach(() => {
     lineageMock.ancestry = []
     lineageMock.descendants = []
+    lineageMock.dynasty = undefined
+    lineageMock.renameCreature.mockClear()
     useTrackingStore.setState({ trackedIds: new Set(), unreadReports: 0 })
     useRewardsStore.setState({ unlocks: [] })
   })
@@ -58,6 +64,39 @@ describe('CreatureInspector', () => {
     expect(screen.getByText('"Looking for food"')).toBeInTheDocument()
     expect(screen.getByText('EATING (IDLE)')).toBeInTheDocument()
     expect(screen.getByText('50 / 100')).toBeInTheDocument()
+  })
+
+  it('shows the creature dynasty when the registry has one', async () => {
+    setup()
+    lineageMock.dynasty = 'House Founder'
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('House Founder')).toBeInTheDocument()
+  })
+
+  it('renames the creature from the header', async () => {
+    setup()
+    render(<CreatureInspector />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename creature' }))
+    const input = screen.getByRole('textbox', { name: 'Creature name' })
+    fireEvent.change(input, { target: { value: 'Chunky II' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(lineageMock.renameCreature).toHaveBeenCalledWith(worldRef.current, 'c1', 'Chunky II')
+    expect(screen.getByText('Chunky II')).toBeInTheDocument()
+  })
+
+  it('cancels a rename on Escape', async () => {
+    setup()
+    render(<CreatureInspector />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename creature' }))
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Creature name' }), { key: 'Escape' })
+
+    expect(lineageMock.renameCreature).not.toHaveBeenCalled()
+    expect(screen.getByText('Chunky')).toBeInTheDocument()
   })
 
   it('shows the creature\'s clan and its living size', async () => {

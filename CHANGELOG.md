@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: naming and dynasties
+
+### Added
+- Rename any creature from its inspector header (pencil, Enter saves, Escape cancels). The living creature and its lineage node share the new name, so later journal lines use it.
+- Derived dynasty chips: a creature's house is `House <earliest recorded ancestor>`, computed from the lineage registry on read - no save schema change, and old saves get houses for free.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1409 unit tests passed, 5 probes skipped, across 177 files
+- Coverage 96.72% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: Hall of Fame
 
 ### Added

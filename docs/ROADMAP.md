@@ -39,8 +39,10 @@ Every feature below should serve at least two of those.
    kills) persist across saves with their story and family tree.~~ Shipped: a
    ranked cross-world registry in the Darwinpedia's Legends view (epitaph and
    traits; the full family tree is still open).
-7. **Naming and dynasties.** Rename creatures; lineages get family names, so
-   the journal reads like a saga instead of UUIDs.
+7. **Naming and dynasties.** ~~Rename creatures; lineages get family names, so
+   the journal reads like a saga instead of UUIDs.~~ Shipped: rename from the
+   creature inspector, and a derived House name per lineage (journal prose is
+   still open).
 8. **Shareable creature card.** Export a card PNG (postcard infrastructure
    already exists) for the Darwinpedia entry.
 

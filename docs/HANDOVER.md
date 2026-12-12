@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1402 passed, 5 diagnostic probes skipped, 177 files |
+| Unit tests | 1409 passed, 5 diagnostic probes skipped, 177 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.7% statements / 97.94% lines**, enforced by
+Whole-tree unit coverage: **96.72% statements / 97.95% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,34 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (naming and dynasties)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Rename from the creature inspector header: `renameCreature` updates both the
+  living creature and its lineage node, so future journal lines use the name.
+- `getDynasty(lineage, id)` derives `House <earliest recorded ancestor>` on
+  read. Nothing is persisted, so old saves show houses too and no migration was
+  needed.
+- The inspector shows the house chip under the vitals.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1409 unit tests passed, 5 probes skipped, 177 files
+- Coverage 96.72% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Tier 1 item 8: shareable creature card for the Darwinpedia entry, or
+2. back to civilization: per-clan devotion meters and offerings.
+
+### Drift checks
+- Houses are derived, not stored: never add a `dynasty` field to the save
+  without a migration; the lineage registry is the only source.
+- Renaming goes through `renameCreature` so creature and lineage node cannot
+  disagree.
 
 ## Session handover - 2026-12-12 (Hall of Fame)
 

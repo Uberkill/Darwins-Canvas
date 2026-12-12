@@ -101,6 +101,7 @@ Players can save individual creatures to a persistent catalog:
 - Every creature is registered when it enters the world (`lineage.ts`), capped at 500 recent nodes.
 - Nodes store parent, generation, diet, movement, size and birth/death time.
 - The inspector shows the ancestry chain (up to 6 generations) and the count of living descendants.
+- Dynasties are derived, never stored: a creature's house is `House <earliest recorded ancestor>`, shown as a chip in the inspector. Renaming from the inspector updates both the living creature and its lineage node, so later journal lines use the new name.
 
 ### Clans
 - The cultural layer above lineage (`clans.ts`): a capped registry of named, coloured clans persisted with saves. A creature inherits its parent's clan, joins the nearest same-diet clan, or founds a new one; members are counted from the living world.
