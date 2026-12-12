@@ -10,6 +10,7 @@ import { pushJournal } from '../engine/journal';
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { currentResearchTotals } from '../features/research/researchEffects';
+import { creditFaith } from '../engine/settlements';
 
 export function useGodTools() {
   const handleSummon = (pt: { x: number, y: number }): boolean => {
@@ -71,6 +72,7 @@ export function useGodTools() {
           target.health = target.maxHealth;
           target.stamina = target.maxStamina;
           target.hunger = Math.max(target.hunger, 80);
+          creditFaith(worldRef.current, target);
           pushJournal(worldRef.current, {
             type: 'PLAYER_TOOL', textKey: 'heal', creatureIds: [target.id],
             data: { name: target.name },

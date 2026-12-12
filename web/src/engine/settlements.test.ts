@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  BUILD_ORDER, canWork, CARRY_CAPACITY, carryCapacity, clanNest, findLandNear, GATHER_TIME,
-  GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HUT_HUNGER_PER_SECOND, isInsideWall, moveBabyToNest,
-  nearestPlant, plantWoodYield, settlementStage, SHRINE_FAITH, SHRINE_HEAL, SHRINE_INTERVAL,
-  STRUCTURE_DEFS, tickSettlements, updateWork,
+  blessSettlement, BLESSING_COST, BLESSING_HEAL, BLESSING_PLANTS, BUILD_ORDER, canWork,
+  CARRY_CAPACITY, carryCapacity, clanNest, creditFaith, findLandNear, GATHER_TIME,
+  GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
+  moveBabyToNest, nearestPlant, plantWoodYield, settlementStage, SHRINE_FAITH,
+  SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STRUCTURE_DEFS, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -329,6 +330,44 @@ describe('settlements', () => {
     expect(s.clan.faith).toBe(SHRINE_FAITH)
     expect(s.a.health).toBe(50 + SHRINE_HEAL)
     expect(s.b.health).toBe(50)
+  })
+
+  it('credits faith for a kindness, amplified by shrines', () => {
+    expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH)
+    expect(s.clan.faith).toBe(HEAL_FAITH)
+
+    s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id })]
+    expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH + SHRINE_FAITH_BONUS)
+    expect(s.clan.faith).toBe(HEAL_FAITH * 2 + SHRINE_FAITH_BONUS)
+  })
+
+  it('credits no faith to a creature without a clan', () => {
+    expect(creditFaith(s.world, createMockCreature())).toBe(0)
+  })
+
+  it('refuses to bless without a nest or enough faith', () => {
+    expect(blessSettlement(s.world, s.clan.id)).toBe(false)
+
+    s.world.structures = [structure({ clanId: s.clan.id })]
+    s.clan.faith = BLESSING_COST - 1
+    expect(blessSettlement(s.world, s.clan.id)).toBe(false)
+  })
+
+  it('spends faith to mend members and seed food around the nest', () => {
+    s.world.structures = [structure({ clanId: s.clan.id, x: 500, y: 500 })]
+    s.clan.faith = BLESSING_COST + 5
+    s.a.health = 40
+    s.b.health = 40
+    s.b.x = 2000
+    s.world.plants = []
+
+    expect(blessSettlement(s.world, s.clan.id)).toBe(true)
+
+    expect(s.clan.faith).toBe(5)
+    expect(s.a.health).toBe(40 + BLESSING_HEAL)
+    expect(s.b.health).toBe(40 + BLESSING_HEAL)
+    expect(s.world.plants).toHaveLength(BLESSING_PLANTS)
+    expect(s.world.journal!.some((entry) => entry.textKey === 'blessing')).toBe(true)
   })
 
   it('lets a finished mine deliver stone to an open site', () => {

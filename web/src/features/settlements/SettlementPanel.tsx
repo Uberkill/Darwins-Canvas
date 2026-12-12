@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Clan, ClanStockpile, Structure, StructureType } from '../../types'
 import { worldRef } from '../../engine/worldRef'
-import { BUILD_ORDER, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
+import { blessSettlement, BLESSING_COST, BUILD_ORDER, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
 import './SettlementPanel.css'
 
 interface SettlementRow {
@@ -76,6 +76,11 @@ export function SettlementPanel() {
     return () => clearInterval(interval)
   }, [])
 
+  const bless = (clanId: string) => {
+    blessSettlement(worldRef.current, clanId)
+    setRows(readSettlements())
+  }
+
   const settlements = rows.filter((row) => row.stage.level > 0).length
   const built = rows.reduce((sum, row) =>
     sum + BUILD_ORDER.filter((type) => slotState(row.structures[type]) === 'built').length, 0)
@@ -124,6 +129,17 @@ export function SettlementPanel() {
                   )
                 })}
               </div>
+
+              {stage.level > 0 && (
+                <button
+                  className="settlement-bless"
+                  onClick={() => bless(clan.id)}
+                  disabled={faith < BLESSING_COST}
+                  aria-label={`Bless ${clan.name}`}
+                >
+                  Bless ({BLESSING_COST} faith)
+                </button>
+              )}
 
               <div className="settlement-foot">
                 <span className="settlement-next">

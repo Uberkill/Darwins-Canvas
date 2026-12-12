@@ -6,6 +6,7 @@ import { useEngineStore } from '../store/useEngineStore'
 import { useUIStore } from '../store/useUIStore'
 import { createMockWorld, createMockCreature } from '../test/factories'
 import { useRewardsStore } from '../features/rewards/useRewardsStore'
+import { HEAL_FAITH } from '../engine/settlements'
 
 vi.mock('../engine/audioEngine', () => ({
   audio: {
@@ -92,6 +93,20 @@ describe('useGodTools', () => {
     expect(hurt.health).toBe(120)
     expect(hurt.stamina).toBe(90)
     expect(hurt.hunger).toBeGreaterThanOrEqual(80)
+  })
+
+  it('credits the healed creature\'s clan with faith', () => {
+    worldRef.current.clans = [{
+      id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
+      stockpile: { wood: 0, stone: 0 }, faith: 0,
+    }]
+    const hurt = createMockCreature({ id: 'hurt', health: 1, clanId: 'clan-a' })
+    worldRef.current.creatures = [hurt]
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 0, y: 0 }, 'hurt', 'HEAL')
+
+    expect(worldRef.current.clans![0].faith).toBe(HEAL_FAITH)
   })
 
   it('drops food at the clicked point', () => {

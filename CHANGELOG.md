@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: faith from deeds and the blessing
+
+### Added
+- A player heal now earns the healed creature's clan faith, and every finished shrine amplifies the gain (`creditFaith`).
+- The Settlements tab can spend 15 faith on a Blessing: every clan member is mended and three plants seed around the nest, cap-aware (`blessSettlement`). The journal records it.
+- No schema change: faith has been persisted since `SAVE_VERSION` 8.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1348 unit tests passed, 5 probes skipped, across 170 files
+- Coverage 96.89% statements / 98.09% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: walls, shrines and the City-state stage
 
 ### Added

@@ -129,6 +129,28 @@
   background: var(--color-primary);
 }
 
+.settlement-bless {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-text);
+  background: var(--color-tertiary);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.settlement-bless:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settlement-bless:not(:disabled):active {
+  transform: translateY(2px);
+}
+
 .settlement-foot {
   display: flex;
   align-items: center;

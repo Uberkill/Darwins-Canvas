@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1341 passed, 5 diagnostic probes skipped, 170 files |
+| Unit tests | 1348 passed, 5 diagnostic probes skipped, 170 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.92% statements / 98.1% lines**, enforced by
+Whole-tree unit coverage: **96.89% statements / 98.09% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,35 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (faith from deeds, the blessing)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- A player heal credits the healed creature's clan with faith; each finished
+  shrine amplifies the gain (`creditFaith` in `engine/settlements.ts`).
+- The Settlements tab spends 15 faith on a Blessing: all members are mended
+  and three plants seed around the nest, cap-aware (`blessSettlement`). The
+  journal records it.
+- Faith was already persisted (`SAVE_VERSION` 8), so there is no schema change.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1348 unit tests passed, 5 probes skipped, 170 files
+- Coverage 96.89% statements / 98.09% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Faith/Fear powers with costs (roadmap item 12), with fear as the second
+   devotion meter, or
+2. Tier 1 items 6-8 (Darwinpedia cards, Hall of Fame, naming/dynasties).
+
+### Drift checks
+- `blessSettlement` is the only faith spender; the HUD button reads the same
+  `BLESSING_COST`, so keep them in one place.
+- Faith has no cap - a long-running shrine-rich world can bank a lot. The HUD
+  floors it for display.
 
 ## Session handover - 2026-12-12 (walls, shrines, City-state)
 

@@ -78,6 +78,15 @@ export const SHRINE_RADIUS = 220
 export const SHRINE_FAITH = 2
 export const SHRINE_HEAL = 8
 
+/** Faith the player's kindness earns a clan; every shrine amplifies it. */
+export const HEAL_FAITH = 3
+export const SHRINE_FAITH_BONUS = 1
+/** What a clan must bank before the player can answer with a blessing. */
+export const BLESSING_COST = 15
+export const BLESSING_HEAL = 25
+export const BLESSING_PLANTS = 3
+export const BLESSING_RADIUS = 90
+
 export function clanStructures(world: WorldState, clanId: string): Structure[] {
   return (world.structures ?? []).filter((structure) => structure.clanId === clanId)
 }
@@ -132,6 +141,53 @@ export function settlementStage(structures: Structure[]): { level: number; label
 export function isInsideWall(walls: Structure[], x: number, y: number): boolean {
   return walls.some((wall) =>
     (wall.x - x) ** 2 + (wall.y - y) ** 2 <= WALL_RADIUS * WALL_RADIUS)
+}
+
+/**
+ * Credits a clan for a kindness the player did one of its members. Shrines
+ * amplify belief, so a devout clan gets more from the same miracle.
+ */
+export function creditFaith(world: WorldState, creature: Creature, amount = HEAL_FAITH): number {
+  const clan = world.clans?.find((entry) => entry.id === creature.clanId)
+  if (!clan) return 0
+  const shrines = clanStructures(world, clan.id)
+    .filter((structure) => structure.type === 'SHRINE' && structure.progress >= 1).length
+  const gained = amount + shrines * SHRINE_FAITH_BONUS
+  clan.faith = (clan.faith ?? 0) + gained
+  return gained
+}
+
+/**
+ * Answers a clan's devotion: spends banked faith to mend every member and to
+ * seed food around the nest. Needs a finished nest as the ritual site.
+ */
+export function blessSettlement(world: WorldState, clanId: string): boolean {
+  const clan = world.clans?.find((entry) => entry.id === clanId)
+  const nest = clanNest(world, clanId)
+  if (!clan || !nest || (clan.faith ?? 0) < BLESSING_COST) return false
+  clan.faith = (clan.faith ?? 0) - BLESSING_COST
+
+  for (const member of world.creatures) {
+    if (member.clanId !== clanId) continue
+    member.health = Math.min(member.maxHealth, member.health + BLESSING_HEAL)
+  }
+
+  const cap = getPlantCap(world.worldWidth, world.worldHeight)
+  let living = world.plants.filter((plant) => plant.type !== 'MEAT').length
+  for (let i = 0; i < BLESSING_PLANTS && living < cap; i++, living++) {
+    const angle = (i / BLESSING_PLANTS) * Math.PI * 2
+    spawnPlant(world, {
+      id: nextPlantId(),
+      type: 'PLANT',
+      x: Math.max(20, Math.min(world.worldWidth - 20, nest.x + Math.cos(angle) * BLESSING_RADIUS)),
+      y: Math.max(20, Math.min(world.worldHeight - 20, nest.y + Math.sin(angle) * BLESSING_RADIUS)),
+      growthStage: 1,
+      wobblePhase: angle,
+    })
+  }
+
+  pushJournal(world, { type: 'MILESTONE', textKey: 'blessing', data: { clan: clan.name } })
+  return true
 }
 
 export function canWork(creature: Creature): boolean {

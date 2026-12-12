@@ -1,4 +1,4 @@
-import { render, screen, act } from '@testing-library/react'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SettlementPanel } from './SettlementPanel'
 import { worldRef } from '../../engine/worldRef'
@@ -75,6 +75,33 @@ describe('SettlementPanel', () => {
     expect(screen.getByLabelText('Farm: building')).toBeInTheDocument()
     expect(screen.getByText('Camp')).toBeInTheDocument()
     expect(screen.getByText('1 settlement - 1 structure')).toBeInTheDocument()
+  })
+
+  it('blesses a clan when it can afford it', () => {
+    worldRef.current.clans = [{
+      id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
+      stockpile: { wood: 0, stone: 0 }, faith: 20,
+    }]
+    worldRef.current.structures = [structure({ clanId: 'a', x: 0, y: 0 })]
+    render(<SettlementPanel />)
+
+    const button = screen.getByRole('button', { name: 'Bless Ember Kin' })
+    expect(button).toBeEnabled()
+    fireEvent.click(button)
+
+    expect(worldRef.current.clans![0].faith).toBe(5)
+    expect(screen.getByLabelText('Faith: 5')).toBeInTheDocument()
+  })
+
+  it('disables the blessing below its cost', () => {
+    worldRef.current.clans = [{
+      id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
+      stockpile: { wood: 0, stone: 0 }, faith: 3,
+    }]
+    worldRef.current.structures = [structure({ clanId: 'a', x: 0, y: 0 })]
+    render(<SettlementPanel />)
+
+    expect(screen.getByRole('button', { name: 'Bless Ember Kin' })).toBeDisabled()
   })
 
   it('skips clans that faded into memory', () => {
