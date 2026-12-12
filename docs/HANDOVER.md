@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1389 passed, 5 diagnostic probes skipped, 173 files |
+| Unit tests | 1391 passed, 5 diagnostic probes skipped, 173 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.73% statements / 97.96% lines**, enforced by
+Whole-tree unit coverage: **96.74% statements / 97.96% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,34 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (allies join wars)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- `pullAllies` in `engine/war.ts`: while a pair is at war, a clan allied with
+  one side loses `ALLY_WAR_DRAG` (1) relation per second with the other.
+- Mutual friends stay out (allied with both), and pairs already at war are not
+  dragged further. War declarations are journaled by `adjustRelation`.
+- All of it remains transient except the relation values.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1391 unit tests passed, 5 probes skipped, 173 files
+- Coverage 96.74% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Formal peace deals or player-brokered diplomacy, or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 5-8 (Darwinpedia cards, Hall of Fame, naming, share card).
+
+### Drift checks
+- `tickWar` iterates a snapshot of the relations array because `pullAllies`
+  can create records mid-loop.
+- Alliance drag is a relation change like any other: it must go through
+  `adjustRelation` so wars are announced once.
 
 ## Session handover - 2026-12-12 (allied knowledge exchange)
 

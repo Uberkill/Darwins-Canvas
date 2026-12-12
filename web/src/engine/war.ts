@@ -1,7 +1,7 @@
 import type { WorldState } from '../types'
 import { getClan } from './clans'
 import { clanNest, clanStructures, STRUCTURE_DEFS } from './settlements'
-import { getRelation, pairKey, WAR_AT } from './relations'
+import { ALLY_AT, adjustRelation, getRelation, pairKey, WAR_AT } from './relations'
 import { killStructure } from './entityManager'
 import { pushJournal } from './journal'
 
@@ -20,6 +20,8 @@ export const WAR_SIEGE_DPS = 6
 export const WAR_REACH = 40
 export const WAR_MIN_HUNGER = 25
 export const PEACE_VALUE = -20
+/** Relations a belligerent's ally loses with the enemy each second of war. */
+export const ALLY_WAR_DRAG = 1
 
 /** Fills a clan's war party up to its quota, targeting a given enemy clan. */
 function assignParty(world: WorldState, clanId: string, enemyId: string): void {
@@ -60,7 +62,7 @@ export function tickWar(world: WorldState): void {
     if (!living.has(id)) parties.delete(id)
   }
 
-  for (const relation of relations) {
+  for (const relation of [...relations]) {
     const key = pairKey(relation.a, relation.b)
     if (relation.value > WAR_AT) {
       timers.delete(key)
@@ -91,6 +93,22 @@ export function tickWar(world: WorldState): void {
 
     assignParty(world, a.id, b.id)
     assignParty(world, b.id, a.id)
+    pullAllies(world, a.id, b.id)
+    pullAllies(world, b.id, a.id)
+  }
+}
+
+/**
+ * Allies drift toward the war: each second, a clan allied with one side loses
+ * a point of relation with the other. A clan allied with both stays out.
+ */
+function pullAllies(world: WorldState, sideId: string, enemyId: string): void {
+  for (const other of world.clans ?? []) {
+    if (other.id === sideId || other.id === enemyId || other.extinctAt !== undefined) continue
+    if (getRelation(world, sideId, other.id) < ALLY_AT) continue
+    const againstEnemy = getRelation(world, enemyId, other.id)
+    if (againstEnemy >= ALLY_AT || againstEnemy <= WAR_AT) continue
+    adjustRelation(world, enemyId, other.id, -ALLY_WAR_DRAG)
   }
 }
 

@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: allies join wars
+
+### Added
+- Allies are dragged toward a war: one relation point per second with the enemy of the clan they are allied to. A clan allied with both sides stays out, and already-hostile pairs do not drift further.
+- The existing war-declaration journal line marks the moment an ally is pulled in.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1391 unit tests passed, 5 probes skipped, across 173 files
+- Coverage 96.74% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: allied knowledge exchange
 
 ### Added

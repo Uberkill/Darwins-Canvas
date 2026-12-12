@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, WARRIORS_PER_SIDE,
+  ALLY_WAR_DRAG, PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, WARRIORS_PER_SIDE,
 } from './war'
-import { pairKey } from './relations'
+import { getRelation, pairKey } from './relations'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { WorldState } from '../types'
 
@@ -95,6 +95,27 @@ describe('war', () => {
     updateWar(world, 1 / 60)
 
     expect(world.scratchpad.warParties!.size).toBe(0)
+  })
+
+  it('drags allies toward the war', () => {
+    world.clans!.push({ id: 'clan-c', name: 'Tide Walkers', color: '#36C5F0', foundedAt: 0 })
+    world.relations!.push({ a: 'clan-a', b: 'clan-c', value: 60 })
+
+    tickWar(world)
+
+    expect(getRelation(world, 'clan-b', 'clan-c')).toBe(-ALLY_WAR_DRAG)
+  })
+
+  it('does not drag a clan allied with both sides', () => {
+    world.clans!.push({ id: 'clan-c', name: 'Tide Walkers', color: '#36C5F0', foundedAt: 0 })
+    world.relations!.push(
+      { a: 'clan-a', b: 'clan-c', value: 60 },
+      { a: 'clan-b', b: 'clan-c', value: 60 },
+    )
+
+    tickWar(world)
+
+    expect(getRelation(world, 'clan-b', 'clan-c')).toBe(60)
   })
 
   it('exhausts a long war into peace', () => {
