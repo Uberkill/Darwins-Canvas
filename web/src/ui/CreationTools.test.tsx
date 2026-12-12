@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { CreationTools } from './CreationTools'
 import type { DrawingCanvasHandle } from '../hooks/useDrawingCanvas'
 import { DECAL_STATS } from '../constants'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
 
 function makeDrawing(over: Partial<DrawingCanvasHandle> = {}): DrawingCanvasHandle {
   return {
@@ -150,5 +151,24 @@ describe('CreationTools', () => {
     fireEvent.click(screen.getByRole('button', { name: /Undo/ }))
 
     expect(drawing.undo).toHaveBeenCalled()
+  })
+
+  it('hides researched decals until they are unlocked', () => {
+    useRewardsStore.setState({ unlocks: [] })
+    const { unmount } = render(
+      <CreationTools drawing={makeDrawing()} activeTab="CREATURE" setActiveTab={vi.fn()} />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: /Eyes/ }))
+    expect(screen.queryByRole('button', { name: /^Thermal Eye/ })).not.toBeInTheDocument()
+    unmount()
+
+    useRewardsStore.setState({ unlocks: ['research:thermal-eye', 'research:tusk-jaw'] })
+    renderTools()
+    fireEvent.click(screen.getByRole('button', { name: /Eyes/ }))
+    expect(screen.getByRole('button', { name: /^Thermal Eye/ })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Mouths/ }))
+    expect(screen.getByRole('button', { name: /^Tusk Jaw/ })).toBeInTheDocument()
+
+    useRewardsStore.setState({ unlocks: [] })
   })
 })

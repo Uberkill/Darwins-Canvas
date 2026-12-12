@@ -215,7 +215,7 @@ const CHAPTERS: GuideChapter[] = [
     topics: [
       {
         icon: Eye, color: 'var(--color-secondary)', title: 'Tracking Targets',
-        body: 'You don\'t have to follow creatures with your camera all day! Click the Target icon in their inspector to pin their vitals to your Active Research HUD on the top right. You can track up to 3 creatures at the same time.',
+        body: 'You don\'t have to follow creatures with your camera all day! Click the Target icon in their inspector to pin their vitals to your Active Research HUD on the top right. You can track up to 3 creatures at the same time - Field Notebook research adds a fourth slot.',
       },
       {
         icon: X, color: 'var(--color-danger)', title: 'Ghost Eviction',
@@ -236,7 +236,7 @@ const CHAPTERS: GuideChapter[] = [
       },
       {
         icon: Sparkles, color: 'var(--color-primary)', title: 'Research Points',
-        body: 'Milestones and expedition wins earn RP. Spend them in the drawing lab on new colours - your balance is shown on the shelf and the palette.',
+        body: 'Milestones and expedition wins earn RP. Spend them in the drawing lab on new colours, or in the Research tree (pause menu) on tools, decals, habitats and starting bonuses - your balance is shown on the shelf, the palette and the tree.',
       },
     ],
   },
@@ -279,7 +279,7 @@ const CHAPTERS: GuideChapter[] = [
     topics: [
       {
         icon: MousePointer2, color: 'var(--color-primary)', title: 'Keyboard',
-        body: '1-7 switch god tools, Space pauses or resumes, H opens this guide, and WASD or the arrow keys pan the camera. Esc closes any open menu.',
+        body: '1-9 switch god tools (Bloom appears once researched), Space pauses or resumes, H opens this guide, and WASD or the arrow keys pan the camera. Esc closes any open menu.',
       },
       {
         icon: Hand, color: 'var(--color-secondary)', title: 'Mouse & Touch',

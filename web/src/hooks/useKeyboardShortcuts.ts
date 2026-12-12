@@ -5,9 +5,10 @@ import { useEngineStore } from '../store/useEngineStore';
 import { useCollectionStore } from '../features/collection/useCollectionStore';
 import { audio } from '../engine/audioEngine';
 import { isInteractiveTarget, isTypingTarget } from '../utils/inputGuards';
+import { isGodToolUnlocked } from '../features/research/researchEffects';
 
 /** Digit hotkeys follow the God Toolbar's visual order. */
-export const TOOL_HOTKEYS: GodTool[] = ['POINTER', 'GRAB', 'SMITE', 'HEAL', 'FEED', 'LURE', 'CLONE', 'THICKET'];
+export const TOOL_HOTKEYS: GodTool[] = ['POINTER', 'GRAB', 'SMITE', 'HEAL', 'FEED', 'LURE', 'CLONE', 'THICKET', 'BLOOM'];
 
 function isModalOpen(): boolean {
   const ui = useUIStore.getState();
@@ -18,7 +19,7 @@ function isModalOpen(): boolean {
 
 /**
  * Global gameplay shortcuts:
- *   1-8    select god tool
+ *   1-9    select god tool
  *   Space  pause / resume the simulation
  *   H / ?  open the Field Guide
  *
@@ -49,10 +50,12 @@ export function useKeyboardShortcuts(isPlaying: boolean): void {
         return;
       }
 
-      const index = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code);
+      const index = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9'].indexOf(e.code);
       if (index !== -1) {
         e.preventDefault();
         const tool = TOOL_HOTKEYS[index];
+        // A researched tool is hidden until bought: its hotkey does nothing.
+        if (tool && !isGodToolUnlocked(tool)) return;
         if (tool !== ui.activeTool) {
           ui.setActiveTool(tool);
           engine.clearQueue();

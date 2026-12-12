@@ -29,6 +29,7 @@ vi.mock('../engine/worldRef', () => ({
 
 import { WorldBuilderTab } from './WorldBuilder'
 import { worldRef } from '../engine/worldRef'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
 
 function renderBuilder(over: Partial<{ isVisible: boolean; closePanel: () => void; onSwitchToCreature: () => void }> = {}) {
   const props = {
@@ -51,6 +52,7 @@ describe('WorldBuilderTab', () => {
     painter.cancelGeneration.mockReset()
     worldRef.current.worldWidth = 1000
     worldRef.current.worldHeight = 500
+    useRewardsStore.setState({ unlocks: [] })
   })
 
   afterEach(() => {
@@ -80,6 +82,17 @@ describe('WorldBuilderTab', () => {
 
     expect(slider).toHaveValue('5')
     expect(screen.getByText('5')).toBeInTheDocument()
+  })
+
+  it('extends the brush range with the Cartographer research', () => {
+    renderBuilder()
+    expect(screen.getByLabelText('Brush size')).toHaveAttribute('max', '8')
+  })
+
+  it('reaches size 12 when Cartographer is researched', () => {
+    useRewardsStore.setState({ unlocks: ['research:cartographer'] })
+    renderBuilder()
+    expect(screen.getByLabelText('Brush size')).toHaveAttribute('max', '12')
   })
 
   it('generates the selected map type', () => {

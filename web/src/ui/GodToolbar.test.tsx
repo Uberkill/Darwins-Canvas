@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { GodToolbar } from './GodToolbar'
 import { useUIStore } from '../store/useUIStore'
 import { useEngineStore } from '../store/useEngineStore'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
 import { audio } from '../engine/audioEngine'
 
 vi.mock('../engine/audioEngine', () => ({ audio: { playUIClick: vi.fn() } }))
@@ -19,6 +20,17 @@ describe('GodToolbar', () => {
     expect(audio.playUIClick).toHaveBeenCalled()
     expect(useUIStore.getState().activeTool).toBe('SMITE')
     expect(clearQueue).toHaveBeenCalled()
+  })
+
+  it('hides researched tools until they are unlocked', () => {
+    useRewardsStore.setState({ unlocks: [] })
+    const { unmount } = render(<GodToolbar />)
+    expect(screen.queryByRole('button', { name: 'Bloom (9)' })).toBeNull()
+    unmount()
+
+    useRewardsStore.setState({ unlocks: ['research:bloom-tool'] })
+    render(<GodToolbar />)
+    expect(screen.getByRole('button', { name: 'Bloom (9)' })).toBeTruthy()
   })
 
   it('stops pointer events from reaching the canvas underneath', () => {

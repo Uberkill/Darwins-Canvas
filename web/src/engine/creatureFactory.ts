@@ -44,6 +44,8 @@ export function calculateCreatureStats(
     else if (d.style === 'HERBIVORE_JAW') { decalDrainMult -= 0.05; decalSpeedMult -= 0.05 }
     else if (d.style === 'PROBOSCIS') { decalDrainMult -= 0.08; decalDamageMult -= 0.08 }
     else if (d.style === 'BALEEN') { decalDrainMult -= 0.10; decalSpeedMult -= 0.08 }
+    else if (d.style === 'THERMAL_EYE') { decalSightMult += 0.18; decalBravery += 0.05 }
+    else if (d.style === 'TUSK_JAW') { decalDamageMult += 0.20; decalSpeedMult -= 0.05 }
   }
 
   // Diet-based speed: carnivores are apex hunters, omnivores are opportunistic

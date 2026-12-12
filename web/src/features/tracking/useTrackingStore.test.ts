@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useTrackingStore, MAX_TRACKED } from './useTrackingStore';
+import { useRewardsStore } from '../rewards/useRewardsStore';
 
 describe('useTrackingStore', () => {
   beforeEach(() => {
     localStorage.clear();
+    useRewardsStore.setState({ unlocks: [] });
     // Reset the store before each test
     useTrackingStore.setState({
       trackedIds: new Set<string>(),
@@ -37,6 +39,18 @@ describe('useTrackingStore', () => {
     
     expect(useTrackingStore.getState().trackedIds.size).toBe(MAX_TRACKED);
     expect(useTrackingStore.getState().trackedIds.has('c4')).toBe(false);
+  });
+
+  it('allows one extra pin when Field Notebook is researched', () => {
+    useRewardsStore.setState({ unlocks: ['research:field-notebook'] });
+    const store = useTrackingStore.getState();
+
+    store.tagCreature('c1');
+    store.tagCreature('c2');
+    store.tagCreature('c3');
+    store.tagCreature('c4');
+
+    expect(useTrackingStore.getState().trackedIds.size).toBe(MAX_TRACKED + 1);
   });
 
   it('allows untracking creatures and freeing capacity', () => {

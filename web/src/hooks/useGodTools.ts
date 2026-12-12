@@ -1,6 +1,6 @@
 import { worldRef, TERRAIN_CELL_SIZE } from '../engine/worldRef';
 import { random } from '../engine/random';
-import { spawnCreature, spawnPlant, killCreature } from '../engine/entityManager';
+import { spawnCreature, spawnPlant, killCreature, nextPlantId } from '../engine/entityManager';
 import { buildCreature } from '../engine/creatureFactory';
 import { spawnBaby } from '../engine/reproduction';
 import { getGlobalPopulationCap } from '../constants';
@@ -9,6 +9,7 @@ import { audio } from '../engine/audioEngine';
 import { pushJournal } from '../engine/journal';
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
+import { currentResearchTotals } from '../features/research/researchEffects';
 
 export function useGodTools() {
   const handleSummon = (pt: { x: number, y: number }): boolean => {
@@ -136,17 +137,39 @@ export function useGodTools() {
           }
         }
       }
+    } else if (activeTool === 'BLOOM') {
+      // Plant a small cluster of food around the tap. Uses the monotonic plant
+      // id counter: this is a transient entity, never persisted by id.
+      audio.playGodTool('FEED');
+      const count = 5;
+      for (let i = 0; i < count; i++) {
+        const angle = random() * Math.PI * 2;
+        const distance = 8 + random() * 36;
+        const x = Math.max(10, Math.min(worldRef.current.worldWidth - 10, pt.x + Math.cos(angle) * distance));
+        const y = Math.max(10, Math.min(worldRef.current.worldHeight - 10, pt.y + Math.sin(angle) * distance));
+        spawnPlant(worldRef.current, {
+          id: nextPlantId(),
+          type: 'PLANT',
+          x,
+          y,
+          growthStage: 1,
+          wobblePhase: random() * Math.PI * 2,
+        });
+      }
+      pushJournal(worldRef.current, { type: 'PLAYER_TOOL', textKey: 'bloom' });
     } else if (activeTool === 'THICKET') {
-      // Plant cover: paint a 3x3 block of thicket cells around the tap.
+      // Plant cover: paint a block of thicket cells around the tap. Deep
+      // Thicket research widens the radius from 3x3 to 5x5.
       const terrain = worldRef.current.scratchpad.terrain;
       const tw = worldRef.current.scratchpad.terrainWidth;
       const th = worldRef.current.scratchpad.terrainHeight;
       if (!terrain || !tw || !th) return;
+      const radius = currentResearchTotals().thicketRadius;
       const cx = Math.floor(pt.x / TERRAIN_CELL_SIZE);
       const cy = Math.floor(pt.y / TERRAIN_CELL_SIZE);
       let planted = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
           const px = cx + dx;
           const py = cy + dy;
           if (px < 0 || px >= tw || py < 0 || py >= th) continue;

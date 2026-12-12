@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { useRewardsStore } from '../rewards/useRewardsStore';
+import { researchTotals } from '../research/researchEffects';
 
 interface TrackingState {
   trackedIds: Set<string>;
@@ -15,6 +17,11 @@ interface TrackingState {
 }
 
 export const MAX_TRACKED = 3;
+
+/** Base slots plus any bought with Research Points. */
+export function maxTrackedCreatures(): number {
+  return MAX_TRACKED + researchTotals(useRewardsStore.getState().unlocks).pins;
+}
 
 /** Survives reloads; reconciled against the living world on load. */
 const STORAGE_KEY = 'darwins-canvas-tracking';
@@ -54,7 +61,7 @@ export const useTrackingStore = create<TrackingState>((set) => ({
   trackedIds: new Set<string>(),
   unreadReports: 0,
   tagCreature: (id) => set((state) => {
-    if (state.trackedIds.has(id) || state.trackedIds.size >= MAX_TRACKED) {
+    if (state.trackedIds.has(id) || state.trackedIds.size >= maxTrackedCreatures()) {
       return state;
     }
     const next = new Set(state.trackedIds);

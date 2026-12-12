@@ -20,6 +20,10 @@ const DECAL_SVGS = {
     OPEN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><path d="M 10 50 Q 50 20 90 50 Q 50 80 10 50" fill="none" stroke="#1A1513" stroke-width="8"/><circle cx="50" cy="50" r="15" fill="#1A1513"/></svg>`,
     CLOSED: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><line x1="10" y1="50" x2="90" y2="50" stroke="#1A1513" stroke-width="12" stroke-linecap="round"/></svg>`,
   },
+  THERMAL_EYE: {
+    OPEN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="28" fill="none" stroke="#1A1513" stroke-width="9"/><circle cx="50" cy="50" r="12" fill="#1A1513"/><path d="M 50 6 L 50 18 M 50 82 L 50 94 M 6 50 L 18 50 M 82 50 L 94 50" stroke="#1A1513" stroke-width="8" stroke-linecap="round"/></svg>`,
+    CLOSED: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="28" fill="none" stroke="#1A1513" stroke-width="9"/><line x1="30" y1="50" x2="70" y2="50" stroke="#1A1513" stroke-width="9" stroke-linecap="round"/></svg>`,
+  },
 
   // ─── MOUTHS ───────────────────────────────────────────────
   HERBIVORE_JAW: {
@@ -41,6 +45,10 @@ const DECAL_SVGS = {
   BALEEN: {
     OPEN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect x="25" y="25" width="50" height="50" fill="none" stroke="#1A1513" stroke-width="10" rx="4"/><line x1="40" y1="25" x2="40" y2="75" stroke="#1A1513" stroke-width="8"/><line x1="60" y1="25" x2="60" y2="75" stroke="#1A1513" stroke-width="8"/></svg>`,
     CLOSED: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><rect x="25" y="40" width="50" height="20" fill="none" stroke="#1A1513" stroke-width="10" rx="4"/><line x1="40" y1="40" x2="40" y2="60" stroke="#1A1513" stroke-width="8"/><line x1="60" y1="40" x2="60" y2="60" stroke="#1A1513" stroke-width="8"/></svg>`,
+  },
+  TUSK_JAW: {
+    OPEN: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><path d="M 20 40 Q 50 70 80 40" fill="none" stroke="#1A1513" stroke-width="10" stroke-linecap="round"/><path d="M 28 48 Q 24 74 34 88" fill="none" stroke="#1A1513" stroke-width="9" stroke-linecap="round"/><path d="M 72 48 Q 76 74 66 88" fill="none" stroke="#1A1513" stroke-width="9" stroke-linecap="round"/></svg>`,
+    CLOSED: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><path d="M 20 55 Q 50 40 80 55" fill="none" stroke="#1A1513" stroke-width="10" stroke-linecap="round"/><path d="M 30 55 Q 28 72 36 82" fill="none" stroke="#1A1513" stroke-width="9" stroke-linecap="round"/><path d="M 70 55 Q 72 72 64 82" fill="none" stroke="#1A1513" stroke-width="9" stroke-linecap="round"/></svg>`,
   },
 } as const;
 

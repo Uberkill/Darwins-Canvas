@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTrackingStore, MAX_TRACKED } from './useTrackingStore';
+import { useRewardsStore } from '../rewards/useRewardsStore';
+import { researchTotals } from '../research/researchEffects';
 import { worldRef } from '../../engine/worldRef';
 import { Target, X } from 'lucide-react';
 import './ActiveResearchHUD.css';
@@ -7,9 +9,11 @@ import './ActiveResearchHUD.css';
 export function ActiveResearchHUD() {
   const trackedIds = useTrackingStore((state) => state.trackedIds);
   const untrackCreature = useTrackingStore((state) => state.untrackCreature);
+  const unlocks = useRewardsStore((state) => state.unlocks);
+  const maxTracked = MAX_TRACKED + researchTotals(unlocks).pins;
 
-  // Array of currently tracked IDs up to MAX_TRACKED
-  const activeIds = Array.from(trackedIds).slice(0, MAX_TRACKED);
+  // Array of currently tracked IDs up to the unlocked slot count
+  const activeIds = Array.from(trackedIds).slice(0, maxTracked);
 
   // We need refs to the DOM elements to update them outside of React
   const nameRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -61,7 +65,7 @@ export function ActiveResearchHUD() {
     <div className="active-research-hud">
       <div className="research-hud-header">
         <Target size={16} />
-        <span>Active Research ({trackedIds.size}/{MAX_TRACKED})</span>
+        <span>Active Research ({trackedIds.size}/{maxTracked})</span>
       </div>
       
       <div className="research-hud-slots">

@@ -30,8 +30,8 @@ describe('calculateCreatureStats', () => {
 
   it('applies every decal style modifier', () => {
     const styles = [
-      'CARNIVORE_EYE', 'HERBIVORE_EYE', 'INSECT_EYE', 'NOCTURNAL_EYE', 'AQUATIC_EYE',
-      'CARNIVORE_JAW', 'HERBIVORE_JAW', 'BEAK', 'PROBOSCIS', 'BALEEN',
+      'CARNIVORE_EYE', 'HERBIVORE_EYE', 'INSECT_EYE', 'NOCTURNAL_EYE', 'AQUATIC_EYE', 'THERMAL_EYE',
+      'CARNIVORE_JAW', 'HERBIVORE_JAW', 'BEAK', 'PROBOSCIS', 'BALEEN', 'TUSK_JAW',
     ]
     const decals = styles.map((style) => ({
       x: 0, y: 0, scale: 1, rotation: 0, style,

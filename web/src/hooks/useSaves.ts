@@ -9,6 +9,8 @@ import { seedStarterWorld } from '../engine/starterWorld';
 import { dedupeCreatureAssets } from '../utils/creatureAssets';
 import { useEngineStore } from '../store/useEngineStore';
 import { useUIStore } from '../store/useUIStore';
+import { useRewardsStore } from '../features/rewards/useRewardsStore';
+import { researchTotals } from '../features/research/researchEffects';
 
 export function useSaves() {
   const [saves, setSaves] = useState<Record<string, SaveSlotMetadata | null>>({
@@ -65,6 +67,9 @@ export function useSaves() {
    * world the player never asked for.
    */
   const executePlay = async (slotId: string, isNew: boolean): Promise<boolean> => {
+    // Research unlocks gate tools, decals, pins and starting bonuses: have them
+    // in memory before the world opens. A failed read leaves the base game.
+    await useRewardsStore.getState().load();
     // A daily expedition seeds the PRNG; normal play must not inherit it.
     resetRandom();
     // Analytics are not persisted; never let a previous ecosystem's graph
@@ -125,8 +130,13 @@ export function useSaves() {
       clearEntities(worldRef.current);
       worldRef.current.timeOfDay = 0.1;
       worldRef.current.totalTime = 0;
+      // Research bonuses are read once at seed time; they never change mid-world.
+      const research = researchTotals(useRewardsStore.getState().unlocks);
       // A new sandbox opens with life in it: the promise is visible at once.
-      seedStarterWorld(worldRef.current);
+      seedStarterWorld(worldRef.current, {
+        extraPlants: research.plants,
+        extraCreature: research.creatures > 0,
+      });
       // mapSizeMultiplier is set BEFORE executePlay is called via TitleScreen
       useUIStore.getState().openOnboarding();
     }

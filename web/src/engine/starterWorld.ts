@@ -77,13 +77,27 @@ const STARTER_CAST: StarterSpec[] = [
 
 const STARTER_PLANTS = 24
 
+/** One extra cast member, granted by the Pack Bond research node. */
+const EXTRA_STARTER: StarterSpec = { diet: 'HERBIVORE', size: 'MEDIUM', movement: 'HOPPER', name: 'Fern' }
+
+export interface StarterWorldOptions {
+  /** Extra plants, from research. */
+  extraPlants?: number
+  /** Add one more creature to the founding cast, from research. */
+  extraCreature?: boolean
+}
+
 /** Populates a fresh world with a small, diverse living cast and food. */
-export function seedStarterWorld(world: WorldState): void {
+export function seedStarterWorld(world: WorldState, options: StarterWorldOptions = {}): void {
   for (const spec of STARTER_CAST) {
     createStarterCreature(world, spec)
   }
+  if (options.extraCreature) {
+    createStarterCreature(world, EXTRA_STARTER)
+  }
 
-  for (let i = 0; i < STARTER_PLANTS; i++) {
+  const plants = STARTER_PLANTS + (options.extraPlants ?? 0)
+  for (let i = 0; i < plants; i++) {
     spawnPlant(world, {
       id: nextPlantId(),
       type: 'PLANT',

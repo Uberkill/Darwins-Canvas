@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import { getDecalDataUrl } from '../renderer/decals'
 import { DECAL_STATS } from '../constants'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
+import { RESEARCH_LOCKED_DECALS } from '../features/research/researchConfig'
 import type { useDrawingCanvas, Stamp } from '../hooks/useDrawingCanvas'
 
 interface CreationToolsProps {
@@ -14,8 +16,8 @@ interface CreationToolsProps {
   setActiveTab: (tab: 'CREATURE' | 'WORLD') => void
 }
 
-const EYE_STYLES = ['CARNIVORE_EYE', 'HERBIVORE_EYE', 'INSECT_EYE', 'NOCTURNAL_EYE', 'AQUATIC_EYE']
-const MOUTH_STYLES = ['CARNIVORE_JAW', 'HERBIVORE_JAW', 'BEAK', 'PROBOSCIS', 'BALEEN']
+const EYE_STYLES = ['CARNIVORE_EYE', 'HERBIVORE_EYE', 'INSECT_EYE', 'NOCTURNAL_EYE', 'AQUATIC_EYE', 'THERMAL_EYE']
+const MOUTH_STYLES = ['CARNIVORE_JAW', 'HERBIVORE_JAW', 'BEAK', 'PROBOSCIS', 'BALEEN', 'TUSK_JAW']
 
 /** 'CARNIVORE_EYE' -> 'Carnivore Eye' */
 function formatStyle(style: string) {
@@ -66,6 +68,13 @@ export function CreationTools({ drawing, activeTab, setActiveTab }: CreationTool
   const [previewStyle, setPreviewStyle] = useState<string>(EYE_STYLES[0])
   // React click events do not carry pointerType, so remember it from pointerdown.
   const pointerTypeRef = useRef<string>('mouse')
+  const unlocks = useRewardsStore((state) => state.unlocks)
+  const isDecalUnlocked = (style: string) => {
+    const required = RESEARCH_LOCKED_DECALS[style]
+    return !required || unlocks.includes(required)
+  }
+  const eyeStyles = EYE_STYLES.filter(isDecalUnlocked)
+  const mouthStyles = MOUTH_STYLES.filter(isDecalUnlocked)
 
   const toggleCategory = (category: 'EYE' | 'MOUTH') => {
     if (activeCategory === category) {
@@ -201,8 +210,8 @@ export function CreationTools({ drawing, activeTab, setActiveTab }: CreationTool
             </div>
           )}
 
-          {renderCategory('EYE', 'Eyes', <Eye />, EYE_STYLES)}
-          {renderCategory('MOUTH', 'Mouths', <Smile />, MOUTH_STYLES)}
+          {renderCategory('EYE', 'Eyes', <Eye />, eyeStyles)}
+          {renderCategory('MOUTH', 'Mouths', <Smile />, mouthStyles)}
         </div>
 
         <div>

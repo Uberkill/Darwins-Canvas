@@ -189,6 +189,8 @@ export const DECAL_STATS: Record<string, { desc: string, stats: { label: string,
   'HERBIVORE_JAW': { desc: 'Flat molars for efficient chewing.', stats: [{ label: 'Energy', value: '+5%', isGood: true }, { label: 'Speed', value: '-5%', isGood: false }] },
   'PROBOSCIS': { desc: 'Long tube for sipping nectar.', stats: [{ label: 'Energy', value: '+8%', isGood: true }, { label: 'Damage', value: '-8%', isGood: false }] },
   'BALEEN': { desc: 'Filter feeding apparatus.', stats: [{ label: 'Energy', value: '+10%', isGood: true }, { label: 'Speed', value: '-8%', isGood: false }] },
+  'THERMAL_EYE': { desc: 'Senses body heat through cover.', stats: [{ label: 'Sight', value: '+18%', isGood: true }, { label: 'Bravery', value: '+5%', isGood: true }] },
+  'TUSK_JAW': { desc: 'Heavy tusks for a decisive bite.', stats: [{ label: 'Damage', value: '+20%', isGood: true }, { label: 'Speed', value: '-5%', isGood: false }] },
 };
 
 // ─── Trait Stats ─────────────────────────────────────────────────────────────

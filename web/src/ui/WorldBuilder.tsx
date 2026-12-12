@@ -3,6 +3,8 @@ import { X, Wand2, Save, Paintbrush, AlertCircle, Sprout, Pickaxe, Waves, Mounta
 import { worldRef } from '../engine/worldRef'
 import { type MapType } from '../utils/terrainGenerator'
 import { useTerrainPainter } from '../hooks/useTerrainPainter'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
+import { researchTotals } from '../features/research/researchEffects'
 
 type TerrainType = 'WATER' | 'DIRT' | 'GRASS' | 'ROCK' | 'THICKET';
 
@@ -41,6 +43,8 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
   const [brushSize, setBrushSize]     = useState(3);
   const [showApplyTip, setShowApplyTip] = useState(false);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const unlocks = useRewardsStore((state) => state.unlocks);
+  const maxBrushSize = 8 + researchTotals(unlocks).brushBonus;
 
   const multiplier   = worldRef.current.mapSizeMultiplier || 1;
   const minimapScale = 0.1 / multiplier;
@@ -145,7 +149,7 @@ export function WorldBuilderTab({ isVisible, closePanel, onSwitchToCreature }: W
               <input
                 type="range"
                 min={1}
-                max={8}
+                max={maxBrushSize}
                 value={brushSize}
                 onChange={e => setBrushSize(Number(e.target.value))}
                 aria-label="Brush size"

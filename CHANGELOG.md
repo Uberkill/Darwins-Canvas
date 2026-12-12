@@ -3,6 +3,26 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the research tree
+
+### Added
+- A Research tab in the pause menu (`ResearchPanel`): eight nodes across three tiers, bought with Research Points, showing owned / available / locked / unaffordable states, naming the missing prerequisite, and asking before spending.
+- `RESEARCH_NODES` (id, tier, cost, prerequisite, icon, effect) and `researchTotals(unlocks)` - one interpreter for every effect; `purchaseResearchNode` enforces prerequisites as well as the UI.
+- Effects, all wired: a fourth Active Research pin (Field Notebook), +12 starting plants (Fertile Start), one extra starter creature (Pack Bond), the Bloom god tool (Bloom Tool), a 5x5 Thicket brush (Deep Thicket), the Thermal Eye and Tusk Jaw creation decals, and a World Builder brush up to size 12 (Cartographer).
+- The Bloom god tool (hotkey 9, once researched): plants a five-plant cluster around the tap and writes a journal entry.
+- Thermal Eye (+18% sight, +5% bravery) and Tusk Jaw (+20% damage, -5% speed) decals, hidden until researched.
+
+### Changed
+- Rewards load when a world is entered, so tools, decals, pins and starting bonuses see the player's tree from the first frame.
+- Starter worlds accept research bonuses; expeditions keep their seeded start unchanged.
+- The Field Guide, README and design doc describe the 1-9 tool hotkeys and the Research tree.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1198 unit tests passed, 5 probes skipped, across 157 files
+- Coverage 96.9% statements / 98.03% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: guided first session
 
 ### Added

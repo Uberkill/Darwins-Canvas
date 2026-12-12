@@ -4,6 +4,7 @@ import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useCollectionStore } from '../features/collection/useCollectionStore';
+import { useRewardsStore } from '../features/rewards/useRewardsStore';
 
 vi.mock('../engine/audioEngine', () => ({
   audio: { playUIClick: vi.fn() },
@@ -22,6 +23,7 @@ describe('useKeyboardShortcuts', () => {
     });
     useEngineStore.setState({ timeScale: 1, previousTimeScale: 1 });
     useCollectionStore.setState({ isOpen: false });
+    useRewardsStore.setState({ unlocks: [] });
   });
 
   it('does nothing when not playing', () => {
@@ -34,6 +36,17 @@ describe('useKeyboardShortcuts', () => {
     renderHook(() => useKeyboardShortcuts(true));
     fireEvent.keyDown(window, { key: '5', code: 'Digit5' });
     expect(useUIStore.getState().activeTool).toBe('FEED');
+  });
+
+  it('selects a researched tool with its digit once unlocked', () => {
+    renderHook(() => useKeyboardShortcuts(true));
+
+    fireEvent.keyDown(window, { key: '9', code: 'Digit9' });
+    expect(useUIStore.getState().activeTool).toBe('POINTER');
+
+    useRewardsStore.setState({ unlocks: ['research:bloom-tool'] });
+    fireEvent.keyDown(window, { key: '9', code: 'Digit9' });
+    expect(useUIStore.getState().activeTool).toBe('BLOOM');
   });
 
   it('toggles pause with Space and resumes the previous speed', () => {

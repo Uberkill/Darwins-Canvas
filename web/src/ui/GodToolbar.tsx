@@ -1,10 +1,12 @@
 import React from 'react'
-import { MousePointer2, Zap, Heart, Leaf, Magnet, Hand, Copy, Trees } from 'lucide-react'
+import { MousePointer2, Zap, Heart, Leaf, Magnet, Hand, Copy, Trees, Flower2 } from 'lucide-react'
 import { audio } from '../engine/audioEngine'
 import type { GodTool } from '../types'
 import './GodToolbar.css'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
+import { useRewardsStore } from '../features/rewards/useRewardsStore';
+import { isGodToolUnlocked } from '../features/research/researchEffects';
 
 const TOOLS: { id: GodTool; icon: React.ReactNode; tooltip: string }[] = [
   { id: 'POINTER', icon: <MousePointer2 size={24} />, tooltip: 'Pointer (1)' },
@@ -15,12 +17,15 @@ const TOOLS: { id: GodTool; icon: React.ReactNode; tooltip: string }[] = [
   { id: 'LURE', icon: <Magnet size={24} />, tooltip: 'Lure (6)' },
   { id: 'CLONE', icon: <Copy size={24} />, tooltip: 'Clone (7)' },
   { id: 'THICKET', icon: <Trees size={24} />, tooltip: 'Thicket (8)' },
+  { id: 'BLOOM', icon: <Flower2 size={24} />, tooltip: 'Bloom (9)' },
 ]
 
 export function GodToolbar() {
   const activeTool = useUIStore((s) => s.activeTool)
   const setActiveTool = useUIStore((s) => s.setActiveTool)
   const clearQueue = useEngineStore((s) => s.clearQueue)
+  const unlocks = useRewardsStore((s) => s.unlocks)
+  const visibleTools = TOOLS.filter((tool) => isGodToolUnlocked(tool.id, unlocks))
 
   return (
     <div 
@@ -29,7 +34,7 @@ export function GodToolbar() {
       onPointerUp={(e) => e.stopPropagation()}
       onPointerMove={(e) => e.stopPropagation()}
     >
-      {TOOLS.map((tool) => (
+      {visibleTools.map((tool) => (
         <button
           key={tool.id}
           className={`god-tool-btn ${activeTool === tool.id ? 'active' : ''}`}

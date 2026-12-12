@@ -18,6 +18,15 @@ describe('starterWorld', () => {
     expect(diets).toContain('OMNIVORE')
   })
 
+  it('applies research starting bonuses', () => {
+    const world = createMockWorld()
+    seedStarterWorld(world, { extraPlants: 12, extraCreature: true })
+
+    expect(world.creatures).toHaveLength(6)
+    expect(world.plants).toHaveLength(36)
+    expect(world.lineage).toHaveLength(6)
+  })
+
   it('keeps every creature inside the world bounds', () => {
     const world = createMockWorld()
     seedStarterWorld(world)

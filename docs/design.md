@@ -14,7 +14,7 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 
 ## Controls
 ### Keyboard
-- `1`-`7`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone)
+- `1`-`9`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone, Thicket, Bloom - the last needs research)
 - `Space`: pause or resume the simulation (resumes at the previous speed)
 - `WASD` / arrow keys: pan the camera
 ### Touch
@@ -153,8 +153,17 @@ Players can save individual creatures to a persistent catalog:
 - Balance persists in the `collection_progress` store next to milestones and expedition records.
 
 ### Unlocks
-- Cosmetic only: four extra drawing colours in the creation palette, bought from the shown RP balance.
-- Unlocks never change creature stats - the sandbox stays identical.
+- Four extra drawing colours in the creation palette, bought from the shown RP balance.
+
+### Research Tree
+- Eight nodes in three tiers (`features/research`), bought with RP from the pause menu's Research tab. Ownership is an id in the rewards store's `unlocks`, so purchases are idempotent and survive reloads; prerequisites gate each tier and are enforced both in the panel and in `purchaseResearchNode`.
+- Every node has a real effect, interpreted once by `researchTotals(unlocks)`:
+  - **Field Notebook:** a fourth Active Research pin.
+  - **Fertile Start / Pack Bond:** +12 starting plants / one extra starter creature in new sandboxes (expeditions stay seed-identical).
+  - **Bloom Tool:** unlocks the Bloom god tool, which plants a cluster of food.
+  - **Deep Thicket:** the Thicket brush paints 5x5 instead of 3x3.
+  - **Thermal Eye / Tusk Jaw:** two extra creation decals with their own stat modifiers.
+  - **Cartographer:** the World Builder terrain brush reaches size 12.
 
 ## World Drama
 

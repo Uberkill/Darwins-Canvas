@@ -45,8 +45,8 @@ Every feature below should serve at least two of those.
 
 ## Tier 2 - Next (medium effort)
 
-9. **Research tree.** Spend RP on permanent unlocks: tools, habitats, decals,
-   starting bonuses. Gives the existing rewards currency a destination.
+9. **Research tree.** ~~Spend RP on permanent unlocks: tools, habitats, decals,
+   starting bonuses.~~ Shipped: 8 nodes over 3 tiers in the pause menu.
 10. **Predict-then-observe experiments.** The player picks a hypothesis
     ("removing carnivores will let herbivores boom"), changes one factor, and
     the game compares the outcome. Educational gold for teens and classrooms.
@@ -71,15 +71,12 @@ Every feature below should serve at least two of those.
     backend or static daily seed files.
 20. **Classroom accounts.** Progress sync and teacher dashboards.
 
-## Queued implementation notes (5, then 2, 3, 4)
+## Queued implementation notes (2, then 3, 4)
 
-- **5. Research tree.** The rewards back end already has `points`, `spent`,
-  `unlocks`, `awarded` and an idempotent `purchase(id, cost)`
-  (`features/rewards`). Add a `RESEARCH_NODES` config (id, tier, cost,
-  prerequisite, effect key), a Research modal opened from the pause menu, and
-  apply effects through the settings/rewards stores. Every node must do
-  something real (a tool, a habitat, a decal, a starting bonus) - no dead
-  unlocks.
+- **5. Research tree - shipped.** `RESEARCH_NODES` config, a Research tab in
+  the pause menu, and effects applied through the rewards `unlocks` (pins,
+  starting bonuses, the Bloom tool, a wider Thicket brush, two decals, a wider
+  World Builder brush). See `CHANGELOG.md`.
 - **2. Goal chips.** Generalize `FirstSteps` into a small goals store: a set of
   active goals with progress detectors (creature counts, births, deaths,
   discoveries), rotating when completed. Reuse the FirstSteps card styling and

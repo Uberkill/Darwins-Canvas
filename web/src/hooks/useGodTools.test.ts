@@ -5,6 +5,7 @@ import { worldRef } from '../engine/worldRef'
 import { useEngineStore } from '../store/useEngineStore'
 import { useUIStore } from '../store/useUIStore'
 import { createMockWorld, createMockCreature } from '../test/factories'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
 
 vi.mock('../engine/audioEngine', () => ({
   audio: {
@@ -46,6 +47,7 @@ describe('useGodTools', () => {
       targetZoom: 1,
     })
     vi.mocked(spawnBaby).mockReset()
+    useRewardsStore.setState({ unlocks: [] })
   })
 
   it('summons the pending creature at the tap and consumes it', () => {
@@ -222,5 +224,38 @@ describe('useGodTools', () => {
     const { result } = renderHook(() => useGodTools())
 
     expect(() => result.current.handleGodToolClick({ x: 10, y: 10 }, null, 'THICKET')).not.toThrow()
+  })
+
+  it('paints a wider thicket with Deep Thicket researched', () => {
+    worldRef.current.scratchpad.terrain = new Uint8Array(20 * 10)
+    worldRef.current.scratchpad.terrainWidth = 20
+    worldRef.current.scratchpad.terrainHeight = 10
+    useRewardsStore.setState({ unlocks: ['research:deep-thicket'] })
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 450, y: 450 }, null, 'THICKET')
+
+    // Cell (4,4) and its 5x5 neighbourhood become cover.
+    expect(worldRef.current.scratchpad.terrain![2 * 20 + 2]).toBe(4)
+    expect(worldRef.current.scratchpad.terrain![6 * 20 + 6]).toBe(4)
+    expect(worldRef.current.scratchpad.terrain![7 * 20 + 7]).toBe(0)
+  })
+
+  it('blooms a small cluster of plants around the tap', () => {
+    worldRef.current.plants = []
+    const { result } = renderHook(() => useGodTools())
+
+    result.current.handleGodToolClick({ x: 500, y: 500 }, null, 'BLOOM')
+
+    expect(worldRef.current.plants).toHaveLength(5)
+    expect(worldRef.current.journal?.some((e) => e.textKey === 'bloom')).toBe(true)
+    for (const plant of worldRef.current.plants) {
+      expect(plant.growthStage).toBe(1)
+      expect(plant.x).toBeGreaterThan(0)
+      expect(plant.x).toBeLessThan(worldRef.current.worldWidth)
+      expect(plant.y).toBeGreaterThan(0)
+      expect(plant.y).toBeLessThan(worldRef.current.worldHeight)
+    }
+    expect(audio.playGodTool).toHaveBeenCalledWith('FEED')
   })
 })
