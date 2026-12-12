@@ -310,11 +310,13 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                   <button className={`scale-tab ${multiplier === 1 ? 'active' : ''}`} onClick={() => handleScaleSelect(1)}>Small</button>
                   <button className={`scale-tab ${multiplier === 2 ? 'active' : ''}`} onClick={() => handleScaleSelect(2)}>Standard</button>
                   <button className={`scale-tab ${multiplier === 3 ? 'active' : ''}`} onClick={() => handleScaleSelect(3)}>Large</button>
+                  <button className={`scale-tab ${multiplier === 4 ? 'active' : ''}`} onClick={() => handleScaleSelect(4)}>Continental</button>
                 </div>
                 <div className="size-context-box">
                   {multiplier === 1 && <><span>Max 250 Creatures.</span> A balanced environment. Good for focused observation.</>}
                   {multiplier === 2 && <><span>Max 1000 Creatures.</span> A massive continent. Perfect for diverse evolution.</>}
                   {multiplier === 3 && <><span>Max 2250 Creatures.</span> An entire world. Warning: High-end systems only!</>}
+                  {multiplier === 4 && <><span>Max 2250 Creatures.</span> Four times the room of Large - space for many separate factions. Warning: High-end systems only!</>}
                 </div>
               </div>
 

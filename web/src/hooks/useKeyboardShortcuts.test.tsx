@@ -19,6 +19,7 @@ describe('useKeyboardShortcuts', () => {
       isTutorialOpen: false,
       isOnboardingOpen: false,
       isStatsOpen: false,
+      isWorldMapOpen: false,
       confirmDialog: null,
     });
     useEngineStore.setState({ timeScale: 1, previousTimeScale: 1 });
@@ -65,6 +66,14 @@ describe('useKeyboardShortcuts', () => {
     renderHook(() => useKeyboardShortcuts(true));
     fireEvent.keyDown(window, { key: 'h' });
     expect(useUIStore.getState().isTutorialOpen).toBe(true);
+  });
+
+  it('opens the World Map with M', () => {
+    renderHook(() => useKeyboardShortcuts(true));
+
+    fireEvent.keyDown(window, { key: 'm' });
+
+    expect(useUIStore.getState().isWorldMapOpen).toBe(true);
   });
 
   it('ignores shortcuts while typing', () => {

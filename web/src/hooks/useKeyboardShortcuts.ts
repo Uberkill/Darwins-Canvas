@@ -14,7 +14,7 @@ export const TOOL_HOTKEYS: GodTool[] = GOD_TOOL_ORDER;
 function isModalOpen(): boolean {
   const ui = useUIStore.getState();
   return ui.isPanelOpen || ui.isPauseMenuOpen || ui.isTutorialOpen ||
-    ui.isOnboardingOpen || ui.isStatsOpen || !!ui.confirmDialog ||
+    ui.isOnboardingOpen || ui.isStatsOpen || ui.isWorldMapOpen || !!ui.confirmDialog ||
     useCollectionStore.getState().isOpen;
 }
 
@@ -23,6 +23,7 @@ function isModalOpen(): boolean {
  *   1-9    select god tool
  *   Space  pause / resume the simulation
  *   H / ?  open the Field Guide
+ *   M      open the World Map
  *
  * Ignored while typing, while a modal is open, and on the title screen.
  */
@@ -48,6 +49,12 @@ export function useKeyboardShortcuts(isPlaying: boolean): void {
       if (e.key === 'h' || e.key === 'H' || e.key === '?') {
         e.preventDefault();
         ui.openTutorial();
+        return;
+      }
+
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        ui.openWorldMap();
         return;
       }
 

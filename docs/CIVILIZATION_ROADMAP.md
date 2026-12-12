@@ -151,14 +151,13 @@ without multiplying the population cap - **density, not headcount**, is what
 separates factions.
 
 ### Changes needed
-1. **Decouple cap from area above 3x.** Keep the linear cap for the existing
-   sizes; taper density for new ones (4x would cap around 2000 instead of
-   4000). The cap is a reproduction brake, not a promise, so document it.
-2. **Add a 4x "Continental" size** (and later 5x "World"), each protected by a
-   frame-budget probe so the gate notices a regression.
-3. **Navigation for a big world:** a minimap with the camera viewport and clan
-   territory, camera bookmarks, "jump to next settlement" and zoom-to-clan.
-   Without these a bigger map is just an emptier field.
+1. **Decouple cap from area above 3x - shipped.** Creature and plant caps
+   plateau at the 3x ratio, so 4x keeps the same ceiling and gains room.
+2. **Add a 4x "Continental" size - shipped.** A frame-budget probe still
+   belongs in the gate before we go to 5x.
+3. **Navigation for a big world:** a World Map overlay (terrain, life, camera
+   viewport, click-to-travel) shipped; an always-on minimap, camera bookmarks,
+   "jump to next settlement" and zoom-to-clan are still open.
 4. **Territory overlay:** clan colours on the terrain at low opacity, read
    from a per-cell claim map - never per creature per frame.
 5. **Faction separation:** a claim radius per settlement, relation decay with
@@ -167,10 +166,9 @@ separates factions.
    changes behaviour: determinism first, optimise the hot paths instead.
 
 ### Memory risk
-The terrain bake is a full-resolution canvas. Going 4x means roughly 16x the
-baked pixels, which is the real mobile risk - more than the `Uint8Array` grid
-or the creature count. Plan a lower bake scale (or tiled bakes) before shipping
-a 4x size.
+The terrain bake is capped at `MAX_TERRAIN_BAKE_DIMENSION` (2560px) and
+upscaled, so a 4x world does not multiply baked pixels - the existing cap
+holds. The remaining mobile risk is the creature count, not the map.
 
 ## 5. Knowledge and culture - the meme layer
 

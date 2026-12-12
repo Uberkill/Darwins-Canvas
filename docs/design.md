@@ -16,6 +16,7 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 ### Keyboard
 - `1`-`9`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone, Thicket, Bloom - the last needs research)
 - `Space`: pause or resume the simulation (resumes at the previous speed)
+- `M`: open the World Map
 - `WASD` / arrow keys: pan the camera
 ### Touch
 - Tap: select a creature or apply the active god tool

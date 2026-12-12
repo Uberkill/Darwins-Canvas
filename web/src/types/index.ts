@@ -322,6 +322,10 @@ export interface UIStore {
   openStats: () => void;
   closeStats: () => void;
 
+  isWorldMapOpen: boolean;
+  openWorldMap: () => void;
+  closeWorldMap: () => void;
+
   isPauseMenuOpen:  boolean;
   openPauseMenu:    () => void;
   closePauseMenu:   () => void;

@@ -36,6 +36,10 @@ export const useUIStore = create<UIStore>()((set) => ({
   openStats: () => set({ isStatsOpen: true }),
   closeStats: () => set({ isStatsOpen: false }),
 
+  isWorldMapOpen: false,
+  openWorldMap: () => set({ isWorldMapOpen: true }),
+  closeWorldMap: () => set({ isWorldMapOpen: false }),
+
   isPauseMenuOpen: false,
   openPauseMenu: () => set({ isPauseMenuOpen: true }),
   closePauseMenu: () => set({ isPauseMenuOpen: false }),

@@ -87,13 +87,22 @@ export const HUNTING_HUNGER_MULTIPLIER = 1.0;
 
 // ─── Population limits ────────────────────────────────────────────────────────
 const BASE_AREA = 1920 * (1080 / CAMERA_TILT); // Scaled for 2.5D physical depth
-export const getGlobalPopulationCap = (w: number, h: number) => Math.floor(250 * ((w * h) / BASE_AREA));
-export const getHerbivorePopulationCap = (w: number, h: number) => Math.floor(100 * ((w * h) / BASE_AREA));
-export const getCarnivorePopulationCap = (w: number, h: number) => Math.floor(25 * ((w * h) / BASE_AREA));
-export const getOmnivorePopulationCap = (w: number, h: number) => Math.floor(25 * ((w * h) / BASE_AREA));
+/**
+ * Creature caps stop growing past 3x. The fixed step is linear in creature
+ * count (the scale probe in docs/CIVILIZATION_ROADMAP.md measured ~4.3 ms per
+ * frame at 1000), so a bigger map gives each creature more room instead of
+ * raising the ceiling. 3x is unchanged at 250/100/25/25 x 9.
+ */
+const MAX_CAP_AREA_RATIO = 9;
+const cappedAreaRatio = (w: number, h: number) => Math.min(MAX_CAP_AREA_RATIO, (w * h) / BASE_AREA);
+
+export const getGlobalPopulationCap = (w: number, h: number) => Math.floor(250 * cappedAreaRatio(w, h));
+export const getHerbivorePopulationCap = (w: number, h: number) => Math.floor(100 * cappedAreaRatio(w, h));
+export const getCarnivorePopulationCap = (w: number, h: number) => Math.floor(25 * cappedAreaRatio(w, h));
+export const getOmnivorePopulationCap = (w: number, h: number) => Math.floor(25 * cappedAreaRatio(w, h));
 
 // ─── Plant constants ──────────────────────────────────────────────────────────
-export const getPlantCap = (w: number, h: number) => Math.floor(100 * ((w * h) / BASE_AREA));
+export const getPlantCap = (w: number, h: number) => Math.floor(100 * cappedAreaRatio(w, h));
 export const getPlantSpawnRate = (w: number, h: number) => {
   const areaRatio = (w * h) / BASE_AREA;
   return 0.3 / Math.max(0.1, areaRatio);

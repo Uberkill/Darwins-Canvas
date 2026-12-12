@@ -97,6 +97,16 @@ describe('WorldSetupModal', () => {
     expect(mockGenerateProcedural).toHaveBeenCalled();
   });
 
+  it('offers the Continental scale with its own explanation', () => {
+    render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
+
+    fireEvent.click(screen.getByText('Continental'));
+
+    expect(mockGenerateProcedural).toHaveBeenCalled();
+    expect(screen.getByText(/Max 2250 Creatures/)).toBeInTheDocument();
+    expect(screen.getByText(/Four times the room of Large/)).toBeInTheDocument();
+  })
+
   it('handles brush selections', () => {
     render(<WorldSetupModal onStart={mockOnStart} onClose={mockOnClose} />);
     

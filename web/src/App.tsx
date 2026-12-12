@@ -40,6 +40,8 @@ import { useScenarioStore } from './features/scenarios/useScenarioStore'
 import { PortraitLock } from './ui/PortraitLock'
 import { StatsPanel } from './ui/StatsPanel'
 import { StatsButton } from './ui/StatsButton'
+import { MapButton } from './ui/MapButton'
+import { WorldMapModal } from './ui/WorldMapModal'
 import { useUIStore } from './store/useUIStore';
 import { UpdatePrompt } from './ui/components/UpdatePrompt';
 import { TabLockOverlay } from './ui/components/TabLockOverlay';
@@ -162,6 +164,7 @@ function App() {
         <div className="header-bar" style={{ pointerEvents: 'none' }}>
           <div style={{ pointerEvents: 'auto', display: 'flex', gap: '8px' }}>
             {isPlaying && <TutorialButton />}
+            {isPlaying && <MapButton />}
             {isPlaying && <StatsButton />}
             {isPlaying && <CollectionButton />}
           </div>
@@ -245,6 +248,7 @@ function App() {
       {/* Mobile Portrait Lock */}
       <PortraitLock />
       <StatsPanel />
+      <WorldMapModal />
       <CollectionModal />
       
       {/* PWA Update Prompt */}

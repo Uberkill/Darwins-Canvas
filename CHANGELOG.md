@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: a 4x world size and the World Map
+
+### Added
+- A Continental (4x) world size in World Setup - four times the room of Large, for many separate factions.
+- A World Map overlay (header button or `M`): terrain, plants, creatures and the camera viewport drawn to scale, with click-to-travel. The map geometry is pure and tested (`utils/worldMap.ts`).
+
+### Changed
+- Creature and plant caps stop growing past 3x, so a bigger map gives each creature more room instead of raising the population ceiling (the fixed step is linear in creature count).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1257 unit tests passed, 5 probes skipped, across 164 files
+- Coverage 96.9% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: review findings on the goals, post-mortem and food web batch
 
 ### Fixed

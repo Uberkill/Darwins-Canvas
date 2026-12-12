@@ -75,6 +75,13 @@ describe('useUIStore', () => {
     expect(useUIStore.getState().isStatsOpen).toBe(false);
   });
 
+  it('world map open/close functions', () => {
+    useUIStore.getState().openWorldMap();
+    expect(useUIStore.getState().isWorldMapOpen).toBe(true);
+    useUIStore.getState().closeWorldMap();
+    expect(useUIStore.getState().isWorldMapOpen).toBe(false);
+  });
+
   it('pause menu open/close functions', () => {
     useUIStore.getState().openPauseMenu();
     expect(useUIStore.getState().isPauseMenuOpen).toBe(true);
