@@ -10,6 +10,7 @@ interface SettlementRow {
   workers: number
   stage: { level: number; label: string }
   stockpile: ClanStockpile
+  faith: number
   structures: Partial<Record<StructureType, Structure>>
   next?: StructureType
 }
@@ -47,6 +48,7 @@ function readSettlements(): SettlementRow[] {
         workers: workers.get(clan.id) ?? 0,
         stage: settlementStage(mine),
         stockpile: clan.stockpile ?? { wood: 0, stone: 0 },
+        faith: Math.floor(clan.faith ?? 0),
         structures: byType,
         next: BUILD_ORDER.find((type) => !byType[type]),
       }
@@ -88,7 +90,7 @@ export function SettlementPanel() {
         <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="settlement-list">
-          {rows.map(({ clan, members, workers, stage, stockpile, structures, next }) => (
+          {rows.map(({ clan, members, workers, stage, stockpile, faith, structures, next }) => (
             <li key={clan.id} className="settlement-card">
               <div className="settlement-head">
                 <span className="settlement-dot" style={{ background: clan.color }} aria-hidden="true" />
@@ -133,6 +135,11 @@ export function SettlementPanel() {
                 >
                   Wood {stockpile.wood} - Stone {stockpile.stone}
                 </span>
+                {faith > 0 && (
+                  <span className="settlement-faith" aria-label={`Faith: ${faith}`}>
+                    Faith {faith}
+                  </span>
+                )}
               </div>
             </li>
           ))}

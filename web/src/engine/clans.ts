@@ -58,6 +58,7 @@ export function createClan(world: WorldState): Clan {
     color: CLAN_COLORS[index % CLAN_COLORS.length],
     foundedAt: world.totalTime ?? 0,
     stockpile: { wood: 0, stone: 0 },
+    faith: 0,
   }
   world.clans.push(clan)
   return clan

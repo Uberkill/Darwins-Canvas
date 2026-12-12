@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   BUILD_ORDER, canWork, CARRY_CAPACITY, carryCapacity, clanNest, findLandNear, GATHER_TIME,
-  GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HUT_HUNGER_PER_SECOND, moveBabyToNest, nearestPlant,
-  plantWoodYield, settlementStage, STRUCTURE_DEFS, tickSettlements, updateWork,
+  GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HUT_HUNGER_PER_SECOND, isInsideWall, moveBabyToNest,
+  nearestPlant, plantWoodYield, settlementStage, SHRINE_FAITH, SHRINE_HEAL, SHRINE_INTERVAL,
+  STRUCTURE_DEFS, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -298,6 +299,38 @@ describe('settlements', () => {
     expect(s.world.structures![0].stone).toBe(1)
   })
 
+  it('marks clan members inside a finished wall as sheltered', () => {
+    s.b.x = s.a.x + 400
+    s.world.structures = [
+      structure({ id: 'wall', type: 'WALL', clanId: s.clan.id, x: s.a.x + 50, y: s.a.y }),
+      structure({ id: 'ruin', type: 'WALL', clanId: s.clan.id, x: s.b.x + 50, y: s.b.y, progress: 0.5 }),
+    ]
+
+    tickSettlements(s.world)
+
+    expect(s.world.scratchpad.shelteredIds?.has(s.a.id)).toBe(true)
+    expect(s.world.scratchpad.shelteredIds?.has(s.b.id)).toBe(false)
+
+    const finishedWalls = s.world.structures!.filter((entry) => entry.progress >= 1)
+    expect(isInsideWall(finishedWalls, s.a.x, s.a.y)).toBe(true)
+    expect(isInsideWall(finishedWalls, s.b.x, s.b.y)).toBe(false)
+  })
+
+  it('lets a shrine bank faith and mend nearby members', () => {
+    s.world.totalTime = SHRINE_INTERVAL
+    s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.a.health = 50
+    s.b.health = 50
+    s.b.x = s.a.x + 1000
+
+    tickSettlements(s.world)
+    tickSettlements(s.world) // the interval guard: no second offering yet
+
+    expect(s.clan.faith).toBe(SHRINE_FAITH)
+    expect(s.a.health).toBe(50 + SHRINE_HEAL)
+    expect(s.b.health).toBe(50)
+  })
+
   it('lets a finished mine deliver stone to an open site', () => {
     s.world.totalTime = 8
     s.world.scratchpad.terrain = new Uint8Array(20 * 10).fill(1)
@@ -374,7 +407,9 @@ describe('settlementStage', () => {
     expect(settlementStage([structure()])).toEqual({ level: 1, label: 'Camp' })
     expect(settlementStage([structure(), structure({ type: 'FARM' })])).toEqual({ level: 2, label: 'Settlement' })
     expect(settlementStage([structure(), structure({ type: 'FARM' }), structure({ type: 'MINE' })])).toEqual({ level: 3, label: 'Village' })
-    expect(settlementStage(BUILD_ORDER.map((type) => structure({ type })))).toEqual({ level: 4, label: 'Town' })
+    const town = BUILD_ORDER.slice(0, 5).map((type) => structure({ type }))
+    expect(settlementStage(town)).toEqual({ level: 4, label: 'Town' })
+    expect(settlementStage(BUILD_ORDER.map((type) => structure({ type })))).toEqual({ level: 5, label: 'City-state' })
   })
 
   it('ignores unfinished structures', () => {

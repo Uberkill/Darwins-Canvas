@@ -29,10 +29,12 @@ export const STRUCTURE_DEFS: Record<StructureType, StructureDef> = {
   MINE: { name: 'Mine', maxHealth: 90, woodCost: 6, stoneCost: 0, buildTime: 12 },
   HUT: { name: 'Hut', maxHealth: 100, woodCost: 6, stoneCost: 3, buildTime: 12 },
   GRANARY: { name: 'Granary', maxHealth: 100, woodCost: 8, stoneCost: 4, buildTime: 14 },
+  WALL: { name: 'Wall', maxHealth: 300, woodCost: 10, stoneCost: 8, buildTime: 20 },
+  SHRINE: { name: 'Shrine', maxHealth: 120, woodCost: 8, stoneCost: 6, buildTime: 16 },
 }
 
 /** What a clan builds next, once the previous structure is finished. */
-export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY']
+export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY', 'WALL', 'SHRINE']
 
 export const GATHER_TIME = 2
 export const HAUL_TIME = 0.4
@@ -67,6 +69,15 @@ export const GRANARY_HUNGER_THRESHOLD = 25
 export const MINE_INTERVAL = 8
 export const MINE_RADIUS = 320
 
+/** A finished wall shelters its clan within this radius; blows land softer. */
+export const WALL_RADIUS = 170
+export const WALL_DAMAGE_MULTIPLIER = 0.5
+
+export const SHRINE_INTERVAL = 10
+export const SHRINE_RADIUS = 220
+export const SHRINE_FAITH = 2
+export const SHRINE_HEAL = 8
+
 export function clanStructures(world: WorldState, clanId: string): Structure[] {
   return (world.structures ?? []).filter((structure) => structure.clanId === clanId)
 }
@@ -95,12 +106,16 @@ export function nextStructureType(structures: Structure[]): StructureType | unde
   return BUILD_ORDER.find((type) => !structures.some((structure) => structure.type === type))
 }
 
+const TOWN: StructureType[] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY']
+const CITY_STATE: StructureType[] = [...TOWN, 'WALL', 'SHRINE']
+
 /** Derived settlement stage for the HUD: never stored, always truthful. */
 export function settlementStage(structures: Structure[]): { level: number; label: string } {
   const built = new Set(structures.filter((structure) => structure.progress >= 1).map((structure) => structure.type))
-  if (built.has('NEST') && built.has('FARM') && built.has('MINE') && built.has('HUT') && built.has('GRANARY')) {
-    return { level: 4, label: 'Town' }
-  }
+  const hasAll = (types: StructureType[]) => types.every((type) => built.has(type))
+
+  if (hasAll(CITY_STATE)) return { level: 5, label: 'City-state' }
+  if (hasAll(TOWN)) return { level: 4, label: 'Town' }
   if (built.has('NEST') && built.has('FARM') && built.has('MINE')) {
     return { level: 3, label: 'Village' }
   }
@@ -111,6 +126,12 @@ export function settlementStage(structures: Structure[]): { level: number; label
     return { level: 1, label: 'Camp' }
   }
   return { level: 0, label: 'Wanderers' }
+}
+
+/** True when the point stands inside one of these finished walls. */
+export function isInsideWall(walls: Structure[], x: number, y: number): boolean {
+  return walls.some((wall) =>
+    (wall.x - x) ** 2 + (wall.y - y) ** 2 <= WALL_RADIUS * WALL_RADIUS)
 }
 
 export function canWork(creature: Creature): boolean {
@@ -326,6 +347,25 @@ function applyMine(world: WorldState, structure: Structure): void {
   structure.lastActionAt = world.totalTime
 }
 
+/**
+ * A shrine collects devotion and mends the faithful nearby. Faith is banked on
+ * the clan for the Phase 3 economy; the heal is its visible effect today.
+ */
+function applyShrine(world: WorldState, members: Creature[], structure: Structure): void {
+  if (world.totalTime - (structure.lastActionAt ?? 0) < SHRINE_INTERVAL) return
+  const clan = world.clans?.find((entry) => entry.id === structure.clanId)
+  if (!clan) return
+  structure.lastActionAt = world.totalTime
+  clan.faith = (clan.faith ?? 0) + SHRINE_FAITH
+
+  for (const member of members) {
+    const dx = member.x - structure.x
+    const dy = member.y - structure.y
+    if (dx * dx + dy * dy > SHRINE_RADIUS * SHRINE_RADIUS) continue
+    member.health = Math.min(member.maxHealth, member.health + SHRINE_HEAL)
+  }
+}
+
 function applyGranary(world: WorldState, members: Creature[], structure: Structure): void {
   if (world.totalTime - (structure.lastActionAt ?? 0) < GRANARY_INTERVAL) return
   for (const member of members) {
@@ -344,8 +384,20 @@ function applyGranary(world: WorldState, members: Creature[], structure: Structu
  * structures' effects, and assign up to three fed adults to gather or build.
  */
 export function tickSettlements(world: WorldState): void {
-  if (world.creatures.length === 0) return
+  if (world.creatures.length === 0) {
+    world.scratchpad.shelteredIds = undefined
+    return
+  }
   const orders = world.scratchpad.workOrders ?? (world.scratchpad.workOrders = new Map())
+  const sheltered = new Set<string>()
+  world.scratchpad.shelteredIds = sheltered
+  const wallsByClan = new Map<string, Structure[]>()
+  for (const structure of world.structures ?? []) {
+    if (structure.type !== 'WALL' || structure.progress < 1) continue
+    const walls = wallsByClan.get(structure.clanId) ?? []
+    walls.push(structure)
+    wallsByClan.set(structure.clanId, walls)
+  }
 
   // Drop orders whose worker is gone or whose site is finished/destroyed.
   const living = new Set(world.creatures.map((creature) => creature.id))
@@ -365,6 +417,12 @@ export function tickSettlements(world: WorldState): void {
 
   for (const [clanId, group] of members) {
     const structures = clanStructures(world, clanId)
+    const walls = wallsByClan.get(clanId)
+    if (walls) {
+      for (const member of group) {
+        if (isInsideWall(walls, member.x, member.y)) sheltered.add(member.id)
+      }
+    }
 
     for (const structure of structures) {
       if (structure.progress < 1) continue
@@ -372,6 +430,7 @@ export function tickSettlements(world: WorldState): void {
       else if (structure.type === 'HUT') applyHut(group, structure)
       else if (structure.type === 'GRANARY') applyGranary(world, group, structure)
       else if (structure.type === 'MINE') applyMine(world, structure)
+      else if (structure.type === 'SHRINE') applyShrine(world, group, structure)
     }
 
     let site = structures.find((structure) => structure.progress < 1)

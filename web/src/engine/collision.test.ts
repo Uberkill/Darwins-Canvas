@@ -170,6 +170,24 @@ describe('Collision — Food Chain Logic', () => {
     expect(healthLost).toBeGreaterThan(0)
   })
 
+  it('a finished wall halves the damage a sheltered defender takes', () => {
+    const bite = (sheltered: boolean) => {
+      const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500 })
+      const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, damage: 0 })
+      const world = makeWorld([carn, herb])
+      if (sheltered) world.scratchpad.shelteredIds = new Set([herb.id])
+      const before = herb.health
+      runCollision(world, 1.0)
+      return before - herb.health
+    }
+
+    const open = bite(false)
+    const walled = bite(true)
+
+    expect(open).toBeGreaterThan(0)
+    expect(walled).toBeCloseTo(open / 2)
+  })
+
   it('deletedCreatureIds prevents double-kill in same frame', () => {
     const c1 = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 1 })
     const c2 = createMockCreature({ diet: 'CARNIVORE', x: 501, y: 501, health: 1 })

@@ -114,7 +114,7 @@ export interface Creature {
 }
 
 // ─── Structures (settlements) ────────────────────────────────────────────────
-export type StructureType = 'NEST' | 'FARM' | 'MINE' | 'HUT' | 'GRANARY';
+export type StructureType = 'NEST' | 'FARM' | 'MINE' | 'HUT' | 'GRANARY' | 'WALL' | 'SHRINE';
 
 export interface Structure {
   id: string;
@@ -169,6 +169,8 @@ export interface Clan {
   discovered?: string[];
   /** Materials banked at the clan's nest; building draws from here first. */
   stockpile?: ClanStockpile;
+  /** Devotion earned at shrines; the seed of the Phase 3 faith economy. */
+  faith?: number;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────
@@ -294,6 +296,8 @@ export interface WorldScratchpad {
   lastTeachAt?: number;
   deletedStructureIds: Set<string>;
   workOrders?: Map<string, WorkOrder>;
+  /** Creatures standing inside a finished wall of their clan; refreshed at 1 Hz. */
+  shelteredIds?: Set<string>;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1337 passed, 5 diagnostic probes skipped, 170 files |
+| Unit tests | 1341 passed, 5 diagnostic probes skipped, 170 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.91% statements / 98.08% lines**, enforced by
+Whole-tree unit coverage: **96.92% statements / 98.1% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,36 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (walls, shrines, City-state)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- WALL and SHRINE at the end of the build order, rendered and validated.
+- Walls shelter their clan: combat damage against sheltered members is
+  halved. The sheltered set is refreshed at 1 Hz in `tickSettlements`
+  (`scratchpad.shelteredIds`), so combat stays O(1) per pair.
+- Shrines bank faith (`Clan.faith`, `SAVE_VERSION` 8) and mend nearby members
+  every interval. Faith has no spender yet - that is the Phase 3 economy.
+- City-state stage when all seven structures stand; the Settlements HUD shows
+  faith and the new ladder slots.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1341 unit tests passed, 5 probes skipped, 170 files
+- Coverage 96.92% statements / 98.1% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Phase 3 faith: spend faith on priced god powers (Faith/Fear), or
+2. near-term Tier 1 items 6-8 (Darwinpedia cards, Hall of Fame, naming).
+
+### Drift checks
+- `SAVE_VERSION` is 8; `VALID_STRUCTURE_TYPES` in `saveSystem.ts` must list
+  every `StructureType`.
+- `shelteredIds` is derived at 1 Hz and never saved. Walls have health, but
+  nothing damages them yet - raids are the future consumer.
 
 ## Session handover - 2026-12-12 (settlement HUD)
 

@@ -6,6 +6,7 @@ import { hunts } from './ai/perception'
 import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
 import { addCulture, CULTURE_KILL, CULTURE_MEAL } from './culture'
+import { WALL_DAMAGE_MULTIPLIER } from './settlements'
 
 /**
  * collision.ts — food-chain collision detection.
@@ -36,6 +37,7 @@ export function runCollision(world: WorldState, _dt: number): void {
 
     const aRadius = (BASE_RENDER_SIZE * a.currentScale * a.renderScale) / 2;
     const maxCombatSearchRadius = aRadius + 100 + CARNIVORE_EAT_RANGE; // Safe upper bound for any other creature's radius
+    const aSheltered = world.scratchpad.shelteredIds?.has(a.id) ?? false
 
     world.scratchpad.spatialGrid.getNearbyCreatures(a.x, a.y, maxCombatSearchRadius, nearbyCreatures);
 
@@ -78,8 +80,10 @@ export function runCollision(world: WorldState, _dt: number): void {
           const aBurst = a.lungeTimer > 0 ? 2 : 1;
           const bBurst = b.lungeTimer > 0 ? 2 : 1;
 
-          const aDmg = b.damage * bBurst * _dt;
-          const bDmg = a.damage * aBurst * _dt;
+          // A finished wall of the defender's clan softens the blow.
+          const bSheltered = world.scratchpad.shelteredIds?.has(b.id) ?? false;
+          const aDmg = b.damage * bBurst * _dt * (aSheltered ? WALL_DAMAGE_MULTIPLIER : 1);
+          const bDmg = a.damage * aBurst * _dt * (bSheltered ? WALL_DAMAGE_MULTIPLIER : 1);
 
           a.health -= aDmg;
           b.health -= bDmg;

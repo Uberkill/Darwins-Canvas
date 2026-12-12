@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: walls, shrines and the City-state stage
+
+### Added
+- WALL and SHRINE structures at the end of the build order, with artwork and save validation.
+- A finished wall shelters its clan inside its radius: combat blows against sheltered members land at half strength, refreshed once per second so combat stays cheap.
+- A shrine banks faith on its clan and mends nearby members every interval. Faith persists (`SAVE_VERSION` 8) as the seed of the Phase 3 faith economy.
+- A City-state stage above Town when all seven structures stand; the Settlements tab already renders the new ladder slots and shows faith.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1341 unit tests passed, 5 probes skipped, across 170 files
+- Coverage 96.92% statements / 98.1% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: the settlement HUD
 
 ### Added
