@@ -1,4 +1,4 @@
-import type { Creature, Plant, WorldState } from '../types'
+import type { Creature, Plant, Structure, WorldState } from '../types'
 import { releaseImage } from '../renderer/imageCache'
 import { CAMERA_TILT } from '../constants'
 import { TrackingManager } from '../features/tracking/trackingManager'
@@ -32,6 +32,19 @@ export function spawnPlant(world: WorldState, plant: Plant): void {
 }
 
 /**
+ * Safely adds a structure to the world.
+ */
+export function spawnStructure(world: WorldState, structure: Structure): void {
+  if (!world.structures) world.structures = []
+  world.structures.push(structure)
+}
+
+/** Flags a structure for deletion; `flushDeadEntities` removes it. */
+export function killStructure(world: WorldState, id: string): void {
+  world.scratchpad.deletedStructureIds.add(id)
+}
+
+/**
  * Flags a creature for deletion, deferring the actual array mutation to `flushDeadEntities`.
  */
 export function killCreature(world: WorldState, id: string): void {
@@ -54,8 +67,11 @@ export function clearEntities(world: WorldState): void {
   }
   world.creatures = []
   world.plants = []
+  world.structures = []
   world.scratchpad.deletedCreatureIds.clear()
   world.scratchpad.deletedPlantIds.clear()
+  world.scratchpad.deletedStructureIds?.clear()
+  world.scratchpad.workOrders = undefined
   world.draggedEntityId = null
   world.hoveredEntityId = null
 }
@@ -155,5 +171,16 @@ export function flushDeadEntities(world: WorldState): void {
       }
     }
     world.scratchpad.deletedPlantIds.clear()
+  }
+
+  const deletedStructureIds = world.scratchpad.deletedStructureIds
+  if (deletedStructureIds && deletedStructureIds.size > 0 && world.structures) {
+    for (let i = world.structures.length - 1; i >= 0; i--) {
+      if (deletedStructureIds.has(world.structures[i].id)) {
+        world.structures[i] = world.structures[world.structures.length - 1]
+        world.structures.pop()
+      }
+    }
+    deletedStructureIds.clear()
   }
 }

@@ -57,6 +57,12 @@ export function drawWorldMap(
     ctx.fillRect(point.x, point.y, 1.5, 1.5)
   }
 
+  for (const structure of world.structures ?? []) {
+    const point = worldToMapPoint(transform, structure.x, structure.y * CAMERA_TILT)
+    ctx.fillStyle = structure.progress >= 1 ? '#8A6A45' : 'rgba(74, 59, 50, 0.5)'
+    ctx.fillRect(point.x - 2, point.y - 2, 4, 4)
+  }
+
   for (const creature of world.creatures) {
     const point = worldToMapPoint(transform, creature.x, creature.y * CAMERA_TILT)
     ctx.beginPath()

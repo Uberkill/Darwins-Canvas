@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: settlements and nests
+
+### Added
+- `Structure` entities (`world.structures`) with deferred deletion, save support and validation (`SAVE_VERSION` 6). Structures share the depth-sorted render pass with creatures and plants, and appear on the World Map.
+- `engine/settlements.ts`: clans stake out a NEST blueprint near their members; up to three fed adults gather wood by harvesting plants (food becomes building material), haul it to the site and build. A finished nest anchors the clan and becomes the spawn point for its newborns.
+- Work orders are a transient scratchpad map (`WorkOrder`), never saved. Work steers a creature only when it is not fleeing, courting, sleeping or swimming.
+- Nest rendering (`renderer/drawStructure.ts`) and a structure count in the Clans tab.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1316 unit tests passed, 5 probes skipped, across 169 files
+- Coverage 96.86% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: culture as memes
 
 ### Added

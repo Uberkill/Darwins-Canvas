@@ -14,6 +14,7 @@ vi.mock('./drawCreature', () => ({
   drawClanRing: vi.fn(),
 }))
 vi.mock('./drawPlant', () => ({ drawPlant: vi.fn() }))
+vi.mock('./drawStructure', () => ({ drawStructure: vi.fn() }))
 vi.mock('./drawEffects', () => ({ drawEffects: vi.fn() }))
 vi.mock('./drawEnvironment', () => ({ drawEnvironment: vi.fn() }))
 vi.mock('./lightingPass', () => ({
@@ -54,6 +55,7 @@ import { stubCanvasContext, createFakeContext } from '../test/fakeCanvas'
 import { createMockWorld, createMockCreature, createMockPlant } from '../test/factories'
 import { drawCreature, drawClanRing, drawTrackingMarker } from './drawCreature'
 import { drawPlant } from './drawPlant'
+import { drawStructure } from './drawStructure'
 import { drawEffects } from './drawEffects'
 import { useEngineStore } from '../store/useEngineStore'
 import { useTrackingStore } from '../features/tracking/useTrackingStore'
@@ -120,6 +122,17 @@ describe('GameRenderer passes', () => {
     // Second, emptier frame nulls the old entries and stops at the first clean slot.
     renderer.draw(world({ creatures: [] }))
     expect(drawCreature).toHaveBeenCalledTimes(2)
+  })
+
+  it('draws structures in the depth-sorted pass', () => {
+    const structure = {
+      id: 's1', type: 'NEST' as const, x: 400, y: 300, clanId: 'clan-a',
+      health: 120, maxHealth: 120, progress: 1, wood: 4,
+    }
+    renderer.draw(world({ creatures: [], plants: [], structures: [structure] }))
+
+    expect(drawStructure).toHaveBeenCalledTimes(1)
+    expect((drawStructure as any).mock.calls[0][1].id).toBe('s1')
   })
 
   it('draws clan rings only when zoomed in', () => {

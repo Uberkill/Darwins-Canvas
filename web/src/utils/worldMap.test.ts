@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { cameraViewport, mapToWorldPoint, mapTransform, worldToMapPoint } from './worldMap'
+import { drawWorldMap } from './worldMapDraw'
+import { createFakeContext } from '../test/fakeCanvas'
+import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
 
 describe('worldMap', () => {
   it('fits and centres the world inside the canvas', () => {
@@ -45,5 +48,28 @@ describe('worldMap', () => {
     const rect = cameraViewport(0, 0, 0, 100, 50)
     expect(rect.w).toBeGreaterThan(0)
     expect(rect.h).toBeGreaterThan(0)
+  })
+})
+
+describe('drawWorldMap', () => {
+  it('paints terrain, plants, structures, creatures and the camera frame', () => {
+    const ctx = createFakeContext()
+    const world = createMockWorld()
+    world.scratchpad.terrain = new Uint8Array(4).fill(2)
+    world.scratchpad.terrainWidth = 2
+    world.scratchpad.terrainHeight = 2
+    world.plants = [createMockPlant(), createMockPlant({ type: 'MEAT' })]
+    world.structures = [{
+      id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'c',
+      health: 1, maxHealth: 1, progress: 1, wood: 0,
+    }]
+    world.creatures = [createMockCreature(), createMockCreature({ diet: 'CARNIVORE' })]
+
+    drawWorldMap(ctx, world, 400, 300, 800, 600)
+
+    // Background, four terrain cells, two plants, one structure.
+    expect(ctx.fillRect).toHaveBeenCalledTimes(1 + 4 + 2 + 1)
+    expect(ctx.arc).toHaveBeenCalledTimes(2)
+    expect(ctx.strokeRect).toHaveBeenCalledTimes(2)
   })
 })

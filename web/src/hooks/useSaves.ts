@@ -92,6 +92,7 @@ export function useSaves() {
       worldRef.current.journal = save.journal ?? [];
       worldRef.current.lineage = save.lineage ?? [];
       worldRef.current.clans = save.clans ?? [];
+      worldRef.current.structures = save.structures ?? [];
       worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
         (max, node) => Math.max(max, node.generation), 0,
       );

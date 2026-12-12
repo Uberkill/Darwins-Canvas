@@ -11,6 +11,7 @@ import {
 import { pushJournal } from './journal'
 import { sharesRecentAncestor } from './lineage'
 import { addCulture, CULTURE_BIRTH, inheritedKnowledge } from './culture'
+import { moveBabyToNest } from './settlements'
 
 /**
  * reproduction.ts - ecosystem longevity.
@@ -86,6 +87,7 @@ export function checkReproduction(
         // clears the pair, so a couple can never have twins.
         if (world.creatures.length + babies.length < getGlobalPopulationCap(world.worldWidth, world.worldHeight)) {
           const baby = spawnBaby(creature, world.worldWidth, world.worldHeight, cooldown, mate)
+          moveBabyToNest(world, creature, baby)
           babies.push(baby)
           addCulture(world, creature, CULTURE_BIRTH)
 
@@ -156,6 +158,7 @@ export function checkReproduction(
     if (random() > reproChance * dt) continue
 
     const baby = spawnBaby(creature, world.worldWidth, world.worldHeight, cooldown)
+    moveBabyToNest(world, creature, baby)
     babies.push(baby)
     addCulture(world, creature, CULTURE_BIRTH)
     if (isCarnivore) currentCarnivores++

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, clearEntities, resetWorld, setEntities } from './entityManager'
+import { spawnCreature, spawnPlant, spawnStructure, killCreature, killStructure, flushDeadEntities, clearEntities, resetWorld, setEntities } from './entityManager'
 import { SpatialGrid } from './SpatialGrid'
 import type { WorldState, Creature, Plant } from '../types'
 
@@ -22,6 +22,7 @@ describe('entityManager', () => {
       scratchpad: {
         deletedCreatureIds: new Set(),
         deletedPlantIds: new Set(),
+        deletedStructureIds: new Set(),
         spatialGrid: new SpatialGrid(800, 600, 100)
       },
       camera: { x: 0, y: 0, zoom: 1 },
@@ -69,6 +70,20 @@ describe('entityManager', () => {
     flushDeadEntities(world)
     expect(world.creatures).toHaveLength(0)
     expect(world.scratchpad.deletedCreatureIds.size).toBe(0)
+  })
+
+  it('defers structure deletion until flush', () => {
+    const structure = {
+      id: 's1', type: 'NEST' as const, x: 0, y: 0, clanId: 'c',
+      health: 1, maxHealth: 1, progress: 0, wood: 0,
+    }
+    world.structures = [structure]
+    spawnStructure(world, { ...structure, id: 's2' })
+    killStructure(world, 's1')
+
+    expect(world.structures).toHaveLength(2)
+    flushDeadEntities(world)
+    expect(world.structures!.map((s) => s.id)).toEqual(['s2'])
   })
 
   it('clears all entities safely', () => {

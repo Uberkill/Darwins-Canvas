@@ -14,6 +14,7 @@ import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, nextPlantId
 import { pushJournal } from './journal'
 import { tickClans } from './clans'
 import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './culture'
+import { tickSettlements, updateWork } from './settlements'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -85,6 +86,10 @@ export function simulate(world: WorldState, dt: number): void {
 
   // ─── 2. Age + Stamina + Hunger drain ───
   LifeSystem.update(world, dt, globalSightPenalty);
+
+  // Work overrides wandering, but not fleeing, courting, sleep or the water
+  // escape (NavigationSystem already set those directions).
+  updateWork(world, dt);
 
   // ─── 3. Movement ──────────────────────────────────────────────────────────
   // Hoist terrain constants outside the loop — they are frame-constants.
@@ -240,6 +245,7 @@ export function simulate(world: WorldState, dt: number): void {
       world.scratchpad.lastTeachAt = world.totalTime;
       teachKnowledge(world);
     }
+    tickSettlements(world);
   }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────

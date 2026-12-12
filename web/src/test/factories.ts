@@ -22,6 +22,7 @@ export function createMockWorld(overrides: Partial<WorldState> = {}): WorldState
     scratchpad: {
       deletedCreatureIds: new Set(),
       deletedPlantIds: new Set(),
+      deletedStructureIds: new Set(),
       spatialGrid: new SpatialGrid(800, 600, 100)
     },
     draggedEntityId: null,

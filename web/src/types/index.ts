@@ -113,6 +113,33 @@ export interface Creature {
   knowledge?: string[];
 }
 
+// ─── Structures (settlements) ────────────────────────────────────────────────
+export type StructureType = 'NEST';
+
+export interface Structure {
+  id: string;
+  type: StructureType;
+  x: number;
+  y: number;
+  clanId: string;
+  health: number;
+  maxHealth: number;
+  /** 0..1; 1 means finished. */
+  progress: number;
+  /** Wood delivered to the construction site. */
+  wood: number;
+  builtAt?: number;
+}
+
+/** A creature's current settlement job. Transient: lives in the scratchpad. */
+export interface WorkOrder {
+  structureId: string;
+  phase: 'GATHER' | 'HAUL' | 'BUILD';
+  gatherX: number;
+  gatherY: number;
+  timer: number;
+}
+
 // ─── Clans (cultural identity on top of lineage) ─────────────────────────────
 export interface Clan {
   id: string;
@@ -248,6 +275,8 @@ export interface WorldScratchpad {
   lastEventAt?: number;
   clanTickTimer?: number;
   lastTeachAt?: number;
+  deletedStructureIds: Set<string>;
+  workOrders?: Map<string, WorkOrder>;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';
@@ -298,6 +327,7 @@ export interface WorldState {
   journal?: JournalEntry[];  // capped ring buffer
   lineage?: LineageNode[];   // capped ancestry registry
   clans?: Clan[];            // capped cultural registry
+  structures?: Structure[];  // settlements
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────

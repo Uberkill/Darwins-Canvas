@@ -8,6 +8,7 @@ interface ClanRow {
   clan: Clan
   members: number
   known: string[]
+  structures: number
 }
 
 function readClans(): ClanRow[] {
@@ -19,9 +20,15 @@ function readClans(): ClanRow[] {
     else byClan.set(creature.clanId, [creature])
   }
 
+  const structures = worldRef.current.structures ?? []
   const rows = (worldRef.current.clans ?? []).map((clan) => {
     const members = byClan.get(clan.id) ?? []
-    return { clan, members: members.length, known: knownBy(members, clan) }
+    return {
+      clan,
+      members: members.length,
+      known: knownBy(members, clan),
+      structures: structures.filter((structure) => structure.clanId === clan.id && structure.progress >= 1).length,
+    }
   })
   return rows.sort((a, b) => {
     const aLiving = a.clan.extinctAt === undefined ? 0 : 1
@@ -62,7 +69,7 @@ export function ClanPanel() {
         <p className="clan-panel-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="clan-list">
-          {rows.map(({ clan, members, known }) => {
+          {rows.map(({ clan, members, known, structures: built }) => {
             const nextAt = ((clan.discovered?.length ?? 0) + 1) * CULTURE_PER_KNOWLEDGE
             const culturePct = Math.min(100, ((clan.culture ?? 0) / nextAt) * 100)
             const complete = (clan.discovered?.length ?? 0) >= KNOWLEDGE.length
@@ -73,7 +80,7 @@ export function ClanPanel() {
                   <span className="clan-name">{clan.name}</span>
                   <span className="clan-meta">
                     {clan.extinctAt === undefined
-                      ? `${members} member${members === 1 ? '' : 's'}`
+                      ? `${members} member${members === 1 ? '' : 's'}${built > 0 ? ` - ${built} structure${built === 1 ? '' : 's'}` : ''}`
                       : 'Faded into memory'}
                   </span>
                   {clan.extinctAt === undefined && (

@@ -105,6 +105,10 @@ Players can save individual creatures to a persistent catalog:
 - A starter world opens with one founding clan per diet. Clans with no members are marked extinct once (journal line) and kept as history. The Clans tab in the pause menu lists living clans by size, faded ones after; colour rings mark creatures when zoomed in.
 - **Culture as memes:** creatures carry knowledge ids (Foraging, Kinship, Hunting, Mourning, Fire). Culture points from meals, kills, births and deaths unlock the next idea for the clan; ideas spread by teaching within 250px and by inheritance from both parents. If the last holder dies before teaching, the idea is lost - a dark age the journal records.
 
+### Structures & Work
+- Settlements are `world.structures` (persisted, validated, depth-sorted with the other entities): a clan short of a home stakes out a NEST blueprint, up to three fed adults gather wood from plants, haul it to the site and build.
+- A finished nest anchors the clan and becomes the spawn point for its newborns. Work orders live in the scratchpad and are never saved; work yields to fleeing, courtship, sleep and the water escape.
+
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
 - Entries store a template key plus data, so old saves stay readable when copy changes.

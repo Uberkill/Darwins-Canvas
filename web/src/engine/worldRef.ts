@@ -41,6 +41,7 @@ function createInitialWorldState(): WorldState {
   return {
     creatures:           [],
     plants:              [],
+    structures:          [],
     plantSpawnTimer:     0,
     totalTime:           0,
     worldWidth:          getWorldWidth(),
@@ -63,6 +64,7 @@ function createInitialWorldState(): WorldState {
     scratchpad: {
       deletedCreatureIds: new Set(),
       deletedPlantIds: new Set(),
+      deletedStructureIds: new Set(),
       spatialGrid: new SpatialGrid(800, 600, 150),
     },
     draggedEntityId: null,

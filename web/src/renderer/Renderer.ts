@@ -1,5 +1,6 @@
-import type { WorldState, Creature, Plant } from '../types'
+import type { WorldState, Creature, Plant, Structure } from '../types'
 import { drawPlant } from './drawPlant'
+import { drawStructure } from './drawStructure'
 import { drawCreature, drawCreatureShadow, drawTrackingMarker, drawClanRing } from './drawCreature'
 import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr } from '../constants'
 import { useEngineStore } from '../store/useEngineStore';
@@ -31,7 +32,7 @@ export class GameRenderer {
   private dpr: number
 
   // Zero-GC buffer: Avoids allocating a new array via .filter() or .concat() every frame
-  private renderBuffer: ((Creature | Plant) | null)[]
+  private renderBuffer: ((Creature | Plant | Structure) | null)[]
   private entityCount: number = 0
 
   // Ghost image cache to prevent allocating 60 Image objects per second
@@ -204,6 +205,16 @@ export class GameRenderer {
       }
     }
 
+    // Copy structures (few, but they share the depth sort with everything else)
+    const structures = world.structures ?? []
+    for (let i = 0; i < structures.length; i++) {
+      const structure = structures[i]
+      if (!isInView(structure.x, structure.y, view)) continue
+      if (this.entityCount < this.renderBuffer.length) {
+        this.renderBuffer[this.entityCount++] = structure
+      }
+    }
+
     // Null trailing indices to release dead references
     for (let i = this.entityCount; i < this.renderBuffer.length; i++) {
       if (this.renderBuffer[i] === null) break // already clean
@@ -256,7 +267,9 @@ export class GameRenderer {
     // 5. Draw Entities (Back to Front)
     for (let i = 0; i < this.entityCount; i++) {
       const entity = this.renderBuffer[i]!
-      if ('growthStage' in entity) {
+      if ('progress' in entity) {
+        drawStructure(this.ctx, entity as Structure, worldHeight)
+      } else if ('growthStage' in entity) {
         drawPlant(this.ctx, entity as Plant, worldHeight)
       } else {
         const creature = entity as Creature

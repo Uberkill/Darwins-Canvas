@@ -1,4 +1,4 @@
-import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan } from '../types'
+import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure } from '../types'
 import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 5
+export const SAVE_VERSION = 6
 
 export interface SaveSlotMetadata {
   id: string
@@ -37,6 +37,7 @@ export interface SaveSlotData extends SaveSlotMetadata {
   journal?: JournalEntry[];
   lineage?: LineageNode[];
   clans?: Clan[];
+  structures?: Structure[];
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -169,6 +170,14 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
   // Always sanitize, even for current-version payloads: imports are
   // user-supplied JSON and the simulation assumes these are real arrays of
   // well-formed records (it pushes/splices/searches them directly).
+  if (version < 6) {
+    migrated = {
+      ...migrated,
+      version: 6,
+      structures: migrated.structures ?? [],
+    }
+  }
+
   const creatures = Array.isArray(migrated.creatures)
     ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
     : []
@@ -184,6 +193,7 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     journal: Array.isArray(migrated.journal) ? migrated.journal.filter(isJournalEntry) : [],
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
     clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan) : [],
+    structures: Array.isArray(migrated.structures) ? migrated.structures.filter(isStructure) : [],
   }
 }
 
@@ -206,6 +216,18 @@ const isClan = (clan: unknown): clan is Clan => {
     (c.culture === undefined || Number.isFinite(c.culture)) &&
     (c.discovered === undefined ||
       (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
+}
+
+const isStructure = (structure: unknown): structure is Structure => {
+  const s = structure as Structure
+  return !!s && typeof s === 'object' &&
+    typeof s.id === 'string' &&
+    s.type === 'NEST' &&
+    typeof s.clanId === 'string' &&
+    Number.isFinite(s.x) && Number.isFinite(s.y) &&
+    Number.isFinite(s.health) && Number.isFinite(s.maxHealth) &&
+    Number.isFinite(s.progress) && Number.isFinite(s.wood) &&
+    (s.builtAt === undefined || Number.isFinite(s.builtAt))
 }
 
 const isLineageNode = (node: unknown): node is LineageNode => {
@@ -263,6 +285,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     journal: world.journal ?? [],
     lineage: world.lineage ?? [],
     clans: world.clans ?? [],
+    structures: world.structures ?? [],
   }
 
   await writeSave(data)

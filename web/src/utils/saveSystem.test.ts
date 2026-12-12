@@ -137,6 +137,44 @@ describe('saveSystem Compatibility', () => {
     expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
   })
 
+  it('round-trips structures', async () => {
+    const world = createMockWorld()
+    world.structures = [{
+      id: 's1', type: 'NEST', x: 100, y: 200, clanId: 'clan-a',
+      health: 120, maxHealth: 120, progress: 1, wood: 4, builtAt: 7,
+    }]
+
+    await saveGame('slot_structures', world, 'Structures')
+    const loaded = await loadGame('slot_structures')
+
+    expect(loaded?.structures).toEqual(world.structures)
+  })
+
+  it('upgrades a v5 payload with no structures', () => {
+    const migrated = migrateSave({
+      id: 'slot_v5', name: 'V5', lastSaved: 1, creatureCount: 0,
+      version: 5, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.structures).toEqual([])
+  })
+
+  it('drops malformed structures from imported saves', () => {
+    const migrated = migrateSave({
+      id: 'slot_bad', name: 'Bad', lastSaved: 1, creatureCount: 0,
+      version: 6, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      structures: [
+        { id: 'ok', type: 'NEST', x: 1, y: 2, clanId: 'c', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+        { id: 42, type: 'NEST' },
+        { id: 'castle', type: 'CASTLE', x: 0, y: 0, clanId: 'c', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+        null,
+      ],
+    } as any)
+
+    expect(migrated.structures?.map((structure) => structure.id)).toEqual(['ok'])
+  })
+
   it('upgrades a v4 payload with empty culture fields', () => {
     const migrated = migrateSave({
       id: 'slot_v4', name: 'V4', lastSaved: 1, creatureCount: 0,
