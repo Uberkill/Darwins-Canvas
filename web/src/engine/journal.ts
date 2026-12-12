@@ -35,6 +35,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   clanKnowledgeLost: (d) => `The ${d.clan} clan lost the secret of ${d.knowledge}`,
   structureBuilt: (d) => `The ${d.clan} clan built a ${d.structure}`,
   blessing: (d) => `The ${d.clan} clan received a blessing`,
+  structureLost: (d) => `The ${d.clan} clan lost its ${d.structure} to raiders`,
   immigration: (d) => `${d.name} migrated in as a ${d.diet}`,
   weather: (d) => `Weather turned to ${d.weather}`,
   smite: (d) => `You smote ${d.name}`,

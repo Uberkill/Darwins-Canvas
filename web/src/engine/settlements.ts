@@ -1,5 +1,5 @@
 import type { ClanStockpile, Creature, CreatureSize, Plant, Structure, StructureType, WorldState, WorkOrder } from '../types'
-import { killPlant, nextPlantId, spawnPlant, spawnStructure } from './entityManager'
+import { killPlant, killStructure, nextPlantId, spawnPlant, spawnStructure } from './entityManager'
 import { pushJournal } from './journal'
 import { random } from './random'
 import { TERRAIN_CELL_SIZE } from './worldRef'
@@ -73,6 +73,11 @@ export const MINE_RADIUS = 320
 /** A finished wall shelters its clan within this radius; blows land softer. */
 export const WALL_RADIUS = 170
 export const WALL_DAMAGE_MULTIPLIER = 0.5
+
+/** Predators near a structure chew it; a wall's shelter blocks the raid. */
+export const RAID_RADIUS = 70
+export const RAID_DAMAGE_PER_RAIDER = 2
+export const STRUCTURE_REGEN = 1
 
 export const SHRINE_INTERVAL = 10
 export const SHRINE_RADIUS = 220
@@ -423,6 +428,43 @@ function applyShrine(world: WorldState, members: Creature[], structure: Structur
   }
 }
 
+/**
+ * Predator pressure on a settlement: nearby carnivores chew the building,
+ * while a wall of the same clan blocks the raid entirely. Undamaged and
+ * abandoned structures heal slowly, so a settlement recovers between hunts.
+ */
+function applyRaid(world: WorldState, structure: Structure, raiders: Creature[], walls: Structure[] | undefined): void {
+  const sheltered = structure.type !== 'WALL' && walls !== undefined &&
+    isInsideWall(walls, structure.x, structure.y)
+
+  let nearby = 0
+  if (!sheltered) {
+    for (const raider of raiders) {
+      if (raider.clanId === structure.clanId) continue
+      const dx = raider.x - structure.x
+      const dy = raider.y - structure.y
+      if (dx * dx + dy * dy <= RAID_RADIUS * RAID_RADIUS) nearby++
+    }
+  }
+
+  if (nearby === 0) {
+    structure.health = Math.min(structure.maxHealth, structure.health + STRUCTURE_REGEN)
+    return
+  }
+
+  structure.health -= nearby * RAID_DAMAGE_PER_RAIDER
+  if (structure.health > 0) return
+
+  structure.health = 0
+  killStructure(world, structure.id)
+  const clan = world.clans?.find((entry) => entry.id === structure.clanId)
+  pushJournal(world, {
+    type: 'MILESTONE',
+    textKey: 'structureLost',
+    data: { clan: clan?.name ?? 'A clan', structure: STRUCTURE_DEFS[structure.type].name },
+  })
+}
+
 function applyGranary(world: WorldState, members: Creature[], structure: Structure): void {
   if (world.totalTime - (structure.lastActionAt ?? 0) < GRANARY_INTERVAL) return
   for (const member of members) {
@@ -455,6 +497,9 @@ export function tickSettlements(world: WorldState): void {
     walls.push(structure)
     wallsByClan.set(structure.clanId, walls)
   }
+  // Only hungry predators raid; a sated pack passing through does no damage.
+  const raiders = world.creatures.filter((creature) =>
+    creature.diet === 'CARNIVORE' && creature.health > 0 && creature.hunger < 90)
 
   // Drop orders whose worker is gone or whose site is finished/destroyed.
   const living = new Set(world.creatures.map((creature) => creature.id))
@@ -482,7 +527,9 @@ export function tickSettlements(world: WorldState): void {
     }
 
     for (const structure of structures) {
-      if (structure.progress < 1) continue
+      if (structure.progress < 1 || structure.health <= 0) continue
+      applyRaid(world, structure, raiders, walls)
+      if (structure.health <= 0) continue
       if (structure.type === 'FARM') applyFarm(world, structure)
       else if (structure.type === 'HUT') applyHut(group, structure)
       else if (structure.type === 'GRANARY') applyGranary(world, group, structure)

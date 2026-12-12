@@ -120,16 +120,23 @@ export function SettlementPanel() {
                   const structure = structures[type]
                   const state = slotState(structure)
                   const name = STRUCTURE_DEFS[type].name
+                  const healthPct = structure ? Math.round((structure.health / structure.maxHealth) * 100) : 100
+                  const damaged = state === 'built' && healthPct < 100
                   return (
                     <span
                       key={type}
-                      className={`settlement-slot ${state}`}
-                      aria-label={`${name}: ${state}`}
+                      className={`settlement-slot ${state} ${damaged ? 'damaged' : ''}`}
+                      aria-label={`${name}: ${state}${damaged ? ` (${healthPct}% health)` : ''}`}
                     >
                       {name}
                       {state === 'building' && (
                         <span className="settlement-slot-bar" aria-hidden="true">
                           <span style={{ width: `${Math.round((structure?.progress ?? 0) * 100)}%` }} />
+                        </span>
+                      )}
+                      {damaged && (
+                        <span className="settlement-slot-bar damaged" aria-hidden="true">
+                          <span style={{ width: `${healthPct}%` }} />
                         </span>
                       )}
                     </span>

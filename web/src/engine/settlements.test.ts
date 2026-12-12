@@ -3,8 +3,9 @@ import {
   blessSettlement, BLESSING_COST, BLESSING_HEAL, BLESSING_PLANTS, BUILD_ORDER, canWork,
   CARRY_CAPACITY, carryCapacity, clanNest, creditFaith, findLandNear, GATHER_TIME,
   GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
-  moveBabyToNest, nearestPlant, plantWoodYield, settlementStage, SHRINE_FAITH,
-  SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STRUCTURE_DEFS, tickSettlements, updateWork,
+  moveBabyToNest, nearestPlant, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
+  SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STRUCTURE_DEFS,
+  STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -330,6 +331,58 @@ describe('settlements', () => {
     expect(s.world.devotion.faith).toBe(SHRINE_FAITH)
     expect(s.a.health).toBe(50 + SHRINE_HEAL)
     expect(s.b.health).toBe(50)
+  })
+
+  it('lets hungry predators damage a structure, and regrows it when they leave', () => {
+    s.world.structures = [structure({ clanId: s.clan.id, health: 100, maxHealth: 100 })]
+    const raider = createMockCreature({ diet: 'CARNIVORE', x: 520, y: 500, hunger: 50 })
+    s.world.creatures = [s.a, s.b, raider]
+
+    tickSettlements(s.world)
+    expect(s.world.structures![0].health).toBe(100 - RAID_DAMAGE_PER_RAIDER)
+
+    raider.x = 5000
+    tickSettlements(s.world)
+    expect(s.world.structures![0].health).toBe(100 - RAID_DAMAGE_PER_RAIDER + STRUCTURE_REGEN)
+  })
+
+  it('blocks raids on structures sheltered by a wall', () => {
+    s.world.structures = [
+      structure({ id: 'nest', clanId: s.clan.id, x: 500, y: 500, health: 100, maxHealth: 100 }),
+      structure({ id: 'wall', type: 'WALL', clanId: s.clan.id, x: 520, y: 500, health: 300, maxHealth: 300 }),
+    ]
+    s.world.creatures = [s.a, s.b, createMockCreature({ diet: 'CARNIVORE', x: 520, y: 520, hunger: 50 })]
+
+    tickSettlements(s.world)
+
+    expect(s.world.structures!.find((entry) => entry.id === 'nest')!.health).toBe(100)
+    // The wall is the shelter, not sheltered itself.
+    expect(s.world.structures!.find((entry) => entry.id === 'wall')!.health).toBe(300 - RAID_DAMAGE_PER_RAIDER)
+  })
+
+  it('ignores sated predators and the clan\'s own carnivores', () => {
+    s.world.structures = [structure({ clanId: s.clan.id, health: 100, maxHealth: 100 })]
+    s.world.creatures = [
+      createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, hunger: 95 }),
+      createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, hunger: 50, clanId: s.clan.id }),
+    ]
+
+    tickSettlements(s.world)
+
+    expect(s.world.structures![0].health).toBe(100)
+  })
+
+  it('destroys a structure when raiders finish it off', () => {
+    s.world.structures = [
+      structure({ id: 'hut', type: 'HUT', clanId: s.clan.id, health: 2, maxHealth: 100 }),
+    ]
+    s.world.creatures = [s.a, s.b, createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, hunger: 50 })]
+
+    tickSettlements(s.world)
+
+    expect(s.world.scratchpad.deletedStructureIds.has('hut')).toBe(true)
+    expect(s.world.structures!.find((entry) => entry.id === 'hut')!.health).toBe(0)
+    expect(s.world.journal!.some((entry) => entry.textKey === 'structureLost')).toBe(true)
   })
 
   it('credits faith for a kindness, amplified by shrines', () => {

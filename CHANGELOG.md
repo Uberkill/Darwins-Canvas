@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: predator raids on settlements
+
+### Added
+- Hungry carnivores of another clan now raid finished structures, chewing 2 HP per raider per settlement tick; a finished wall of the owning clan blocks the raid.
+- Unattended structures heal 1 HP/s, and a structure at zero health is removed with a journal line - the clan rebuilds that type from its ladder.
+- The Settlements HUD marks damaged buildings with a health bar and a percentage in their label.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1361 unit tests passed, 5 probes skipped, across 171 files
+- Coverage 96.81% statements / 98.01% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: devotion, Faith and Fear, and priced god powers
 
 ### Added

@@ -107,6 +107,15 @@ describe('SettlementPanel', () => {
     expect(screen.getByRole('button', { name: 'Bless Ember Kin' })).toBeDisabled()
   })
 
+  it('shows a damaged structure', () => {
+    worldRef.current.clans = [{ id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    worldRef.current.structures = [structure({ clanId: 'a', health: 60, maxHealth: 120 })]
+
+    render(<SettlementPanel />)
+
+    expect(screen.getByLabelText('Nest: built (50% health)')).toBeInTheDocument()
+  })
+
   it('skips clans that faded into memory', () => {
     worldRef.current.clans = [
       { id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1356 passed, 5 diagnostic probes skipped, 171 files |
+| Unit tests | 1361 passed, 5 diagnostic probes skipped, 171 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.82% statements / 98.01% lines**, enforced by
+Whole-tree unit coverage: **96.81% statements / 98.01% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,37 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (predator raids)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Hungry carnivores of another clan raid finished structures (2 HP per raider
+  per 1 Hz settlement tick). A finished wall of the owning clan blocks the
+  raid; unattended structures heal 1 HP/s.
+- A structure at zero health is removed with a journal line, and the clan
+  rebuilds that type from its ladder.
+- The Settlements HUD shows a health bar (and a percentage in the slot label)
+  for damaged buildings.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1361 unit tests passed, 5 probes skipped, 171 files
+- Coverage 96.81% statements / 98.01% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Clan warfare: relations, raids between clans, war exhaustion (Phase 3), or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 6-8 (Darwinpedia cards, Hall of Fame, naming/dynasties).
+
+### Drift checks
+- Raid tuning lives in `settlements.ts` (`RAID_RADIUS`,
+  `RAID_DAMAGE_PER_RAIDER`, `STRUCTURE_REGEN`); walls are never sheltered by
+  themselves.
+- `killStructure` only flags the id - `flushDeadEntities` removes it, so tests
+  assert `scratchpad.deletedStructureIds`, not array length.
 
 ## Session handover - 2026-12-12 (devotion and priced powers)
 
