@@ -114,7 +114,7 @@ export interface Creature {
 }
 
 // ─── Structures (settlements) ────────────────────────────────────────────────
-export type StructureType = 'NEST' | 'FARM' | 'HUT' | 'GRANARY';
+export type StructureType = 'NEST' | 'FARM' | 'MINE' | 'HUT' | 'GRANARY';
 
 export interface Structure {
   id: string;
@@ -128,6 +128,8 @@ export interface Structure {
   progress: number;
   /** Wood delivered to the construction site. */
   wood: number;
+  /** Stone delivered to the construction site. */
+  stone?: number;
   builtAt?: number;
   /** Last time this structure produced an effect (seconds of world time). */
   lastActionAt?: number;
@@ -137,6 +139,7 @@ export interface Structure {
 export interface WorkOrder {
   structureId: string;
   phase: 'GATHER' | 'HAUL' | 'BUILD';
+  resource: 'WOOD' | 'STONE';
   gatherX: number;
   gatherY: number;
   timer: number;

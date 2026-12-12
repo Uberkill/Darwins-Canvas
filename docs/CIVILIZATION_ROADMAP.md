@@ -303,10 +303,10 @@ remaining Phase 1 ideas, folded into Phase 2.
 Structures, resources, carry capacity, the work AI, farms and mines, the
 settlement digest and HUD. Deliverable: a camp grows into a village on its own.
 
-*Progress:* the first two slices shipped - the `Structure` entity (persisted,
+*Progress:* three slices shipped - the `Structure` entity (persisted,
 rendered, validated), the work AI (gather/haul/build), nests that anchor a
-clan and its newborn spawns, and farms, huts and granaries with their effects
-plus the derived settlement stage. Mines (with a stone economy), walls, a
+clan and its newborn spawns, farms, huts, granaries and mines with their
+effects, the stone economy, and the derived settlement stage. Walls, a
 resource stockpile and the full settlement HUD are next.
 
 ### Phase 3 - Civilization (large)

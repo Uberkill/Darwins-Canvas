@@ -197,6 +197,49 @@ describe('settlements', () => {
     expect(s.b.hunger).toBe(5)
   })
 
+  it('mines stone from rock and delivers it', () => {
+    s.world.scratchpad.terrain = new Uint8Array(20 * 10).fill(1) // all dirt
+    s.world.scratchpad.terrainWidth = 20
+    s.world.scratchpad.terrainHeight = 10
+    s.world.scratchpad.terrain[5 * 20 + 5] = 3 // one rock cell at (550, 550)
+    s.world.structures = [structure({
+      type: 'HUT', clanId: s.clan.id, x: 500, y: 500, progress: 0,
+      wood: STRUCTURE_DEFS.HUT.woodCost, stone: 0,
+    })]
+    tickSettlements(s.world)
+    const worker = s.a
+    const order = s.world.scratchpad.workOrders!.get(worker.id)!
+    expect(order.resource).toBe('STONE')
+
+    worker.x = order.gatherX
+    worker.y = order.gatherY
+    updateWork(s.world, GATHER_TIME)
+    expect(s.world.scratchpad.terrain![5 * 20 + 5]).toBe(1) // mined out
+    expect(order.phase).toBe('HAUL')
+
+    worker.x = 500
+    worker.y = 500
+    updateWork(s.world, HAUL_TIME)
+    expect(s.world.structures![0].stone).toBe(1)
+  })
+
+  it('lets a finished mine deliver stone to an open site', () => {
+    s.world.totalTime = 8
+    s.world.scratchpad.terrain = new Uint8Array(20 * 10).fill(1)
+    s.world.scratchpad.terrainWidth = 20
+    s.world.scratchpad.terrainHeight = 10
+    s.world.scratchpad.terrain[5 * 20 + 5] = 3
+    s.world.structures = [
+      structure({ id: 'mine', type: 'MINE', clanId: s.clan.id, x: 500, y: 500, progress: 1 }),
+      structure({ id: 'site', type: 'GRANARY', clanId: s.clan.id, x: 600, y: 500, progress: 0, stone: 0 }),
+    ]
+
+    tickSettlements(s.world)
+
+    expect(s.world.scratchpad.terrain![5 * 20 + 5]).toBe(1)
+    expect(s.world.structures!.find((entry) => entry.id === 'site')!.stone).toBe(1)
+  })
+
   it('filters who can work', () => {
     expect(canWork(createMockCreature())).toBe(true)
     expect(canWork(createMockCreature({ hunger: 10 }))).toBe(false)
@@ -255,7 +298,7 @@ describe('settlementStage', () => {
     expect(settlementStage([])).toEqual({ level: 0, label: 'Wanderers' })
     expect(settlementStage([structure()])).toEqual({ level: 1, label: 'Camp' })
     expect(settlementStage([structure(), structure({ type: 'FARM' })])).toEqual({ level: 2, label: 'Settlement' })
-    expect(settlementStage([structure(), structure({ type: 'FARM' }), structure({ type: 'HUT' })])).toEqual({ level: 3, label: 'Village' })
+    expect(settlementStage([structure(), structure({ type: 'FARM' }), structure({ type: 'MINE' })])).toEqual({ level: 3, label: 'Village' })
     expect(settlementStage(BUILD_ORDER.map((type) => structure({ type })))).toEqual({ level: 4, label: 'Town' })
   })
 

@@ -106,8 +106,8 @@ Players can save individual creatures to a persistent catalog:
 - **Culture as memes:** creatures carry knowledge ids (Foraging, Kinship, Hunting, Mourning, Fire). Culture points from meals, kills, births and deaths unlock the next idea for the clan; ideas spread by teaching within 250px and by inheritance from both parents. If the last holder dies before teaching, the idea is lost - a dark age the journal records.
 
 ### Structures & Work
-- Settlements are `world.structures` (persisted, validated, depth-sorted with the other entities): a clan builds in a fixed order (nest, farm, hut, granary), up to three fed adults gather wood from plants, haul it to the site and build.
-- Finished structures act every second: the nest anchors the clan and is the newborn spawn point, farms grow food (cap-aware), huts shelter and feed nearby members, granaries feed one starving member per interval.
+- Settlements are `world.structures` (persisted, validated, depth-sorted with the other entities): a clan builds in a fixed order (nest, farm, mine, hut, granary), up to three fed adults gather wood from plants and stone from rock (mining turns the cell to dirt), haul it to the site and build.
+- Finished structures act every second: the nest anchors the clan and is the newborn spawn point, farms grow food (cap-aware), mines dig out nearby rock and deliver stone, huts shelter and feed nearby members, granaries feed one starving member per interval.
 - The settlement stage (Wanderers, Camp, Settlement, Village, Town) is derived from finished structures, never stored. Work orders live in the scratchpad and are never saved; work yields to fleeing, courtship, sleep and the water escape.
 
 ### Field Journal

@@ -125,17 +125,16 @@ Latest commit: see `git log -1`. `main` is clean and pushed.
 
 ### Verification (last full run)
 - Lint and strict TypeScript clean
-- 1324 unit tests passed, 5 probes skipped, 169 files
-- Coverage 96.93% statements / 98.08% lines (gate 95/88/94/96)
+- 1326 unit tests passed, 5 probes skipped, 169 files
+- Coverage 96.85% statements / 98.06% lines (gate 95/88/94/96)
 - 32 Playwright e2e tests
 
 ### Task list for the next agent (in order)
-1. Phase 2c - the stone economy and mines: gather stone from rock, MINE
-   structures, stone costs for huts/granaries.
-2. Carry capacity and a clan resource stockpile, so building competes with
+1. Carry capacity and a clan resource stockpile, so building competes with
    feeding more visibly.
-3. The full settlement HUD (a panel with stage, structures, stockpile) rather
+2. The full settlement HUD (a panel with stage, structures, stockpile) rather
    than the current Clans-tab chip.
+3. Structures beyond the five: walls and shrines tie into defence and faith.
 4. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view.
 
 ### Drift checks

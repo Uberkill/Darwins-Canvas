@@ -218,7 +218,7 @@ const isClan = (clan: unknown): clan is Clan => {
       (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
 }
 
-const VALID_STRUCTURE_TYPES: Structure['type'][] = ['NEST', 'FARM', 'HUT', 'GRANARY']
+const VALID_STRUCTURE_TYPES: Structure['type'][] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY']
 
 const isStructure = (structure: unknown): structure is Structure => {
   const s = structure as Structure
@@ -229,6 +229,7 @@ const isStructure = (structure: unknown): structure is Structure => {
     Number.isFinite(s.x) && Number.isFinite(s.y) &&
     Number.isFinite(s.health) && Number.isFinite(s.maxHealth) &&
     Number.isFinite(s.progress) && Number.isFinite(s.wood) &&
+    (s.stone === undefined || Number.isFinite(s.stone)) &&
     (s.builtAt === undefined || Number.isFinite(s.builtAt))
 }
 

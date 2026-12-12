@@ -73,6 +73,19 @@ export function drawStructure(
     ctx.fillStyle = '#B5654A'
     ctx.fill()
     ctx.stroke()
+  } else if (structure.type === 'MINE') {
+    // Rock mound with a dark entrance.
+    ctx.beginPath()
+    ctx.ellipse(0, -4 * depthScale, 26 * depthScale, 16 * depthScale, 0, Math.PI, Math.PI * 2)
+    ctx.fillStyle = '#8A8D90'
+    ctx.fill()
+    ctx.strokeStyle = '#4A4D50'
+    ctx.lineWidth = 2
+    ctx.stroke()
+    ctx.beginPath()
+    ctx.ellipse(0, 2 * depthScale, 8 * depthScale, 6 * depthScale, 0, 0, Math.PI * 2)
+    ctx.fillStyle = '#2B2620'
+    ctx.fill()
   } else {
     // Granary: a rounded silo with a cap.
     ctx.fillStyle = '#D9C08F'

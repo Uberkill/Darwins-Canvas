@@ -26,7 +26,7 @@ describe('drawStructure', () => {
     drawStructure(farm, nest({ type: 'FARM' }), 900)
     expect(farm.fillRect).toHaveBeenCalled()
 
-    for (const type of ['HUT', 'GRANARY'] as const) {
+    for (const type of ['MINE', 'HUT', 'GRANARY'] as const) {
       const ctx = createFakeContext()
       drawStructure(ctx, nest({ type }), 900)
       expect(ctx.fill).toHaveBeenCalled()

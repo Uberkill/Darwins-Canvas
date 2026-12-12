@@ -19,18 +19,20 @@ export interface StructureDef {
   name: string
   maxHealth: number
   woodCost: number
+  stoneCost: number
   buildTime: number
 }
 
 export const STRUCTURE_DEFS: Record<StructureType, StructureDef> = {
-  NEST: { name: 'Nest', maxHealth: 120, woodCost: 4, buildTime: 8 },
-  FARM: { name: 'Farm', maxHealth: 80, woodCost: 6, buildTime: 10 },
-  HUT: { name: 'Hut', maxHealth: 100, woodCost: 8, buildTime: 12 },
-  GRANARY: { name: 'Granary', maxHealth: 100, woodCost: 10, buildTime: 14 },
+  NEST: { name: 'Nest', maxHealth: 120, woodCost: 4, stoneCost: 0, buildTime: 8 },
+  FARM: { name: 'Farm', maxHealth: 80, woodCost: 6, stoneCost: 0, buildTime: 10 },
+  MINE: { name: 'Mine', maxHealth: 90, woodCost: 6, stoneCost: 0, buildTime: 12 },
+  HUT: { name: 'Hut', maxHealth: 100, woodCost: 6, stoneCost: 3, buildTime: 12 },
+  GRANARY: { name: 'Granary', maxHealth: 100, woodCost: 8, stoneCost: 4, buildTime: 14 },
 }
 
 /** What a clan builds next, once the previous structure is finished. */
-export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'HUT', 'GRANARY']
+export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY']
 
 export const GATHER_TIME = 2
 export const HAUL_TIME = 0.4
@@ -47,6 +49,8 @@ export const GRANARY_RADIUS = 200
 export const GRANARY_INTERVAL = 5
 export const GRANARY_MEAL = 25
 export const GRANARY_HUNGER_THRESHOLD = 25
+export const MINE_INTERVAL = 8
+export const MINE_RADIUS = 320
 
 export function clanStructures(world: WorldState, clanId: string): Structure[] {
   return (world.structures ?? []).filter((structure) => structure.clanId === clanId)
@@ -67,10 +71,10 @@ export function nextStructureType(structures: Structure[]): StructureType | unde
 /** Derived settlement stage for the HUD: never stored, always truthful. */
 export function settlementStage(structures: Structure[]): { level: number; label: string } {
   const built = new Set(structures.filter((structure) => structure.progress >= 1).map((structure) => structure.type))
-  if (built.has('NEST') && built.has('FARM') && built.has('HUT') && built.has('GRANARY')) {
+  if (built.has('NEST') && built.has('FARM') && built.has('MINE') && built.has('HUT') && built.has('GRANARY')) {
     return { level: 4, label: 'Town' }
   }
-  if (built.has('NEST') && built.has('FARM') && built.has('HUT')) {
+  if (built.has('NEST') && built.has('FARM') && built.has('MINE')) {
     return { level: 3, label: 'Village' }
   }
   if (built.has('NEST') && built.has('FARM')) {
@@ -117,6 +121,42 @@ export function nearestPlant(world: WorldState, x: number, y: number) {
     }
   }
   return best
+}
+
+/** Nearest rock cell centre, the stone source. Mining turns the cell to dirt. */
+export function nearestRockCell(world: WorldState, x: number, y: number): { x: number; y: number } | undefined {
+  const terrain = world.scratchpad.terrain
+  const tw = world.scratchpad.terrainWidth
+  const th = world.scratchpad.terrainHeight
+  if (!terrain || !tw || !th) return undefined
+  let best: { x: number; y: number } | undefined
+  let bestDistSq = Infinity
+  for (let py = 0; py < th; py++) {
+    for (let px = 0; px < tw; px++) {
+      if (terrain[py * tw + px] !== 3) continue
+      const cx = (px + 0.5) * TERRAIN_CELL_SIZE
+      const cy = (py + 0.5) * TERRAIN_CELL_SIZE
+      const dx = cx - x
+      const dy = cy - y
+      const distSq = dx * dx + dy * dy
+      if (distSq < bestDistSq) {
+        bestDistSq = distSq
+        best = { x: cx, y: cy }
+      }
+    }
+  }
+  return best
+}
+
+function neededResource(site: Structure, def: StructureDef): 'WOOD' | 'STONE' | null {
+  if (site.wood < def.woodCost) return 'WOOD'
+  if ((site.stone ?? 0) < def.stoneCost) return 'STONE'
+  return null
+}
+
+function findGatherPoint(world: WorldState, creature: Creature, resource: 'WOOD' | 'STONE') {
+  if (resource === 'WOOD') return nearestPlant(world, creature.x, creature.y) ?? null
+  return nearestRockCell(world, creature.x, creature.y) ?? null
 }
 
 /** A dry spot near a point; without terrain every point is dry. */
@@ -195,6 +235,7 @@ function createBlueprint(
     maxHealth: def.maxHealth,
     progress: 0,
     wood: 0,
+    stone: 0,
   }
   spawnStructure(world, structure)
   return structure
@@ -228,6 +269,34 @@ function applyHut(members: Creature[], structure: Structure): void {
     // Shelter means rest is cheaper: a small steady meal while at home.
     member.hunger = Math.min(100, member.hunger + HUT_HUNGER_PER_SECOND)
   }
+}
+
+/**
+ * A mine digs: every interval it turns one nearby rock cell into dirt and
+ * delivers the stone to its clan's open construction site.
+ */
+function applyMine(world: WorldState, structure: Structure): void {
+  if (world.totalTime - (structure.lastActionAt ?? 0) < MINE_INTERVAL) return
+  const site = (world.structures ?? []).find((entry) => entry.clanId === structure.clanId && entry.progress < 1)
+  if (!site) return
+  const def = STRUCTURE_DEFS[site.type]
+  if ((site.stone ?? 0) >= def.stoneCost) return
+
+  const rock = nearestRockCell(world, structure.x, structure.y)
+  if (!rock) return
+  const dx = rock.x - structure.x
+  const dy = rock.y - structure.y
+  if (dx * dx + dy * dy > MINE_RADIUS * MINE_RADIUS) return
+
+  const terrain = world.scratchpad.terrain
+  const tw = world.scratchpad.terrainWidth
+  if (!terrain || !tw) return
+  const px = Math.floor(rock.x / TERRAIN_CELL_SIZE)
+  const py = Math.floor(rock.y / TERRAIN_CELL_SIZE)
+  terrain[py * tw + px] = 1 // mined out: the map visibly changes
+  world.flags.terrainChanged = true
+  site.stone = (site.stone ?? 0) + 1
+  structure.lastActionAt = world.totalTime
 }
 
 function applyGranary(world: WorldState, members: Creature[], structure: Structure): void {
@@ -275,6 +344,7 @@ export function tickSettlements(world: WorldState): void {
       if (structure.type === 'FARM') applyFarm(world, structure)
       else if (structure.type === 'HUT') applyHut(group, structure)
       else if (structure.type === 'GRANARY') applyGranary(world, group, structure)
+      else if (structure.type === 'MINE') applyMine(world, structure)
     }
 
     let site = structures.find((structure) => structure.progress < 1)
@@ -295,14 +365,24 @@ export function tickSettlements(world: WorldState): void {
     const workers = group.filter(canWork).slice(0, MAX_WORKERS_PER_CLAN)
     for (const worker of workers) {
       if (orders.has(worker.id) && orders.get(worker.id)!.structureId === site.id) continue
-      const plant = nearestPlant(world, worker.x, worker.y)
-      if (!plant) continue
+      const needed = neededResource(site, def)
+      if (!needed) {
+        orders.set(worker.id, {
+          structureId: site.id, phase: 'BUILD', resource: 'WOOD',
+          gatherX: site.x, gatherY: site.y, timer: 0,
+        })
+        continue
+      }
+      let resource = needed
+      let point = findGatherPoint(world, worker, resource)
+      if (!point) {
+        resource = needed === 'WOOD' ? 'STONE' : 'WOOD'
+        point = findGatherPoint(world, worker, resource)
+      }
+      if (!point) continue
       orders.set(worker.id, {
-        structureId: site.id,
-        phase: site.wood < def.woodCost ? 'GATHER' : 'BUILD',
-        gatherX: plant.x,
-        gatherY: plant.y,
-        timer: 0,
+        structureId: site.id, phase: 'GATHER', resource,
+        gatherX: point.x, gatherY: point.y, timer: 0,
       })
     }
   }
@@ -344,26 +424,49 @@ export function updateWork(world: WorldState, dt: number): void {
     order.timer += dt
     if (order.phase === 'GATHER') {
       if (order.timer < GATHER_TIME) continue
-      const plant = world.plants.find((entry) =>
-        entry.type !== 'MEAT' &&
-        !world.scratchpad.deletedPlantIds.has(entry.id) &&
-        Math.hypot(entry.x - order.gatherX, entry.y - order.gatherY) < 20)
-      if (!plant) { orders.delete(creature.id); continue }
-      killPlant(world, plant.id)
+      if (order.resource === 'WOOD') {
+        const plant = world.plants.find((entry) =>
+          entry.type !== 'MEAT' &&
+          !world.scratchpad.deletedPlantIds.has(entry.id) &&
+          Math.hypot(entry.x - order.gatherX, entry.y - order.gatherY) < 20)
+        if (!plant) { orders.delete(creature.id); continue }
+        killPlant(world, plant.id)
+      } else {
+        const terrain = world.scratchpad.terrain
+        const tw = world.scratchpad.terrainWidth
+        const th = world.scratchpad.terrainHeight
+        if (!terrain || !tw || !th) { orders.delete(creature.id); continue }
+        const px = Math.floor(order.gatherX / TERRAIN_CELL_SIZE)
+        const py = Math.floor(order.gatherY / TERRAIN_CELL_SIZE)
+        if (px < 0 || px >= tw || py < 0 || py >= th || terrain[py * tw + px] !== 3) {
+          orders.delete(creature.id)
+          continue
+        }
+        terrain[py * tw + px] = 1 // mined out
+        world.flags.terrainChanged = true
+      }
       order.phase = 'HAUL'
       order.timer = 0
     } else if (order.phase === 'HAUL') {
       if (order.timer < HAUL_TIME) continue
-      site.wood += 1
+      if (order.resource === 'WOOD') site.wood += 1
+      else site.stone = (site.stone ?? 0) + 1
       order.timer = 0
-      if (site.wood >= def.woodCost) {
+      const needed = neededResource(site, def)
+      if (!needed) {
         order.phase = 'BUILD'
       } else {
-        const plant = nearestPlant(world, creature.x, creature.y)
-        if (!plant) { orders.delete(creature.id); continue }
+        let resource = needed
+        let point = findGatherPoint(world, creature, resource)
+        if (!point) {
+          resource = needed === 'WOOD' ? 'STONE' : 'WOOD'
+          point = findGatherPoint(world, creature, resource)
+        }
+        if (!point) { orders.delete(creature.id); continue }
         order.phase = 'GATHER'
-        order.gatherX = plant.x
-        order.gatherY = plant.y
+        order.resource = resource
+        order.gatherX = point.x
+        order.gatherY = point.y
       }
     } else {
       site.progress = Math.min(1, site.progress + dt / def.buildTime)

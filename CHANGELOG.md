@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the stone economy and mines
+
+### Added
+- Stone as a second building material: workers mine rock cells (turning them to dirt, visibly changing the map) and haul the stone to a site. Huts and granaries now cost stone as well as wood.
+- MINE structures: every interval a finished mine digs out one nearby rock cell and delivers the stone to its clan's open construction site.
+- The build order now runs nest, farm, mine, hut, granary, and the settlement stage ladder includes the mine (Village needs it).
+- Mine artwork on the terrarium.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1326 unit tests passed, 5 probes skipped, across 169 files
+- Coverage 96.85% statements / 98.06% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: settlement stages and structure effects
 
 ### Added
