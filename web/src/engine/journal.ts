@@ -30,6 +30,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   newGeneration: (d) => `Generation ${d.generation} was born - ${d.name}'s offspring`,
   levelUp: (d) => `${d.name} reached level ${d.level}`,
   extinction: (d) => `The ${d.diet} population went extinct`,
+  clanFaded: (d) => `The ${d.name} clan faded into memory`,
   immigration: (d) => `${d.name} migrated in as a ${d.diet}`,
   weather: (d) => `Weather turned to ${d.weather}`,
   smite: (d) => `You smote ${d.name}`,

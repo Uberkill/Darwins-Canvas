@@ -107,6 +107,18 @@ export interface Creature {
   hitTimer: number; // time remaining for damage flash/shake
   /** Last non-combat damage source, so a natural death can be attributed honestly. */
   lastDamageCause?: 'EVENT' | 'DROWNED' | 'STARVED';
+  /** The cultural group this creature belongs to. Persisted with saves. */
+  clanId?: string;
+}
+
+// ─── Clans (cultural identity on top of lineage) ─────────────────────────────
+export interface Clan {
+  id: string;
+  name: string;
+  color: string;
+  foundedAt: number;
+  /** Set once no living creature carries the clan; the record stays for the chronicle. */
+  extinctAt?: number;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────
@@ -228,6 +240,7 @@ export interface WorldScratchpad {
   plagueVictims?: Creature[];
   lastEventType?: WorldEventType;
   lastEventAt?: number;
+  clanTickTimer?: number;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';
@@ -277,6 +290,7 @@ export interface WorldState {
   // Story & Family (persisted with saves)
   journal?: JournalEntry[];  // capped ring buffer
   lineage?: LineageNode[];   // capped ancestry registry
+  clans?: Clan[];            // capped cultural registry
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────

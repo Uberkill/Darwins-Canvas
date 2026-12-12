@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { useTrackingStore, MAX_TRACKED } from './useTrackingStore';
+import { useTrackingStore, maxTrackedFor } from './useTrackingStore';
 import { useRewardsStore } from '../rewards/useRewardsStore';
-import { researchTotals } from '../research/researchEffects';
 import { worldRef } from '../../engine/worldRef';
 import { Target, X } from 'lucide-react';
 import './ActiveResearchHUD.css';
@@ -10,7 +9,7 @@ export function ActiveResearchHUD() {
   const trackedIds = useTrackingStore((state) => state.trackedIds);
   const untrackCreature = useTrackingStore((state) => state.untrackCreature);
   const unlocks = useRewardsStore((state) => state.unlocks);
-  const maxTracked = MAX_TRACKED + researchTotals(unlocks).pins;
+  const maxTracked = maxTrackedFor(unlocks);
 
   // Array of currently tracked IDs up to the unlocked slot count
   const activeIds = Array.from(trackedIds).slice(0, maxTracked);

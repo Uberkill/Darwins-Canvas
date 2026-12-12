@@ -19,8 +19,12 @@ interface TrackingState {
 export const MAX_TRACKED = 3;
 
 /** Base slots plus any bought with Research Points. */
+export function maxTrackedFor(unlocks: readonly string[]): number {
+  return MAX_TRACKED + researchTotals(unlocks).pins;
+}
+
 export function maxTrackedCreatures(): number {
-  return MAX_TRACKED + researchTotals(useRewardsStore.getState().unlocks).pins;
+  return maxTrackedFor(useRewardsStore.getState().unlocks);
 }
 
 /** Survives reloads; reconciled against the living world on load. */

@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { getShadowAlphaStyle, getAuraGradient, drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
+import { getShadowAlphaStyle, getAuraGradient, drawCreature, drawCreatureShadow, drawTrackingMarker, drawClanRing } from './drawCreature'
 import { getImage } from './imageCache'
 import { createFakeContext } from '../test/fakeCanvas'
 import { createMockCreature } from '../test/factories'
+import { CAMERA_TILT } from '../constants'
 
 vi.mock('./imageCache', () => ({ getImage: vi.fn() }))
 
@@ -183,6 +184,22 @@ describe('drawCreatureShadow', () => {
       const ctx = createFakeContext()
       expect(() => drawCreatureShadow(ctx, createMockCreature({ age }), 900)).not.toThrow()
     }
+  })
+})
+
+describe('drawClanRing', () => {
+  it('strokes a tilted ring in the clan colour at the feet', () => {
+    const ctx = createFakeContext()
+    const creature = createMockCreature({ x: 100, y: 200, currentScale: 1 })
+
+    drawClanRing(ctx, creature, '#FF6B9E', 900)
+
+    expect(ctx.translate).toHaveBeenCalledWith(100, 200 * CAMERA_TILT)
+    expect(ctx.scale).toHaveBeenCalledWith(1, CAMERA_TILT)
+    expect(ctx.strokeStyle).toBe('#FF6B9E')
+    expect(ctx.arc).toHaveBeenCalled()
+    expect(ctx.stroke).toHaveBeenCalled()
+    expect(ctx.restore).toHaveBeenCalled()
   })
 })
 

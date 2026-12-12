@@ -352,6 +352,36 @@
   box-shadow: 0 0 0 var(--color-text);
 }
 
+.inspector-clan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-bg-base);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+  font-size: var(--text-sm);
+}
+
+.inspector-clan-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text);
+}
+
+.inspector-clan-name {
+  color: var(--color-text);
+}
+
+.inspector-clan-members {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
 .inspector-lineage {
   display: flex;
   flex-direction: column;

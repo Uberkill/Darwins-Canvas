@@ -1,4 +1,4 @@
-import type { WorldState, Creature, Plant, JournalEntry, LineageNode } from '../types'
+import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan } from '../types'
 import { sanitizeCreature, sanitizePlant } from './entityValidation'
 
 const DB_NAME = 'darwins-canvas-saves'
@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 
 export interface SaveSlotMetadata {
   id: string
@@ -36,6 +36,7 @@ export interface SaveSlotData extends SaveSlotMetadata {
   worldHeight?: number;
   journal?: JournalEntry[];
   lineage?: LineageNode[];
+  clans?: Clan[];
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -139,6 +140,14 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
+  if (version < 4) {
+    migrated = {
+      ...migrated,
+      version: 4,
+      clans: migrated.clans ?? [],
+    }
+  }
+
   // Always sanitize, even for current-version payloads: imports are
   // user-supplied JSON and the simulation assumes these are real arrays of
   // well-formed records (it pushes/splices/searches them directly).
@@ -156,6 +165,7 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     creatureCount: creatures.length,
     journal: Array.isArray(migrated.journal) ? migrated.journal.filter(isJournalEntry) : [],
     lineage: Array.isArray(migrated.lineage) ? migrated.lineage.filter(isLineageNode) : [],
+    clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan) : [],
   }
 }
 
@@ -165,6 +175,16 @@ const isJournalEntry = (entry: unknown): entry is JournalEntry => {
     typeof e.type === 'string' &&
     typeof e.textKey === 'string' &&
     Number.isFinite(e.t)
+}
+
+const isClan = (clan: unknown): clan is Clan => {
+  const c = clan as Clan
+  return !!c && typeof c === 'object' &&
+    typeof c.id === 'string' &&
+    typeof c.name === 'string' &&
+    typeof c.color === 'string' &&
+    Number.isFinite(c.foundedAt) &&
+    (c.extinctAt === undefined || Number.isFinite(c.extinctAt))
 }
 
 const isLineageNode = (node: unknown): node is LineageNode => {
@@ -221,6 +241,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     worldHeight: world.worldHeight,
     journal: world.journal ?? [],
     lineage: world.lineage ?? [],
+    clans: world.clans ?? [],
   }
 
   await writeSave(data)

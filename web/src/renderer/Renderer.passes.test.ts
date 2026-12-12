@@ -11,6 +11,7 @@ vi.mock('./drawCreature', () => ({
   drawCreature: vi.fn(),
   drawCreatureShadow: vi.fn(),
   drawTrackingMarker: vi.fn(),
+  drawClanRing: vi.fn(),
 }))
 vi.mock('./drawPlant', () => ({ drawPlant: vi.fn() }))
 vi.mock('./drawEffects', () => ({ drawEffects: vi.fn() }))
@@ -51,7 +52,7 @@ vi.mock('./eventAtmosphere', () => ({
 import { GameRenderer } from './Renderer'
 import { stubCanvasContext, createFakeContext } from '../test/fakeCanvas'
 import { createMockWorld, createMockCreature, createMockPlant } from '../test/factories'
-import { drawCreature, drawTrackingMarker } from './drawCreature'
+import { drawCreature, drawClanRing, drawTrackingMarker } from './drawCreature'
 import { drawPlant } from './drawPlant'
 import { drawEffects } from './drawEffects'
 import { useEngineStore } from '../store/useEngineStore'
@@ -119,6 +120,17 @@ describe('GameRenderer passes', () => {
     // Second, emptier frame nulls the old entries and stops at the first clean slot.
     renderer.draw(world({ creatures: [] }))
     expect(drawCreature).toHaveBeenCalledTimes(2)
+  })
+
+  it('draws clan rings only when zoomed in', () => {
+    const clan = { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }
+    const creature = createMockCreature({ id: 'c1', x: 400, y: 300, clanId: 'clan-a' })
+
+    renderer.draw(world({ creatures: [creature], clans: [clan], camera: { x: 400, y: 300, zoom: 1 } }))
+    expect(drawClanRing).not.toHaveBeenCalled()
+
+    renderer.draw(world({ creatures: [creature], clans: [clan], camera: { x: 400, y: 300, zoom: 2 } }))
+    expect(drawClanRing).toHaveBeenCalledWith(expect.anything(), creature, '#FF6B9E', expect.any(Number))
   })
 
   it('rebakes the terrain when it changed', () => {

@@ -79,6 +79,7 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.weather).toBe('CLEAR')
     expect(migrated.journal).toEqual([])
     expect(migrated.lineage).toEqual([])
+    expect(migrated.clans).toEqual([])
   })
 
   it('drops unusable entity records on load instead of crashing the simulation', () => {
@@ -119,6 +120,34 @@ describe('saveSystem Compatibility', () => {
     const loaded = await loadGame('slot_story')
     expect(loaded?.journal).toEqual(world.journal)
     expect(loaded?.lineage).toEqual(world.lineage)
+  })
+
+  it('round-trips clans', async () => {
+    const world = createMockWorld()
+    world.clans = [
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3 },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42 },
+    ]
+
+    await saveGame('slot_clans', world, 'Clans')
+    const loaded = await loadGame('slot_clans')
+
+    expect(loaded?.clans).toEqual(world.clans)
+  })
+
+  it('drops malformed clan data from imported saves', () => {
+    const migrated = migrateSave({
+      id: 'slot_bad', name: 'Bad', lastSaved: 1, creatureCount: 0,
+      version: 4, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [
+        { id: 'ok', name: 'Fine', color: '#fff', foundedAt: 1 },
+        { id: 'no-name', color: '#fff', foundedAt: 1 },
+        { id: 'bad-time', name: 'Nope', color: '#fff', foundedAt: 'soon' },
+        null,
+      ],
+    } as any)
+
+    expect(migrated.clans?.map((clan) => clan.id)).toEqual(['ok'])
   })
 
   it('round-trips capped journal and lineage buffers', async () => {

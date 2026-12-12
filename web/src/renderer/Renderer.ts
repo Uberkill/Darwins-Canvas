@@ -1,6 +1,6 @@
 import type { WorldState, Creature, Plant } from '../types'
 import { drawPlant } from './drawPlant'
-import { drawCreature, drawCreatureShadow, drawTrackingMarker } from './drawCreature'
+import { drawCreature, drawCreatureShadow, drawTrackingMarker, drawClanRing } from './drawCreature'
 import { BASE_RENDER_SIZE, CAMERA_TILT, getRenderDpr } from '../constants'
 import { useEngineStore } from '../store/useEngineStore';
 import { useTrackingStore } from '../features/tracking/useTrackingStore';
@@ -13,6 +13,9 @@ import { LightingPass } from './lightingPass'
 import { DustField } from './dust'
 import { drawSpeechBubbles } from './speechBubbles'
 import { EventAtmosphere } from './eventAtmosphere'
+
+// Reused every frame: clan id -> colour, only filled when zoomed in.
+const clanColorById = new Map<string, string>()
 
 /**
  * GameRenderer strictly paints pixels. It does not mutate world state.
@@ -244,6 +247,12 @@ export class GameRenderer {
 
     this.dust.draw(this.ctx, this.dpr, dt, true, logicalW, logicalH, world);
 
+    // Clan colours are only worth drawing when zoomed in; the wide view stays clean.
+    clanColorById.clear()
+    if (world.camera.zoom >= 1.2 && world.clans) {
+      for (const clan of world.clans) clanColorById.set(clan.id, clan.color)
+    }
+
     // 5. Draw Entities (Back to Front)
     for (let i = 0; i < this.entityCount; i++) {
       const entity = this.renderBuffer[i]!
@@ -251,6 +260,8 @@ export class GameRenderer {
         drawPlant(this.ctx, entity as Plant, worldHeight)
       } else {
         const creature = entity as Creature
+        const clanColor = creature.clanId ? clanColorById.get(creature.clanId) : undefined
+        if (clanColor) drawClanRing(this.ctx, creature, clanColor, worldHeight)
         drawCreatureShadow(this.ctx, creature, worldHeight)
         drawCreature(this.ctx, creature, worldHeight)
         

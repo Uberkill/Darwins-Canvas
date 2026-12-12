@@ -22,6 +22,7 @@ vi.mock('../features/journal/JournalPanel', () => ({ JournalPanel: () => <div>JO
 vi.mock('./components/SettingsControls', () => ({ SettingsControls: () => <div>SETTINGS CONTROLS</div> }))
 vi.mock('./components/CheckForUpdatesButton', () => ({ CheckForUpdatesButton: () => <div>CHECK UPDATES</div> }))
 vi.mock('./ResearchPanel', () => ({ ResearchPanel: () => <div>RESEARCH PANEL</div> }))
+vi.mock('../features/clans/ClanPanel', () => ({ ClanPanel: () => <div>CLAN PANEL</div> }))
 
 import { PauseMenuModal } from './PauseMenuModal'
 import { useUIStore } from '../store/useUIStore'
@@ -206,6 +207,16 @@ describe('PauseMenuModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Research/ }))
     expect(screen.getByText('RESEARCH PANEL')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
+  })
+
+  it('opens the clans tab and comes back', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Clans/ }))
+    expect(screen.getByText('CLAN PANEL')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()

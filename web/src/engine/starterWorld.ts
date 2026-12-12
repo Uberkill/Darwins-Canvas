@@ -3,6 +3,7 @@ import { buildCreature } from './creatureFactory'
 import { spawnCreature, spawnPlant, nextPlantId } from './entityManager'
 import { findLandSpawnPoint } from './spawnPoint'
 import { random } from './random'
+import { createClan } from './clans'
 
 /**
  * starterWorld.ts - the first thirty seconds.
@@ -46,6 +47,8 @@ export interface StarterSpec {
   size?: CreatureSize
   movement?: MovementType
   name?: string
+  /** Pre-assigned culture; without one the spawn founds or joins a clan. */
+  clanId?: string
 }
 
 /** Builds one placeholder creature and drops it on land. */
@@ -58,6 +61,8 @@ export function createStarterCreature(world: WorldState, spec: StarterSpec): Cre
     drawingData: starterDrawing(spec.diet),
     decals: [],
   }, world.worldWidth, world.worldHeight)
+
+  if (spec.clanId) creature.clanId = spec.clanId
 
   const point = findLandSpawnPoint(world)
   creature.x = point.x
@@ -89,11 +94,18 @@ export interface StarterWorldOptions {
 
 /** Populates a fresh world with a small, diverse living cast and food. */
 export function seedStarterWorld(world: WorldState, options: StarterWorldOptions = {}): void {
+  // Three founding cultures, one per diet, so the first world already reads as
+  // a society rather than a bag of identical creatures.
+  const clans: Record<DietType, string> = {
+    HERBIVORE: createClan(world).id,
+    OMNIVORE: createClan(world).id,
+    CARNIVORE: createClan(world).id,
+  }
   for (const spec of STARTER_CAST) {
-    createStarterCreature(world, spec)
+    createStarterCreature(world, { ...spec, clanId: clans[spec.diet] })
   }
   if (options.extraCreature) {
-    createStarterCreature(world, EXTRA_STARTER)
+    createStarterCreature(world, { ...EXTRA_STARTER, clanId: clans.HERBIVORE })
   }
 
   const plants = STARTER_PLANTS + (options.extraPlants ?? 0)

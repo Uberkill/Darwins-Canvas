@@ -292,6 +292,10 @@ Clan registry, clan identity and colours, the meme/knowledge spread, roles
 from skills, nest structure. Deliverable: creatures visibly belong to named
 groups and pass knowledge to children.
 
+*Progress:* clan identity shipped - registry, inheritance/joining/founding,
+extinction records, colour rings, inspector row and the Clans tab
+(`SAVE_VERSION` 4). The meme/knowledge spread is the next slice.
+
 ### Phase 2 - Settlements (large)
 Structures, resources, carry capacity, the work AI, farms and mines, the
 settlement digest and HUD. Deliverable: a camp grows into a village on its own.

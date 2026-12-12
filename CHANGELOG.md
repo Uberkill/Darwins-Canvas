@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: clan identity
+
+### Added
+- A `Clan` registry (`engine/clans.ts`): deterministic names and palette colours, founded from lineage, capped at 60 and persisted with saves. Members are counted from the living world, so a clan can never disagree with its creatures.
+- Every spawned creature belongs to a culture: it keeps an inherited clan, joins the nearest same-diet clan within range, or founds one. Starter worlds open with three founding clans, one per diet.
+- Extinct clans are marked once with a journal line ("The X clan faded into memory").
+- Clan colour rings around creatures when zoomed in, a clan row in the creature inspector, and a Clans tab in the pause menu (living clans by size, faded ones after).
+- `SAVE_VERSION` 4 adds the clan registry; older saves migrate with an empty registry.
+
+### Fixed
+- The inspector's "Research Capacity Full" state ignored the Field Notebook pin slot.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1280 unit tests passed, 5 probes skipped, across 166 files
+- Coverage 96.89% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: a 4x world size and the World Map
 
 ### Added

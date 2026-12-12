@@ -109,6 +109,39 @@ Each item: lint + typecheck + coverage gate + e2e green before commit, with a CH
 - The CI gate is committed and pushed; the git credential carries the `workflow` scope.
 - Re-check `docs/QUALITY.md` mutation figures before quoting them - they predate this session's engine changes.
 
+## Session handover - 2026-12-12 (clan identity)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Civilization Phase 1a: clan identity. A capped, persisted clan registry,
+  automatic clan assignment on every spawn (inherit / join / found), three
+  founding clans in a starter world, extinction records with journal lines,
+  colour rings at zoom, an inspector row and a Clans tab in the pause menu.
+  `SAVE_VERSION` 4 migrates older saves with an empty registry.
+- Before that: the 4x Continental world size, the World Map overlay, and the
+  civilization-era roadmap in `docs/CIVILIZATION_ROADMAP.md`.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1280 unit tests passed, 5 probes skipped, 166 files
+- Coverage 96.89% statements / 98.04% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Civilization Phase 1b - culture as memes: per-creature knowledge, teaching
+   nearby clan mates, loss when the last holder dies, culture points and the
+   discovery journal lines (`docs/CIVILIZATION_ROADMAP.md` section 5).
+2. Phase 2 - settlements (structures, resources, work AI); the design and the
+   save-schema plan are in the same document.
+3. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view:
+   species cards, Hall of Fame, naming/dynasties.
+
+### Drift checks
+- `SAVE_VERSION` is 4; bump it and add a migration branch for every new
+  persisted field.
+- Membership is derived, never stored: do not add a member list to `Clan`.
+
 ## Session handover - 2026-12-12 (goal chips, post-mortems, food web)
 
 Latest commit: see `git log -1`. `main` is clean and pushed.

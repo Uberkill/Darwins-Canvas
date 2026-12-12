@@ -4,6 +4,7 @@ import { CAMERA_TILT } from '../constants'
 import { TrackingManager } from '../features/tracking/trackingManager'
 import { resetAnalytics } from './worldRef'
 import { registerLineage, markLineageDeath } from './lineage'
+import { ensureCreatureClan } from './clans'
 import { GRIEF_DURATION } from '../constants'
 
 // Fast monotonic counter for plant IDs.
@@ -17,6 +18,8 @@ export function nextPlantId(): string { return 'p' + (++_plantIdCounter) }
  * Safely adds a creature to the world.
  */
 export function spawnCreature(world: WorldState, creature: Creature): void {
+  // Every creature belongs to a culture: inherited, joined or founded here.
+  ensureCreatureClan(world, creature)
   registerLineage(world, creature)
   world.creatures.push(creature)
 }
@@ -68,6 +71,7 @@ export function resetWorld(world: WorldState): void {
   world.activeLure = null
   world.journal = []
   world.lineage = []
+  world.clans = []
   world.scratchpad.journalTimer = 0
   world.scratchpad.lastDietCounts = undefined
   world.scratchpad.lastWeather = undefined

@@ -12,6 +12,7 @@ import { LifeSystem } from './systems/LifeSystem'
 import { clampEntitiesToWorld, TERRAIN_CELL_SIZE } from './worldRef'
 import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
+import { tickClans } from './clans'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -225,6 +226,14 @@ export function simulate(world: WorldState, dt: number): void {
   
   // Actually remove them from the arrays safely
   flushDeadEntities(world);
+
+  // Clans are a 1 Hz concern: membership is counted from the living world,
+  // and an extinct clan only needs one journal line.
+  world.scratchpad.clanTickTimer = (world.scratchpad.clanTickTimer ?? 1) - dt;
+  if (world.scratchpad.clanTickTimer <= 0) {
+    world.scratchpad.clanTickTimer = 1;
+    tickClans(world);
+  }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────
   if (world.activeLure) {

@@ -100,6 +100,10 @@ Players can save individual creatures to a persistent catalog:
 - Nodes store parent, generation, diet, movement, size and birth/death time.
 - The inspector shows the ancestry chain (up to 6 generations) and the count of living descendants.
 
+### Clans
+- The cultural layer above lineage (`clans.ts`): a capped registry of named, coloured clans persisted with saves. A creature inherits its parent's clan, joins the nearest same-diet clan, or founds a new one; members are counted from the living world.
+- A starter world opens with one founding clan per diet. Clans with no members are marked extinct once (journal line) and kept as history. The Clans tab in the pause menu lists living clans by size, faded ones after; colour rings mark creatures when zoomed in.
+
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
 - Entries store a template key plus data, so old saves stay readable when copy changes.

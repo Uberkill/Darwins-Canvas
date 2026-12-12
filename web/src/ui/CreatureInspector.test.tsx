@@ -18,6 +18,7 @@ import { worldRef } from '../engine/worldRef'
 import { createMockWorld, createMockCreature } from '../test/factories'
 import { useUIStore } from '../store/useUIStore'
 import { useTrackingStore } from '../features/tracking/useTrackingStore'
+import { useRewardsStore } from '../features/rewards/useRewardsStore'
 import { audio } from '../engine/audioEngine'
 
 function setup(creatureOverrides: Record<string, unknown> = {}) {
@@ -32,6 +33,7 @@ describe('CreatureInspector', () => {
     lineageMock.ancestry = []
     lineageMock.descendants = []
     useTrackingStore.setState({ trackedIds: new Set(), unreadReports: 0 })
+    useRewardsStore.setState({ unlocks: [] })
   })
 
   afterEach(() => {
@@ -56,6 +58,28 @@ describe('CreatureInspector', () => {
     expect(screen.getByText('"Looking for food"')).toBeInTheDocument()
     expect(screen.getByText('EATING (IDLE)')).toBeInTheDocument()
     expect(screen.getByText('50 / 100')).toBeInTheDocument()
+  })
+
+  it('shows the creature\'s clan and its living size', async () => {
+    setup({ clanId: 'clan-a' })
+    worldRef.current.clans = [{ id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    worldRef.current.creatures.push(createMockCreature({ clanId: 'clan-a' }))
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Ember Kin')).toBeInTheDocument()
+    expect(screen.getByText('2 members')).toBeInTheDocument()
+  })
+
+  it('uses the researched pin capacity', async () => {
+    setup()
+    useRewardsStore.setState({ unlocks: ['research:field-notebook'] })
+    useTrackingStore.setState({ trackedIds: new Set(['a', 'b', 'c']) })
+
+    render(<CreatureInspector />)
+
+    // Three pins is full only at the base capacity of three.
+    expect(await screen.findByText('Tag for Research')).toBeInTheDocument()
   })
 
   it('shows generation, veteran and boss badges when earned', async () => {

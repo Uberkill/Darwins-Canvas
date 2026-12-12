@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -7,6 +7,7 @@ import { worldRef } from '../engine/worldRef'
 import './PauseMenuModal.css'
 import { JournalPanel } from '../features/journal/JournalPanel'
 import { ResearchPanel } from './ResearchPanel'
+import { ClanPanel } from '../features/clans/ClanPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -25,7 +26,7 @@ export function PauseMenuModal() {
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const [transferError, setTransferError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<'main' | 'settings' | 'journal' | 'research'>('main')
+  const [activeTab, setActiveTab] = useState<'main' | 'settings' | 'journal' | 'research' | 'clans'>('main')
   const [showSlotPicker, setShowSlotPicker] = useState(false)
   const [slotSaves, setSlotSaves] = useState<Record<string, SaveSlotMetadata | null>>({})
   const containerRef = useRef<HTMLDivElement>(null)
@@ -223,7 +224,7 @@ export function PauseMenuModal() {
     <div className="pause-backdrop">
       <div className="pause-modal" ref={containerRef} role="dialog" aria-modal="true" aria-label="Pause menu">
         <div className="pause-header">
-          <h2>{activeTab === 'settings' ? 'Settings' : activeTab === 'journal' ? 'Field Journal' : activeTab === 'research' ? 'Research' : 'Paused'}</h2>
+          <h2>{activeTab === 'settings' ? 'Settings' : activeTab === 'journal' ? 'Field Journal' : activeTab === 'research' ? 'Research' : activeTab === 'clans' ? 'Clans' : 'Paused'}</h2>
         </div>
 
         <div className="pause-content">
@@ -327,6 +328,10 @@ export function PauseMenuModal() {
                 <FlaskConical size={24} /> Research
               </button>
 
+              <button className="pause-btn" onClick={() => setActiveTab('clans')}>
+                <Users size={24} /> Clans
+              </button>
+
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
                 <Settings size={24} /> Audio & UI Scale
               </button>
@@ -365,6 +370,13 @@ export function PauseMenuModal() {
           ) : activeTab === 'research' ? (
             <>
               <ResearchPanel />
+              <button className="pause-btn" onClick={() => setActiveTab('main')}>
+                <Check size={24} /> Back
+              </button>
+            </>
+          ) : activeTab === 'clans' ? (
+            <>
+              <ClanPanel />
               <button className="pause-btn" onClick={() => setActiveTab('main')}>
                 <Check size={24} /> Back
               </button>

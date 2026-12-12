@@ -203,6 +203,29 @@ export function drawCreature(ctx: CanvasRenderingContext2D, creature: Creature, 
  * Shadow also uses depth scale: far shadows are smaller (matching smaller creature).
  * Shadow fades and shrinks as the creature rises above the ground (hoppers).
  */
+/**
+ * A small clan-coloured ring at the creature's feet. The Renderer only calls
+ * this when zoomed in, so a wide view of a big country stays clean.
+ */
+export function drawClanRing(
+  ctx: CanvasRenderingContext2D,
+  creature: Creature,
+  color: string,
+  worldHeight: number = 900,
+): void {
+  const depthScale = getDepthScale(creature.y, worldHeight)
+  const radius = Math.max(4, 9 * depthScale * (creature.currentScale || 1))
+  ctx.save()
+  ctx.translate(creature.x, creature.y * CAMERA_TILT)
+  ctx.scale(1, CAMERA_TILT)
+  ctx.beginPath()
+  ctx.arc(0, 0, radius, 0, Math.PI * 2)
+  ctx.strokeStyle = color
+  ctx.lineWidth = 2.5 / CAMERA_TILT
+  ctx.stroke()
+  ctx.restore()
+}
+
 export function drawCreatureShadow(ctx: CanvasRenderingContext2D, creature: Creature, worldHeight: number = 900): void {
   const size        = BASE_RENDER_SIZE * creature.renderScale * (creature.currentScale || 1.0)
   let z             = creature.z  // elevation

@@ -5,7 +5,9 @@ import type { Creature } from '../types';
 import { Target, X } from 'lucide-react';
 import './CreatureInspector.css';
 import { useUIStore } from '../store/useUIStore';
-import { useTrackingStore } from '../features/tracking/useTrackingStore';
+import { useTrackingStore, maxTrackedFor } from '../features/tracking/useTrackingStore';
+import { useRewardsStore } from '../features/rewards/useRewardsStore';
+import { getClan } from '../engine/clans';
 import { audio } from '../engine/audioEngine';
 import { MoodIcon } from './MoodIcon';
 import { LineageTreeModal } from './LineageTreeModal';
@@ -24,7 +26,9 @@ export const CreatureInspector: React.FC = () => {
   }, [creature?.id]);
   
   // Targeted selectors to prevent 60fps re-renders
-  const isTrackingFull = useTrackingStore((s) => s.trackedIds.size >= 3);
+  const unlocks = useRewardsStore((s) => s.unlocks);
+  const maxTracked = maxTrackedFor(unlocks);
+  const isTrackingFull = useTrackingStore((s) => s.trackedIds.size >= maxTracked);
   const isTracked = useTrackingStore((s) => s.trackedIds.has(selectedCreatureId || ''));
   const tagCreature = useTrackingStore((s) => s.tagCreature);
 
@@ -60,6 +64,9 @@ export const CreatureInspector: React.FC = () => {
   const descendants = getLivingDescendants(worldRef.current.lineage, worldRef.current.creatures, creature?.id ?? '');
 
   if (!creature) return null;
+
+  const clan = getClan(worldRef.current, creature.clanId);
+  const clanMembers = clan ? worldRef.current.creatures.filter((c) => c.clanId === clan.id).length : 0;
 
   const lifespanPct = Math.min(100, Math.max(0, Math.round((creature.age / creature.maxAge) * 100)));
   const healthPct = Math.min(100, Math.max(0, Math.round((creature.health / creature.maxHealth) * 100)));
@@ -181,6 +188,17 @@ export const CreatureInspector: React.FC = () => {
       <div className="inspector-intent">
         "{creature.intent}"
       </div>
+
+      {/* Clan */}
+      {clan && (
+        <div className="inspector-clan">
+          <span className="inspector-clan-dot" style={{ background: clan.color }} />
+          <span className="inspector-clan-name">{clan.name}</span>
+          <span className="inspector-clan-members">
+            {clanMembers} member{clanMembers === 1 ? '' : 's'}
+          </span>
+        </div>
+      )}
 
       {/* Lineage */}
       {(ancestry.length > 0 || descendants.length > 0) && (
