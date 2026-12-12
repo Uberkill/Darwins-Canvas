@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  adjustRelation, areAtWar, getRelation, otherClanId, pruneRelations, relationsOf,
+  adjustRelation, areAtWar, getRelation, otherClanId, pairKey, pruneRelations, relationsOf,
   RELATION_CAP, RELATION_DECAY, RELATION_FRICTION, RELATION_MAX, RELATION_MIN, stance,
-  tickRelations,
+  tickRelations, TRADE_INTERVAL,
 } from './relations'
 import { createMockWorld } from '../test/factories'
 
@@ -85,6 +85,69 @@ describe('relations', () => {
     tickRelations(world)
 
     expect(getRelation(world, 'a', 'b')).toBe(RELATION_FRICTION)
+  })
+
+  it('trades between friendly settlements, balancing their stores', () => {
+    const world = worldWithClans('a', 'b')
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 200, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+    adjustRelation(world, 'a', 'b', 30)
+    world.clans![0].stockpile = { wood: 10, stone: 0 }
+    world.clans![1].stockpile = { wood: 0, stone: 8 }
+    world.scratchpad.tradeTimers = new Map([[pairKey('a', 'b'), TRADE_INTERVAL - 1]])
+
+    tickRelations(world)
+
+    expect(world.clans![0].stockpile).toEqual({ wood: 9, stone: 1 })
+    expect(world.clans![1].stockpile).toEqual({ wood: 1, stone: 7 })
+  })
+
+  it('trades allies two units at a time', () => {
+    const world = worldWithClans('a', 'b')
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 200, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+    world.relations = [{ a: 'a', b: 'b', value: 60 }]
+    world.clans![0].stockpile = { wood: 10, stone: 0 }
+    world.clans![1].stockpile = { wood: 0, stone: 0 }
+    world.scratchpad.tradeTimers = new Map([[pairKey('a', 'b'), TRADE_INTERVAL - 1]])
+
+    tickRelations(world)
+
+    expect(world.clans![0].stockpile!.wood).toBe(8)
+    expect(world.clans![1].stockpile!.wood).toBe(2)
+  })
+
+  it('does not trade with strangers', () => {
+    const world = worldWithClans('a', 'b')
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 200, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+    world.clans![0].stockpile = { wood: 10, stone: 0 }
+    world.clans![1].stockpile = { wood: 0, stone: 0 }
+    world.scratchpad.tradeTimers = new Map([[pairKey('a', 'b'), TRADE_INTERVAL - 1]])
+
+    tickRelations(world)
+
+    expect(world.clans![0].stockpile!.wood).toBe(10)
+    expect(world.clans![1].stockpile!.wood).toBe(0)
+  })
+
+  it('keeps allies from border friction', () => {
+    const world = worldWithClans('a', 'b')
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 200, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+    world.relations = [{ a: 'a', b: 'b', value: 60 }]
+
+    tickRelations(world)
+
+    expect(getRelation(world, 'a', 'b')).toBeCloseTo(60 - RELATION_DECAY)
   })
 
   it('prunes pairs with an extinct clan', () => {

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, warPairKey, WARRIORS_PER_SIDE,
+  PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, WARRIORS_PER_SIDE,
 } from './war'
+import { pairKey } from './relations'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { WorldState } from '../types'
 
@@ -97,7 +98,7 @@ describe('war', () => {
   })
 
   it('exhausts a long war into peace', () => {
-    world.scratchpad.warTimers = new Map([[warPairKey('clan-a', 'clan-b'), WAR_TIMEOUT - 1]])
+    world.scratchpad.warTimers = new Map([[pairKey('clan-a', 'clan-b'), WAR_TIMEOUT - 1]])
 
     tickWar(world)
 

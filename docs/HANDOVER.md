@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1383 passed, 5 diagnostic probes skipped, 173 files |
+| Unit tests | 1387 passed, 5 diagnostic probes skipped, 173 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.75% statements / 97.98% lines**, enforced by
+Whole-tree unit coverage: **96.75% statements / 97.97% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,36 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (trade)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Friendly settlements within 900px balance their stockpiled wood and stone
+  every 10 seconds (2 units per resource for allies).
+- Allies stop suffering border friction.
+- `pairKey` now serves relations, trade and war; `clanStockpile` lives in
+  `clans.ts` so relations can read stores without a cycle.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1387 unit tests passed, 5 probes skipped, 173 files
+- Coverage 96.75% statements / 97.97% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Alliances that pull allies into wars, or clan knowledge exchange through trade, or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 5-8 (Darwinpedia cards, Hall of Fame, naming, share card).
+
+### Drift checks
+- Trade clocks are transient (`scratchpad.tradeTimers`); stockpiles are persisted
+  on clans and normalized on load.
+- `tickRelations` runs before `tickWar`; both iterate the same relation records,
+  so never mutate the array while iterating it.
+- Relations helpers (`getRelation`, `adjustRelation`) are the only way to touch
+  a pair.
 
 ## Session handover - 2026-12-12 (organised war)
 

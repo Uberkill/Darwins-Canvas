@@ -313,6 +313,8 @@ export interface WorldScratchpad {
   warParties?: Map<string, { targetClanId: string }>;
   /** Pair key -> seconds spent at war, for exhaustion. Transient. */
   warTimers?: Map<string, number>;
+  /** Pair key -> seconds since the last trade, per friendly pair. Transient. */
+  tradeTimers?: Map<string, number>;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

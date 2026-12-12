@@ -6,6 +6,7 @@ import { TERRAIN_CELL_SIZE } from './worldRef'
 import { getPlantCap } from '../constants'
 import { creditDevotion, spendDevotion } from './devotion'
 import { adjustRelation, RELATION_RAID } from './relations'
+import { clanStockpile } from './clans'
 
 /**
  * settlements.ts - creatures that work together on a home.
@@ -103,14 +104,6 @@ export function clanNest(world: WorldState, clanId: string | undefined): Structu
   if (!clanId) return undefined
   return (world.structures ?? []).find((structure) =>
     structure.clanId === clanId && structure.type === 'NEST' && structure.progress >= 1)
-}
-
-/** The clan's banked materials, created on demand for pre-stockpile saves. */
-export function clanStockpile(world: WorldState, clanId: string): ClanStockpile | undefined {
-  const clan = world.clans?.find((entry) => entry.id === clanId)
-  if (!clan) return undefined
-  clan.stockpile ??= { wood: 0, stone: 0 }
-  return clan.stockpile
 }
 
 function stockKey(resource: 'WOOD' | 'STONE'): keyof ClanStockpile {

@@ -1,4 +1,4 @@
-import type { Clan, Creature, WorldState } from '../types'
+import type { Clan, ClanStockpile, Creature, WorldState } from '../types'
 import { pushJournal } from './journal'
 
 /**
@@ -28,6 +28,14 @@ const NAME_SECOND = ['Kin', 'Folk', 'Pack', 'Brood', 'Walkers', 'Hearth', 'Roots
 export function getClan(world: WorldState, id: string | undefined): Clan | undefined {
   if (!id) return undefined
   return world.clans?.find((clan) => clan.id === id)
+}
+
+/** The clan's banked materials, created on demand for pre-stockpile saves. */
+export function clanStockpile(world: WorldState, clanId: string): ClanStockpile | undefined {
+  const clan = getClan(world, clanId)
+  if (!clan) return undefined
+  clan.stockpile ??= { wood: 0, stone: 0 }
+  return clan.stockpile
 }
 
 /** Living members per clan in one pass. Empty clans are absent from the map. */

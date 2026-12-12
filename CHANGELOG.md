@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: trade between friendly clans
+
+### Added
+- Friendly settlements within 900px balance their stockpiled wood and stone every 10 seconds, two units per resource for allies.
+- Allies no longer suffer border friction, so an alliance can hold.
+- `pairKey` is shared by the relations, trade and war clocks; `clanStockpile` moved to `clans.ts` to keep the diplomacy layer cycle-free.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1387 unit tests passed, 5 probes skipped, across 173 files
+- Coverage 96.75% statements / 97.97% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: organised war
 
 ### Added

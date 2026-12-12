@@ -1,5 +1,6 @@
-import type { ClanRelation, WorldState } from '../types'
+import type { ClanRelation, ClanStockpile, WorldState } from '../types'
 import { pushJournal } from './journal'
+import { clanStockpile } from './clans'
 
 /**
  * relations.ts - the diplomacy layer between clans.
@@ -24,6 +25,12 @@ export const FRICTION_RADIUS = 450
 export const ALLY_AT = 50
 export const WAR_AT = -50
 
+/** Friendly settlements this close swap stock every interval. */
+export const TRADE_RADIUS = 900
+export const TRADE_INTERVAL = 10
+export const TRADE_SURPLUS = 2
+export const TRADE_MIN_VALUE = 10
+
 export type Stance = 'WAR' | 'WARY' | 'NEUTRAL' | 'FRIENDLY' | 'ALLY'
 
 export function stance(value: number): Stance {
@@ -36,6 +43,11 @@ export function stance(value: number): Stance {
 
 function ordered(a: string, b: string): [string, string] {
   return a < b ? [a, b] : [b, a]
+}
+
+/** Stable key for a clan pair, shared by relations, war and trade clocks. */
+export function pairKey(a: string, b: string): string {
+  return a < b ? `${a}|${b}` : `${b}|${a}`
 }
 
 export function getRelation(world: WorldState, a: string, b: string): number {
@@ -102,9 +114,39 @@ export function tickRelations(world: WorldState): void {
       if (a.clanId === b.clanId) continue
       const dx = a.x - b.x
       const dy = a.y - b.y
-      if (dx * dx + dy * dy <= FRICTION_RADIUS * FRICTION_RADIUS) {
+      const distSq = dx * dx + dy * dy
+      const value = getRelation(world, a.clanId, b.clanId)
+
+      // Allies are past border friction; everyone else wears down nearby.
+      if (distSq <= FRICTION_RADIUS * FRICTION_RADIUS && value < ALLY_AT) {
         adjustRelation(world, a.clanId, b.clanId, RELATION_FRICTION)
       }
+
+      if (distSq > TRADE_RADIUS * TRADE_RADIUS || value < TRADE_MIN_VALUE) continue
+      const timers = world.scratchpad.tradeTimers ?? (world.scratchpad.tradeTimers = new Map())
+      const key = pairKey(a.clanId, b.clanId)
+      const elapsed = (timers.get(key) ?? 0) + 1
+      if (elapsed < TRADE_INTERVAL) {
+        timers.set(key, elapsed)
+        continue
+      }
+      timers.set(key, 0)
+      const stockA = clanStockpile(world, a.clanId)
+      const stockB = clanStockpile(world, b.clanId)
+      if (stockA && stockB) tradeStock(stockA, stockB, value >= ALLY_AT ? 2 : 1)
+    }
+  }
+}
+
+/** Moves surplus from the richer store to the poorer one, one resource at a time. */
+function tradeStock(a: ClanStockpile, b: ClanStockpile, amount: number): void {
+  for (const key of ['wood', 'stone'] as const) {
+    if (a[key] - b[key] >= TRADE_SURPLUS) {
+      a[key] -= amount
+      b[key] += amount
+    } else if (b[key] - a[key] >= TRADE_SURPLUS) {
+      b[key] -= amount
+      a[key] += amount
     }
   }
 }

@@ -1,7 +1,7 @@
 import type { WorldState } from '../types'
 import { getClan } from './clans'
 import { clanNest, clanStructures, STRUCTURE_DEFS } from './settlements'
-import { getRelation, WAR_AT } from './relations'
+import { getRelation, pairKey, WAR_AT } from './relations'
 import { killStructure } from './entityManager'
 import { pushJournal } from './journal'
 
@@ -20,10 +20,6 @@ export const WAR_SIEGE_DPS = 6
 export const WAR_REACH = 40
 export const WAR_MIN_HUNGER = 25
 export const PEACE_VALUE = -20
-
-export function warPairKey(a: string, b: string): string {
-  return a < b ? `${a}|${b}` : `${b}|${a}`
-}
 
 /** Fills a clan's war party up to its quota, targeting a given enemy clan. */
 function assignParty(world: WorldState, clanId: string, enemyId: string): void {
@@ -65,7 +61,7 @@ export function tickWar(world: WorldState): void {
   }
 
   for (const relation of relations) {
-    const key = warPairKey(relation.a, relation.b)
+    const key = pairKey(relation.a, relation.b)
     if (relation.value > WAR_AT) {
       timers.delete(key)
       continue
