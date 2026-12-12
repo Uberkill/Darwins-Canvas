@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: allied knowledge exchange
+
+### Added
+- Allied clans now trade ideas as well as goods: on each trade tick one meme the teacher clan still holds can pass to a member of the student clan, in both directions, with a journal line.
+- `shareKnowledge` in `culture.ts` owns the transfer; the relations trade loop calls it only for alliances.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1389 unit tests passed, 5 probes skipped, across 173 files
+- Coverage 96.73% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: trade between friendly clans
 
 ### Added

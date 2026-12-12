@@ -325,9 +325,9 @@ Settlements-tab Blessing and on the priced Bless and Dread god tools. Clans now
 keep persisted pairwise relations: mating warms a pair, kills and raids cool
 it, border friction wears it down, wars close mating borders, and the Clans tab
 shows the strongest ties. War now has war parties that march on enemy nests and
-a war-exhaustion clock that forces peace; friendly settlements trade stockpiles
-and allies stop border friction. Per-clan devotion meters, offerings and formal
-diplomacy remain.
+a war-exhaustion clock that forces peace; friendly settlements trade stockpiles,
+allies stop border friction and allied trade carries memes between cultures.
+Per-clan devotion meters, offerings and formal diplomacy remain.
 
 ### Phase 4 - Chronicle and share (medium)
 Chapter generation, the Hall of Fame, the saga postcard, civilization

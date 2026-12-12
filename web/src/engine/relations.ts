@@ -1,6 +1,7 @@
 import type { ClanRelation, ClanStockpile, WorldState } from '../types'
 import { pushJournal } from './journal'
 import { clanStockpile } from './clans'
+import { shareKnowledge } from './culture'
 
 /**
  * relations.ts - the diplomacy layer between clans.
@@ -134,6 +135,11 @@ export function tickRelations(world: WorldState): void {
       const stockA = clanStockpile(world, a.clanId)
       const stockB = clanStockpile(world, b.clanId)
       if (stockA && stockB) tradeStock(stockA, stockB, value >= ALLY_AT ? 2 : 1)
+      // Alliances carry ideas as well as goods.
+      if (value >= ALLY_AT) {
+        shareKnowledge(world, a.clanId, b.clanId)
+        shareKnowledge(world, b.clanId, a.clanId)
+      }
     }
   }
 }

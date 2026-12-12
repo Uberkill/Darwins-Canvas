@@ -33,6 +33,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   clanFaded: (d) => `The ${d.name} clan faded into memory`,
   clanDiscovery: (d) => `The ${d.clan} clan discovered ${d.knowledge}`,
   clanKnowledgeLost: (d) => `The ${d.clan} clan lost the secret of ${d.knowledge}`,
+  clanTradedKnowledge: (d) => `The ${d.clan} clan learned ${d.knowledge} from the ${d.teacher} clan`,
   structureBuilt: (d) => `The ${d.clan} clan built a ${d.structure}`,
   blessing: (d) => `The ${d.clan} clan received a blessing`,
   structureLost: (d) => `The ${d.clan} clan lost its ${d.structure} to raiders`,

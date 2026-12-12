@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   addCulture, CULTURE_PER_KNOWLEDGE, inheritedKnowledge, KNOWLEDGE, knownBy,
-  teachKnowledge, TEACH_RADIUS,
+  shareKnowledge, teachKnowledge, TEACH_RADIUS,
 } from './culture'
 import { createClan } from './clans'
 import { createMockCreature, createMockWorld } from '../test/factories'
@@ -27,6 +27,33 @@ describe('culture', () => {
     expect(clan.discovered).toEqual(['FORAGING'])
     expect(creature.knowledge).toEqual(['FORAGING'])
     expect(world.journal!.some((entry) => entry.textKey === 'clanDiscovery')).toBe(true)
+  })
+
+  it('passes a held meme to another clan through trade', () => {
+    const teacher = createClan(world)
+    const student = createClan(world)
+    teacher.discovered = ['FORAGING']
+    const holder = createMockCreature({ clanId: teacher.id, knowledge: ['FORAGING'] })
+    const learner = createMockCreature({ clanId: student.id })
+    world.creatures = [holder, learner]
+
+    expect(shareKnowledge(world, teacher.id, student.id)).toBe('FORAGING')
+    expect(student.discovered).toEqual(['FORAGING'])
+    expect(learner.knowledge).toEqual(['FORAGING'])
+    expect(world.journal!.some((entry) => entry.textKey === 'clanTradedKnowledge')).toBe(true)
+
+    // Already shared: nothing else to give.
+    expect(shareKnowledge(world, teacher.id, student.id)).toBeUndefined()
+  })
+
+  it('does not trade a meme with no living holder', () => {
+    const teacher = createClan(world)
+    const student = createClan(world)
+    teacher.discovered = ['FORAGING']
+    world.creatures = [createMockCreature({ clanId: student.id })]
+
+    expect(shareKnowledge(world, teacher.id, student.id)).toBeUndefined()
+    expect(student.discovered).toBeUndefined()
   })
 
   it('does nothing for a creature without a clan', () => {

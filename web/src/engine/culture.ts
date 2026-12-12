@@ -111,6 +111,41 @@ export function teachKnowledge(world: WorldState): void {
   }
 }
 
+/**
+ * Trade of ideas between clans: the first meme the teacher clan still holds a
+ * living holder for, and the student lacks, passes to the student's nearest
+ * member (array order) and into its registry. Returns the meme id, if any.
+ */
+export function shareKnowledge(world: WorldState, fromClanId: string, toClanId: string): string | undefined {
+  if (fromClanId === toClanId) return undefined
+  const from = getClan(world, fromClanId)
+  const to = getClan(world, toClanId)
+  if (!from || !to) return undefined
+  const student = world.creatures.find((creature) => creature.clanId === toClanId && creature.health > 0)
+  if (!student) return undefined
+
+  for (const knowledgeId of from.discovered ?? []) {
+    if ((to.discovered ?? []).includes(knowledgeId)) continue
+    const holder = world.creatures.some((creature) =>
+      creature.clanId === fromClanId && creature.knowledge?.includes(knowledgeId))
+    if (!holder) continue
+
+    to.discovered = [...(to.discovered ?? []), knowledgeId]
+    student.knowledge = [...(student.knowledge ?? []), knowledgeId]
+    pushJournal(world, {
+      type: 'MILESTONE',
+      textKey: 'clanTradedKnowledge',
+      data: {
+        clan: to.name,
+        knowledge: knowledgeById(knowledgeId)?.name ?? knowledgeId,
+        teacher: from.name,
+      },
+    })
+    return knowledgeId
+  }
+  return undefined
+}
+
 /** Union of two parents' memes, cloned so a baby never shares an array. */
 export function inheritedKnowledge(parent: Creature, secondParent?: Creature): string[] {
   return [...new Set([...(parent.knowledge ?? []), ...(secondParent?.knowledge ?? [])])]

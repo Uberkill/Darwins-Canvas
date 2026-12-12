@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1387 passed, 5 diagnostic probes skipped, 173 files |
+| Unit tests | 1389 passed, 5 diagnostic probes skipped, 173 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.75% statements / 97.97% lines**, enforced by
+Whole-tree unit coverage: **96.73% statements / 97.96% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,33 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (allied knowledge exchange)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Allied trade now carries memes: each trade tick, one meme the teacher
+  clan still holds can pass to a member of the student clan, both directions.
+- `shareKnowledge(world, fromClanId, toClanId)` in `engine/culture.ts` owns the
+  transfer and the journal line; `tickRelations` calls it only for allies.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1389 unit tests passed, 5 probes skipped, 173 files
+- Coverage 96.73% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Alliances that pull allies into wars, or formal peace deals, or
+2. per-clan devotion meters and offerings, or
+3. Tier 1 items 5-8 (Darwinpedia cards, Hall of Fame, naming, share card).
+
+### Drift checks
+- Knowledge is only real while a living member holds it: `shareKnowledge`
+  gives the meme to a member as it registers it, or `teachKnowledge` would
+  report it lost on the next pass.
+- The trade loop calls `shareKnowledge` only at `ALLY_AT` or above.
 
 ## Session handover - 2026-12-12 (trade)
 
