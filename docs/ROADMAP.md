@@ -60,6 +60,10 @@ Every feature below should serve at least two of those.
 
 ## Tier 3 - Later (big bets)
 
+> The civilization arc below has a full design in
+> `docs/CIVILIZATION_ROADMAP.md` (clans, settlements, knowledge, faith,
+> diplomacy, the chronicle and the phased plan).
+
 16. **Story campaigns.** Named characters, goals and twists across chapters,
     reusing the expedition engine.
 17. **Breeding lab.** Pick two creatures, see inherited traits, steer a lineage.
@@ -68,6 +72,20 @@ Every feature below should serve at least two of those.
 19. **Comparison and leaderboards.** Same seed, different runs - needs a small
     backend or static daily seed files.
 20. **Classroom accounts.** Progress sync and teacher dashboards.
+
+## Tier 4 - The civilization era (see `docs/CIVILIZATION_ROADMAP.md`)
+
+21. **Clans and culture.** Clan identity from lineage, named clans, roles,
+    and knowledge as memes that spread by teaching - and can be lost.
+22. **Settlements.** Structures (nest, hut, granary, farm, mine, wall,
+    shrine), resources, carry capacity and a work AI.
+23. **Civilization stages.** Camp to city-state, gated by population,
+    structures, knowledge and prestige, with a settlement HUD.
+24. **Faith and the player.** Devotion from creature experience, Faith/Fear
+    currencies, and priced god powers.
+25. **Diplomacy and war.** Territory, relations, raids, alliances and peace.
+26. **The chronicle.** Journal chapters, clan pages, the Hall of Fame and a
+    shareable saga postcard.
 
 ## Queued implementation notes
 
