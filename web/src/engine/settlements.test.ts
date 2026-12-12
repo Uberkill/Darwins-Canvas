@@ -6,8 +6,8 @@ import {
   findLandNear, GATHER_TIME,
   GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
   moveBabyToNest, nearestPlant, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
-  SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STRUCTURE_DEFS,
-  STRUCTURE_REGEN, tickSettlements, updateWork,
+  SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STONE_PER_ROCK_CELL,
+  STRUCTURE_DEFS, STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
 import { FEAR_PER_SMITE } from './devotion'
 import { createClan } from './clans'
@@ -302,7 +302,7 @@ describe('settlements', () => {
     worker.x = 500
     worker.y = 500
     updateWork(s.world, HAUL_TIME)
-    expect(s.world.structures![0].stone).toBe(1)
+    expect(s.world.structures![0].stone).toBe(STONE_PER_ROCK_CELL)
   })
 
   it('marks clan members inside a finished wall as sheltered', () => {
@@ -476,7 +476,44 @@ describe('settlements', () => {
     tickSettlements(s.world)
 
     expect(s.world.scratchpad.terrain![5 * 20 + 5]).toBe(1)
-    expect(s.world.structures!.find((entry) => entry.id === 'site')!.stone).toBe(1)
+    expect(s.world.structures!.find((entry) => entry.id === 'site')!.stone).toBe(STONE_PER_ROCK_CELL)
+  })
+
+  it('places a mine beside its stone', () => {
+    s.world.scratchpad.terrain = new Uint8Array(20 * 10).fill(1)
+    s.world.scratchpad.terrainWidth = 20
+    s.world.scratchpad.terrainHeight = 10
+    s.world.scratchpad.terrain[5 * 20 + 15] = 3 // rock at (1550, 550)
+    s.world.structures = [
+      structure({ id: 'nest', type: 'NEST', clanId: s.clan.id }),
+      structure({ id: 'farm', type: 'FARM', clanId: s.clan.id }),
+    ]
+
+    tickSettlements(s.world)
+
+    const mine = s.world.structures!.find((entry) => entry.type === 'MINE')!
+    expect(Math.hypot(mine.x - 1550, mine.y - 550)).toBeLessThan(150)
+  })
+
+  it('scales workers with the settlement and keeps only assigned ones', () => {
+    s.world.structures = [
+      structure({ id: 'nest', clanId: s.clan.id }),
+      structure({ id: 'farm', type: 'FARM', clanId: s.clan.id, progress: 0, wood: 0 }),
+    ]
+    s.world.plants = Array.from({ length: 12 }, (_, i) => createMockPlant({ x: 500 + i, y: 520 }))
+    const extra = Array.from({ length: 6 }, (_, i) =>
+      createMockCreature({ id: `w${i}`, clanId: s.clan.id, x: 500 + i, y: 500 }))
+    s.world.creatures = [s.a, s.b, ...extra]
+    s.world.scratchpad.workOrders = new Map([['w5', {
+      structureId: 'farm', phase: 'GATHER', resource: 'WOOD',
+      gatherX: 500, gatherY: 520, timer: 0, carried: 0, fromStockpile: false,
+    }]])
+
+    tickSettlements(s.world)
+
+    // Three base workers plus one finished structure = four; w5 is beyond it.
+    expect(s.world.scratchpad.workOrders!.has('w5')).toBe(false)
+    expect(s.world.scratchpad.workOrders!.size).toBe(4)
   })
 
   it('filters who can work', () => {

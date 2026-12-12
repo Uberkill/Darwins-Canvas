@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: the core civilization loop stalled
+
+### Fixed
+- A settlement could not grow past its first buildings in normal play. The new audit probe (a starter world run for 20 simulated minutes) now reaches City-state at about minute 12.
+- Worker orders leaked past the worker cap: only the currently assigned crew keeps a site order, and the crew scales from three to eight with finished structures.
+- The gather window dropped from 2s to 0.5s, so a plant eaten mid-chop no longer wastes most trips.
+- A rock cell now yields 3 stone, mines are sited beside their stone, and starter worlds seed rock patches - the stone tiers were unreachable in a default sandbox.
+
+### Added
+- `civilization.simulation.test.ts`: a probe that reports a starter world's civilization trajectory (run with `BALANCE_PROBES=1`).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1438 unit tests passed, 6 probes skipped, across 181 files
+- Coverage 96.63% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the saga postcard
 
 ### Added

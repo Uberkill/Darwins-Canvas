@@ -81,6 +81,27 @@ const STARTER_CAST: StarterSpec[] = [
 ]
 
 const STARTER_PLANTS = 24
+/** Rock patches give a fresh sandbox a stone source for its settlements. */
+const STARTER_ROCK_PATCHES = 5
+const STARTER_ROCK_CELLS = 10
+
+function seedRock(world: WorldState): void {
+  const terrain = world.scratchpad.terrain
+  const tw = world.scratchpad.terrainWidth
+  const th = world.scratchpad.terrainHeight
+  if (!terrain || !tw || !th) return
+
+  for (let patch = 0; patch < STARTER_ROCK_PATCHES; patch++) {
+    const cx = Math.floor(random() * tw)
+    const cy = Math.floor(random() * th)
+    for (let i = 0; i < STARTER_ROCK_CELLS; i++) {
+      const x = Math.max(0, Math.min(tw - 1, cx + Math.floor(random() * 5) - 2))
+      const y = Math.max(0, Math.min(th - 1, cy + Math.floor(random() * 5) - 2))
+      terrain[y * tw + x] = 3
+    }
+  }
+  world.flags.terrainChanged = true
+}
 
 /** One extra cast member, granted by the Pack Bond research node. */
 const EXTRA_STARTER: StarterSpec = { diet: 'HERBIVORE', size: 'MEDIUM', movement: 'HOPPER', name: 'Fern' }
@@ -107,6 +128,8 @@ export function seedStarterWorld(world: WorldState, options: StarterWorldOptions
   if (options.extraCreature) {
     createStarterCreature(world, { ...EXTRA_STARTER, clanId: clans.HERBIVORE })
   }
+
+  seedRock(world)
 
   const plants = STARTER_PLANTS + (options.extraPlants ?? 0)
   for (let i = 0; i < plants; i++) {

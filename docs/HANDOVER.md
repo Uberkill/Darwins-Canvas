@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1435 passed, 5 diagnostic probes skipped, 181 files |
+| Unit tests | 1438 passed, 6 diagnostic probes skipped, 181 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.73% statements / 97.94% lines**, enforced by
+Whole-tree unit coverage: **96.63% statements / 97.91% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,53 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (core civilization audit)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### What the audit found
+A starter world ran 20 simulated minutes without ever leaving Settlement
+(nest + farm). Root causes, each confirmed by instrumenting the leading clan:
+
+1. Work orders leaked past `MAX_WORKERS_PER_CLAN`, and the fixed cap of three
+   starved a 60-member clan.
+2. The 2-second gather window meant a plant eaten mid-chop wasted the trip;
+   most trips failed.
+3. A default sandbox has no rock at all, so stone (hut, granary, wall, shrine)
+   was unobtainable.
+4. Rock cells yielded one stone, mines were sited away from rock, and the few
+   rock cells were mined out in a minute.
+
+### Shipped this session
+- Only the assigned crew keeps a site order; the crew is `3 + finished
+  structures`, capped at 8.
+- `GATHER_TIME` 0.5s, `STONE_PER_ROCK_CELL` 3, mines anchor to the nearest rock,
+  and `seedStarterWorld` paints five rock patches when the world has terrain.
+- A permanent civilization probe (`civilization.simulation.test.ts`, skipped
+  unless `BALANCE_PROBES=1`) reports a starter world's trajectory every minute.
+
+### Result
+With the fixes, the probe reaches Village by ~4 min, Town by ~5-10 min and
+**City-state at ~12 min**, then predator raids knock the nest down and the clan
+rebuilds - a living cycle rather than a plateau.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1438 unit tests passed, 6 probes skipped, 181 files
+- Coverage 96.63% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Settlement resilience: raids can demolish a City-state (walls only shelter
+   a 170px radius). Consider repair jobs or a wider wall claim.
+2. Then the Faith/Fear power tree, or a Tier 2 item.
+
+### Drift checks
+- `MAX_WORKERS_CAP`, `GATHER_TIME` and `STONE_PER_ROCK_CELL` are the load-bearing
+  settlement tunables; the probe is the regression check.
+- Starter rock is painted into the terrain in `seedStarterWorld`, so a world
+  without terrain skips it (tests use no-terrain mock worlds).
 
 ## Session handover - 2026-12-12 (the saga postcard)
 

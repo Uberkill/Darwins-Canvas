@@ -39,10 +39,12 @@ export const STRUCTURE_DEFS: Record<StructureType, StructureDef> = {
 /** What a clan builds next, once the previous structure is finished. */
 export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'MINE', 'HUT', 'GRANARY', 'WALL', 'SHRINE']
 
-export const GATHER_TIME = 2
+export const GATHER_TIME = 0.5
 export const HAUL_TIME = 0.4
 export const WORK_REACH = 34
 export const MAX_WORKERS_PER_CLAN = 3
+/** Extra workers per finished structure, capped so a city stays readable. */
+export const MAX_WORKERS_CAP = 8
 export const WORK_MIN_HUNGER = 35
 export const MAX_STRUCTURES = 240
 
@@ -71,6 +73,8 @@ export const GRANARY_MEAL = 25
 export const GRANARY_HUNGER_THRESHOLD = 25
 export const MINE_INTERVAL = 8
 export const MINE_RADIUS = 320
+/** Yields per rock cell: a carved cell still feeds several structures. */
+export const STONE_PER_ROCK_CELL = 3
 
 /** A finished wall shelters its clan within this radius; blows land softer. */
 export const WALL_RADIUS = 170
@@ -428,7 +432,7 @@ function applyMine(world: WorldState, structure: Structure): void {
   const py = Math.floor(rock.y / TERRAIN_CELL_SIZE)
   terrain[py * tw + px] = 1 // mined out: the map visibly changes
   world.flags.terrainChanged = true
-  site.stone = (site.stone ?? 0) + 1
+  site.stone = (site.stone ?? 0) + STONE_PER_ROCK_CELL
   structure.lastActionAt = world.totalTime
 }
 
@@ -586,13 +590,23 @@ export function tickSettlements(world: WorldState): void {
       let sumX = 0
       let sumY = 0
       for (const member of group) { sumX += member.x; sumY += member.y }
-      const point = findBuildSpot(world, sumX / group.length, sumY / group.length)
+      const centre = { x: sumX / group.length, y: sumY / group.length }
+      // A mine belongs beside its stone, not in the middle of the houses.
+      const anchor = nextType === 'MINE' ? nearestRockCell(world, centre.x, centre.y) ?? centre : centre
+      const point = findBuildSpot(world, anchor.x, anchor.y)
       if (!point) continue
       site = createBlueprint(world, clanId, nextType, point.x, point.y)
     }
 
     const depot = clanNest(world, clanId)
-    const workers = group.filter(canWork).slice(0, MAX_WORKERS_PER_CLAN)
+    // A bigger settlement can put more hands to work, up to a hard cap.
+    const workerCap = Math.min(MAX_WORKERS_CAP,
+      MAX_WORKERS_PER_CLAN + structures.filter((entry) => entry.progress >= 1).length)
+    const workers = group.filter(canWork).slice(0, workerCap)
+    const workerIds = new Set(workers.map((worker) => worker.id))
+    for (const [id, order] of orders) {
+      if (order.structureId === site.id && !workerIds.has(id)) orders.delete(id)
+    }
     for (const worker of workers) {
       if (orders.has(worker.id) && orders.get(worker.id)!.structureId === site.id) continue
       const order = assignWorkOrder(world, worker, site, depot)
@@ -742,7 +756,7 @@ function fillLoad(world: WorldState, creature: Creature, order: WorkOrder, site:
   }
   terrain[py * tw + px] = 1 // mined out
   world.flags.terrainChanged = true
-  order.carried += 1
+  order.carried += STONE_PER_ROCK_CELL
   return true
 }
 

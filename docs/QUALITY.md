@@ -12,8 +12,8 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
   (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
 - **End-to-end**: Playwright across desktop, phone and tablet projects
   (`web/e2e/`), plus a PWA offline suite against the production service worker.
-- **Simulation probes**: balance and soak suites that are skipped unless
-  `BALANCE_PROBES=1`.
+- **Simulation probes**: balance, soak and civilization suites that are
+  skipped unless `BALANCE_PROBES=1`.
 - **Docs**: `docs/architecture.md`, `docs/design.md`, `docs/style-guide.md`,
   `docs/TERRAIN_SYSTEM_ARCHITECTURE.md`, `docs/AUDIT.md` (register),
   `docs/HANDOVER.md`, `CHANGELOG.md`, `README.md`, `FUTURE_FEATURES.md`.

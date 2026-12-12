@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { seedStarterWorld, createStarterCreature, starterDrawing } from './starterWorld'
+import { initializeTerrain } from './worldRef'
 import { createMockWorld } from '../test/factories'
 
 describe('starterWorld', () => {
@@ -48,6 +49,16 @@ describe('starterWorld', () => {
     expect(creature.size).toBe('LARGE')
     expect(creature.movement).toBe('HOPPER')
     expect(world.creatures).toContain(creature)
+  })
+
+  it('seeds rock for the stone economy when the world has terrain', () => {
+    const world = createMockWorld()
+    initializeTerrain(world)
+
+    seedStarterWorld(world)
+
+    expect(Array.from(world.scratchpad.terrain!).some((cell) => cell === 3)).toBe(true)
+    expect(world.flags.terrainChanged).toBe(true)
   })
 
   it('draws a diet-colored placeholder that the browser can load', () => {
