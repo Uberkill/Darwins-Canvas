@@ -55,6 +55,15 @@ diet, movement and size. A clan is the *cultural* layer on top of that tree.
 - **Clan colours** drive a terrarium outline/tint and the HUD, so you can see
   territory at a glance.
 
+### Identity: faces, markings and homes
+- **Faces from mood:** the existing mood system already drives speech bubbles;
+  map moods to eye/mouth states so a hungry creature looks hungry and a
+  courting one looks lovestruck.
+- **Clan markings:** a clan colour tints a creature's outline or hue shift, so
+  you can read allegiance at a glance in a crowded country.
+- **Homes:** nests and huts are the visible "house" - a creature's home
+  is where it sleeps, stores food and returns to.
+
 ## 2. Settlements - creatures that build
 
 This is the big structural addition: a second world entity beside creatures
@@ -119,6 +128,49 @@ prestige.
 
 The HUD shows the leading clan's stage, its next requirement and a one-line
 reason - the same shape as a research node.
+
+## 4b. Scaling the world - from island to country
+
+The world is already scalable: `mapSizeMultiplier` multiplies the base world
+(`getWorldWidth/Height`), terrain is a `Uint8Array` of 100px cells, the spatial
+grid and the population caps scale with area, and the renderer culls to the
+camera. World Setup offers Small (1x), Standard (2x) and Large (3x), with caps
+of 250, 1000 and 2250 creatures.
+
+Measured on a development desktop (fixed step only, 30 steps per size):
+
+| Creatures | ms/frame | Share of a 16.7ms frame |
+|---|---|---|
+| 100 | 0.39 | 2% |
+| 300 | 1.00 | 6% |
+| 600 | 1.66 | 10% |
+| 1000 | 4.27 | 26% |
+
+Space is cheap; creatures are the cost. So a bigger country should add area
+without multiplying the population cap - **density, not headcount**, is what
+separates factions.
+
+### Changes needed
+1. **Decouple cap from area above 3x.** Keep the linear cap for the existing
+   sizes; taper density for new ones (4x would cap around 2000 instead of
+   4000). The cap is a reproduction brake, not a promise, so document it.
+2. **Add a 4x "Continental" size** (and later 5x "World"), each protected by a
+   frame-budget probe so the gate notices a regression.
+3. **Navigation for a big world:** a minimap with the camera viewport and clan
+   territory, camera bookmarks, "jump to next settlement" and zoom-to-clan.
+   Without these a bigger map is just an emptier field.
+4. **Territory overlay:** clan colours on the terrain at low opacity, read
+   from a per-cell claim map - never per creature per frame.
+5. **Faction separation:** a claim radius per settlement, relation decay with
+   distance, and spawn clustering around the founding camp.
+6. **Keep the simulation uniform across the map.** No off-screen LOD that
+   changes behaviour: determinism first, optimise the hot paths instead.
+
+### Memory risk
+The terrain bake is a full-resolution canvas. Going 4x means roughly 16x the
+baked pixels, which is the real mobile risk - more than the `Uint8Array` grid
+or the creature count. Plan a lower bake scale (or tiled bakes) before shipping
+a 4x size.
 
 ## 5. Knowledge and culture - the meme layer
 
