@@ -103,6 +103,7 @@ Players can save individual creatures to a persistent catalog:
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
 - Entries store a template key plus data, so old saves stay readable when copy changes.
 - Record-breaking generations are logged; ordinary births are not, keeping the log a highlight reel.
+- Deaths are explained as "why it died" toasts: starvation, old age, drowning, predation (predator and prey) or a generic perishing.
 
 ### Postcards
 - The pause menu composites the live canvas with a caption strip: save name, day, elapsed minutes, populations, max generation and the biodiversity grade.
@@ -119,6 +120,9 @@ Players can save individual creatures to a persistent catalog:
 ### Analytics Scrubber
 - Hovering or dragging the graph reads exact values per second.
 - Journal events are drawn as marker ticks on the timeline (kills/extinctions, weather, milestones, player actions).
+
+### Food Web Panel
+- The analytics panel has a Food Web tab: one line per diet x movement x size cluster with live counts, what it eats and what eats it, plus live plant/meat/diet totals. It reads the running world at 1 Hz - no new simulation data.
 
 ## Expeditions (Directed Play)
 
@@ -147,6 +151,9 @@ Players can save individual creatures to a persistent catalog:
 ### Collection Sets
 - Derivable from the catalog: diets (3), movements (3), sizes (3) and the full 27 species grid. Nothing is stored, so sets can never drift from collected data.
 - Completed sets are badged in the catalog strip.
+
+### Goals
+- Three rotating objectives in the HUD (`features/goals`), detected from the world every half second and persisted locally. The first set is the guided first session (release, eat, birth) and pays the 25 RP First Steps reward; later goals (hunts, population, discoveries, generations) pay their own one-time reward.
 
 ### Research Points
 - Earned once per milestone (50) and once per expedition win (100), keyed by award id so reloading never pays twice.

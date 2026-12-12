@@ -46,7 +46,8 @@ import { TabLockOverlay } from './ui/components/TabLockOverlay';
 import { CollectionButton } from './features/collection/CollectionButton';
 import { CollectionModal } from './features/collection/CollectionModal';
 import { ActiveResearchHUD } from './features/tracking/ActiveResearchHUD';
-import { FirstSteps } from './features/quests/FirstSteps';
+import { GoalChips } from './features/goals/GoalChips';
+import { DeathPostMortems } from './features/postmortem/DeathPostMortems';
 import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 
@@ -173,8 +174,8 @@ function App() {
         {/* Active Research HUD */}
         {isPlaying && <ActiveResearchHUD />}
 
-        {/* Guided first session */}
-        {isPlaying && <FirstSteps />}
+        {/* Rotating goals, starting with the guided first session */}
+        {isPlaying && <GoalChips />}
 
         {/* Active expedition objective and clock */}
         {isPlaying && <ScenarioHUD />}
@@ -259,9 +260,10 @@ function App() {
       {/* Global Confirmation Modal */}
       <ConfirmModal />
 
-      {/* Transient notices: milestone unlocks and Director tips */}
+      {/* Transient notices: milestone unlocks, post-mortems and Director tips */}
       <div className="notice-stack">
         <MilestoneToast />
+        {isPlaying && <DeathPostMortems />}
         <DirectorPrompt isPlaying={isPlaying} />
         <EvolutionPrompt />
         <BossHUD />

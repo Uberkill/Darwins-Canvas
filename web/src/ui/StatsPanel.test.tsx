@@ -152,6 +152,16 @@ describe('StatsPanel', () => {
     }
   })
 
+  it('opens the food web tab in place of the graph', () => {
+    const { container } = open()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Food Web' }))
+
+    expect(screen.getByRole('button', { name: 'Food Web' })).toHaveClass('active')
+    expect(container.querySelector('.food-web-panel')).not.toBeNull()
+    expect(container.querySelector('.graph-container-styled')).toBeNull()
+  })
+
   it('revokes the export URL after the download starts', () => {
     vi.useFakeTimers()
     vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn(() => 'blob:csv'), revokeObjectURL: vi.fn() })

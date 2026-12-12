@@ -25,14 +25,12 @@ Every feature below should serve at least two of those.
 1. **Guided first session.** A three-step quest after onboarding: draw ->
    release -> feed -> watch a birth. Reward on completion. Teaches the loop
    without a wall of text.
-2. **Goal chips on the HUD.** Three rotating objectives ("Feed 5 creatures",
-   "Discover a new species", "Survive a drought"). Small, always visible,
-   completable in a few minutes.
-3. **"Why it died" post-mortem.** When a creature dies, a toast explains it from
-   analytics: starvation, predation, old age, drowning. This is the single
-   cheapest education win in the game.
-4. **Food web panel.** In Stats: who eats whom, live counts, one line per
-   species. Makes the ecosystem legible instead of just a graph.
+2. **Goal chips on the HUD.** ~~Three rotating objectives...~~ Shipped: a
+   goals store with three active goals, progress detectors and rotation.
+3. **"Why it died" post-mortem.** ~~A toast explains each death...~~ Shipped:
+   cause toasts read from the journal, with drowning now attributed.
+4. **Food web panel.** ~~Who eats whom, live counts, one line per species.~~
+   Shipped: a Food Web tab in Ecosystem Analytics.
 5. **Darwinpedia species cards with real-world parallels.** Each archetype
    links to a real idea: carrying capacity, invasive species, keystone
    predators, island gigantism.
@@ -71,22 +69,11 @@ Every feature below should serve at least two of those.
     backend or static daily seed files.
 20. **Classroom accounts.** Progress sync and teacher dashboards.
 
-## Queued implementation notes (2, then 3, 4)
+## Queued implementation notes
 
-- **5. Research tree - shipped.** `RESEARCH_NODES` config, a Research tab in
-  the pause menu, and effects applied through the rewards `unlocks` (pins,
-  starting bonuses, the Bloom tool, a wider Thicket brush, two decals, a wider
-  World Builder brush). See `CHANGELOG.md`.
-- **2. Goal chips.** Generalize `FirstSteps` into a small goals store: a set of
-  active goals with progress detectors (creature counts, births, deaths,
-  discoveries), rotating when completed. Reuse the FirstSteps card styling and
-  its localStorage persistence pattern.
-- **3. "Why it died" post-mortem.** `world.analytics` already separates
-  starvation, predation, old age and drowning; push a journal entry on death
-  and render a toast with the cause and the creature's name.
-- **4. Food web panel.** Add a tab to `StatsPanel` that derives one row per
-  cluster (`diet x movement x size`) from `digestWorld`, with predator/prey
-  links from diet and live counts. No new simulation data needed.
+The queue is empty: the research tree, goal chips, death post-mortems and the
+food web panel all shipped (see `CHANGELOG.md`). Next pick from Tier 1's
+remaining items (6-8) or Tier 2.
 
 ## How to choose
 

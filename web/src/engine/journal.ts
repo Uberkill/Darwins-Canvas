@@ -26,6 +26,7 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   starved: (d) => `${d.name} starved`,
   oldAge: (d) => `${d.name} died of old age`,
   perished: (d) => `${d.name} perished`,
+  drowned: (d) => `${d.name} drowned`,
   newGeneration: (d) => `Generation ${d.generation} was born - ${d.name}'s offspring`,
   levelUp: (d) => `${d.name} reached level ${d.level}`,
   extinction: (d) => `The ${d.diet} population went extinct`,

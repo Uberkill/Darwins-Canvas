@@ -3,6 +3,7 @@ import { Drumstick, Utensils, Leaf, Sprout, Bone, X, Download, Egg, Ghost, Sword
 
 import { worldRef } from '../engine/worldRef';
 import { MetricsGraph, type GraphLine } from './MetricsGraph';
+import { FoodWebPanel } from './FoodWebPanel';
 import { gradeForBiodiversity } from '../utils/worldDigest';
 import type { EcosystemDataPoint } from '../types';
 import './StatsPanel.css';
@@ -163,14 +164,19 @@ export function StatsPanel() {
               <button className={activeTab === 'HUNTED' ? 'active' : ''} onClick={() => setActiveTab('HUNTED')}>Hunted</button>
               <button className={activeTab === 'ENERGY' ? 'active' : ''} onClick={() => setActiveTab('ENERGY')}>Calories</button>
               <button className={activeTab === 'DIVERSITY' ? 'active' : ''} onClick={() => setActiveTab('DIVERSITY')}>Diversity</button>
+              <button className={activeTab === 'FOODWEB' ? 'active' : ''} onClick={() => setActiveTab('FOODWEB')}>Food Web</button>
             </div>
-            <div className="graph-container-styled">
-              <MetricsGraph
-                history={history}
-                lines={graphLines[activeTab]}
-                markers={(worldRef.current.journal ?? []).map((entry) => ({ t: entry.t, type: entry.type }))}
-              />
-            </div>
+            {activeTab === 'FOODWEB' ? (
+              <FoodWebPanel />
+            ) : (
+              <div className="graph-container-styled">
+                <MetricsGraph
+                  history={history}
+                  lines={graphLines[activeTab]}
+                  markers={(worldRef.current.journal ?? []).map((entry) => ({ t: entry.t, type: entry.type }))}
+                />
+              </div>
+            )}
           </div>
 
           {/* Bottom Row: Analytics Pulse */}

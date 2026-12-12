@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Features: goal chips, death post-mortems and the food web
+
+### Added
+- `GoalChips` (roadmap item 2): the first-session checklist generalized into a rotating goals card - three active goals at a time with progress detectors for releases, meals, births, hunts, population, discovered species and generations, persisted in localStorage. The first three are the guided session and pay the original 25 RP First Steps reward; later goals pay their own one-time reward.
+- "Why it died" post-mortems (item 3): a toast per death, read from the journal, explaining starvation, old age, drowning, predation (with both names) or a generic perishing. Natural deaths in water are now attributed as drowning in the journal.
+- Food Web tab in Ecosystem Analytics (item 4): one line per diet x movement x size cluster with live counts, what it eats and what eats it, plus live plant/meat/diet totals.
+
+### Changed
+- `FirstSteps` was replaced by the generalized goals system (`features/goals`); the first-session reward key (`quest:first-steps`) is unchanged, so existing progress is not paid twice.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1236 unit tests passed, 5 probes skipped, across 162 files
+- Coverage 96.86% statements / 98.03% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the research tree
 
 ### Added

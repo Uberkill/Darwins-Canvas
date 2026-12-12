@@ -70,6 +70,27 @@ describe('simulate integration (Marathon Test)', () => {
     expect(world.creatures.find(c => c.id === elder.id)).toBeUndefined()
   })
 
+  it('attributes a natural death in water to drowning', () => {
+    const swimmer = createMockCreature({ health: -1, hunger: 60, age: 5, maxAge: 600, x: 150, y: 150 })
+    const world = createMockWorld({ creatures: [swimmer] })
+    world.scratchpad.terrain = new Uint8Array(20 * 10) // every cell is water (0)
+    world.scratchpad.terrainWidth = 20
+    world.scratchpad.terrainHeight = 10
+
+    simulate(world, 1 / 60)
+
+    expect(world.journal?.some(e => e.textKey === 'drowned')).toBe(true)
+  })
+
+  it('leaves an unexplained natural death as perished', () => {
+    const creature = createMockCreature({ health: -1, hunger: 60, age: 5, maxAge: 600 })
+    const world = createMockWorld({ creatures: [creature] })
+
+    simulate(world, 1 / 60)
+
+    expect(world.journal?.some(e => e.textKey === 'perished')).toBe(true)
+  })
+
   it('a creature that died this tick cannot attack before removal', () => {
     // Deaths are resolved at the end of the frame, so a corpse used to get one
     // more bite in (and could even kill and eat its victim).

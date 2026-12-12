@@ -1,0 +1,100 @@
+.food-web-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.food-web-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.food-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-full);
+  background: white;
+  font-size: var(--text-xs);
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.food-pill.plant { background: #DCEFD6; }
+.food-pill.meat { background: #F6D9CC; }
+.food-pill.herbivore { background: #D6F0E7; }
+.food-pill.omnivore { background: #E8DDF6; }
+.food-pill.carnivore { background: #F6D6E2; }
+
+.food-web-empty {
+  padding: 32px 16px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.food-web-rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.food-web-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: white;
+  border: 2px solid var(--color-border);
+  border-left-width: 6px;
+  border-radius: 12px;
+}
+
+.food-web-row.herbivore { border-left-color: var(--color-secondary); }
+.food-web-row.omnivore { border-left-color: #8E5BD0; }
+.food-web-row.carnivore { border-left-color: var(--color-primary); }
+
+.food-web-count {
+  flex: 0 0 auto;
+  min-width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-bg-base);
+  border: 2px solid var(--color-border);
+  font-weight: 900;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.food-web-species {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.food-web-name {
+  font-weight: 900;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.food-web-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}

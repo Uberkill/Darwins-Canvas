@@ -109,6 +109,28 @@ Each item: lint + typecheck + coverage gate + e2e green before commit, with a CH
 - The CI gate is committed and pushed; the git credential carries the `workflow` scope.
 - Re-check `docs/QUALITY.md` mutation figures before quoting them - they predate this session's engine changes.
 
+## Session handover - 2026-12-12 (goal chips, post-mortems, food web)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- Roadmap items 2, 3 and 4 in one batch:
+  - `features/goals`: rotating goal chips (three active, progress detectors,
+    localStorage persistence). It replaces `FirstSteps` while keeping the
+    `quest:first-steps` reward key.
+  - `features/postmortem`: a "why it died" toast driven by the journal, plus
+    drowning attribution for natural deaths in water (`simulate.ts`).
+  - `ui/FoodWebPanel`: a Food Web tab in the analytics panel (one row per
+    species cluster, live counts, predator/prey links).
+- The roadmap queue is now empty; the next pick is Tier 1 item 6 (Darwinpedia
+  species cards) or item 7 (Hall of Fame).
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1236 unit tests passed, 5 probes skipped, 162 files
+- Coverage 96.86% statements / 98.03% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## Session handover - 2026-12-12 (research tree)
 
 Latest commit: `2b02283`. `main` is clean and pushed.
