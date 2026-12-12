@@ -283,7 +283,7 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
           <div className="world-setup-controls">
             <div className="world-setup-title">
               <h2>World Setup</h2>
-              <p className="world-setup-subtitle">Configure your ecosystem</p>
+              <p className="world-setup-subtitle">Pick a size and terrain - or paint your own - then start</p>
             </div>
             
             <div className="world-setup-scroll">
@@ -299,6 +299,9 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
                   placeholder="My Ecosystem"
                   maxLength={30}
                 />
+                {!mapName.trim() && (
+                  <p className="field-hint">Leave it blank and we&apos;ll call it &quot;My Ecosystem&quot;.</p>
+                )}
               </div>
 
               <div>
@@ -370,6 +373,16 @@ export function WorldSetupModal({ onStart, onClose }: WorldSetupModalProps) {
             </div>
             
             
+
+            <div className="world-setup-summary" aria-live="polite">
+              <span>Size: {multiplier === 1 ? 'Small' : multiplier === 2 ? 'Standard' : 'Large'}</span>
+              <span>
+                Terrain: {mapType === 'custom' ? 'Blank Canvas'
+                  : mapType === 'great-lakes' ? 'Great Lakes'
+                    : mapType.charAt(0).toUpperCase() + mapType.slice(1)}
+              </span>
+              <span>{Math.ceil(worldDims.w / TERRAIN_CELL_SIZE)} × {Math.ceil(worldDims.h / TERRAIN_CELL_SIZE)} cells</span>
+            </div>
 
             <button 
               className="start-simulation-btn" 

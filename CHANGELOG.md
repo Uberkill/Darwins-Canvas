@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: world setup reads as a checklist
+
+### Changed
+- World setup now states what it does ("Pick a size and terrain - or paint your own - then start"), shows a live readiness summary (size, terrain, cell dimensions) above the primary action, and hints that a blank name becomes "My Ecosystem".
+- The panel's remaining one-off greys were folded into the palette tokens.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1160 unit tests passed, 5 probes skipped, across 153 files
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: world setup clarity and a guided creation CTA
 
 ### Changed
