@@ -31,6 +31,11 @@ describe('postcard', () => {
     expect(caption.grade).toBe('Biodiversity C')
   })
 
+  it('carries a saga chapter when the caller has one', () => {
+    const caption = getPostcardCaption(mixedWorld(), 'My Terrarium', 'The Long Drought')
+    expect(caption.chapter).toBe('The Long Drought')
+  })
+
   it('rolls the day counter over with the day-night cycle', () => {
     const caption = getPostcardCaption(asWorld([], 900), 'Long Haul')
     expect(caption.subtitle.startsWith('Day 8')).toBe(true)
@@ -70,6 +75,18 @@ describe('drawPostcard', () => {
     expect(ctx.fillText).toHaveBeenCalledWith('H 1  C 1  O 1  -  Gen 2', 787, expect.any(Number))
     expect(ctx.fillText).toHaveBeenCalledWith('BIODIVERSITY C', 787, expect.any(Number))
     expect(ctx.fillStyle).toBe(gradeColor('C'))
+  })
+
+  it('draws a saga chapter in a taller caption bar', () => {
+    const source = document.createElement('canvas')
+    source.width = 800
+    source.height = 600
+
+    const out = drawPostcard(source, mixedWorld(), 'My Terrarium', 'The Long Drought')
+
+    const ctx = out.getContext('2d') as any
+    expect(ctx.fillRect).toHaveBeenCalledWith(0, 496, 800, 104)
+    expect(ctx.fillText).toHaveBeenCalledWith('The Long Drought', 17, expect.any(Number))
   })
 
   it('returns the blank canvas when no context is available', () => {

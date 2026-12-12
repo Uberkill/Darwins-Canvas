@@ -257,13 +257,19 @@ describe('PauseMenuModal', () => {
     canvas = document.createElement('canvas')
     canvas.setAttribute('aria-label', 'Living terrarium ecosystem')
     document.body.appendChild(canvas)
+    worldRef.current.journal = [
+      { t: 3, type: 'WEATHER', textKey: 'weather', data: { weather: 'rain' } },
+    ]
     render(<PauseMenuModal />)
 
     fireEvent.click(screen.getByRole('button', { name: /Postcard/ }))
 
     await waitFor(() => expect(postcard.shareOrDownloadPostcard).toHaveBeenCalled())
-    expect(postcard.drawPostcard).toHaveBeenCalledWith(canvas, worldRef.current, 'Test World')
+    expect(postcard.drawPostcard).toHaveBeenCalledWith(
+      canvas, worldRef.current, 'Test World', 'Weather turned to rain',
+    )
     expect(postcard.canvasToBlob).toHaveBeenCalledWith({ fake: true })
+    worldRef.current.journal = []
   })
 
   it('does nothing for a postcard without a canvas', () => {
@@ -448,7 +454,7 @@ describe('PauseMenuModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Postcard/ }))
 
     await waitFor(() =>
-      expect(postcard.drawPostcard).toHaveBeenCalledWith(canvas, worldRef.current, "Darwin's Canvas"),
+      expect(postcard.drawPostcard).toHaveBeenCalledWith(canvas, worldRef.current, "Darwin's Canvas", undefined),
     )
   })
 

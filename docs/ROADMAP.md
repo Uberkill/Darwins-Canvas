@@ -91,8 +91,8 @@ Every feature below should serve at least two of those.
     currencies, and priced god powers.
 25. **Diplomacy and war.** Territory, relations, raids, alliances and peace.
 26. **The chronicle.** ~~Journal chapters, clan pages, the Hall of Fame and a
-    shareable saga postcard.~~ Partly shipped: journal chapters and clan pages
-    in the pause menu, plus the Hall of Fame; the saga postcard is open.
+    shareable saga postcard.~~ Shipped: chapters and clan pages in the pause
+    menu, the Hall of Fame, and the latest chapter captioned on the postcard.
 
 ## Queued implementation notes
 

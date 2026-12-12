@@ -12,9 +12,11 @@ export interface PostcardCaption {
   subtitle: string
   stats: string
   grade: string
+  /** Latest chronicle chapter, when the caller has one to caption. */
+  chapter?: string
 }
 
-export function getPostcardCaption(world: WorldState, saveName: string): PostcardCaption {
+export function getPostcardCaption(world: WorldState, saveName: string, chapter?: string): PostcardCaption {
   const digest = digestWorld(world.creatures)
   const day = Math.floor(world.totalTime / DAY_NIGHT_CYCLE_DURATION) + 1
   const minutes = Math.floor(world.totalTime / 60)
@@ -24,6 +26,7 @@ export function getPostcardCaption(world: WorldState, saveName: string): Postcar
     subtitle: `Day ${day} - ${minutes} min of evolution`,
     stats: `H ${digest.herbivores}  C ${digest.carnivores}  O ${digest.omnivores}  -  Gen ${digest.maxGeneration}`,
     grade: `Biodiversity ${digest.grade}`,
+    chapter,
   }
 }
 
@@ -45,8 +48,9 @@ export function drawPostcard(
   source: HTMLCanvasElement,
   world: WorldState,
   saveName: string,
+  chapter?: string,
 ): HTMLCanvasElement {
-  const caption = getPostcardCaption(world, saveName)
+  const caption = getPostcardCaption(world, saveName, chapter)
   const out = document.createElement('canvas')
   out.width = source.width
   out.height = source.height
@@ -55,7 +59,8 @@ export function drawPostcard(
 
   ctx.drawImage(source, 0, 0)
 
-  const barHeight = Math.max(80, Math.round(source.height * 0.13))
+  // A saga caption needs a second line of room.
+  const barHeight = Math.max(chapter ? 104 : 80, Math.round(source.height * 0.13))
   const top = source.height - barHeight
   ctx.fillStyle = BG
   ctx.fillRect(0, top, source.width, barHeight)
@@ -86,6 +91,13 @@ export function drawPostcard(
   ctx.fillStyle = gradeColor(grade)
   ctx.font = `900 ${titleSize * 0.8}px Nunito, sans-serif`
   ctx.fillText(caption.grade.toUpperCase(), source.width - pad, top + stripe + pad + titleSize * 1.1)
+
+  if (caption.chapter) {
+    ctx.fillStyle = '#FFC837'
+    ctx.font = `700 ${bodySize}px Nunito, sans-serif`
+    ctx.textAlign = 'left'
+    ctx.fillText(caption.chapter, pad, top + barHeight - pad - bodySize)
+  }
 
   return out
 }

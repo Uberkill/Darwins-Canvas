@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the saga postcard
+
+### Added
+- The postcard now captions the latest chronicle chapter on a taller caption bar, so a shared image carries its era.
+- `drawPostcard` takes an optional chapter; the pause menu derives it from the chronicle.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1435 unit tests passed, 5 probes skipped, across 181 files
+- Coverage 96.73% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: chronicle clan pages
 
 ### Added

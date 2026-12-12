@@ -21,7 +21,7 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1433 passed, 5 diagnostic probes skipped, 181 files |
+| Unit tests | 1435 passed, 5 diagnostic probes skipped, 181 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
@@ -80,6 +80,32 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (the saga postcard)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `drawPostcard(source, world, name, chapter?)` captions the latest chronicle
+  chapter on a taller bar (104px minimum), so a shared postcard carries its era.
+- The pause menu derives the chapter from `buildChronicle` at postcard time.
+- The chronicle arc (chapters, clan pages, saga postcard) is complete.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1435 unit tests passed, 5 probes skipped, 181 files
+- Coverage 96.73% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. The Faith/Fear power tree, or
+2. Tier 2: predict-then-observe experiments, lesson mode, achievements album,
+   accessibility pass.
+
+### Drift checks
+- The fourth `drawPostcard` argument is optional; every caller that omits it
+  keeps the old 80px bar.
+- The chapter is derived at share time, never stored on the save.
 
 ## Session handover - 2026-12-12 (chronicle clan pages)
 

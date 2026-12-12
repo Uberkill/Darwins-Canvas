@@ -10,6 +10,7 @@ import { ResearchPanel } from './ResearchPanel'
 import { ClanPanel } from '../features/clans/ClanPanel'
 import { SettlementPanel } from '../features/settlements/SettlementPanel'
 import { ChroniclePanel } from '../features/chronicle/ChroniclePanel'
+import { buildChronicle } from '../features/chronicle/chronicle'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -225,7 +226,8 @@ export function PauseMenuModal() {
       const canvas = document.querySelector<HTMLCanvasElement>('canvas[aria-label="Living terrarium ecosystem"]')
       if (!canvas) return
       const name = pendingMapName || (activeSaveSlot ? `Ecosystem ${activeSaveSlot.replace('slot_', '')}` : "Darwin's Canvas")
-      const postcard = drawPostcard(canvas, worldRef.current, name)
+      const chapters = buildChronicle(worldRef.current.journal)
+      const postcard = drawPostcard(canvas, worldRef.current, name, chapters[chapters.length - 1]?.title)
       const blob = await canvasToBlob(postcard)
       if (!blob) return
       await shareOrDownloadPostcard(blob, 'darwins-canvas-postcard.png', "Darwin's Canvas postcard")
