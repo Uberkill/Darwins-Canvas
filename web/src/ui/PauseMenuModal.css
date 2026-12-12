@@ -134,7 +134,7 @@
 }
 
 .pause-section-title {
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   font-weight: 800;
   font-size: 0.9rem;
   text-transform: uppercase;

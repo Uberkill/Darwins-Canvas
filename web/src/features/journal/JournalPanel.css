@@ -54,7 +54,7 @@
 
 .journal-minute {
   margin: 0;
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   font-weight: 800;
   font-size: 0.75rem;
   text-transform: uppercase;
@@ -117,7 +117,7 @@
 
 .journal-time {
   flex: 0 0 auto;
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   font-weight: 800;
   font-size: 0.7rem;
   color: var(--color-text-muted);

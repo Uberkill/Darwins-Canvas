@@ -67,7 +67,7 @@
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   background: var(--color-bg-base);
-  border: 2px solid #E2DDD5;
+  border: 2px solid var(--color-border);
   height: 48px;
 }
 
@@ -94,7 +94,7 @@
 .slot-health-bg {
   width: 100%;
   height: 6px;
-  background: #E2DDD5;
+  background: var(--color-border);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
@@ -109,7 +109,7 @@
 
 .slot-untrack-btn {
   background: white;
-  border: 2px solid #E2DDD5;
+  border: 2px solid var(--color-border);
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -117,16 +117,16 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #e07070;
-  box-shadow: 0 2px 0 #E2DDD5;
+  color: var(--color-danger);
+  box-shadow: 0 2px 0 var(--color-border);
   transition: all 0.1s;
   flex-shrink: 0;
 }
 
 .slot-untrack-btn:hover {
-  background: #FFE5E5;
-  border-color: #e07070;
-  box-shadow: 0 2px 0 #e07070;
+  background: rgba(224, 85, 85, 0.14);
+  border-color: var(--color-danger);
+  box-shadow: 0 2px 0 var(--color-danger);
 }
 
 .slot-untrack-btn:active {

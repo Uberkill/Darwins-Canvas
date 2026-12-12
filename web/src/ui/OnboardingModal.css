@@ -113,7 +113,7 @@
 .btn-skip {
   background: transparent;
   border: none;
-  font-family: var(--font-ui);
+  font-family: var(--font-heading);
   font-weight: 700;
   color: #8C7B70;
   cursor: pointer;
