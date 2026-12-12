@@ -44,6 +44,22 @@ describe('ClanPanel', () => {
     expect(screen.getByText(/1 living clan - 1 faded/)).toBeInTheDocument()
   })
 
+  it('shows the memes a clan still holds and its culture progress', () => {
+    worldRef.current.clans = [{
+      id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
+      culture: 5, discovered: ['FORAGING', 'KINSHIP'],
+    }]
+    worldRef.current.creatures = [createMockCreature({ clanId: 'a', knowledge: ['FORAGING'] })]
+
+    render(<ClanPanel />)
+
+    expect(screen.getByText('Foraging')).toBeInTheDocument()
+    // Kinship has no living holder, so it is not claimed as known.
+    expect(screen.queryByText('Kinship')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Culture 5 of 30')).toBeInTheDocument()
+    expect(screen.getByText(/1 idea/)).toBeInTheDocument()
+  })
+
   it('refreshes membership once per second', () => {
     worldRef.current.clans = [{ id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
     render(<ClanPanel />)

@@ -77,6 +77,40 @@
   color: var(--color-text-muted);
 }
 
+.clan-knowledge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.clan-meme {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-base);
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.clan-culture-bar {
+  display: block;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: var(--color-bg-base);
+  overflow: hidden;
+}
+
+.clan-culture-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-blue);
+  transition: width 0.3s ease;
+}
+
 .clan-panel-hint {
   margin: 0;
   font-size: var(--text-xs);

@@ -13,6 +13,7 @@ import { clampEntitiesToWorld, TERRAIN_CELL_SIZE } from './worldRef'
 import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
 import { tickClans } from './clans'
+import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './culture'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -166,6 +167,7 @@ export function simulate(world: WorldState, dt: number): void {
     const c = world.creatures[i];
     if (c.health <= 0 && !deletedCreatureIds.has(c.id)) {
       killCreature(world, c.id);
+      addCulture(world, c, CULTURE_DEATH);
       if (c.hunger <= 0) {
         if (c.diet === 'CARNIVORE') world.analytics.currentSecondAccumulator.starvationCarn++;
         else if (c.diet === 'OMNIVORE') world.analytics.currentSecondAccumulator.starvationOmni++;
@@ -233,6 +235,11 @@ export function simulate(world: WorldState, dt: number): void {
   if (world.scratchpad.clanTickTimer <= 0) {
     world.scratchpad.clanTickTimer = 1;
     tickClans(world);
+    // Teaching is slower than membership: a meme needs time to spread.
+    if (world.totalTime - (world.scratchpad.lastTeachAt ?? 0) >= TEACH_INTERVAL) {
+      world.scratchpad.lastTeachAt = world.totalTime;
+      teachKnowledge(world);
+    }
   }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────

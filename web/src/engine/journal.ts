@@ -31,6 +31,8 @@ const TEMPLATES: Record<string, (data: JournalData) => string> = {
   levelUp: (d) => `${d.name} reached level ${d.level}`,
   extinction: (d) => `The ${d.diet} population went extinct`,
   clanFaded: (d) => `The ${d.name} clan faded into memory`,
+  clanDiscovery: (d) => `The ${d.clan} clan discovered ${d.knowledge}`,
+  clanKnowledgeLost: (d) => `The ${d.clan} clan lost the secret of ${d.knowledge}`,
   immigration: (d) => `${d.name} migrated in as a ${d.diet}`,
   weather: (d) => `Weather turned to ${d.weather}`,
   smite: (d) => `You smote ${d.name}`,

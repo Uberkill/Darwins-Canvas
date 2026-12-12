@@ -10,6 +10,7 @@ import {
 } from '../constants'
 import { pushJournal } from './journal'
 import { sharesRecentAncestor } from './lineage'
+import { addCulture, CULTURE_BIRTH, inheritedKnowledge } from './culture'
 
 /**
  * reproduction.ts - ecosystem longevity.
@@ -86,6 +87,7 @@ export function checkReproduction(
         if (world.creatures.length + babies.length < getGlobalPopulationCap(world.worldWidth, world.worldHeight)) {
           const baby = spawnBaby(creature, world.worldWidth, world.worldHeight, cooldown, mate)
           babies.push(baby)
+          addCulture(world, creature, CULTURE_BIRTH)
 
           pushJournal(world, {
             type: 'BORN', textKey: 'matedBirth', creatureIds: [baby.id],
@@ -155,6 +157,7 @@ export function checkReproduction(
 
     const baby = spawnBaby(creature, world.worldWidth, world.worldHeight, cooldown)
     babies.push(baby)
+    addCulture(world, creature, CULTURE_BIRTH)
     if (isCarnivore) currentCarnivores++
     else if (isHerbivore) currentHerbivores++
     else if (isOmnivore) currentOmnivores++
@@ -273,6 +276,9 @@ export function spawnBaby(
   const baseBravery = secondParent ? (parent.bravery + secondParent.bravery) / 2 : parent.bravery
   const bravery = Math.min(1, Math.max(0, baseBravery + (random() * 0.2 - 0.1)))
 
+  // Culture is inherited: a newborn starts with what its parents knew.
+  const knowledge = inheritedKnowledge(parent, secondParent)
+
   // Metabolic Cost Formula
   const speedFactor = speed / inherited.speed
   const sightFactor = sightRadius / inherited.sightRadius
@@ -357,5 +363,6 @@ export function spawnBaby(
     lastSpokenAt: 0,
     speechUntil: 0,
     lastAlarmAt: 0,
+    knowledge: knowledge.length > 0 ? knowledge : undefined,
   }
 }

@@ -5,6 +5,7 @@ import { audio } from './audioEngine'
 import { hunts } from './ai/perception'
 import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
+import { addCulture, CULTURE_KILL, CULTURE_MEAL } from './culture'
 
 /**
  * collision.ts — food-chain collision detection.
@@ -127,6 +128,7 @@ export function runCollision(world: WorldState, _dt: number): void {
               b.state = 'EATING'
               b.eatingTimer = b.diet === 'CARNIVORE' ? 15.0 : 0.5
               b.kills += 1
+              addCulture(world, b, CULTURE_KILL)
               pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [b.id, a.id], data: { predator: b.name, prey: a.name } })
             } else {
               pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [a.id], data: { name: a.name } })
@@ -150,6 +152,7 @@ export function runCollision(world: WorldState, _dt: number): void {
               a.state = 'EATING'
               a.eatingTimer = a.diet === 'CARNIVORE' ? 15.0 : 0.5
               a.kills += 1
+              addCulture(world, a, CULTURE_KILL)
               pushJournal(world, { type: 'KILL', textKey: 'kill', creatureIds: [a.id, b.id], data: { predator: a.name, prey: b.name } })
             } else {
               pushJournal(world, { type: 'PERISHED', textKey: 'perished', creatureIds: [b.id], data: { name: b.name } })
@@ -215,6 +218,7 @@ export function runCollision(world: WorldState, _dt: number): void {
         c.state = 'EATING'
         c.eatingTimer = (c.diet === 'CARNIVORE' && isMeat) ? 15.0 : 0.5
         c.foodEaten += 1
+        addCulture(world, c, CULTURE_MEAL)
         
         // Stop checking other food once we've eaten one this frame
         break;

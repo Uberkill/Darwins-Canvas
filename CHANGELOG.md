@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: culture as memes
+
+### Added
+- Knowledge memes (`engine/culture.ts`): a creature carries knowledge ids, and a clan knows a meme while a living member carries it. Five discoveries unlock in order (Foraging, Kinship, Hunting, Mourning, Fire), gated by culture points earned from meals, kills, births and deaths.
+- Teaching: every few seconds each known meme spreads to one nearby clan mate; a meme whose last holder dies is lost, with a journal line ("The X clan lost the secret of Y").
+- Newborns inherit the union of both parents' memes, cloned so a family never shares one array.
+- The Clans tab shows surviving ideas per clan and a culture progress bar. `SAVE_VERSION` 5 persists culture, discoveries and creature knowledge.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1293 unit tests passed, 5 probes skipped, across 167 files
+- Coverage 96.88% statements / 98.01% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: clan identity
 
 ### Added

@@ -140,6 +140,9 @@ export function sanitizeCreature(raw: unknown): Creature | null {
     intent: typeof c.intent === 'string' ? c.intent : '',
     decals: validDecals(c.decals),
     clanId: typeof c.clanId === 'string' ? c.clanId : undefined,
+    knowledge: Array.isArray(c.knowledge)
+      ? c.knowledge.filter((meme): meme is string => typeof meme === 'string')
+      : undefined,
     hueShift: finite(c.hueShift, 0),
     baseDrainRate: Math.max(0.01, finite(c.baseDrainRate, 1)),
     baseStats: {

@@ -114,27 +114,27 @@ Each item: lint + typecheck + coverage gate + e2e green before commit, with a CH
 Latest commit: see `git log -1`. `main` is clean and pushed.
 
 ### Shipped this session
-- Civilization Phase 1a: clan identity. A capped, persisted clan registry,
-  automatic clan assignment on every spawn (inherit / join / found), three
-  founding clans in a starter world, extinction records with journal lines,
-  colour rings at zoom, an inspector row and a Clans tab in the pause menu.
-  `SAVE_VERSION` 4 migrates older saves with an empty registry.
+- Civilization Phase 1: clan identity and culture as memes. A capped,
+  persisted clan registry, automatic clan assignment on every spawn
+  (inherit / join / found), three founding clans in a starter world,
+  extinction records with journal lines, colour rings at zoom, an inspector
+  row and a Clans tab in the pause menu. On top of that, knowledge memes:
+  creatures carry knowledge ids, memes spread by teaching within 250px and by
+  inheritance from both parents, and are lost when the last holder dies.
+  `SAVE_VERSION` 5 migrates older saves.
 - Before that: the 4x Continental world size, the World Map overlay, and the
   civilization-era roadmap in `docs/CIVILIZATION_ROADMAP.md`.
 
 ### Verification (last full run)
 - Lint and strict TypeScript clean
-- 1280 unit tests passed, 5 probes skipped, 166 files
-- Coverage 96.89% statements / 98.04% lines (gate 95/88/94/96)
+- 1293 unit tests passed, 5 probes skipped, 167 files
+- Coverage 96.88% statements / 98.01% lines (gate 95/88/94/96)
 - 32 Playwright e2e tests
 
 ### Task list for the next agent (in order)
-1. Civilization Phase 1b - culture as memes: per-creature knowledge, teaching
-   nearby clan mates, loss when the last holder dies, culture points and the
-   discovery journal lines (`docs/CIVILIZATION_ROADMAP.md` section 5).
-2. Phase 2 - settlements (structures, resources, work AI); the design and the
-   save-schema plan are in the same document.
-3. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view:
+1. Civilization Phase 2 - settlements: structures, resources, work AI; the
+   design and the save-schema plan are in `docs/CIVILIZATION_ROADMAP.md`.
+2. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view:
    species cards, Hall of Fame, naming/dynasties.
 
 ### Drift checks

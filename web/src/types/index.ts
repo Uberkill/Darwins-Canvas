@@ -109,6 +109,8 @@ export interface Creature {
   lastDamageCause?: 'EVENT' | 'DROWNED' | 'STARVED';
   /** The cultural group this creature belongs to. Persisted with saves. */
   clanId?: string;
+  /** Memes (knowledge ids) this creature carries; taught, inherited, and lost. */
+  knowledge?: string[];
 }
 
 // ─── Clans (cultural identity on top of lineage) ─────────────────────────────
@@ -119,6 +121,10 @@ export interface Clan {
   foundedAt: number;
   /** Set once no living creature carries the clan; the record stays for the chronicle. */
   extinctAt?: number;
+  /** Accumulated from member actions; gates the next discovery. */
+  culture?: number;
+  /** Knowledge ids the clan has discovered (holders may still die out). */
+  discovered?: string[];
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────
@@ -241,6 +247,7 @@ export interface WorldScratchpad {
   lastEventType?: WorldEventType;
   lastEventAt?: number;
   clanTickTimer?: number;
+  lastTeachAt?: number;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

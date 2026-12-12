@@ -103,6 +103,7 @@ Players can save individual creatures to a persistent catalog:
 ### Clans
 - The cultural layer above lineage (`clans.ts`): a capped registry of named, coloured clans persisted with saves. A creature inherits its parent's clan, joins the nearest same-diet clan, or founds a new one; members are counted from the living world.
 - A starter world opens with one founding clan per diet. Clans with no members are marked extinct once (journal line) and kept as history. The Clans tab in the pause menu lists living clans by size, faded ones after; colour rings mark creatures when zoomed in.
+- **Culture as memes:** creatures carry knowledge ids (Foraging, Kinship, Hunting, Mourning, Fire). Culture points from meals, kills, births and deaths unlock the next idea for the clan; ideas spread by teaching within 250px and by inheritance from both parents. If the last holder dies before teaching, the idea is lost - a dark age the journal records.
 
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.

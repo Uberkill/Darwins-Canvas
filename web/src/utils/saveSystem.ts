@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 4
+export const SAVE_VERSION = 5
 
 export interface SaveSlotMetadata {
   id: string
@@ -148,6 +148,24 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     }
   }
 
+  if (version < 5) {
+    // Culture fields are additive; normalize them here so the registry has a
+    // stable shape even for saves written before memes existed.
+    migrated = {
+      ...migrated,
+      version: 5,
+      clans: (Array.isArray(migrated.clans) ? migrated.clans : [])
+        .filter((clan): clan is Clan => !!clan && typeof clan === 'object')
+        .map((clan) => ({
+          ...clan,
+          culture: Number.isFinite(clan.culture) ? clan.culture : 0,
+          discovered: Array.isArray(clan.discovered)
+            ? clan.discovered.filter((meme): meme is string => typeof meme === 'string')
+            : [],
+        })),
+    }
+  }
+
   // Always sanitize, even for current-version payloads: imports are
   // user-supplied JSON and the simulation assumes these are real arrays of
   // well-formed records (it pushes/splices/searches them directly).
@@ -184,7 +202,10 @@ const isClan = (clan: unknown): clan is Clan => {
     typeof c.name === 'string' &&
     typeof c.color === 'string' &&
     Number.isFinite(c.foundedAt) &&
-    (c.extinctAt === undefined || Number.isFinite(c.extinctAt))
+    (c.extinctAt === undefined || Number.isFinite(c.extinctAt)) &&
+    (c.culture === undefined || Number.isFinite(c.culture)) &&
+    (c.discovered === undefined ||
+      (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
 }
 
 const isLineageNode = (node: unknown): node is LineageNode => {

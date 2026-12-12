@@ -122,17 +122,30 @@ describe('saveSystem Compatibility', () => {
     expect(loaded?.lineage).toEqual(world.lineage)
   })
 
-  it('round-trips clans', async () => {
+  it('round-trips clans and creature knowledge', async () => {
     const world = createMockWorld()
     world.clans = [
-      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3 },
-      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42 },
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'] },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [] },
     ]
+    world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
 
     await saveGame('slot_clans', world, 'Clans')
     const loaded = await loadGame('slot_clans')
 
     expect(loaded?.clans).toEqual(world.clans)
+    expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
+  })
+
+  it('upgrades a v4 payload with empty culture fields', () => {
+    const migrated = migrateSave({
+      id: 'slot_v4', name: 'V4', lastSaved: 1, creatureCount: 0,
+      version: 4, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [{ id: 'a', name: 'A', color: '#fff', foundedAt: 1 }],
+    } as any)
+
+    expect(migrated.version).toBe(SAVE_VERSION)
+    expect(migrated.clans?.[0]).toMatchObject({ culture: 0, discovered: [] })
   })
 
   it('drops malformed clan data from imported saves', () => {

@@ -292,9 +292,12 @@ Clan registry, clan identity and colours, the meme/knowledge spread, roles
 from skills, nest structure. Deliverable: creatures visibly belong to named
 groups and pass knowledge to children.
 
-*Progress:* clan identity shipped - registry, inheritance/joining/founding,
-extinction records, colour rings, inspector row and the Clans tab
-(`SAVE_VERSION` 4). The meme/knowledge spread is the next slice.
+*Progress:* Phase 1 is shipped - clan identity (registry, inheritance/joining/
+founding, extinction records, colour rings, inspector row, Clans tab) and
+culture as memes (knowledge ids on creatures, teaching within range, loss when
+the last holder dies, culture-gated discoveries, inheritance from both
+parents). `SAVE_VERSION` is 5. Roles from skills and nest structures are the
+remaining Phase 1 ideas, folded into Phase 2.
 
 ### Phase 2 - Settlements (large)
 Structures, resources, carry capacity, the work AI, farms and mines, the

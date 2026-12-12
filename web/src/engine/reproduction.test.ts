@@ -147,6 +147,17 @@ describe('spawnBaby', () => {
   beforeEach(() => vi.clearAllMocks())
   afterEach(() => resetRandom())
 
+  it('inherits the memes of both parents as a fresh array', () => {
+    const mother = adult('HERBIVORE', { id: 'm1', knowledge: ['FORAGING'] })
+    const father = adult('HERBIVORE', { id: 'm2', knowledge: ['KINSHIP'] })
+
+    const baby = spawnBaby(mother, 2000, 1000, 5, father)
+
+    expect([...(baby.knowledge ?? [])].sort()).toEqual(['FORAGING', 'KINSHIP'])
+    expect(baby.knowledge).not.toBe(mother.knowledge)
+    expect(baby.knowledge).not.toBe(father.knowledge)
+  })
+
   it('returns a fresh newborn, not a copy of the parent', () => {
     const parent = adult('HERBIVORE', {
       id: 'p', health: 100, hunger: 100, kills: 9, foodEaten: 9, level: 4,
