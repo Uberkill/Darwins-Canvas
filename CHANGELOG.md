@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: war parties ignored walls
+
+### Fixed
+- A war party now breaks a finished wall before reaching the nest it shelters, matching how walls already block predator raids.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1419 unit tests passed, 5 probes skipped, across 178 files
+- Coverage 96.71% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: clan devotion and shrine offerings
 
 ### Added

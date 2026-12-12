@@ -1,6 +1,6 @@
 import type { WorldState } from '../types'
 import { getClan } from './clans'
-import { clanNest, clanStructures, STRUCTURE_DEFS } from './settlements'
+import { clanNest, clanStructures, isInsideWall, STRUCTURE_DEFS } from './settlements'
 import { ALLY_AT, adjustRelation, getRelation, pairKey, WAR_AT } from './relations'
 import { killStructure } from './entityManager'
 import { pushJournal } from './journal'
@@ -132,8 +132,15 @@ export function updateWar(world: WorldState, dt: number): void {
       continue
     }
 
-    const target = clanNest(world, party.targetClanId) ??
-      clanStructures(world, party.targetClanId).find((structure) => structure.progress >= 1)
+    const defended = clanStructures(world, party.targetClanId)
+    const walls = defended.filter((structure) => structure.type === 'WALL' && structure.progress >= 1)
+    let target = clanNest(world, party.targetClanId) ??
+      defended.find((structure) => structure.progress >= 1)
+    // A wall is the siege's first obstacle: the nest behind it is out of reach
+    // until the wall falls, matching how walls block predator raids.
+    if (target && walls.length > 0 && isInsideWall(walls, target.x, target.y)) {
+      target = walls[0]
+    }
     if (!target) {
       parties.delete(creature.id)
       continue

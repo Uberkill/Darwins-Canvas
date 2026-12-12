@@ -74,6 +74,25 @@ describe('war', () => {
     expect(nest.health).toBe(120 - WAR_SIEGE_DPS)
   })
 
+  it('breaks through a wall before reaching the nest it shelters', () => {
+    world.structures!.push({
+      id: 'wall-b', type: 'WALL', x: 1560, y: 500, clanId: 'clan-b',
+      health: 300, maxHealth: 300, progress: 1, wood: 0,
+    })
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.x = 1600
+    warrior.y = 500
+
+    updateWar(world, 1)
+
+    const nest = world.structures!.find((structure) => structure.id === 'nest-b')!
+    const wall = world.structures!.find((structure) => structure.id === 'wall-b')!
+    expect(nest.health).toBe(120)
+    expect(wall.health).toBe(300 - WAR_SIEGE_DPS)
+  })
+
   it('destroys a battered nest and journals it', () => {
     tickWar(world)
     const warrior = world.creatures.find((creature) =>
