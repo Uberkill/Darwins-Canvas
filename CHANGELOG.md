@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: Darwinpedia species cards
+
+### Added
+- A Species view in the Darwinpedia (header toggle): all 27 diet/movement/size archetypes, each with a readable name and a real-world ecological parallel - carrying capacity, keystone predators, island gigantism, Bergmann's rule and more (`speciesCards.ts`).
+- Cards stay locked until that archetype is collected, and the shelf counts documented species.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1396 unit tests passed, 5 probes skipped, across 175 files
+- Coverage 96.76% statements / 97.97% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: allies join wars
 
 ### Added

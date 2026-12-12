@@ -92,6 +92,7 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 Players can save individual creatures to a persistent catalog:
 - **Lore Generation:** Saving a creature generates a deterministic backstory based on its lifetime statistics (e.g., kills, food eaten).
 - **Spawning:** Saved creatures can be spawned back into any terrarium state.
+- **Species cards:** a header toggle switches the catalog to the species shelf - all 27 diet/movement/size archetypes (`speciesCards.ts`), each with a readable name and a real-world ecological parallel (carrying capacity, keystone predators, island gigantism...). Only collected archetypes are revealed; the rest stay locked.
 
 ## Story & Lineage
 

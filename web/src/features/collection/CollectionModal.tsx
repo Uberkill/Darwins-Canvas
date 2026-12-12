@@ -19,6 +19,7 @@ import { CreatureLoreCard } from './components/CreatureLoreCard';
 import { Confetti } from './components/Confetti';
 import { TrophyShelf } from '../milestones/TrophyShelf';
 import { CollectionSetsStrip } from './CollectionSetsStrip';
+import { SpeciesGrid } from './components/SpeciesGrid';
 
 function formatMegabytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -29,6 +30,7 @@ export const CollectionModal: React.FC = () => {
   const requestConfirm = useUIStore(s => s.requestConfirm);
   const [blob, setBlob] = useState<CollectionBlob | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [view, setView] = useState<'creatures' | 'species'>('creatures');
   const containerRef = useRef<HTMLDivElement>(null);
   useFocusTrap(containerRef, isOpen);
 
@@ -90,9 +92,27 @@ export const CollectionModal: React.FC = () => {
       <div className="collection-modal-container" ref={containerRef} role="dialog" aria-modal="true" aria-label="Darwinpedia collection">
         <div className="collection-modal-header">
         <h1 className="collection-modal-title">Darwinpedia</h1>
-        <button className="collection-close-btn" aria-label="Close Collection" onClick={() => { audio.playUIClick(); closeCollection(); }}>
-          <X size={32} strokeWidth={3} />
-        </button>
+        <div className="collection-header-actions">
+          <div className="collection-view-toggle" role="tablist" aria-label="Darwinpedia view">
+            <button
+              role="tab"
+              aria-selected={view === 'creatures'}
+              onClick={() => { audio.playUIClick(); setView('creatures'); }}
+            >
+              Creatures
+            </button>
+            <button
+              role="tab"
+              aria-selected={view === 'species'}
+              onClick={() => { audio.playUIClick(); setView('species'); }}
+            >
+              Species
+            </button>
+          </div>
+          <button className="collection-close-btn" aria-label="Close Collection" onClick={() => { audio.playUIClick(); closeCollection(); }}>
+            <X size={32} strokeWidth={3} />
+          </button>
+        </div>
       </div>
 
       <div className="collection-storage-row">
@@ -181,13 +201,19 @@ export const CollectionModal: React.FC = () => {
             </div>
 
             {/* Bottom Area (Catalog) */}
-            <div className="collection-catalog-pane">
-              <CollectionSetsStrip metadata={metadata} />
-              <CollectionList 
-                metadata={metadata} 
-                selectedId={selectedId} 
-                onSelect={selectCreature} 
-              />
+            <div className={`collection-catalog-pane ${view === 'species' ? 'species-view' : ''}`}>
+              {view === 'species' ? (
+                <SpeciesGrid metadata={metadata} />
+              ) : (
+                <>
+                  <CollectionSetsStrip metadata={metadata} />
+                  <CollectionList
+                    metadata={metadata}
+                    selectedId={selectedId}
+                    onSelect={selectCreature}
+                  />
+                </>
+              )}
             </div>
           </>
         )}

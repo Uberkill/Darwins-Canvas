@@ -31,9 +31,10 @@ Every feature below should serve at least two of those.
    cause toasts read from the journal, with drowning now attributed.
 4. **Food web panel.** ~~Who eats whom, live counts, one line per species.~~
    Shipped: a Food Web tab in Ecosystem Analytics.
-5. **Darwinpedia species cards with real-world parallels.** Each archetype
+5. **Darwinpedia species cards with real-world parallels.** ~~Each archetype
    links to a real idea: carrying capacity, invasive species, keystone
-   predators, island gigantism.
+   predators, island gigantism.~~ Shipped: a Species view in the Darwinpedia
+   with 27 archetype cards, revealed as they are collected.
 6. **Hall of Fame.** Legendary creatures (bosses, record lifespan, most kills)
    persist across saves with their story and family tree.
 7. **Naming and dynasties.** Rename creatures; lineages get family names, so

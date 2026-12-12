@@ -122,6 +122,17 @@ describe('CollectionModal', () => {
     expect(removeCreature).toHaveBeenCalledWith('collect_1')
   })
 
+  it('switches the catalog to the species cards and back', () => {
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()] })
+    render(<CollectionModal />)
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Species' }))
+    expect(screen.getByText('1 of 27 species documented')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Creatures' }))
+    expect(screen.queryByText('1 of 27 species documented')).not.toBeInTheDocument()
+  })
+
   it('closes from the close button', () => {
     const closeCollection = vi.fn()
     useCollectionStore.setState({ isOpen: true, closeCollection })
