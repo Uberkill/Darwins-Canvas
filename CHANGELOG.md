@@ -3,6 +3,21 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: the settlement HUD
+
+### Added
+- A Settlements tab in the pause menu: one card per living clan with the derived stage, the five-building ladder (built, building with live progress, or open), the nest stockpile, the working count and the next requirement.
+- Cards sort by stage, then members; faded clans stay in the Clans tab as history.
+
+### Changed
+- The Clans tab keeps identity and culture; its stage, building and stockpile chips moved to the Settlements tab.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1337 unit tests passed, 5 probes skipped, across 170 files
+- Coverage 96.91% statements / 98.08% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: carry capacity and the clan stockpile
 
 ### Added

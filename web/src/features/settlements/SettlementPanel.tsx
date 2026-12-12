@@ -1,0 +1,147 @@
+import { useEffect, useState } from 'react'
+import type { Clan, ClanStockpile, Structure, StructureType } from '../../types'
+import { worldRef } from '../../engine/worldRef'
+import { BUILD_ORDER, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
+import './SettlementPanel.css'
+
+interface SettlementRow {
+  clan: Clan
+  members: number
+  workers: number
+  stage: { level: number; label: string }
+  stockpile: ClanStockpile
+  structures: Partial<Record<StructureType, Structure>>
+  next?: StructureType
+}
+
+function readSettlements(): SettlementRow[] {
+  const world = worldRef.current
+  const structures = world.structures ?? []
+
+  const members = new Map<string, number>()
+  for (const creature of world.creatures) {
+    if (!creature.clanId) continue
+    members.set(creature.clanId, (members.get(creature.clanId) ?? 0) + 1)
+  }
+
+  const workers = new Map<string, number>()
+  const siteClan = new Map(structures.map((structure) => [structure.id, structure.clanId]))
+  for (const order of world.scratchpad.workOrders?.values() ?? []) {
+    const clanId = siteClan.get(order.structureId)
+    if (!clanId) continue
+    workers.set(clanId, (workers.get(clanId) ?? 0) + 1)
+  }
+
+  return (world.clans ?? [])
+    .filter((clan) => clan.extinctAt === undefined)
+    .map((clan) => {
+      const mine = structures.filter((structure) => structure.clanId === clan.id)
+      const byType: Partial<Record<StructureType, Structure>> = {}
+      for (const structure of mine) {
+        const held = byType[structure.type]
+        if (!held || structure.progress > held.progress) byType[structure.type] = structure
+      }
+      return {
+        clan,
+        members: members.get(clan.id) ?? 0,
+        workers: workers.get(clan.id) ?? 0,
+        stage: settlementStage(mine),
+        stockpile: clan.stockpile ?? { wood: 0, stone: 0 },
+        structures: byType,
+        next: BUILD_ORDER.find((type) => !byType[type]),
+      }
+    })
+    .sort((a, b) => b.stage.level - a.stage.level || b.members - a.members || a.clan.name.localeCompare(b.clan.name))
+}
+
+function slotState(structure: Structure | undefined): 'built' | 'building' | 'empty' {
+  if (!structure) return 'empty'
+  return structure.progress >= 1 ? 'built' : 'building'
+}
+
+/**
+ * SettlementPanel - the civilization HUD in the pause menu.
+ *
+ * One card per living clan: the derived stage, the five-building ladder with
+ * live construction progress, the nest stockpile and what the clan builds
+ * next. Reads worldRef at 1 Hz; nothing here is stored.
+ */
+export function SettlementPanel() {
+  const [rows, setRows] = useState<SettlementRow[]>(readSettlements)
+
+  useEffect(() => {
+    const interval = setInterval(() => setRows(readSettlements()), 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const settlements = rows.filter((row) => row.stage.level > 0).length
+  const built = rows.reduce((sum, row) =>
+    sum + BUILD_ORDER.filter((type) => slotState(row.structures[type]) === 'built').length, 0)
+
+  return (
+    <div className="settlement-panel">
+      <div className="settlement-summary" role="status" aria-label="Settlement counts">
+        {settlements} settlement{settlements === 1 ? '' : 's'} - {built} structure{built === 1 ? '' : 's'}
+      </div>
+
+      {rows.length === 0 ? (
+        <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
+      ) : (
+        <ul className="settlement-list">
+          {rows.map(({ clan, members, workers, stage, stockpile, structures, next }) => (
+            <li key={clan.id} className="settlement-card">
+              <div className="settlement-head">
+                <span className="settlement-dot" style={{ background: clan.color }} aria-hidden="true" />
+                <span className="settlement-name">{clan.name}</span>
+                <span className="settlement-stage">{stage.label}</span>
+              </div>
+
+              <span className="settlement-meta">
+                {members} member{members === 1 ? '' : 's'}
+                {workers > 0 ? ` - ${workers} working` : ''}
+              </span>
+
+              <div className="settlement-slots">
+                {BUILD_ORDER.map((type) => {
+                  const structure = structures[type]
+                  const state = slotState(structure)
+                  const name = STRUCTURE_DEFS[type].name
+                  return (
+                    <span
+                      key={type}
+                      className={`settlement-slot ${state}`}
+                      aria-label={`${name}: ${state}`}
+                    >
+                      {name}
+                      {state === 'building' && (
+                        <span className="settlement-slot-bar" aria-hidden="true">
+                          <span style={{ width: `${Math.round((structure?.progress ?? 0) * 100)}%` }} />
+                        </span>
+                      )}
+                    </span>
+                  )
+                })}
+              </div>
+
+              <div className="settlement-foot">
+                <span className="settlement-next">
+                  {next ? `Next: ${STRUCTURE_DEFS[next].name}` : 'All buildings complete'}
+                </span>
+                <span
+                  className="settlement-stock"
+                  aria-label={`Stockpile: ${stockpile.wood} wood, ${stockpile.stone} stone`}
+                >
+                  Wood {stockpile.wood} - Stone {stockpile.stone}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="settlement-hint">
+        Workers gather plants and rock, haul materials to the site, and bank the surplus at the nest.
+      </p>
+    </div>
+  )
+}

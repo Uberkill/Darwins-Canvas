@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1333 passed, 5 diagnostic probes skipped, 169 files |
+| Unit tests | 1337 passed, 5 diagnostic probes skipped, 170 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.89% statements / 98.09% lines**, enforced by
+Whole-tree unit coverage: **96.91% statements / 98.08% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,33 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-12 (settlement HUD)
+
+Latest commit: see `git log -1`. `main` is clean and pushed.
+
+### Shipped this session
+- A Settlements tab in the pause menu (`features/settlements`): one card per
+  living clan with the derived stage, the five-building ladder (built /
+  building with live progress / open), the nest stockpile, the working count
+  and the next requirement.
+- The Clans tab keeps identity and culture only; the stage, building and
+  stockpile chips moved out.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1337 unit tests passed, 5 probes skipped, 170 files
+- Coverage 96.91% statements / 98.08% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Walls and shrines: new structure types, effects, build order, artwork.
+2. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view.
+
+### Drift checks
+- The settlement ladder renders from `BUILD_ORDER`, so a new structure type
+  appears in the HUD automatically - give it a `STRUCTURE_DEFS` entry and add
+  it to `VALID_STRUCTURE_TYPES` in `saveSystem.ts`.
 
 ## Session handover - 2026-12-12 (carry capacity and stockpile)
 

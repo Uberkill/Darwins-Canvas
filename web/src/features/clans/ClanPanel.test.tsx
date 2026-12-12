@@ -44,37 +44,6 @@ describe('ClanPanel', () => {
     expect(screen.getByText(/1 living clan - 1 faded/)).toBeInTheDocument()
   })
 
-  it('counts a clan\'s finished structures', () => {
-    worldRef.current.clans = [{ id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
-    worldRef.current.creatures = [createMockCreature({ clanId: 'a' })]
-    worldRef.current.structures = [
-      { id: 's1', type: 'NEST', x: 0, y: 0, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 4 },
-      { id: 's2', type: 'NEST', x: 0, y: 0, clanId: 'a', health: 1, maxHealth: 1, progress: 0.2, wood: 1 },
-    ]
-
-    render(<ClanPanel />)
-
-    expect(screen.getByText('1 member - 1 structure')).toBeInTheDocument()
-    expect(screen.getByText('Camp')).toBeInTheDocument()
-    expect(screen.getByText('Nest')).toBeInTheDocument()
-  })
-
-  it('shows the nest stockpile and the next building', () => {
-    worldRef.current.clans = [{
-      id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,
-      stockpile: { wood: 5, stone: 1 },
-    }]
-    worldRef.current.creatures = [createMockCreature({ clanId: 'a' })]
-    worldRef.current.structures = [
-      { id: 's1', type: 'NEST', x: 0, y: 0, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 4 },
-    ]
-
-    render(<ClanPanel />)
-
-    expect(screen.getByLabelText('Stockpile: 5 wood, 1 stone')).toBeInTheDocument()
-    expect(screen.getByText('Next: Farm')).toBeInTheDocument()
-  })
-
   it('shows the memes a clan still holds and its culture progress', () => {
     worldRef.current.clans = [{
       id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0,

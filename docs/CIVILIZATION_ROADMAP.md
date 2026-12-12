@@ -308,8 +308,9 @@ rendered, validated), the work AI (gather/haul/build), nests that anchor a
 clan and its newborn spawns, farms, huts, granaries and mines with their
 effects, the stone economy, the derived settlement stage, and the economy of
 carry: size-based carry capacity, plant lumber yields, and a persisted clan
-stockpile at the nest that construction draws from. Walls, shrines and the
-full settlement HUD are next.
+stockpile at the nest that construction draws from - plus the Settlements tab
+as the civilization HUD (stage, building ladder, stockpile, next requirement).
+Walls and shrines are next.
 
 ### Phase 3 - Civilization (large)
 Stages, the knowledge tree and its loss, shrines and faith, diplomacy and war.
