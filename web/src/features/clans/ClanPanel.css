@@ -77,6 +77,18 @@
   color: var(--color-text-muted);
 }
 
+.clan-stage {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  border: 1.5px solid var(--color-text);
+  font-size: 10px;
+  font-weight: 900;
+  color: white;
+}
+
 .clan-knowledge {
   display: flex;
   flex-wrap: wrap;

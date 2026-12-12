@@ -34,7 +34,7 @@ export function drawStructure(
     ctx.fillRect(-barWidth / 2, barY, barWidth, barHeight)
     ctx.fillStyle = '#00D8A1'
     ctx.fillRect(-barWidth / 2, barY, barWidth * structure.progress, barHeight)
-  } else {
+  } else if (structure.type === 'NEST') {
     ctx.beginPath()
     ctx.ellipse(0, 0, 30 * depthScale, 20 * depthScale, 0, 0, Math.PI * 2)
     ctx.fillStyle = '#A97B4F'
@@ -46,6 +46,43 @@ export function drawStructure(
     ctx.beginPath()
     ctx.ellipse(0, -4 * depthScale, 18 * depthScale, 11 * depthScale, 0, 0, Math.PI * 2)
     ctx.fillStyle = '#7A5634'
+    ctx.fill()
+  } else if (structure.type === 'FARM') {
+    // Tilled plot with a few crop rows.
+    ctx.fillStyle = '#8C6A45'
+    ctx.fillRect(-28 * depthScale, -14 * depthScale, 56 * depthScale, 28 * depthScale)
+    ctx.strokeStyle = '#5E462B'
+    ctx.lineWidth = 2
+    ctx.strokeRect(-28 * depthScale, -14 * depthScale, 56 * depthScale, 28 * depthScale)
+    ctx.fillStyle = '#5FA84E'
+    for (let row = -2; row <= 2; row++) {
+      ctx.fillRect(-22 * depthScale, row * 6 * depthScale, 44 * depthScale, 2 * depthScale)
+    }
+  } else if (structure.type === 'HUT') {
+    // Body plus a pitched roof.
+    ctx.fillStyle = '#E2C79A'
+    ctx.fillRect(-20 * depthScale, -18 * depthScale, 40 * depthScale, 24 * depthScale)
+    ctx.strokeStyle = '#6B4A2B'
+    ctx.lineWidth = 2
+    ctx.strokeRect(-20 * depthScale, -18 * depthScale, 40 * depthScale, 24 * depthScale)
+    ctx.beginPath()
+    ctx.moveTo(-26 * depthScale, -18 * depthScale)
+    ctx.lineTo(0, -38 * depthScale)
+    ctx.lineTo(26 * depthScale, -18 * depthScale)
+    ctx.closePath()
+    ctx.fillStyle = '#B5654A'
+    ctx.fill()
+    ctx.stroke()
+  } else {
+    // Granary: a rounded silo with a cap.
+    ctx.fillStyle = '#D9C08F'
+    ctx.fillRect(-16 * depthScale, -30 * depthScale, 32 * depthScale, 34 * depthScale)
+    ctx.strokeStyle = '#6B4A2B'
+    ctx.lineWidth = 2
+    ctx.strokeRect(-16 * depthScale, -30 * depthScale, 32 * depthScale, 34 * depthScale)
+    ctx.beginPath()
+    ctx.ellipse(0, -30 * depthScale, 16 * depthScale, 7 * depthScale, 0, 0, Math.PI * 2)
+    ctx.fillStyle = '#B5654A'
     ctx.fill()
   }
 

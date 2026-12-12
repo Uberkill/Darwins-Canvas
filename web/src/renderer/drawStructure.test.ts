@@ -21,6 +21,19 @@ describe('drawStructure', () => {
     expect(ctx.stroke).toHaveBeenCalledTimes(1)
   })
 
+  it('draws a farm, a hut and a granary', () => {
+    const farm = createFakeContext()
+    drawStructure(farm, nest({ type: 'FARM' }), 900)
+    expect(farm.fillRect).toHaveBeenCalled()
+
+    for (const type of ['HUT', 'GRANARY'] as const) {
+      const ctx = createFakeContext()
+      drawStructure(ctx, nest({ type }), 900)
+      expect(ctx.fill).toHaveBeenCalled()
+      expect(ctx.restore).toHaveBeenCalled()
+    }
+  })
+
   it('draws a construction site with a progress bar', () => {
     const ctx = createFakeContext()
 

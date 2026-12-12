@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: settlement stages and structure effects
+
+### Added
+- Three more structures beside the nest, each with a real per-second effect: farms grow food near the settlement (cap-aware), huts shelter and feed nearby members, granaries buffer a famine by feeding one starving member every few seconds.
+- A fixed per-clan build order (nest, farm, hut, granary) and a derived settlement stage (Wanderers, Camp, Settlement, Village, Town) shown as a chip in the Clans tab.
+- Blueprints ring outward from an occupied clan centre instead of giving up, so a clan keeps building after its first structure.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1324 unit tests passed, 5 probes skipped, across 169 files
+- Coverage 96.93% statements / 98.08% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: settlements and nests
 
 ### Added

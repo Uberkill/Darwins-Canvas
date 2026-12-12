@@ -114,7 +114,7 @@ export interface Creature {
 }
 
 // ─── Structures (settlements) ────────────────────────────────────────────────
-export type StructureType = 'NEST';
+export type StructureType = 'NEST' | 'FARM' | 'HUT' | 'GRANARY';
 
 export interface Structure {
   id: string;
@@ -129,6 +129,8 @@ export interface Structure {
   /** Wood delivered to the construction site. */
   wood: number;
   builtAt?: number;
+  /** Last time this structure produced an effect (seconds of world time). */
+  lastActionAt?: number;
 }
 
 /** A creature's current settlement job. Transient: lives in the scratchpad. */

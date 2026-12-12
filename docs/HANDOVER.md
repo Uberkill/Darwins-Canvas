@@ -114,26 +114,29 @@ Each item: lint + typecheck + coverage gate + e2e green before commit, with a CH
 Latest commit: see `git log -1`. `main` is clean and pushed.
 
 ### Shipped this session
-- Civilization Phase 2a: structures and work. `world.structures` with deferred
-  deletion, save support (`SAVE_VERSION` 6), depth-sorted rendering and World
-  Map dots; `engine/settlements.ts` with clan blueprint staking, wood gathered
-  from plants, hauling and building; NESTs anchor clans and newborn spawns; the
-  Clans tab shows structure counts.
+- Civilization Phase 2a and 2b: structures and work. `world.structures` with
+  deferred deletion, save support (`SAVE_VERSION` 6), depth-sorted rendering
+  and World Map dots; `engine/settlements.ts` with clan blueprint staking,
+  wood gathered from plants, hauling and building; nests anchor clans and
+  newborn spawns; farms grow food, huts shelter, granaries feed the starving;
+  the Clans tab shows structure counts and the derived settlement stage.
 - Before that: Phase 1 (clan identity, culture as memes), the 4x world size and
   the World Map overlay.
 
 ### Verification (last full run)
 - Lint and strict TypeScript clean
-- 1316 unit tests passed, 5 probes skipped, 169 files
-- Coverage 96.86% statements / 98.04% lines (gate 95/88/94/96)
+- 1324 unit tests passed, 5 probes skipped, 169 files
+- Coverage 96.93% statements / 98.08% lines (gate 95/88/94/96)
 - 32 Playwright e2e tests
 
 ### Task list for the next agent (in order)
-1. Phase 2b - more structure types (FARM, HUT, MINE, GRANARY), their effects,
-   and the settlement digest/HUD.
+1. Phase 2c - the stone economy and mines: gather stone from rock, MINE
+   structures, stone costs for huts/granaries.
 2. Carry capacity and a clan resource stockpile, so building competes with
    feeding more visibly.
-3. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view.
+3. The full settlement HUD (a panel with stage, structures, stockpile) rather
+   than the current Clans-tab chip.
+4. Keep the near-term roadmap (`docs/ROADMAP.md`) Tier 1 items 6-8 in view.
 
 ### Drift checks
 - `SAVE_VERSION` is 6; bump it and add a migration branch for every new

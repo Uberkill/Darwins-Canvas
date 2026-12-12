@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Clan, Creature } from '../../types'
 import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
+import { settlementStage } from '../../engine/settlements'
 import './ClanPanel.css'
 
 interface ClanRow {
@@ -9,6 +10,7 @@ interface ClanRow {
   members: number
   known: string[]
   structures: number
+  stage: { level: number; label: string }
 }
 
 function readClans(): ClanRow[] {
@@ -23,11 +25,13 @@ function readClans(): ClanRow[] {
   const structures = worldRef.current.structures ?? []
   const rows = (worldRef.current.clans ?? []).map((clan) => {
     const members = byClan.get(clan.id) ?? []
+    const mine = structures.filter((structure) => structure.clanId === clan.id)
     return {
       clan,
       members: members.length,
       known: knownBy(members, clan),
-      structures: structures.filter((structure) => structure.clanId === clan.id && structure.progress >= 1).length,
+      structures: mine.filter((structure) => structure.progress >= 1).length,
+      stage: settlementStage(mine),
     }
   })
   return rows.sort((a, b) => {
@@ -69,7 +73,7 @@ export function ClanPanel() {
         <p className="clan-panel-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="clan-list">
-          {rows.map(({ clan, members, known, structures: built }) => {
+          {rows.map(({ clan, members, known, structures: built, stage }) => {
             const nextAt = ((clan.discovered?.length ?? 0) + 1) * CULTURE_PER_KNOWLEDGE
             const culturePct = Math.min(100, ((clan.culture ?? 0) / nextAt) * 100)
             const complete = (clan.discovered?.length ?? 0) >= KNOWLEDGE.length
@@ -85,6 +89,7 @@ export function ClanPanel() {
                   </span>
                   {clan.extinctAt === undefined && (
                     <>
+                      {stage.level > 0 && <span className="clan-stage">{stage.label}</span>}
                       {known.length > 0 && (
                         <span className="clan-knowledge">
                           {known.map((id) => (

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  canWork, clanNest, findLandNear, GATHER_TIME, HAUL_TIME, moveBabyToNest,
-  NEST_BUILD_TIME, NEST_WOOD_COST, nearestPlant, tickSettlements, updateWork,
+  BUILD_ORDER, canWork, clanNest, findLandNear, GATHER_TIME, GRANARY_INTERVAL, GRANARY_MEAL,
+  HAUL_TIME, HUT_HUNGER_PER_SECOND, moveBabyToNest, nearestPlant, settlementStage,
+  STRUCTURE_DEFS, tickSettlements, updateWork,
 } from './settlements'
 import { createClan } from './clans'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
-import type { Clan, Creature, WorldState } from '../types'
+import type { Clan, Creature, Structure, WorldState } from '../types'
 
 interface Setup {
   world: WorldState
@@ -27,6 +28,14 @@ function setup(): Setup {
   const b = createMockCreature({ clanId: clan.id, x: 520, y: 500 })
   world.creatures = [a, b]
   return { world, clan, a, b }
+}
+
+function structure(over: Partial<Structure> = {}): Structure {
+  return {
+    id: 's1', type: 'NEST', x: 500, y: 500, clanId: 'clan-a',
+    health: 100, maxHealth: 100, progress: 1, wood: 4,
+    ...over,
+  }
 }
 
 describe('settlements', () => {
@@ -66,14 +75,15 @@ describe('settlements', () => {
   })
 
   it('gathers, hauls and builds a nest end to end', () => {
-    s.world.plants = Array.from({ length: NEST_WOOD_COST + 1 }, (_, i) =>
+    const def = STRUCTURE_DEFS.NEST
+    s.world.plants = Array.from({ length: def.woodCost + 1 }, (_, i) =>
       createMockPlant({ x: 500 + i, y: 510 }))
     tickSettlements(s.world)
     s.world.scratchpad.workOrders!.delete(s.b.id) // one worker keeps the math readable
     const site = s.world.structures![0]
     const worker = s.a
 
-    for (let wood = 0; wood < NEST_WOOD_COST; wood++) {
+    for (let wood = 0; wood < def.woodCost; wood++) {
       worker.x = 500
       worker.y = 505
       updateWork(s.world, GATHER_TIME) // chop
@@ -84,17 +94,32 @@ describe('settlements', () => {
       updateWork(s.world, HAUL_TIME) // deliver
     }
 
-    expect(site.wood).toBe(NEST_WOOD_COST)
+    expect(site.wood).toBe(def.woodCost)
     expect(s.world.scratchpad.workOrders!.get(worker.id)!.phase).toBe('BUILD')
 
     worker.x = site.x
     worker.y = site.y
-    updateWork(s.world, NEST_BUILD_TIME)
+    updateWork(s.world, def.buildTime)
 
     expect(site.progress).toBe(1)
     expect(site.builtAt).toBe(s.world.totalTime)
-    expect(s.world.journal!.some((entry) => entry.textKey === 'nestBuilt')).toBe(true)
+    expect(s.world.journal!.some((entry) => entry.textKey === 'structureBuilt')).toBe(true)
     expect(s.world.scratchpad.workOrders!.has(worker.id)).toBe(false)
+  })
+
+  it('moves down the build order as structures finish', () => {
+    s.world.structures = [structure({ clanId: s.clan.id })]
+    tickSettlements(s.world)
+
+    expect(s.world.structures!.some((entry) => entry.type === 'FARM' && entry.progress === 0)).toBe(true)
+  })
+
+  it('stops when the whole settlement is built', () => {
+    s.world.structures = BUILD_ORDER.map((type, i) => structure({ id: `s${i}`, type, clanId: s.clan.id }))
+    tickSettlements(s.world)
+
+    expect(s.world.structures!.every((entry) => entry.progress === 1)).toBe(true)
+    expect(s.world.structures).toHaveLength(BUILD_ORDER.length)
   })
 
   it('steers a worker toward its target when out of reach', () => {
@@ -127,13 +152,49 @@ describe('settlements', () => {
     expect(worker.direction).toEqual({ vx: 0, vy: 0 })
   })
 
-  it('keeps one nest per clan', () => {
-    s.world.structures = [{
-      id: 'nest', type: 'NEST', x: 500, y: 500, clanId: s.clan.id,
-      health: 100, maxHealth: 100, progress: 1, wood: NEST_WOOD_COST,
-    }]
+  it('grows food at a finished farm, once per interval', () => {
+    s.world.totalTime = 6
+    s.world.structures = [structure({ type: 'FARM', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.world.plants = []
+
     tickSettlements(s.world)
-    expect(s.world.structures).toHaveLength(1)
+    tickSettlements(s.world)
+
+    expect(s.world.plants).toHaveLength(1)
+    expect(s.world.plants[0].type).toBe('PLANT')
+  })
+
+  it('does not overfill the plant cap from a farm', () => {
+    s.world.structures = [structure({ type: 'FARM', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.world.plants = Array.from({ length: 500 }, () => createMockPlant())
+
+    tickSettlements(s.world)
+
+    expect(s.world.plants).toHaveLength(500)
+  })
+
+  it('shelters and feeds members near a hut', () => {
+    s.world.structures = [structure({ type: 'HUT', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.a.hunger = 50
+    s.b.hunger = 50
+    s.b.x = s.a.x + 1000 // out of the hut radius
+
+    tickSettlements(s.world)
+
+    expect(s.a.hunger).toBeCloseTo(50 + HUT_HUNGER_PER_SECOND)
+    expect(s.b.hunger).toBe(50)
+  })
+
+  it('lets a granary feed one starving member per interval', () => {
+    s.world.totalTime = GRANARY_INTERVAL
+    s.world.structures = [structure({ type: 'GRANARY', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.a.hunger = 5
+    s.b.hunger = 5
+
+    tickSettlements(s.world)
+
+    expect(s.a.hunger).toBeCloseTo(5 + GRANARY_MEAL)
+    expect(s.b.hunger).toBe(5)
   })
 
   it('filters who can work', () => {
@@ -171,10 +232,7 @@ describe('settlements', () => {
   })
 
   it('moves a newborn to its clan nest', () => {
-    s.world.structures = [{
-      id: 'nest', type: 'NEST', x: 1000, y: 500, clanId: s.clan.id,
-      health: 100, maxHealth: 100, progress: 1, wood: NEST_WOOD_COST,
-    }]
+    s.world.structures = [structure({ clanId: s.clan.id, x: 1000, y: 500 })]
     expect(clanNest(s.world, s.clan.id)).toBeDefined()
     const parent = createMockCreature({ clanId: s.clan.id, x: 1100, y: 500 })
     const baby = createMockCreature({ clanId: s.clan.id, x: 0, y: 0 })
@@ -189,5 +247,19 @@ describe('settlements', () => {
     const baby = createMockCreature({ clanId: s.clan.id, x: 5, y: 5 })
     moveBabyToNest(s.world, createMockCreature({ clanId: s.clan.id }), baby)
     expect(baby.x).toBe(5)
+  })
+})
+
+describe('settlementStage', () => {
+  it('derives the stage from finished structures', () => {
+    expect(settlementStage([])).toEqual({ level: 0, label: 'Wanderers' })
+    expect(settlementStage([structure()])).toEqual({ level: 1, label: 'Camp' })
+    expect(settlementStage([structure(), structure({ type: 'FARM' })])).toEqual({ level: 2, label: 'Settlement' })
+    expect(settlementStage([structure(), structure({ type: 'FARM' }), structure({ type: 'HUT' })])).toEqual({ level: 3, label: 'Village' })
+    expect(settlementStage(BUILD_ORDER.map((type) => structure({ type })))).toEqual({ level: 4, label: 'Town' })
+  })
+
+  it('ignores unfinished structures', () => {
+    expect(settlementStage([structure({ progress: 0.5 })])).toEqual({ level: 0, label: 'Wanderers' })
   })
 })

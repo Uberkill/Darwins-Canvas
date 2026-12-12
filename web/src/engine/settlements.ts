@@ -1,25 +1,52 @@
-import type { Creature, Structure, WorldState } from '../types'
-import { killPlant, spawnStructure } from './entityManager'
+import type { Creature, Structure, StructureType, WorldState } from '../types'
+import { killPlant, nextPlantId, spawnPlant, spawnStructure } from './entityManager'
 import { pushJournal } from './journal'
+import { random } from './random'
 import { TERRAIN_CELL_SIZE } from './worldRef'
+import { getPlantCap } from '../constants'
 
 /**
  * settlements.ts - creatures that work together on a home.
  *
- * A clan short of a home stakes out a blueprint near its members. Workers
- * gather wood by harvesting plants (a real ecological trade-off: food becomes
- * building material), haul it to the site, and build. Finished nests become
- * the clan's spawn point. Work is a transient scratchpad map, never saved.
+ * A clan builds its settlement one structure at a time, in a fixed order.
+ * Workers gather wood by harvesting plants (a real ecological trade-off: food
+ * becomes building material), haul it to the site, and build. Finished
+ * structures then do something every second: nests anchor births, farms grow
+ * food, huts shelter and feed nearby members, granaries buffer a famine.
+ * Work orders are transient scratchpad data, never saved.
  */
-export const NEST_WOOD_COST = 4
-export const NEST_BUILD_TIME = 8
-export const NEST_MAX_HEALTH = 120
+export interface StructureDef {
+  name: string
+  maxHealth: number
+  woodCost: number
+  buildTime: number
+}
+
+export const STRUCTURE_DEFS: Record<StructureType, StructureDef> = {
+  NEST: { name: 'Nest', maxHealth: 120, woodCost: 4, buildTime: 8 },
+  FARM: { name: 'Farm', maxHealth: 80, woodCost: 6, buildTime: 10 },
+  HUT: { name: 'Hut', maxHealth: 100, woodCost: 8, buildTime: 12 },
+  GRANARY: { name: 'Granary', maxHealth: 100, woodCost: 10, buildTime: 14 },
+}
+
+/** What a clan builds next, once the previous structure is finished. */
+export const BUILD_ORDER: StructureType[] = ['NEST', 'FARM', 'HUT', 'GRANARY']
+
 export const GATHER_TIME = 2
 export const HAUL_TIME = 0.4
 export const WORK_REACH = 34
 export const MAX_WORKERS_PER_CLAN = 3
 export const WORK_MIN_HUNGER = 35
 export const MAX_STRUCTURES = 240
+
+export const FARM_INTERVAL = 6
+export const FARM_RADIUS = 140
+export const HUT_RADIUS = 150
+export const HUT_HUNGER_PER_SECOND = 0.6
+export const GRANARY_RADIUS = 200
+export const GRANARY_INTERVAL = 5
+export const GRANARY_MEAL = 25
+export const GRANARY_HUNGER_THRESHOLD = 25
 
 export function clanStructures(world: WorldState, clanId: string): Structure[] {
   return (world.structures ?? []).filter((structure) => structure.clanId === clanId)
@@ -30,6 +57,29 @@ export function clanNest(world: WorldState, clanId: string | undefined): Structu
   if (!clanId) return undefined
   return (world.structures ?? []).find((structure) =>
     structure.clanId === clanId && structure.type === 'NEST' && structure.progress >= 1)
+}
+
+/** The next structure in the build order the clan has not started yet. */
+export function nextStructureType(structures: Structure[]): StructureType | undefined {
+  return BUILD_ORDER.find((type) => !structures.some((structure) => structure.type === type))
+}
+
+/** Derived settlement stage for the HUD: never stored, always truthful. */
+export function settlementStage(structures: Structure[]): { level: number; label: string } {
+  const built = new Set(structures.filter((structure) => structure.progress >= 1).map((structure) => structure.type))
+  if (built.has('NEST') && built.has('FARM') && built.has('HUT') && built.has('GRANARY')) {
+    return { level: 4, label: 'Town' }
+  }
+  if (built.has('NEST') && built.has('FARM') && built.has('HUT')) {
+    return { level: 3, label: 'Village' }
+  }
+  if (built.has('NEST') && built.has('FARM')) {
+    return { level: 2, label: 'Settlement' }
+  }
+  if (built.has('NEST')) {
+    return { level: 1, label: 'Camp' }
+  }
+  return { level: 0, label: 'Wanderers' }
 }
 
 export function canWork(creature: Creature): boolean {
@@ -102,14 +152,47 @@ function siteIsClear(world: WorldState, x: number, y: number): boolean {
   })
 }
 
-function createBlueprint(world: WorldState, clanId: string, x: number, y: number): Structure {
+/**
+ * A dry, unoccupied spot near a point. The first structure sits at the clan
+ * centre; every later one must move out of its neighbours' footprint, so this
+ * rings outward instead of giving up on an occupied centre.
+ */
+export function findBuildSpot(world: WorldState, x: number, y: number): { x: number; y: number } | null {
+  const candidate = findLandNear(world, x, y)
+  if (candidate && siteIsClear(world, candidate.x, candidate.y)) return candidate
+
+  const margin = 60
+  const clampX = Math.max(margin, Math.min(world.worldWidth - margin, x))
+  const clampY = Math.max(margin, Math.min(world.worldHeight - margin, y))
+  for (let ring = 1; ring <= 16; ring++) {
+    for (let step = -ring; step <= ring; step++) {
+      const points = [
+        { x: clampX + step * TERRAIN_CELL_SIZE, y: clampY - ring * TERRAIN_CELL_SIZE },
+        { x: clampX + step * TERRAIN_CELL_SIZE, y: clampY + ring * TERRAIN_CELL_SIZE },
+        { x: clampX - ring * TERRAIN_CELL_SIZE, y: clampY + step * TERRAIN_CELL_SIZE },
+        { x: clampX + ring * TERRAIN_CELL_SIZE, y: clampY + step * TERRAIN_CELL_SIZE },
+      ]
+      for (const point of points) {
+        const cx = Math.max(margin, Math.min(world.worldWidth - margin, point.x))
+        const cy = Math.max(margin, Math.min(world.worldHeight - margin, point.y))
+        if (!inWater(world, cx, cy) && siteIsClear(world, cx, cy)) return { x: cx, y: cy }
+      }
+    }
+  }
+  return null
+}
+
+function createBlueprint(
+  world: WorldState, clanId: string, type: StructureType, x: number, y: number,
+): Structure {
+  const def = STRUCTURE_DEFS[type]
   const structure: Structure = {
     id: crypto.randomUUID(),
-    type: 'NEST',
+    type,
     x, y,
     clanId,
-    health: NEST_MAX_HEALTH,
-    maxHealth: NEST_MAX_HEALTH,
+    health: def.maxHealth,
+    maxHealth: def.maxHealth,
     progress: 0,
     wood: 0,
   }
@@ -117,10 +200,52 @@ function createBlueprint(world: WorldState, clanId: string, x: number, y: number
   return structure
 }
 
+function applyFarm(world: WorldState, structure: Structure): void {
+  if (world.totalTime - (structure.lastActionAt ?? 0) < FARM_INTERVAL) return
+  structure.lastActionAt = world.totalTime
+
+  let living = 0
+  for (const plant of world.plants) {
+    if (plant.type !== 'MEAT') living++
+  }
+  if (living >= getPlantCap(world.worldWidth, world.worldHeight)) return
+
+  spawnPlant(world, {
+    id: nextPlantId(),
+    type: 'PLANT',
+    x: Math.max(20, Math.min(world.worldWidth - 20, structure.x + (random() - 0.5) * FARM_RADIUS * 2)),
+    y: Math.max(20, Math.min(world.worldHeight - 20, structure.y + (random() - 0.5) * FARM_RADIUS * 2)),
+    growthStage: 0.6,
+    wobblePhase: random() * Math.PI * 2,
+  })
+}
+
+function applyHut(members: Creature[], structure: Structure): void {
+  for (const member of members) {
+    const dx = member.x - structure.x
+    const dy = member.y - structure.y
+    if (dx * dx + dy * dy > HUT_RADIUS * HUT_RADIUS) continue
+    // Shelter means rest is cheaper: a small steady meal while at home.
+    member.hunger = Math.min(100, member.hunger + HUT_HUNGER_PER_SECOND)
+  }
+}
+
+function applyGranary(world: WorldState, members: Creature[], structure: Structure): void {
+  if (world.totalTime - (structure.lastActionAt ?? 0) < GRANARY_INTERVAL) return
+  for (const member of members) {
+    if (member.hunger >= GRANARY_HUNGER_THRESHOLD) continue
+    const dx = member.x - structure.x
+    const dy = member.y - structure.y
+    if (dx * dx + dy * dy > GRANARY_RADIUS * GRANARY_RADIUS) continue
+    structure.lastActionAt = world.totalTime
+    member.hunger = Math.min(100, member.hunger + GRANARY_MEAL)
+    break
+  }
+}
+
 /**
- * Once per second: keep one construction site per clan, and assign up to three
- * fed adults to gather or build. Rebuilt from scratch is not needed - existing
- * orders are kept while their site lives.
+ * Once per second: keep one construction site per clan, run finished
+ * structures' effects, and assign up to three fed adults to gather or build.
  */
 export function tickSettlements(world: WorldState): void {
   if (world.creatures.length === 0) return
@@ -143,19 +268,30 @@ export function tickSettlements(world: WorldState): void {
   }
 
   for (const [clanId, group] of members) {
-    let site = (world.structures ?? []).find((structure) => structure.clanId === clanId && structure.progress < 1)
+    const structures = clanStructures(world, clanId)
+
+    for (const structure of structures) {
+      if (structure.progress < 1) continue
+      if (structure.type === 'FARM') applyFarm(world, structure)
+      else if (structure.type === 'HUT') applyHut(group, structure)
+      else if (structure.type === 'GRANARY') applyGranary(world, group, structure)
+    }
+
+    let site = structures.find((structure) => structure.progress < 1)
     if (!site) {
+      const nextType = nextStructureType(structures)
+      if (!nextType) continue
       if (group.length < 2) continue
-      if (clanStructures(world, clanId).some((structure) => structure.progress >= 1)) continue
       if ((world.structures?.length ?? 0) >= MAX_STRUCTURES) continue
       let sumX = 0
       let sumY = 0
       for (const member of group) { sumX += member.x; sumY += member.y }
-      const point = findLandNear(world, sumX / group.length, sumY / group.length)
-      if (!point || !siteIsClear(world, point.x, point.y)) continue
-      site = createBlueprint(world, clanId, point.x, point.y)
+      const point = findBuildSpot(world, sumX / group.length, sumY / group.length)
+      if (!point) continue
+      site = createBlueprint(world, clanId, nextType, point.x, point.y)
     }
 
+    const def = STRUCTURE_DEFS[site.type]
     const workers = group.filter(canWork).slice(0, MAX_WORKERS_PER_CLAN)
     for (const worker of workers) {
       if (orders.has(worker.id) && orders.get(worker.id)!.structureId === site.id) continue
@@ -163,7 +299,7 @@ export function tickSettlements(world: WorldState): void {
       if (!plant) continue
       orders.set(worker.id, {
         structureId: site.id,
-        phase: site.wood < NEST_WOOD_COST ? 'GATHER' : 'BUILD',
+        phase: site.wood < def.woodCost ? 'GATHER' : 'BUILD',
         gatherX: plant.x,
         gatherY: plant.y,
         timer: 0,
@@ -190,6 +326,7 @@ export function updateWork(world: WorldState, dt: number): void {
 
     const site = (world.structures ?? []).find((structure) => structure.id === order.structureId)
     if (!site || site.progress >= 1) { orders.delete(creature.id); continue }
+    const def = STRUCTURE_DEFS[site.type]
 
     const targetX = order.phase === 'GATHER' ? order.gatherX : site.x
     const targetY = order.phase === 'GATHER' ? order.gatherY : site.y
@@ -219,7 +356,7 @@ export function updateWork(world: WorldState, dt: number): void {
       if (order.timer < HAUL_TIME) continue
       site.wood += 1
       order.timer = 0
-      if (site.wood >= NEST_WOOD_COST) {
+      if (site.wood >= def.woodCost) {
         order.phase = 'BUILD'
       } else {
         const plant = nearestPlant(world, creature.x, creature.y)
@@ -229,14 +366,14 @@ export function updateWork(world: WorldState, dt: number): void {
         order.gatherY = plant.y
       }
     } else {
-      site.progress = Math.min(1, site.progress + dt / NEST_BUILD_TIME)
+      site.progress = Math.min(1, site.progress + dt / def.buildTime)
       if (site.progress >= 1) {
         site.builtAt = world.totalTime
         const clan = world.clans?.find((entry) => entry.id === site.clanId)
         pushJournal(world, {
           type: 'MILESTONE',
-          textKey: 'nestBuilt',
-          data: { clan: clan?.name ?? 'A clan' },
+          textKey: 'structureBuilt',
+          data: { clan: clan?.name ?? 'A clan', structure: def.name },
         })
         orders.delete(creature.id)
       }
