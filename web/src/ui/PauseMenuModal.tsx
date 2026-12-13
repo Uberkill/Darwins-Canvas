@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -12,6 +12,7 @@ import { SettlementPanel } from '../features/settlements/SettlementPanel'
 import { ChroniclePanel } from '../features/chronicle/ChroniclePanel'
 import { buildChronicle } from '../features/chronicle/chronicle'
 import { PowersPanel } from '../features/powers/PowersPanel'
+import { ExperimentsPanel } from '../features/experiments/ExperimentsPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -19,7 +20,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { SettingsControls } from './components/SettingsControls';
 import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
-type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers'
+type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers' | 'experiments'
 
 const TAB_TITLES: Record<PauseTab, string> = {
   main: 'Paused',
@@ -30,6 +31,7 @@ const TAB_TITLES: Record<PauseTab, string> = {
   settlements: 'Settlements',
   chronicle: 'Chronicle',
   powers: 'Powers',
+  experiments: 'Experiments',
 }
 
 export function PauseMenuModal() {
@@ -362,6 +364,10 @@ export function PauseMenuModal() {
                 <Sparkles size={24} /> Powers
               </button>
 
+              <button className="pause-btn" onClick={() => setActiveTab('experiments')}>
+                <Microscope size={24} /> Experiments
+              </button>
+
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
                 <Settings size={24} /> Audio & UI Scale
               </button>
@@ -428,6 +434,13 @@ export function PauseMenuModal() {
           ) : activeTab === 'powers' ? (
             <>
               <PowersPanel />
+              <button className="pause-btn" onClick={() => setActiveTab('main')}>
+                <Check size={24} /> Back
+              </button>
+            </>
+          ) : activeTab === 'experiments' ? (
+            <>
+              <ExperimentsPanel />
               <button className="pause-btn" onClick={() => setActiveTab('main')}>
                 <Check size={24} /> Back
               </button>

@@ -188,6 +188,9 @@ Players can save individual creatures to a persistent catalog:
 - Derivable from the catalog: diets (3), movements (3), sizes (3) and the full 27 species grid. Nothing is stored, so sets can never drift from collected data.
 - Completed sets are badged in the catalog strip.
 
+### Experiments (predict-then-observe)
+- The pause-menu Experiments tab runs one hypothesis at a time (`engine/experiments.ts`): the game applies exactly one treatment (remove every carnivore, plant a bloom, call a drought), measures a number before and after a 60-second window, and reports whether the observed direction matched the prediction. Running and last verdict live in the scratchpad - transient, never saved.
+
 ### Goals
 - Three rotating objectives in the HUD (`features/goals`), detected from the world every half second and persisted locally. The first set is the guided first session (release, eat, birth) and pays the 25 RP First Steps reward; later goals (hunts, population, discoveries, generations) pay their own one-time reward.
 

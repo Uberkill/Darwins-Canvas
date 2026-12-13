@@ -51,9 +51,11 @@ Every feature below should serve at least two of those.
 
 9. **Research tree.** ~~Spend RP on permanent unlocks: tools, habitats, decals,
    starting bonuses.~~ Shipped: 8 nodes over 3 tiers in the pause menu.
-10. **Predict-then-observe experiments.** The player picks a hypothesis
+10. **Predict-then-observe experiments.** ~~The player picks a hypothesis
     ("removing carnivores will let herbivores boom"), changes one factor, and
-    the game compares the outcome. Educational gold for teens and classrooms.
+    the game compares the outcome. Educational gold for teens and classrooms.~~
+    Shipped: three hypotheses in the pause menu, one treatment each, judged
+    after a minute with an honest right/wrong verdict.
 11. **Lesson mode.** Seeded scenario + short worksheet prompts + a shareable
     result summary. One teacher can run a whole class.
 12. **God powers with costs.** Weather and disasters as deliberate, priced

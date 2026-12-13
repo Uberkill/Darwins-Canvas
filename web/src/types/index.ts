@@ -159,6 +159,24 @@ export interface ClanRelation {
   value: number;
 }
 
+/** An experiment the player started, counted down in world time. */
+export interface RunningExperiment {
+  id: string;
+  startedAt: number;
+  baseline: number;
+}
+
+/** What a finished experiment showed, kept for the panel. */
+export interface ExperimentOutcome {
+  id: string;
+  title: string;
+  baseline: number;
+  result: number;
+  predicted: 'UP' | 'DOWN';
+  observed: 'UP' | 'DOWN';
+  correct: boolean;
+}
+
 /** A creature's current settlement job. Transient: lives in the scratchpad. */
 export interface WorkOrder {
   structureId: string;
@@ -324,6 +342,9 @@ export interface WorldScratchpad {
   warTimers?: Map<string, number>;
   /** Pair key -> seconds since the last trade, per friendly pair. Transient. */
   tradeTimers?: Map<string, number>;
+  /** The predict-then-observe experiment in flight, and the last outcome. */
+  experiment?: RunningExperiment;
+  lastExperiment?: ExperimentOutcome;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

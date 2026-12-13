@@ -105,6 +105,8 @@ export function resetWorld(world: WorldState): void {
   world.scratchpad.warParties = undefined
   world.scratchpad.warTimers = undefined
   world.scratchpad.tradeTimers = undefined
+  world.scratchpad.experiment = undefined
+  world.scratchpad.lastExperiment = undefined
   world.scratchpad.pendingImmigrations = []
   world.scratchpad.immigrationTimer = 0
   world.plantSpawnTimer = 0

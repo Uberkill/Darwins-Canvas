@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: predict-then-observe experiments
+
+### Added
+- A pause-menu Experiments tab (`engine/experiments.ts`): pick a hypothesis, the game applies exactly one treatment (remove every carnivore, plant a bloom, call a drought), measures a number before and after a 60-second window, and reports whether the observed direction matched the prediction.
+- One experiment runs at a time; the running clock and the last verdict are shown, and both are transient scratchpad state.
+- An honest verdict: a wrong prediction is reported as wrong, with the numbers.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1486 unit tests passed, 6 probes skipped, across 187 files
+- Coverage 96.58% statements / 97.96% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: third-tier powers
 
 ### Added
