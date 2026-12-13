@@ -65,8 +65,8 @@ Coverage (diminishing returns, all defensive paths):
   `renderer/canvasUtils.ts` and `engine/systems/CameraSystem.ts`
 
 Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
-`reproduction` is at 87.2%, `collectionDB` at 85.1% and `saveSystem` at 79.6%,
-with the tab lock still unmeasured.
+`reproduction` is at 87.2%, the tab lock at 88.5%, `collectionDB` at 85.1%
+and `saveSystem` at 79.6%.
 
 Blocked on the outside world:
 
@@ -81,6 +81,37 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (tab lock mutation score)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Survivor-driven tests for `useSingleTabWriter.ts`: the mutation score went
+  61.5% -> **88.5%** (52 mutants: 46 killed, 6 survived). New tests cover the
+  no-locks fallback, the `ifAvailable` request, a rejected lock request,
+  unmount cleanup and the stop-world dependency; the fake Web Locks now models
+  that a granted lock is held until its callback settles.
+- The 6 remaining survivors are equivalent mutants (initial state overwritten
+  by effects, the `typeof navigator` guard, dependency arrays over stable
+  callbacks) and are documented in `QUALITY.md`.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1647 unit tests passed, 6 probes skipped, 208 files
+- Coverage 96.33% statements / 97.77% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests (one load-timing flake before the clean rerun - the
+  flake policy in `QUALITY.md` is still open)
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. `saveSystem` is the lowest mutation score left (79.6%).
+2. Rewind polish (a visible restored-state hint, cadence tuning).
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- The fake lock in the test now holds locks until the callback settles; keep
+  that model if more lock behaviour is tested.
 
 ## Session handover - 2026-12-13 (collectionDB mutation score)
 

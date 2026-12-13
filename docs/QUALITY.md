@@ -51,6 +51,8 @@ First results:
 
 - `collectionDB.ts`: **85.1%** after triage - 221 mutants, 163 killed, 33 survived, 25 timed out (was 67.9%: the rewards and scenario-progress read/write paths had no tests at all). Survivors are IndexedDB open/upgrade error paths that fake-indexeddb cannot force, transaction-abort side effects, and equivalent mutants.
 
+- `useSingleTabWriter.ts`: **88.5%** after triage - 52 mutants, 46 killed, 6 survived (was 61.5%: the no-locks fallback, the `ifAvailable` request, a rejected lock request, unmount cleanup and the stop-world dependency were untested, and the fake now models that a granted lock is held until its callback settles). The survivors are equivalent mutants: an initial state the effects overwrite, the `typeof navigator` guard, and dependency arrays over stable callbacks.
+
 Survivors are triaged, not chased: a survivor that reveals a missing assertion
 gets a test, while equivalent mutants - mutations no test could ever
 distinguish - are documented and left alone. The remaining `saveSystem`
@@ -59,10 +61,10 @@ trigger.
 
 ## Next steps, in priority order
 
-1. **Mutation testing on the critical paths** - `reproduction` is now at
-   87.2%, `collectionDB` at 85.1% and `saveSystem` at 79.6%; the tab lock is
-   the last one named. Coverage is already high; this is the honest measure of
-   assertion quality.
+1. **Mutation testing on the critical paths** - `reproduction` is at 87.2%,
+   `useSingleTabWriter` at 88.5%, `collectionDB` at 85.1% and `saveSystem` at
+   79.6%. All the paths named here are now measured; raise the lowest next.
+   Coverage is already high; this is the honest measure of assertion quality.
 2. **Golden-master simulation tests** - record a seeded run's world digest
    and replay it; the engine is deterministic by design, so refactors must
    reproduce it exactly.

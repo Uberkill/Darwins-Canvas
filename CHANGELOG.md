@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: mutation tests for the tab lock
+
+### Changed
+- `useSingleTabWriter.ts` mutation score rose from 61.5% to **88.5%** (52 mutants: 46 killed, 6 survived) with tests for the no-locks fallback, the non-stealing `ifAvailable` request, a rejected lock request, unmount cleanup and the stop-world dependency. The fake Web Locks now holds a granted lock until its callback settles.
+- The 6 survivors are equivalent mutants and are triaged in `QUALITY.md`.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1647 unit tests passed, 6 probes skipped, across 208 files
+- Coverage 96.33% statements / 97.77% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Quality: mutation tests for collectionDB
 
 ### Changed
