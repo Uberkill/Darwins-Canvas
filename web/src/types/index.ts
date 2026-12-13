@@ -292,6 +292,8 @@ export interface WorldScratchpad {
   preGeneratedTerrain?: { data: Uint8Array; tw: number; th: number }; // handed from the World Builder
   immigrationTimer?:  number;
   pendingImmigrations?: DietType[];
+  /** Seconds left before a rescued diet may be rescued again. Transient. */
+  immigrationCooldowns?: Map<DietType, number>;
   journalTimer?:      number;
   lastDietCounts?:    { herbivore: number; carnivore: number; omnivore: number };
   lastWeather?:       'CLEAR' | 'RAIN' | 'DROUGHT';

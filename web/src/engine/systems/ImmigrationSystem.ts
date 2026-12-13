@@ -1,6 +1,10 @@
-import { random } from '../random';
-import type { WorldState } from '../../types';
+import type { DietType, WorldState } from '../../types';
 import { getGlobalPopulationCap } from '../../constants';
+
+/** Seconds between extinction checks. */
+export const IMMIGRATION_INTERVAL = 60;
+/** A rescued diet cannot be rescued again this soon - waves must settle. */
+export const IMMIGRATION_COOLDOWN = 120;
 
 export class ImmigrationSystem {
   /**
@@ -20,6 +24,13 @@ export class ImmigrationSystem {
     if (!world.scratchpad.pendingImmigrations) {
       world.scratchpad.pendingImmigrations = [];
     }
+    const cooldowns = world.scratchpad.immigrationCooldowns ??
+      (world.scratchpad.immigrationCooldowns = new Map());
+    for (const [diet, seconds] of cooldowns) {
+      const left = seconds - dt;
+      if (left <= 0) cooldowns.delete(diet);
+      else cooldowns.set(diet, left);
+    }
 
     // Expeditions turn the anti-extinction safety net off so extinction is a
     // real loss condition.
@@ -27,7 +38,7 @@ export class ImmigrationSystem {
     
     world.scratchpad.immigrationTimer += dt;
     
-    if (world.scratchpad.immigrationTimer > 60) { // Check every 60 seconds
+    if (world.scratchpad.immigrationTimer > IMMIGRATION_INTERVAL) {
       world.scratchpad.immigrationTimer = 0;
       
       if (world.creatures.length >= getGlobalPopulationCap(world.worldWidth, world.worldHeight)) return;
@@ -41,35 +52,22 @@ export class ImmigrationSystem {
          }
       }
 
-      // Guaranteed spawn — no RNG gate. Used for founding pairs.
-      const queueAlways = (diet: 'HERBIVORE' | 'CARNIVORE' | 'OMNIVORE') => {
-        world.scratchpad.pendingImmigrations!.push(diet);
-      };
-
-      // 25% chance spawn — used for bonus slots.
-      const queueChance = (diet: 'HERBIVORE' | 'CARNIVORE' | 'OMNIVORE', chance = 0.25) => {
-        if (random() < chance) world.scratchpad.pendingImmigrations!.push(diet);
+      // Exactly one founding pair, never a horde: a bigger wave overshoots the
+      // carrying capacity and the ensuing predator boom crashes everything.
+      const queuePair = (diet: DietType) => {
+        if (cooldowns.has(diet)) return;
+        world.scratchpad.pendingImmigrations!.push(diet, diet);
+        cooldowns.set(diet, IMMIGRATION_COOLDOWN);
       };
 
       // ── Herbivores: only send when carnivores ≤ 3 so immigrants can survive long enough to breed ──
-      if (herbivores === 0 && carnivores <= 3) {
-        queueAlways('HERBIVORE');  // guaranteed — founding pair member 1
-        queueAlways('HERBIVORE');  // guaranteed — founding pair member 2
-        queueChance('HERBIVORE', 0.50); // 50% bonus third
-      }
+      if (herbivores === 0 && carnivores <= 3) queuePair('HERBIVORE');
 
-      // ── Carnivore: apex migrant — a lone carnivore cannot found a line, so the
-      //    first one is guaranteed once prey exists, with a 25% bonus second ──
-      if (carnivores === 0 && herbivores >= 3) {
-        queueAlways('CARNIVORE');
-        queueChance('CARNIVORE');
-      }
+      // ── Carnivore: apex migrant — needs prey to found a line ──
+      if (carnivores === 0 && herbivores >= 3) queuePair('CARNIVORE');
 
       // ── Omnivore: send pair when not too many carnivores around ──
-      if (omnivores === 0 && carnivores <= 5) {
-        queueAlways('OMNIVORE');  // guaranteed
-        queueChance('OMNIVORE', 0.50); // 50% bonus
-      }
+      if (omnivores === 0 && carnivores <= 5) queuePair('OMNIVORE');
     }
   }
 }

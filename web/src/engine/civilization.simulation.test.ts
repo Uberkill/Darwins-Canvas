@@ -29,7 +29,7 @@ const probe = process.env.BALANCE_PROBES ? it : it.skip
 const MINUTES = 20
 
 function makeWorld(): WorldState {
-  const world = createMockWorld({ worldWidth: 2560, worldHeight: 1267 })
+  const world = createMockWorld({ worldWidth: 3036, worldHeight: 1706 })
   world.clans = []
   world.structures = []
   world.relations = []
@@ -73,7 +73,14 @@ describe('civilization: a starter world grows a city', () => {
         .map((type) => `${type}:${structures.filter((s) => s.type === type && s.progress >= 1).length}`)
         .join(' ')
       const maxGen = world.creatures.reduce((max, c) => Math.max(max, c.generation), 0)
-      lines.push(`[${Math.round(world.totalTime / 60)}m] pop:${world.creatures.length} clans:${living.length} gen:${maxGen} plants:${world.plants.length} structs:${structures.length} | ${byType}`)
+      const behaviour = new Map<string, number>()
+      for (const creature of world.creatures) {
+        behaviour.set(creature.behavior, (behaviour.get(creature.behavior) ?? 0) + 1)
+      }
+      const behaviourText = [...behaviour].map(([key, count]) => `${key}:${count}`).join(' ')
+      const immigrants = (world.journal ?? [])
+        .filter((entry) => entry.type === 'IMMIGRATION' && entry.t >= world.totalTime - 60).length
+      lines.push(`[${Math.round(world.totalTime / 60)}m] pop:${world.creatures.length} clans:${living.length} gen:${maxGen} plants:${world.plants.length} structs:${structures.length} migrants:${immigrants} | ${behaviourText} | ${byType}`)
       lines.push(`    ${leadingClanLine(world)}`)
     }
 

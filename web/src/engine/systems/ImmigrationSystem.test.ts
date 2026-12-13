@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { ImmigrationSystem } from './ImmigrationSystem'
+import { IMMIGRATION_COOLDOWN, ImmigrationSystem } from './ImmigrationSystem'
 import { createMockWorld, createMockCreature } from '../../test/factories'
 import { setRandomFn } from '../random'
 
@@ -88,21 +88,40 @@ describe('ImmigrationSystem', () => {
       ]
     })
     world.scratchpad.immigrationTimer = 61
-    setRandomFn(() => 0.01) // < 0.25, fires
+    setRandomFn(() => 0.01)
     ImmigrationSystem.update(world, 0)
     const q = world.scratchpad.pendingImmigrations || []
     expect(q.includes('CARNIVORE')).toBe(true)
   })
 
-  it('all extinct with 0 carnivores: queues 3H + 0C + 2O (carn blocked by prey guard)', () => {
+  it('all extinct with 0 carnivores: queues 2H + 0C + 2O (carn blocked by prey guard)', () => {
     const world = createMockWorld({ creatures: [] })
     world.scratchpad.immigrationTimer = 61
     setRandomFn(() => 0.01)
     ImmigrationSystem.update(world, 0)
     const q = world.scratchpad.pendingImmigrations || []
-    expect(q.length).toBe(5)
-    expect(q.filter(d => d === 'HERBIVORE').length).toBe(3)
+    expect(q.length).toBe(4)
+    expect(q.filter(d => d === 'HERBIVORE').length).toBe(2)
     expect(q.filter(d => d === 'CARNIVORE').length).toBe(0) // no prey yet!
     expect(q.filter(d => d === 'OMNIVORE').length).toBe(2)
+  })
+
+  it('holds a rescued diet on cooldown before the next wave', () => {
+    const world = createMockWorld({ creatures: [] })
+    world.scratchpad.immigrationTimer = 61
+    ImmigrationSystem.update(world, 0)
+    expect(world.scratchpad.pendingImmigrations).toEqual(['HERBIVORE', 'HERBIVORE', 'OMNIVORE', 'OMNIVORE'])
+
+    // One minute later the wave has been eaten and the world is empty again,
+    // but the rescue cooldown has not elapsed.
+    world.scratchpad.pendingImmigrations = []
+    world.scratchpad.immigrationTimer = 61
+    ImmigrationSystem.update(world, 0)
+    expect(world.scratchpad.pendingImmigrations).toEqual([])
+
+    // After the cooldown, the pair may arrive again.
+    world.scratchpad.immigrationTimer = 61
+    ImmigrationSystem.update(world, IMMIGRATION_COOLDOWN)
+    expect(world.scratchpad.pendingImmigrations).toEqual(['HERBIVORE', 'HERBIVORE', 'OMNIVORE', 'OMNIVORE'])
   })
 })

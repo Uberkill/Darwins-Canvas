@@ -81,6 +81,36 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (migration damping)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Extinction rescue sends exactly one founding pair per diet (the bonus third
+  herbivore / second carnivore / second omnivore are gone).
+- `IMMIGRATION_COOLDOWN` (120s) per rescued diet, tracked transiently in
+  `scratchpad.immigrationCooldowns`.
+- The balance probe still completes a full cycle; herbivores recover to 45 at
+  15 minutes (was 10).
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1440 unit tests passed, 6 probes skipped, 181 files
+- Coverage 96.64% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. More ecosystem damping is a design conversation, not a bug: the cycle is
+   inherent. If asked, the levers are plant cap, carnivore hunt threshold and
+   reproduction gates.
+2. Faith/Fear power tree, or a Tier 2 item.
+
+### Drift checks
+- Immigration waves are always pairs; the cooldown map is transient and must
+  stay out of saves.
+- Do not "fix" the boom-bust by removing predators or immigration: the probes
+  document the cycle as intended behaviour.
+
 ## Session handover - 2026-12-12 (core civilization audit)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

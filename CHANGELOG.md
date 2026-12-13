@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: migration waves overshoot
+
+### Fixed
+- Extinction rescue now sends exactly one founding pair per diet - no bonus third herbivore, second carnivore or second omnivore - and a rescued diet sits on a 120-second cooldown, so repeated extinctions cannot flood the world and cause the boom (and lag) that followed every migration.
+- The ecosystem probe still completes its cycle, with herbivores recovering to 45 at 15 minutes (previously 10).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1440 unit tests passed, 6 probes skipped, across 181 files
+- Coverage 96.64% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: starter rock could pave over water
 
 ### Fixed
