@@ -1,14 +1,106 @@
-import type { Structure } from '../types'
+import type { Structure, StructureType } from '../types'
 import { CAMERA_TILT } from '../constants'
 import { getDepthScale } from './math2_5d'
 
 /**
  * drawStructure - settlement buildings in the same 2.5D plane as creatures.
  *
- * A site under construction is a translucent footprint with a progress bar;
- * a finished nest is a stack of twig rings. Everything is anchored at the
- * structure's feet so the shared depth sort stays correct.
+ * The world is drawn on a tilted ground plane, so flat things (the nest's
+ * rings, a farm plot) stay in ground space and get the perspective squash.
+ * Anything that stands UP - huts, walls, the shrine - is drawn after undoing
+ * that tilt, or a house would render at 40% of its height and look flattened.
  */
+
+function drawHut(ctx: CanvasRenderingContext2D, d: number): void {
+  ctx.fillStyle = '#E2C79A'
+  ctx.fillRect(-20 * d, -26 * d, 40 * d, 26 * d)
+  ctx.strokeStyle = '#6B4A2B'
+  ctx.lineWidth = 2
+  ctx.strokeRect(-20 * d, -26 * d, 40 * d, 26 * d)
+  ctx.fillStyle = '#B5654A'
+  ctx.beginPath()
+  ctx.moveTo(-26 * d, -26 * d)
+  ctx.lineTo(0, -44 * d)
+  ctx.lineTo(26 * d, -26 * d)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#6B4A2B'
+  ctx.fillRect(-5 * d, -14 * d, 10 * d, 14 * d)
+}
+
+function drawMine(ctx: CanvasRenderingContext2D, d: number): void {
+  ctx.beginPath()
+  ctx.ellipse(0, 0, 28 * d, 20 * d, 0, Math.PI, Math.PI * 2)
+  ctx.fillStyle = '#8A8D90'
+  ctx.fill()
+  ctx.strokeStyle = '#4A4D50'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.ellipse(0, 0, 9 * d, 8 * d, 0, Math.PI, Math.PI * 2)
+  ctx.fillStyle = '#2B2620'
+  ctx.fill()
+}
+
+function drawWall(ctx: CanvasRenderingContext2D, d: number): void {
+  ctx.fillStyle = '#B9B2A6'
+  ctx.fillRect(-30 * d, -24 * d, 60 * d, 24 * d)
+  ctx.strokeStyle = '#6B6157'
+  ctx.lineWidth = 2
+  ctx.strokeRect(-30 * d, -24 * d, 60 * d, 24 * d)
+  ctx.fillStyle = '#8F887D'
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const offset = row % 2 === 0 ? 0 : 10
+      ctx.fillRect((-30 + col * 20 + offset) * d, (-21 + row * 8) * d, 16 * d, 5 * d)
+    }
+  }
+  // Crenellations: a wall reads as a wall from above only with a broken top.
+  ctx.fillStyle = '#B9B2A6'
+  for (let i = 0; i < 4; i++) ctx.fillRect((-28 + i * 16) * d, -28 * d, 8 * d, 6 * d)
+}
+
+function drawShrine(ctx: CanvasRenderingContext2D, d: number): void {
+  ctx.fillStyle = '#D9C08F'
+  ctx.fillRect(-15 * d, -8 * d, 30 * d, 8 * d)
+  ctx.strokeStyle = '#6B4A2B'
+  ctx.lineWidth = 2
+  ctx.strokeRect(-15 * d, -8 * d, 30 * d, 8 * d)
+  ctx.fillStyle = '#E2C79A'
+  ctx.fillRect(-5 * d, -34 * d, 10 * d, 26 * d)
+  ctx.strokeRect(-5 * d, -34 * d, 10 * d, 26 * d)
+  ctx.beginPath()
+  ctx.arc(0, -42 * d, 8 * d, 0, Math.PI * 2)
+  ctx.fillStyle = '#FFC837'
+  ctx.fill()
+  ctx.strokeStyle = '#6B4A2B'
+  ctx.stroke()
+}
+
+function drawGranary(ctx: CanvasRenderingContext2D, d: number): void {
+  ctx.fillStyle = '#D9C08F'
+  ctx.fillRect(-16 * d, -36 * d, 32 * d, 36 * d)
+  ctx.strokeStyle = '#6B4A2B'
+  ctx.lineWidth = 2
+  ctx.strokeRect(-16 * d, -36 * d, 32 * d, 36 * d)
+  ctx.beginPath()
+  ctx.ellipse(0, -36 * d, 16 * d, 7 * d, 0, 0, Math.PI * 2)
+  ctx.fillStyle = '#B5654A'
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#6B4A2B'
+  ctx.fillRect(-4 * d, -16 * d, 8 * d, 16 * d)
+}
+
+const UPRIGHT_DRAWERS: Partial<Record<StructureType, (ctx: CanvasRenderingContext2D, d: number) => void>> = {
+  HUT: drawHut,
+  MINE: drawMine,
+  WALL: drawWall,
+  SHRINE: drawShrine,
+  GRANARY: drawGranary,
+}
+
 export function drawStructure(
   ctx: CanvasRenderingContext2D,
   structure: Structure,
@@ -58,74 +150,13 @@ export function drawStructure(
     for (let row = -2; row <= 2; row++) {
       ctx.fillRect(-22 * depthScale, row * 6 * depthScale, 44 * depthScale, 2 * depthScale)
     }
-  } else if (structure.type === 'HUT') {
-    // Body plus a pitched roof.
-    ctx.fillStyle = '#E2C79A'
-    ctx.fillRect(-20 * depthScale, -18 * depthScale, 40 * depthScale, 24 * depthScale)
-    ctx.strokeStyle = '#6B4A2B'
-    ctx.lineWidth = 2
-    ctx.strokeRect(-20 * depthScale, -18 * depthScale, 40 * depthScale, 24 * depthScale)
-    ctx.beginPath()
-    ctx.moveTo(-26 * depthScale, -18 * depthScale)
-    ctx.lineTo(0, -38 * depthScale)
-    ctx.lineTo(26 * depthScale, -18 * depthScale)
-    ctx.closePath()
-    ctx.fillStyle = '#B5654A'
-    ctx.fill()
-    ctx.stroke()
-  } else if (structure.type === 'MINE') {
-    // Rock mound with a dark entrance.
-    ctx.beginPath()
-    ctx.ellipse(0, -4 * depthScale, 26 * depthScale, 16 * depthScale, 0, Math.PI, Math.PI * 2)
-    ctx.fillStyle = '#8A8D90'
-    ctx.fill()
-    ctx.strokeStyle = '#4A4D50'
-    ctx.lineWidth = 2
-    ctx.stroke()
-    ctx.beginPath()
-    ctx.ellipse(0, 2 * depthScale, 8 * depthScale, 6 * depthScale, 0, 0, Math.PI * 2)
-    ctx.fillStyle = '#2B2620'
-    ctx.fill()
-  } else if (structure.type === 'WALL') {
-    // Stone rampart with brick courses.
-    ctx.fillStyle = '#B9B2A6'
-    ctx.fillRect(-30 * depthScale, -22 * depthScale, 60 * depthScale, 22 * depthScale)
-    ctx.strokeStyle = '#6B6157'
-    ctx.lineWidth = 2
-    ctx.strokeRect(-30 * depthScale, -22 * depthScale, 60 * depthScale, 22 * depthScale)
-    ctx.fillStyle = '#8F887D'
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 3; col++) {
-        const offset = row % 2 === 0 ? 0 : 10
-        ctx.fillRect((-30 + col * 20 + offset) * depthScale, (-20 + row * 7) * depthScale, 16 * depthScale, 5 * depthScale)
-      }
-    }
-  } else if (structure.type === 'SHRINE') {
-    // Plinth, pillar and a glowing offering.
-    ctx.fillStyle = '#D9C08F'
-    ctx.fillRect(-14 * depthScale, -8 * depthScale, 28 * depthScale, 8 * depthScale)
-    ctx.strokeStyle = '#6B4A2B'
-    ctx.lineWidth = 2
-    ctx.strokeRect(-14 * depthScale, -8 * depthScale, 28 * depthScale, 8 * depthScale)
-    ctx.fillStyle = '#E2C79A'
-    ctx.fillRect(-5 * depthScale, -30 * depthScale, 10 * depthScale, 22 * depthScale)
-    ctx.beginPath()
-    ctx.arc(0, -36 * depthScale, 7 * depthScale, 0, Math.PI * 2)
-    ctx.fillStyle = '#FFC837'
-    ctx.fill()
-    ctx.strokeStyle = '#6B4A2B'
-    ctx.stroke()
   } else {
-    // Granary: a rounded silo with a cap.
-    ctx.fillStyle = '#D9C08F'
-    ctx.fillRect(-16 * depthScale, -30 * depthScale, 32 * depthScale, 34 * depthScale)
-    ctx.strokeStyle = '#6B4A2B'
-    ctx.lineWidth = 2
-    ctx.strokeRect(-16 * depthScale, -30 * depthScale, 32 * depthScale, 34 * depthScale)
-    ctx.beginPath()
-    ctx.ellipse(0, -30 * depthScale, 16 * depthScale, 7 * depthScale, 0, 0, Math.PI * 2)
-    ctx.fillStyle = '#B5654A'
-    ctx.fill()
+    const draw = UPRIGHT_DRAWERS[structure.type]
+    if (draw) {
+      // Undo the ground tilt so the building keeps its drawn height.
+      ctx.scale(1, 1 / CAMERA_TILT)
+      draw(ctx, depthScale)
+    }
   }
 
   ctx.restore()

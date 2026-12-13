@@ -112,6 +112,7 @@ Players can save individual creatures to a persistent catalog:
 - **Culture as memes:** creatures carry knowledge ids (Foraging, Kinship, Hunting, Mourning, Fire). Culture points from meals, kills, births and deaths unlock the next idea for the clan; ideas spread by teaching within 250px and by inheritance from both parents. If the last holder dies before teaching, the idea is lost - a dark age the journal records.
 
 ### Structures & Work
+- Structures render in the shared 2.5D depth pass. Ground shapes (the nest's rings, a farm plot) keep the camera-tilt squash, while upright buildings (hut, mine, granary, wall, shrine) undo it before drawing their bodies - otherwise a house renders at 40% of its height.
 - Settlements are `world.structures` (persisted, validated, depth-sorted with the other entities): a clan builds in a fixed order (nest, farm, mine, hut, granary, wall, shrine), fed adults gather wood from plants and stone from rock (mining turns the cell to dirt), haul it to the site and build. The crew starts at three and gains one per finished structure, capped at eight; only the assigned crew keeps a site order.
 - Rock feeds three stone per cell, a mine is sited beside its stone, and a starter world seeds rock patches - a fresh sandbox can actually reach the stone tiers.
 - **Carry capacity by size** (SMALL 1, MEDIUM 3, LARGE 8): a worker keeps harvesting until its load is full, then hauls the whole load in one trip. A mature plant yields 2 lumber, a sprout 1. Size finally matters outside combat.

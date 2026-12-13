@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: buildings rendered squashed
+
+### Fixed
+- Structure art is no longer flattened by the 2.5D ground tilt: upright buildings (hut, mine, granary, wall, shrine) undo the tilt for their bodies, while ground shapes (the nest's rings, a farm plot) keep the perspective squash.
+- The wall gained crenellations and the granary a door, so the buildings read distinctly from the nest and from each other.
+- Verified the visual audit at 4K, 1080p, 720p and phone viewports: every UI flow completes with no page errors.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1442 unit tests passed, 6 probes skipped, across 181 files
+- Coverage 96.65% statements / 97.92% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: migration waves overshoot
 
 ### Fixed

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { drawStructure } from './drawStructure'
 import { createFakeContext } from '../test/fakeCanvas'
+import { CAMERA_TILT } from '../constants'
 import type { Structure } from '../types'
 
 const nest = (over: Partial<Structure> = {}): Structure => ({
@@ -39,6 +40,25 @@ describe('drawStructure', () => {
     const shrine = createFakeContext()
     drawStructure(shrine, nest({ type: 'SHRINE' }), 900)
     expect(shrine.fill).toHaveBeenCalled()
+  })
+
+  it('keeps upright buildings at full height instead of the ground squash', () => {
+    const ctx = createFakeContext()
+
+    drawStructure(ctx, nest({ type: 'HUT' }), 900)
+
+    expect(ctx.scale).toHaveBeenCalledWith(1, CAMERA_TILT)
+    expect(ctx.scale).toHaveBeenCalledWith(1, 1 / CAMERA_TILT)
+  })
+
+  it('keeps the nest and farm flat on the ground', () => {
+    const nestCtx = createFakeContext()
+    drawStructure(nestCtx, nest({ type: 'NEST' }), 900)
+    expect(nestCtx.scale).not.toHaveBeenCalledWith(1, 1 / CAMERA_TILT)
+
+    const farmCtx = createFakeContext()
+    drawStructure(farmCtx, nest({ type: 'FARM' }), 900)
+    expect(farmCtx.scale).not.toHaveBeenCalledWith(1, 1 / CAMERA_TILT)
   })
 
   it('draws a construction site with a progress bar', () => {
