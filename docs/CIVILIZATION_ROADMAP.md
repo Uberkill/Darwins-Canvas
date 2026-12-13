@@ -161,7 +161,9 @@ separates factions.
    viewport, click-to-travel) shipped; an always-on minimap, camera bookmarks,
    "jump to next settlement" and zoom-to-clan are still open.
 4. **Territory overlay:** clan colours on the terrain at low opacity, read
-   from a per-cell claim map - never per creature per frame.
+   from a per-cell claim map - never per creature per frame. *Progress:* a
+   per-settlement claim wash (ground and World Map) with contested badges is
+   shipped; per-cell terrain tinting is still open.
 5. **Faction separation:** a claim radius per settlement, relation decay with
    distance, and spawn clustering around the founding camp.
 6. **Keep the simulation uniform across the map.** No off-screen LOD that

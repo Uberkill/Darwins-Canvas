@@ -129,10 +129,13 @@ describe('GameRenderer passes', () => {
       id: 's1', type: 'NEST' as const, x: 400, y: 300, clanId: 'clan-a',
       health: 120, maxHealth: 120, progress: 1, wood: 4,
     }
-    renderer.draw(world({ creatures: [], plants: [], structures: [structure] }))
+    const clan = { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }
+    renderer.draw(world({ creatures: [], plants: [], structures: [structure], clans: [clan] }))
 
     expect(drawStructure).toHaveBeenCalledTimes(1)
     expect((drawStructure as any).mock.calls[0][1].id).toBe('s1')
+    // The settlement's territory is washed onto the ground beneath it.
+    expect(ctx.ellipse).toHaveBeenCalledWith(400, 300, expect.any(Number), expect.any(Number), 0, 0, Math.PI * 2)
   })
 
   it('draws clan rings only when zoomed in', () => {

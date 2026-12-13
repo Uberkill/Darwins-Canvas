@@ -37,6 +37,20 @@ describe('drawWorldMap', () => {
     expect(ctx.fillStyle).toBe(DIET_COLORS_SAFE.CARNIVORE)
   })
 
+  it('washes clan territory under its settlements', () => {
+    const ctx = createFakeContext()
+    const world = createMockWorld()
+    world.clans = [{ id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    world.structures = [{
+      id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'clan-a',
+      health: 1, maxHealth: 1, progress: 1, wood: 0,
+    }]
+
+    drawWorldMap(ctx, world, 400, 300, 800, 600)
+
+    expect(ctx.ellipse).toHaveBeenCalled()
+  })
+
   it('draws without terrain', () => {
     const ctx = createFakeContext()
     const world = createMockWorld()

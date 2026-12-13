@@ -14,6 +14,7 @@ import { LightingPass } from './lightingPass'
 import { DustField } from './dust'
 import { drawSpeechBubbles } from './speechBubbles'
 import { EventAtmosphere } from './eventAtmosphere'
+import { settlementClaims } from '../engine/claims'
 
 // Reused every frame: clan id -> colour, only filled when zoomed in.
 const clanColorById = new Map<string, string>()
@@ -182,6 +183,31 @@ export class GameRenderer {
     this.ctx.fillRect(0, 0, worldWidth, skyH);
 
     this.ctx.restore();
+
+    // ── 2c. Clan territory ───────────────────────────────────────────────────
+    // A soft ground wash under each settlement, drawn on the tilted plane so
+    // it lies flat like the terrain (and under every entity).
+    const claims = settlementClaims(world)
+    if (claims.length > 0) {
+      const colors = new Map<string, string>()
+      for (const clan of world.clans ?? []) colors.set(clan.id, clan.color)
+      this.ctx.save()
+      this.ctx.scale(1, CAMERA_TILT)
+      for (const claim of claims) {
+        const color = colors.get(claim.clanId)
+        if (!color) continue
+        this.ctx.beginPath()
+        this.ctx.ellipse(claim.x, claim.y, claim.radius, claim.radius, 0, 0, Math.PI * 2)
+        this.ctx.globalAlpha = 0.07
+        this.ctx.fillStyle = color
+        this.ctx.fill()
+        this.ctx.globalAlpha = 0.28
+        this.ctx.strokeStyle = color
+        this.ctx.lineWidth = 3 / CAMERA_TILT
+        this.ctx.stroke()
+      }
+      this.ctx.restore()
+    }
 
 
     // 3. Zero-GC buffer copy

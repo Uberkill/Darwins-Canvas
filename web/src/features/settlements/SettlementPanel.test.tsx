@@ -117,6 +117,21 @@ describe('SettlementPanel', () => {
     expect(screen.getByLabelText('Nest: built (50% health)')).toBeInTheDocument()
   })
 
+  it('marks contested territory', () => {
+    worldRef.current.clans = [
+      { id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },
+      { id: 'b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 0 },
+    ]
+    worldRef.current.structures = [
+      structure({ id: 's1', clanId: 'a', x: 100, y: 100 }),
+      structure({ id: 's2', clanId: 'b', x: 400, y: 100 }),
+    ]
+
+    render(<SettlementPanel />)
+
+    expect(screen.getAllByLabelText('Contested territory')).toHaveLength(2)
+  })
+
   it('skips clans that faded into memory', () => {
     worldRef.current.clans = [
       { id: 'a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },

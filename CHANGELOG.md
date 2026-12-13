@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: territory claims
+
+### Added
+- Every finished nest projects a 380px claim, washed in the clan colour on the terrarium ground (under all entities) and on the World Map (`engine/claims.ts`).
+- Overlapping claims of different clans are marked "Contested" on both Settlements cards - the first visible territory in the game.
+- Claims are derived from nests on read, so nothing new is persisted; per-cell terrain tinting remains open.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1545 unit tests passed, 6 probes skipped, across 199 files
+- Coverage 96.24% statements / 97.7% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: colour-blind-safe palette
 
 ### Added

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Clan, ClanStockpile, Structure, StructureType } from '../../types'
 import { worldRef } from '../../engine/worldRef'
 import { blessSettlement, BLESSING_COST, BUILD_ORDER, settlementStage, STRUCTURE_DEFS } from '../../engine/settlements'
+import { contestedClanIds } from '../../engine/claims'
 import './SettlementPanel.css'
 
 interface SettlementRow {
@@ -11,6 +12,7 @@ interface SettlementRow {
   stage: { level: number; label: string }
   stockpile: ClanStockpile
   devotion: number
+  contested: boolean
   structures: Partial<Record<StructureType, Structure>>
   next?: StructureType
 }
@@ -24,6 +26,7 @@ function readSettlements(): SettlementRow[] {
     if (!creature.clanId) continue
     members.set(creature.clanId, (members.get(creature.clanId) ?? 0) + 1)
   }
+  const contested = contestedClanIds(world)
 
   const workers = new Map<string, number>()
   const siteClan = new Map(structures.map((structure) => [structure.id, structure.clanId]))
@@ -49,6 +52,7 @@ function readSettlements(): SettlementRow[] {
         stage: settlementStage(mine),
         stockpile: clan.stockpile ?? { wood: 0, stone: 0 },
         devotion: Math.floor(clan.devotion ?? 0),
+        contested: contested.has(clan.id),
         structures: byType,
         next: BUILD_ORDER.find((type) => !byType[type]),
       }
@@ -104,12 +108,15 @@ export function SettlementPanel() {
         <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="settlement-list">
-          {rows.map(({ clan, members, workers, stage, stockpile, devotion, structures, next }) => (
+          {rows.map(({ clan, members, workers, stage, stockpile, devotion, contested, structures, next }) => (
             <li key={clan.id} className="settlement-card">
               <div className="settlement-head">
                 <span className="settlement-dot" style={{ background: clan.color }} aria-hidden="true" />
                 <span className="settlement-name">{clan.name}</span>
                 <span className="settlement-stage">{stage.label}</span>
+                {contested && (
+                  <span className="settlement-contested" aria-label="Contested territory">Contested</span>
+                )}
               </div>
 
               <span className="settlement-meta">

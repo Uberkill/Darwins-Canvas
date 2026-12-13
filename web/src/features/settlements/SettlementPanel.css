@@ -77,6 +77,16 @@
   color: var(--color-text);
 }
 
+.settlement-contested {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: #FFD9D9;
+  border: 1.5px solid var(--color-danger);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
 .settlement-meta {
   font-size: var(--text-xs);
   font-weight: 700;

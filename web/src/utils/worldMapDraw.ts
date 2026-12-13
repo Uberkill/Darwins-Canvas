@@ -3,6 +3,7 @@ import { CAMERA_TILT } from '../constants'
 import { TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { cameraViewport, mapTransform, worldToMapPoint } from './worldMap'
 import { dietColor } from './palette'
+import { settlementClaims } from '../engine/claims'
 
 export const MAP_TERRAIN_COLORS: Record<number, string> = {
   0: '#4CA8D1', // water
@@ -51,6 +52,24 @@ export function drawWorldMap(
     const point = worldToMapPoint(transform, plant.x, plant.y * CAMERA_TILT)
     ctx.fillStyle = plant.type === 'MEAT' ? '#B06A4A' : '#5FA84E'
     ctx.fillRect(point.x, point.y, 1.5, 1.5)
+  }
+
+  const clanColors = new Map((world.clans ?? []).map((clan) => [clan.id, clan.color]))
+  for (const claim of settlementClaims(world)) {
+    const color = clanColors.get(claim.clanId)
+    if (!color) continue
+    const point = worldToMapPoint(transform, claim.x, claim.y * CAMERA_TILT)
+    ctx.globalAlpha = 0.15
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.ellipse(
+      point.x, point.y,
+      claim.radius * transform.scale,
+      claim.radius * CAMERA_TILT * transform.scale,
+      0, 0, Math.PI * 2,
+    )
+    ctx.fill()
+    ctx.globalAlpha = 1
   }
 
   for (const structure of world.structures ?? []) {
