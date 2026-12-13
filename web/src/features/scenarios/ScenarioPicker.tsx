@@ -5,6 +5,8 @@ import { ScenarioIcon } from './ScenarioIcon'
 import { audio } from '../../engine/audioEngine'
 import type { Scenario } from './scenarioTypes'
 import { StreakCalendar } from '../streaks/StreakCalendar'
+import { CAMPAIGNS } from '../campaigns/campaignDefinitions'
+import { useCampaignStore } from '../campaigns/useCampaignStore'
 import './ScenarioPicker.css'
 
 interface Props {
@@ -14,6 +16,7 @@ interface Props {
 export function ScenarioPicker({ onStart }: Props) {
   const best = useScenarioStore((s) => s.best)
   const loadBest = useScenarioStore((s) => s.loadBest)
+  const completed = useCampaignStore((s) => s.completed)
 
   useEffect(() => {
     loadBest()
@@ -31,6 +34,35 @@ export function ScenarioPicker({ onStart }: Props) {
       <p className="scenario-picker-sub">
         Self-contained challenges in the same terrarium. Your save slots are untouched.
       </p>
+
+      {CAMPAIGNS.map((campaign) => (
+        <div key={campaign.id} className="campaign-strip">
+          <h3 className="campaign-title">{campaign.title}</h3>
+          <p className="campaign-tagline">{campaign.tagline}</p>
+          <div className="campaign-chapters">
+            {campaign.chapters.map((chapter, index) => {
+              const done = completed.includes(chapter.id)
+              const unlocked = index === 0 || completed.includes(campaign.chapters[index - 1].id)
+              return (
+                <button
+                  key={chapter.id}
+                  className={`campaign-chapter ${done ? 'done' : ''}`}
+                  disabled={!unlocked || done}
+                  onClick={() => {
+                    audio.playUIClick()
+                    onStart(chapter.scenario)
+                  }}
+                >
+                  <span className="campaign-chapter-title">{chapter.title}</span>
+                  <span className="campaign-chapter-state">
+                    {done ? chapter.outro : unlocked ? chapter.intro : 'Locked - finish the chapter before it.'}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
 
       <StreakCalendar />
 

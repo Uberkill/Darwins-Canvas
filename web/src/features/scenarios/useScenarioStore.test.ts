@@ -6,6 +6,8 @@ import { useEngineStore } from '../../store/useEngineStore'
 import { useRewardsStore } from '../rewards/useRewardsStore'
 import { getCollectionDB, getScenarioBestScores, saveScenarioBestScores, closeCollectionDB } from '../collection/collectionDB'
 import type { Scenario } from './scenarioTypes'
+import { CAMPAIGNS } from '../campaigns/campaignDefinitions'
+import { useCampaignStore } from '../campaigns/useCampaignStore'
 
 const scenario: Scenario = {
   id: 'test-run',
@@ -53,6 +55,16 @@ describe('useScenarioStore', () => {
     useScenarioStore.getState().finish('won', 120)
     expect(useScenarioStore.getState().best['test-run']).toBe(120)
     expect(await waitForBest('test-run')).toEqual({ 'test-run': 120 })
+  })
+
+  it('advances the campaign when a chapter is won', () => {
+    const chapter = CAMPAIGNS[0].chapters[0]
+    useCampaignStore.setState({ completed: [] })
+
+    useScenarioStore.getState().start(chapter.scenario)
+    useScenarioStore.getState().finish('won', 10)
+
+    expect(useCampaignStore.getState().completed).toContain(chapter.id)
   })
 
   it('daily rewards cannot be farmed by changing the clock', () => {

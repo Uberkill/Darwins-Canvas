@@ -15,10 +15,13 @@ import { SCENARIOS } from './scenarioDefinitions'
 import { useScenarioStore } from './useScenarioStore'
 import { getScenarioBestScores } from '../collection/collectionDB'
 import { audio } from '../../engine/audioEngine'
+import { CAMPAIGNS } from '../campaigns/campaignDefinitions'
+import { useCampaignStore } from '../campaigns/useCampaignStore'
 
 describe('ScenarioPicker', () => {
   beforeEach(() => {
     useScenarioStore.setState({ best: {} })
+    useCampaignStore.setState({ completed: [] })
     vi.mocked(getScenarioBestScores).mockResolvedValue({})
     vi.mocked(audio.playUIClick).mockReset()
   })
@@ -26,9 +29,27 @@ describe('ScenarioPicker', () => {
   it('renders a card for every expedition plus the daily one', () => {
     render(<ScenarioPicker onStart={vi.fn()} />)
 
-    expect(screen.getAllByRole('button')).toHaveLength(SCENARIOS.length + 1)
+    const chapters = CAMPAIGNS.reduce((sum, campaign) => sum + campaign.chapters.length, 0)
+    expect(screen.getAllByRole('button')).toHaveLength(SCENARIOS.length + 1 + chapters)
     expect(screen.getByText('Expeditions')).toBeInTheDocument()
     expect(screen.getByText(/Today -/)).toBeInTheDocument()
+  })
+
+  it('starts the first campaign chapter', () => {
+    const onStart = vi.fn()
+    render(<ScenarioPicker onStart={onStart} />)
+    const first = CAMPAIGNS[0].chapters[0]
+
+    fireEvent.click(screen.getByText(first.title))
+
+    expect(onStart).toHaveBeenCalledWith(expect.objectContaining({ id: first.id }))
+  })
+
+  it('locks later chapters until the previous one is done', () => {
+    render(<ScenarioPicker onStart={vi.fn()} />)
+    const second = CAMPAIGNS[0].chapters[1]
+
+    expect(screen.getByRole('button', { name: new RegExp(second.title) })).toBeDisabled()
   })
 
   it('starts the clicked expedition', () => {

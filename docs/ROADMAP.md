@@ -79,8 +79,10 @@ Every feature below should serve at least two of those.
 > `docs/CIVILIZATION_ROADMAP.md` (clans, settlements, knowledge, faith,
 > diplomacy, the chronicle and the phased plan).
 
-16. **Story campaigns.** Named characters, goals and twists across chapters,
-    reusing the expedition engine.
+16. **Story campaigns.** ~~Named characters, goals and twists across chapters,
+    reusing the expedition engine.~~ Partly shipped: "The First People", a
+    three-chapter campaign with locked progression and outros. Named recurring
+    characters and twists are still open.
 17. **Breeding lab.** Pick two creatures, see inherited traits, steer a lineage.
 18. **Share codes for worlds and creatures.** Import/export already exists;
     make it a short code.

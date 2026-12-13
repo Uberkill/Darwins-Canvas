@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: story campaigns
+
+### Added
+- "The First People", a three-chapter story campaign in the Expeditions picker (`features/campaigns`): chapters reuse the expedition engine as scenarios with a `campaign:` id, each locked behind the previous one.
+- Winning a chapter records it in a localStorage set and shows its outro; progress survives every world and save slot. Named recurring characters and twists are still open.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1512 unit tests passed, 6 probes skipped, across 193 files
+- Coverage 96.42% statements / 97.8% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: day streaks and calendar
 
 ### Added

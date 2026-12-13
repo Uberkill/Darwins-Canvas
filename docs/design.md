@@ -187,6 +187,10 @@ Players can save individual creatures to a persistent catalog:
 - The saved world reloads as a plain sandbox (scenario state is not persisted).
 - In the other direction, the pause menu has an **Expeditions** shortcut that returns to the title with the picker open, and the Director suggests it after three minutes in a sandbox.
 
+### Story Campaigns
+- Chapters reuse the expedition engine: a chapter is a `Scenario` with a `campaign:` id (`features/campaigns`). The picker lists them under the campaign, locking each behind the previous one, and winning a chapter records it in a localStorage set, so the story survives every world.
+- Completed chapters keep their outro text in the picker; nothing about the story is stored in save slots.
+
 ## Meta-Progression
 
 ### Collection Sets

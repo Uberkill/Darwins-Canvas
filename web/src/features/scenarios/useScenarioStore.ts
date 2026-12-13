@@ -6,6 +6,7 @@ import { worldRef } from '../../engine/worldRef'
 import { useRewardsStore } from '../rewards/useRewardsStore'
 import { SCENARIO_WIN_REWARD } from '../rewards/rewardsConfig'
 import { getDateKey, shouldPayDailyReward } from './scenarioDefinitions'
+import { useCampaignStore } from '../campaigns/useCampaignStore'
 
 /** High-water mark of the last daily reward, so clock changes cannot farm RP. */
 const DAILY_REWARD_DATE_KEY = 'darwins-canvas-daily-reward-date'
@@ -64,6 +65,9 @@ export const useScenarioStore = create<ScenarioState>((set, get) => ({
       void saveBestMerged(key, score as number)
     }
     if (status === 'won') {
+      // A campaign chapter is a scenario with a campaign id: winning it
+      // advances the story. Replays are harmless, completion is a set.
+      useCampaignStore.getState().complete(activeScenario.id)
       if (activeScenario.isDaily) {
         const today = getDateKey()
         const lastAwarded = localStorage.getItem(DAILY_REWARD_DATE_KEY)

@@ -31,6 +31,73 @@
   gap: 12px;
 }
 
+.campaign-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--color-bg-base);
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-md);
+}
+
+.campaign-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.campaign-tagline {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.campaign-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.campaign-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  padding: 8px 10px;
+  background: white;
+  border: 2px solid var(--color-text);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+
+.campaign-chapter.done {
+  background: var(--color-secondary);
+}
+
+.campaign-chapter:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.campaign-chapter-title {
+  font-weight: 900;
+  font-size: 0.85rem;
+  color: var(--color-text);
+}
+
+.campaign-chapter-state {
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
 .scenario-card {
   display: flex;
   align-items: center;
