@@ -97,6 +97,7 @@ function seedRock(world: WorldState): void {
     for (let i = 0; i < STARTER_ROCK_CELLS; i++) {
       const x = Math.max(0, Math.min(tw - 1, cx + Math.floor(random() * 5) - 2))
       const y = Math.max(0, Math.min(th - 1, cy + Math.floor(random() * 5) - 2))
+      if (terrain[y * tw + x] === 0) continue // never pave over water
       terrain[y * tw + x] = 3
     }
   }

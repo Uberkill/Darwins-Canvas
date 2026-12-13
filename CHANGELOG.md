@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: starter rock could pave over water
+
+### Fixed
+- `seedStarterWorld` skips water cells when painting its rock patches, so a starter map's lakes and rivers keep their shape.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1439 unit tests passed, 6 probes skipped, across 181 files
+- Coverage 96.64% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: the core civilization loop stalled
 
 ### Fixed

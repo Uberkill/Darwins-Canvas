@@ -61,6 +61,20 @@ describe('starterWorld', () => {
     expect(world.flags.terrainChanged).toBe(true)
   })
 
+  it('never paves rock over water', () => {
+    const world = createMockWorld()
+    initializeTerrain(world)
+    const terrain = world.scratchpad.terrain!
+    for (let i = 0; i < terrain.length; i++) terrain[i] = i % 2 === 0 ? 0 : 1
+    const before = Uint8Array.from(terrain)
+
+    seedStarterWorld(world)
+
+    for (let i = 0; i < terrain.length; i++) {
+      if (before[i] === 0) expect(terrain[i]).toBe(0)
+    }
+  })
+
   it('draws a diet-colored placeholder that the browser can load', () => {
     const cases = [
       ['CARNIVORE', '#D84277'],
