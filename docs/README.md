@@ -11,7 +11,7 @@ others point at it instead of copying it.
 | What are we building next? | `ROADMAP.md` (near term), `CIVILIZATION_ROADMAP.md` (the big arc) |
 | How is it tested, and how good are the tests? | `QUALITY.md` |
 | Why was a load-bearing choice made? | `decisions/` (ADRs) |
-| Where does a fresh session pick up? | `HANDOVER.md` |
+| Where does a fresh session pick up? | `walkthrough.md` (the guided tour), then `HANDOVER.md` (the snapshot) |
 | What does the UI look and feel like? | `style-guide.md`, `UI_UX_AUDIT.md` |
 | What is known to be wrong? | `AUDIT.md` |
 | How does terrain work? | `TERRAIN_SYSTEM_ARCHITECTURE.md` |

@@ -81,6 +81,58 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (Darwinpedia and journal search)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Darwinpedia catalog search + sort pills (Catalog, Newest, A-Z): pure
+  `features/collection/catalogFilter.ts` filters by name and returns sorted
+  copies, so the store's collection order is never mutated.
+- Field Journal search box: matches the formatted entry text (creature and
+  clan names included) and combines with the category tabs; the empty message
+  names the query when nothing matches.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1568 unit tests passed, 6 probes skipped, 202 files
+- Coverage 96.28% statements / 97.72% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Remaining UX polish: slow motion (0.25x) and photo mode, or the timeline
+   scrubber (the biggest learning feature the deterministic engine supports).
+2. Mutation testing on `reproduction` (57.6%) per `QUALITY.md`.
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- Journal search matches `formatJournalEntry` output, so a new template is
+  searchable automatically - keep search and display reading the same text.
+- `catalogFilter.ts` returns copies; never sort `useCollectionStore.metadata`
+  in place.
+
+## Session handover - 2026-12-13 (onboarding walkthrough)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `docs/walkthrough.md`: the guided onboarding tour - how one frame flows,
+  the code map, the rules to respect, the batch workflow, a reading order and
+  the drift checks that must change together. Mapped in `README.md` as
+  the first stop for a fresh session.
+
+### Verification (last full run)
+- Docs only: `npm run docs:check` passes (22 files). No source changed, so the
+  unit/e2e gate was not re-run.
+
+### Task list for the next agent (in order)
+1. Pick the next item from `ROADMAP.md` or the previous session's list below.
+
+### Drift checks
+- A new document under `docs/` must be added to the map in `docs/README.md`, or
+  `docs:check` fails.
+
 ## Session handover - 2026-12-13 (the Powers tree)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
