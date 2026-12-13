@@ -19,6 +19,7 @@ import { tickRelations } from './relations'
 import { tickWar, updateWar } from './war'
 import { updateRoles } from './roles'
 import { tickExperiments } from './experiments'
+import { tickLesson } from './lessons'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -255,6 +256,7 @@ export function simulate(world: WorldState, dt: number): void {
     tickRelations(world);
     tickWar(world);
     tickExperiments(world);
+    tickLesson(world);
   }
 
   // ─── SAFE LIFECYCLE DELETIONS ────────────────────────────────────────────────────────

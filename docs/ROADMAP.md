@@ -56,8 +56,10 @@ Every feature below should serve at least two of those.
     the game compares the outcome. Educational gold for teens and classrooms.~~
     Shipped: three hypotheses in the pause menu, one treatment each, judged
     after a minute with an honest right/wrong verdict.
-11. **Lesson mode.** Seeded scenario + short worksheet prompts + a shareable
-    result summary. One teacher can run a whole class.
+11. **Lesson mode.** ~~Seeded scenario + short worksheet prompts + a shareable
+    result summary. One teacher can run a whole class.~~ Partly shipped: a
+    guided three-step lesson with player predictions and a copyable summary;
+    the seeded-scenario tie-in and class sharing are open.
 12. **God powers with costs.** Weather and disasters as deliberate, priced
     actions rather than background events.
 13. **Achievements album.** ~~Milestones exist; give them a home with set

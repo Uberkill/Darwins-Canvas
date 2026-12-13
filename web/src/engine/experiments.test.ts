@@ -31,6 +31,17 @@ describe('experiments', () => {
     expect(world.scratchpad.deletedCreatureIds.has('c')).toBe(true)
   })
 
+  it('judges against the player\'s own prediction when given one', () => {
+    world.creatures = [createMockCreature({ diet: 'HERBIVORE' })]
+    startExperiment(world, 'extra-plants', 'DOWN')
+    world.totalTime = EXPERIMENT_WINDOW
+
+    tickExperiments(world)
+
+    // Curiously the population did not fall, so the player's guess was wrong.
+    expect(world.scratchpad.lastExperiment).toMatchObject({ predicted: 'DOWN', observed: 'UP', correct: false })
+  })
+
   it('runs one experiment at a time', () => {
     startExperiment(world, 'extra-plants')
 

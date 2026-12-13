@@ -83,7 +83,11 @@ export function experimentById(id: string): ExperimentDef | undefined {
   return EXPERIMENTS.find((experiment) => experiment.id === id)
 }
 
-export function startExperiment(world: WorldState, id: string): boolean {
+export function startExperiment(
+  world: WorldState,
+  id: string,
+  predicted?: ExperimentDirection,
+): boolean {
   if (world.scratchpad.experiment) return false
   const experiment = experimentById(id)
   if (!experiment) return false
@@ -92,6 +96,7 @@ export function startExperiment(world: WorldState, id: string): boolean {
     id,
     startedAt: world.totalTime,
     baseline: experiment.measure(world),
+    predicted: predicted ?? experiment.predicted,
   }
   world.scratchpad.lastExperiment = undefined
   return true
@@ -114,9 +119,9 @@ export function tickExperiments(world: WorldState): void {
     title: experiment.title,
     baseline: running.baseline,
     result,
-    predicted: experiment.predicted,
+    predicted: running.predicted,
     observed,
-    correct: observed === experiment.predicted,
+    correct: observed === running.predicted,
   }
   world.scratchpad.lastExperiment = outcome
 }

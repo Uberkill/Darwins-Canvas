@@ -164,6 +164,15 @@ export interface RunningExperiment {
   id: string;
   startedAt: number;
   baseline: number;
+  /** The player's own prediction, when they made one (lesson mode). */
+  predicted: 'UP' | 'DOWN';
+}
+
+/** A guided lesson: an ordered experiment sequence with the results so far. */
+export interface RunningLesson {
+  id: string;
+  step: number;
+  results: ExperimentOutcome[];
 }
 
 /** What a finished experiment showed, kept for the panel. */
@@ -345,6 +354,8 @@ export interface WorldScratchpad {
   /** The predict-then-observe experiment in flight, and the last outcome. */
   experiment?: RunningExperiment;
   lastExperiment?: ExperimentOutcome;
+  /** The guided lesson in progress, if any. */
+  lesson?: RunningLesson;
   targetLock?: Map<string, {
     ref: Creature;
     kind: 'FLEE' | 'HUNTS_MEAT';

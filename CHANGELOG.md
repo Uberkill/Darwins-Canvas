@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: guided lesson mode
+
+### Added
+- A guided lesson in the Experiments tab (`engine/lessons.ts`): three predict-then-observe steps, each asking the player's own prediction before the experiment runs.
+- Verdicts collect into a plain-text summary with a score, copyable to the clipboard for a class. Progress is transient scratchpad state.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1497 unit tests passed, 6 probes skipped, across 189 files
+- Coverage 96.48% statements / 97.84% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the achievements album
 
 ### Added

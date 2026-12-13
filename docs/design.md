@@ -195,6 +195,7 @@ Players can save individual creatures to a persistent catalog:
 
 ### Experiments (predict-then-observe)
 - The pause-menu Experiments tab runs one hypothesis at a time (`engine/experiments.ts`): the game applies exactly one treatment (remove every carnivore, plant a bloom, call a drought), measures a number before and after a 60-second window, and reports whether the observed direction matched the prediction. Running and last verdict live in the scratchpad - transient, never saved.
+- The same tab runs a guided lesson (`engine/lessons.ts`): three steps, each asking the player's own prediction before the experiment runs; the verdicts collect into a plain-text summary that can be copied for a class.
 
 ### Goals
 - Three rotating objectives in the HUD (`features/goals`), detected from the world every half second and persisted locally. The first set is the guided first session (release, eat, birth) and pays the 25 RP First Steps reward; later goals (hunts, population, discoveries, generations) pay their own one-time reward.
