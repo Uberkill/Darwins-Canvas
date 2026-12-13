@@ -9,7 +9,9 @@ import type { DevotionResource } from './devotion'
  * one below it, so a god is shaped by the choices they can already afford.
  * Powers are stored on the world (`world.powers`) and survive saves.
  */
-export type PowerId = 'kind-hands' | 'deep-roots' | 'war-drums' | 'long-night'
+export type PowerId =
+  | 'kind-hands' | 'deep-roots' | 'divine-harvest'
+  | 'war-drums' | 'long-night' | 'warband'
 
 export interface PowerNode {
   id: PowerId
@@ -31,12 +33,20 @@ export const POWER_NODES: PowerNode[] = [
     description: 'Every shrine offering yields one more faith.',
   },
   {
+    id: 'divine-harvest', name: 'Divine Harvest', branch: 'FAITH', tier: 3, cost: 120, requires: 'deep-roots',
+    description: 'Your farms grow food twice as fast.',
+  },
+  {
     id: 'war-drums', name: 'War Drums', branch: 'FEAR', tier: 1, cost: 25,
     description: 'Your war parties batter structures 25% harder.',
   },
   {
     id: 'long-night', name: 'Long Night', branch: 'FEAR', tier: 2, cost: 60, requires: 'war-drums',
     description: 'Dread keeps its victims panicking three seconds longer.',
+  },
+  {
+    id: 'warband', name: 'Warband', branch: 'FEAR', tier: 3, cost: 120, requires: 'long-night',
+    description: 'War parties march with one extra warrior.',
   },
 ]
 

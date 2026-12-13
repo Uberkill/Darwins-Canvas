@@ -154,6 +154,15 @@ describe('war', () => {
     expect(world.scratchpad.warParties!.has('a4')).toBe(true)
   })
 
+  it('marches one extra warrior with Warband', () => {
+    world.powers = ['warband']
+
+    tickWar(world)
+
+    const parties = [...world.scratchpad.warParties!.values()]
+    expect(parties.filter((party) => party.targetClanId === 'clan-b')).toHaveLength(WARRIORS_PER_SIDE + 1)
+  })
+
   it('drags allies toward the war', () => {
     world.clans!.push({ id: 'clan-c', name: 'Tide Walkers', color: '#36C5F0', foundedAt: 0 })
     world.relations!.push({ a: 'clan-a', b: 'clan-c', value: 60 })

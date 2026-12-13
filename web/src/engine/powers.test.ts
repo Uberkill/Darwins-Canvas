@@ -11,11 +11,12 @@ describe('powers', () => {
     world.powers = []
   })
 
-  it('describes two branches of two tiers', () => {
-    expect(POWER_NODES.filter((node) => node.branch === 'FAITH')).toHaveLength(2)
-    expect(POWER_NODES.filter((node) => node.branch === 'FEAR')).toHaveLength(2)
+  it('describes two branches of three tiers', () => {
+    expect(POWER_NODES.filter((node) => node.branch === 'FAITH')).toHaveLength(3)
+    expect(POWER_NODES.filter((node) => node.branch === 'FEAR')).toHaveLength(3)
     expect(powerResource(powerNode('kind-hands')!)).toBe('faith')
     expect(powerResource(powerNode('war-drums')!)).toBe('fear')
+    expect(powerNode('warband')?.requires).toBe('long-night')
   })
 
   it('buys a first-tier power with the right devotion', () => {

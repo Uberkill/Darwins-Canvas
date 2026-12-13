@@ -32,18 +32,19 @@ function assignParty(world: WorldState, clanId: string, enemyId: string): void {
     creature.clanId === clanId && creature.health > 0 && creature.age >= 30)
   if (members.length < WAR_PARTY_MIN_MEMBERS) return
 
+  const quota = WARRIORS_PER_SIDE + (hasPower(world, 'warband') ? 1 : 0)
   let marching = 0
   for (const member of members) {
     if (parties.get(member.id)?.targetClanId === enemyId) marching++
   }
-  if (marching >= WARRIORS_PER_SIDE) return
+  if (marching >= quota) return
 
   const available = members
     .filter((member) => !parties.has(member.id) && member.hunger > WAR_MIN_HUNGER)
     .sort((x, y) =>
       y.damage * siegeMultiplier(y) - x.damage * siegeMultiplier(x) || y.health - x.health)
   for (const warrior of available) {
-    if (marching >= WARRIORS_PER_SIDE) break
+    if (marching >= quota) break
     parties.set(warrior.id, { targetClanId: enemyId })
     world.scratchpad.workOrders?.delete(warrior.id)
     marching++

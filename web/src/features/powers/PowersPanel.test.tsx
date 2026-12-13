@@ -25,6 +25,7 @@ describe('PowersPanel', () => {
     expect(screen.getByLabelText('Faith 0, Fear 0')).toBeInTheDocument()
     expect(screen.getByText('Kind Hands')).toBeInTheDocument()
     expect(screen.getByText('War Drums')).toBeInTheDocument()
+    expect(screen.getByText('Divine Harvest')).toBeInTheDocument()
     expect(screen.getByText('Requires Kind Hands')).toBeInTheDocument()
   })
 

@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: third-tier powers
+
+### Added
+- Divine Harvest (120 faith, after Deep Roots): farms grow food twice as fast.
+- Warband (120 fear, after Long Night): war parties march with one extra warrior.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1477 unit tests passed, 6 probes skipped, across 185 files
+- Coverage 96.61% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the Powers tree
 
 ### Added

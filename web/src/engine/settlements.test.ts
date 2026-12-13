@@ -445,6 +445,17 @@ describe('settlements', () => {
     expect(farmer.skills!.FARMER).toBeGreaterThan(50)
   })
 
+  it('lets Divine Harvest double the farm', () => {
+    s.world.totalTime = FARM_INTERVAL / 2
+    s.world.structures = [structure({ type: 'FARM', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.world.powers = ['divine-harvest']
+    s.world.plants = []
+
+    tickSettlements(s.world)
+
+    expect(s.world.plants).toHaveLength(1)
+  })
+
   it('lets a healer feed more from a granary', () => {
     s.world.totalTime = GRANARY_INTERVAL
     const healer = createMockCreature({ clanId: s.clan.id, x: s.a.x, y: s.a.y, skills: { HEALER: 20 } })

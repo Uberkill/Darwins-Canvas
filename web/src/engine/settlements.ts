@@ -403,7 +403,8 @@ function bestLevel(creatures: Creature[], skill: WorkSkill): number {
 
 function applyFarm(world: WorldState, structure: Structure, members: Creature[]): void {
   const tenders = tendersNear(members, structure, FARM_RADIUS)
-  const interval = FARM_INTERVAL / (1 + bestLevel(tenders, 'FARMER') * 0.15)
+  const harvest = hasPower(world, 'divine-harvest') ? 2 : 1
+  const interval = FARM_INTERVAL / harvest / (1 + bestLevel(tenders, 'FARMER') * 0.15)
   if (world.totalTime - (structure.lastActionAt ?? 0) < interval) return
   structure.lastActionAt = world.totalTime
   for (const tender of tenders) grantSkill(tender, 'FARMER', SKILL_XP.TEND)
