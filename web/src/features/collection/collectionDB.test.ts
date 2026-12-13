@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import 'fake-indexeddb/auto';
-import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, closeCollectionDB, updateUserNotes, MAX_COLLECTION_ENTRIES, CollectionFullError } from './collectionDB';
+import { saveToCollection, getCollectionMetadata, getCollectionBlob, getCollectionThumbnail, deleteFromCollection, getCollectionDB, closeCollectionDB, updateUserNotes, MAX_COLLECTION_ENTRIES, CollectionFullError, getRewards, saveRewards, getScenarioBestScores, saveScenarioBestScores } from './collectionDB';
 
 describe('collectionDB', () => {
   beforeEach(async () => {
@@ -31,6 +31,8 @@ describe('collectionDB', () => {
     expect(meta.length).toBe(1);
     expect(meta[0].name).toBe('TestCreature');
     expect(meta[0].diet).toBe('HERBIVORE');
+    // collect_<epoch>_<9 base36 chars>: the id stays collision-resistant.
+    expect(meta[0].id).toMatch(/^collect_\d+_[a-z0-9]{9}$/);
 
     const id = meta[0].id;
     const blob = await getCollectionBlob(id);
@@ -389,6 +391,68 @@ describe('collectionDB', () => {
       mode = 'abort';
       tx.error = null;
       await expect(fresh.deleteFromCollection('x')).rejects.toThrow(/aborted/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('names its database and its full error', async () => {
+    expect((await getCollectionDB()).name).toBe('DarwinCollectionDB');
+    const error = new CollectionFullError();
+    expect(error.name).toBe('CollectionFullError');
+    expect(error.message).toContain(String(MAX_COLLECTION_ENTRIES));
+  });
+
+  it('reuses the open connection', async () => {
+    await closeCollectionDB();
+    const open = vi.spyOn(indexedDB, 'open');
+    await getCollectionDB();
+    await getCollectionDB();
+    expect(open).toHaveBeenCalledTimes(1);
+    open.mockRestore();
+  });
+
+  it('reads default rewards when none were saved', async () => {
+    const db = await getCollectionDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction('collection_progress', 'readwrite');
+      tx.objectStore('collection_progress').delete('rewards');
+      tx.oncomplete = () => resolve();
+    });
+
+    expect(await getRewards()).toEqual({ points: 0, spent: 0, unlocks: [], awarded: [] });
+  });
+
+  it('round-trips rewards', async () => {
+    await saveRewards({ points: 120, spent: 30, unlocks: ['bloom'], awarded: ['first'] });
+
+    expect(await getRewards()).toEqual({ points: 120, spent: 30, unlocks: ['bloom'], awarded: ['first'] });
+  });
+
+  it('round-trips scenario best scores', async () => {
+    await saveScenarioBestScores({ drought: 42 });
+
+    expect(await getScenarioBestScores()).toEqual({ drought: 42 });
+  });
+
+  it('closes a connection that succeeds after the open failed', async () => {
+    const close = vi.fn();
+    const request: any = { error: new Error('open failed'), result: { close } };
+    vi.stubGlobal('indexedDB', {
+      open: vi.fn(() => {
+        queueMicrotask(() => {
+          request.onerror?.();
+          // A late success must not leak the connection either.
+          request.onsuccess?.();
+        });
+        return request;
+      }),
+    });
+    vi.resetModules();
+    try {
+      const fresh = await import('./collectionDB');
+      await expect(fresh.getCollectionMetadata()).rejects.toThrow('open failed');
+      expect(close).toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
     }

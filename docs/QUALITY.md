@@ -49,6 +49,8 @@ First results:
 - `graphScrub.ts` (validation run): **90.5%** - 4 survivors, all equivalent mutants.
 - `reproduction.ts`: **87.2%** after triage - 333 killed, 49 survived of 382 (was 57.6%: the survivor-driven contracts suite now pins per-diet thresholds, cooldowns and chances, mate eligibility guards, exact-threshold boundaries, bond reunion radius, inheritance averaging, mutation bounds and spawn offset/clamping). The survivors left are population-cap guards already covered by inner checks, single-tick bookkeeping counters, and the shared mate-search buffer that every search overwrites - equivalent or low-value mutants, triaged and left alone.
 
+- `collectionDB.ts`: **85.1%** after triage - 221 mutants, 163 killed, 33 survived, 25 timed out (was 67.9%: the rewards and scenario-progress read/write paths had no tests at all). Survivors are IndexedDB open/upgrade error paths that fake-indexeddb cannot force, transaction-abort side effects, and equivalent mutants.
+
 Survivors are triaged, not chased: a survivor that reveals a missing assertion
 gets a test, while equivalent mutants - mutations no test could ever
 distinguish - are documented and left alone. The remaining `saveSystem`
@@ -58,8 +60,9 @@ trigger.
 ## Next steps, in priority order
 
 1. **Mutation testing on the critical paths** - `reproduction` is now at
-   87.2% and `saveSystem` at 79.6%; `collectionDB` and the tab lock are next.
-   Coverage is already high; this is the honest measure of assertion quality.
+   87.2%, `collectionDB` at 85.1% and `saveSystem` at 79.6%; the tab lock is
+   the last one named. Coverage is already high; this is the honest measure of
+   assertion quality.
 2. **Golden-master simulation tests** - record a seeded run's world digest
    and replay it; the engine is deterministic by design, so refactors must
    reproduce it exactly.

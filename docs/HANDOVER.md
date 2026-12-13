@@ -65,8 +65,8 @@ Coverage (diminishing returns, all defensive paths):
   `renderer/canvasUtils.ts` and `engine/systems/CameraSystem.ts`
 
 Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
-`reproduction` is now at 87.2% and `saveSystem` at 79.6%, with
-`collectionDB` and the tab lock still unmeasured.
+`reproduction` is at 87.2%, `collectionDB` at 85.1% and `saveSystem` at 79.6%,
+with the tab lock still unmeasured.
 
 Blocked on the outside world:
 
@@ -81,6 +81,37 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (collectionDB mutation score)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Survivor-driven tests for `collectionDB.ts`: the mutation score went
+  67.9% -> **85.1%** (221 mutants: 163 killed, 33 survived, 25 timed out).
+  The rewards and scenario-progress stores had no tests at all; their
+  round-trips and defaults, milestone round-trips, newest-first metadata
+  ordering, the stored id format and connection reuse closed most of the gap.
+- Remaining survivors triaged: IndexedDB open/upgrade error paths that
+  fake-indexeddb cannot force, transaction-abort side effects and equivalent
+  mutants.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1641 unit tests passed, 6 probes skipped, 208 files
+- Coverage 96.31% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Mutation testing for the tab lock (the last critical path named in
+   `QUALITY.md`); `saveSystem` is at 79.6%.
+2. Rewind polish (a visible restored-state hint, cadence tuning).
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- The progress store is shared across collection tests: delete specific keys,
+  never clear the whole store (the catalog counter lives there).
 
 ## Session handover - 2026-12-13 (rewind timeline)
 

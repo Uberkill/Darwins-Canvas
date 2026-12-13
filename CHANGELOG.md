@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: mutation tests for collectionDB
+
+### Changed
+- `collectionDB.ts` mutation score rose from 67.9% to **85.1%** (221 mutants: 163 killed, 33 survived, 25 timed out) by testing the previously untested rewards and scenario-progress read/write paths, milestone round-trips, newest-first metadata ordering, the stored id format and connection reuse.
+- The remaining survivors are triaged in `QUALITY.md` as IndexedDB open/upgrade error paths, transaction-abort side effects and equivalent mutants.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1641 unit tests passed, 6 probes skipped, across 208 files
+- Coverage 96.31% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: rewind timeline
 
 ### Added
