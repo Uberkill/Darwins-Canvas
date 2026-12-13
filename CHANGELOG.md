@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: simple words
+
+### Added
+- A persisted **Simple Words** accessibility setting (Settings) that swaps jargon for plain phrases: the Powers tab and its divine acts, and the clan diplomacy panel (descriptions, action labels and stance names) each carry a plain variant through `utils/plainCopy.ts`.
+- It defaults off; more copy converts as surfaces are touched.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1668 unit tests passed, 6 probes skipped, across 210 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: seeded lessons
 
 ### Added

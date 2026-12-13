@@ -6,13 +6,14 @@ import {
   bringRain, canBringRain, canStrikeMeteor, strikeMeteor,
   METEOR_COST, RAIN_COST,
 } from '../../engine/divineActs'
+import { usePlainCopy } from '../../utils/plainCopy'
 import './PowersPanel.css'
 
 const BRANCHES = ['FAITH', 'FEAR'] as const
 
-const BRANCH_TITLES: Record<(typeof BRANCHES)[number], string> = {
-  FAITH: 'Faith - Benevolence',
-  FEAR: 'Fear - Dominion',
+const BRANCH_TITLES: Record<(typeof BRANCHES)[number], { normal: string; simple: string }> = {
+  FAITH: { normal: 'Faith - Benevolence', simple: 'Faith - Kindness' },
+  FEAR: { normal: 'Fear - Dominion', simple: 'Fear - Power' },
 }
 
 /**
@@ -23,6 +24,7 @@ const BRANCH_TITLES: Record<(typeof BRANCHES)[number], string> = {
  */
 export function PowersPanel() {
   const [, setTick] = useState(0)
+  const plain = usePlainCopy()
   useEffect(() => {
     const interval = setInterval(() => setTick((tick) => tick + 1), 1000)
     return () => clearInterval(interval)
@@ -42,7 +44,7 @@ export function PowersPanel() {
       </div>
 
       <section className="powers-acts" aria-label="Divine acts">
-        <h3 className="powers-branch-title">Divine acts - spend now</h3>
+        <h3 className="powers-branch-title">{plain('Divine acts - spend now', 'God actions - use now')}</h3>
         <div className="powers-act-row">
           <button
             className="power-buy"
@@ -50,7 +52,7 @@ export function PowersPanel() {
             title="30 seconds of rain over the whole world"
             onClick={() => { if (bringRain(world)) setTick((tick) => tick + 1) }}
           >
-            Bring rain - {RAIN_COST} faith
+            {plain('Bring rain', 'Make rain')} - {RAIN_COST} faith
           </button>
           <button
             className="power-buy"
@@ -58,14 +60,16 @@ export function PowersPanel() {
             title="At the centre of your view"
             onClick={() => { if (strikeMeteor(world)) setTick((tick) => tick + 1) }}
           >
-            Strike a meteor - {METEOR_COST} fear
+            {plain('Strike a meteor', 'Drop a meteor')} - {METEOR_COST} fear
           </button>
         </div>
       </section>
 
       {BRANCHES.map((branch) => (
         <section key={branch} className={`powers-branch ${branch.toLowerCase()}`}>
-          <h3 className="powers-branch-title">{BRANCH_TITLES[branch]}</h3>
+          <h3 className="powers-branch-title">
+            {plain(BRANCH_TITLES[branch].normal, BRANCH_TITLES[branch].simple)}
+          </h3>
           <ul className="powers-nodes">
             {POWER_NODES.filter((node) => node.branch === branch).map((node) => {
               const owned = hasPower(world, node.id)
@@ -73,7 +77,7 @@ export function PowersPanel() {
               return (
                 <li key={node.id} className={`power-node ${owned ? 'owned' : locked ? 'locked' : ''}`}>
                   <span className="power-name">{node.name}</span>
-                  <span className="power-desc">{node.description}</span>
+                  <span className="power-desc">{plain(node.description, node.simpleDescription ?? node.description)}</span>
                   {owned ? (
                     <span className="power-state">Unlocked</span>
                   ) : (

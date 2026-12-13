@@ -109,7 +109,7 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 - Three persisted settings apply classes at the app root: **Large Text** scales the type tokens, **High Contrast** darkens muted text and borders, and **Reduced Motion** disables transitions and the drifting background. The UI scale remains separate.
 - **Colour-Blind Safe** swaps the semantic diet palette (green/pink/purple) for blue/orange/violet wherever diet colour is drawn, starting with the world map dots and legend (`utils/palette.ts`). Clan and drawing colours are identity, not semantics, and stay as they are.
 - **Read Aloud** speaks the label of the hovered or focused control (aria-label first, then visible text, capped at 120 characters) through the browser's speech synthesis; it stays silent where that API is missing.
-- Still open from the roadmap: a "simple words" mode.
+- **Simple Words** swaps jargon for plain phrases in the converted surfaces (today the Powers tab and its divine acts, and the clan diplomacy panel): descriptions, actions and stance names each have a plain-language variant (`utils/plainCopy.ts`). More copy converts as it is touched.
 
 ## Darwinpedia Collection
 Players can save individual creatures to a persistent catalog:

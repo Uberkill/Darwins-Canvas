@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PowersPanel } from './PowersPanel'
 import { worldRef } from '../../engine/worldRef'
 import { createMockWorld } from '../../test/factories'
+import { useSettingsStore } from '../../store/useSettingsStore'
 
 describe('PowersPanel', () => {
   const original = worldRef.current
@@ -12,6 +13,7 @@ describe('PowersPanel', () => {
     worldRef.current = createMockWorld()
     worldRef.current.powers = []
     worldRef.current.devotion = { faith: 0, fear: 0 }
+    useSettingsStore.setState({ simpleWords: false })
   })
 
   afterEach(() => {
@@ -67,5 +69,14 @@ describe('PowersPanel', () => {
 
     expect(screen.getByRole('button', { name: 'Bring rain - 8 faith' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Strike a meteor - 15 fear' })).toBeDisabled()
+  })
+
+  it('speaks plainly when Simple Words is on', () => {
+    useSettingsStore.setState({ simpleWords: true })
+    render(<PowersPanel />)
+
+    expect(screen.getByText('Faith - Kindness')).toBeInTheDocument()
+    expect(screen.getByText('Your Blessing heals 50% more.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Make rain - 8 faith' })).toBeInTheDocument()
   })
 })

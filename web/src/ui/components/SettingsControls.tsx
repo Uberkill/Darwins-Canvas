@@ -22,6 +22,7 @@ export function SettingsControls() {
   const reducedMotion = useSettingsStore((s) => s.reducedMotion)
   const colorBlindSafe = useSettingsStore((s) => s.colorBlindSafe)
   const readAloud = useSettingsStore((s) => s.readAloud)
+  const simpleWords = useSettingsStore((s) => s.simpleWords)
   const setSettings = useSettingsStore((s) => s.setSettings)
 
   const slider = (
@@ -114,6 +115,13 @@ export function SettingsControls() {
           aria-pressed={readAloud}
         >
           Read Aloud
+        </button>
+        <button
+          className={`scale-btn ${simpleWords ? 'active' : ''}`}
+          onClick={() => setSettings({ simpleWords: !simpleWords })}
+          aria-pressed={simpleWords}
+        >
+          Simple Words
         </button>
       </div>
     </>

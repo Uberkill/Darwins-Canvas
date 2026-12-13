@@ -4,6 +4,7 @@ import { DiplomacyPanel } from './DiplomacyPanel'
 import { worldRef } from '../../engine/worldRef'
 import { createMockWorld } from '../../test/factories'
 import { adjustRelation, getRelation } from '../../engine/relations'
+import { useSettingsStore } from '../../store/useSettingsStore'
 
 vi.mock('../../engine/audioEngine', () => ({ audio: { playUIPop: vi.fn() } }))
 
@@ -18,6 +19,7 @@ describe('DiplomacyPanel', () => {
       { id: 'b', name: 'Moss', color: '#00D8A1', foundedAt: 0 },
     ]
     worldRef.current.devotion = { faith: 100, fear: 100 }
+    useSettingsStore.setState({ simpleWords: false })
   })
 
   afterEach(() => {
@@ -73,5 +75,14 @@ describe('DiplomacyPanel', () => {
     adjustRelation(worldRef.current, 'a', 'b', -10)
     render(<DiplomacyPanel />)
     expect(screen.queryByRole('button', { name: /Peace/ })).not.toBeInTheDocument()
+  })
+
+  it('speaks plainly when Simple Words is on', () => {
+    useSettingsStore.setState({ simpleWords: true })
+    render(<DiplomacyPanel />)
+
+    expect(screen.getByText('Clan friendships')).toBeInTheDocument()
+    expect(screen.getByText('Just met 0')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Give a gift/ })).toBeInTheDocument()
   })
 })

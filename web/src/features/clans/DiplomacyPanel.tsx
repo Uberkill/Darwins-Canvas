@@ -6,14 +6,15 @@ import {
   GIFT_AMOUNT, GIFT_COST, INCITE_AMOUNT, INCITE_COST, PEACE_COST,
 } from '../../engine/diplomacy'
 import type { Stance } from '../../engine/relations'
+import { usePlainCopy } from '../../utils/plainCopy'
 import './DiplomacyPanel.css'
 
-const STANCE_LABELS: Record<Stance, string> = {
-  WAR: 'War',
-  WARY: 'Wary',
-  NEUTRAL: 'Neutral',
-  FRIENDLY: 'Friendly',
-  ALLY: 'Ally',
+const STANCE_LABELS: Record<Stance, { normal: string; simple: string }> = {
+  WAR: { normal: 'War', simple: 'Fighting' },
+  WARY: { normal: 'Wary', simple: 'Unsure' },
+  NEUTRAL: { normal: 'Neutral', simple: 'Just met' },
+  FRIENDLY: { normal: 'Friendly', simple: 'Friends' },
+  ALLY: { normal: 'Ally', simple: 'Close friends' },
 }
 
 /**
@@ -24,6 +25,7 @@ const STANCE_LABELS: Record<Stance, string> = {
  */
 export function DiplomacyPanel() {
   const [, setTick] = useState(0)
+  const plain = usePlainCopy()
   useEffect(() => {
     const interval = setInterval(() => setTick((tick) => tick + 1), 1000)
     return () => clearInterval(interval)
@@ -44,7 +46,7 @@ export function DiplomacyPanel() {
   return (
     <section className="diplomacy-panel" aria-label="Divine diplomacy">
       <div className="diplomacy-head">
-        <h3 className="diplomacy-title">Diplomacy</h3>
+        <h3 className="diplomacy-title">{plain('Diplomacy', 'Clan friendships')}</h3>
         <span className="diplomacy-pool" aria-label={`Faith ${pool.faith}, Fear ${pool.fear}`}>
           <span className="diplomacy-pool-item faith">Faith {pool.faith}</span>
           <span className="diplomacy-pool-item fear">Fear {pool.fear}</span>
@@ -57,7 +59,7 @@ export function DiplomacyPanel() {
             <span className="diplomacy-pair">
               <span className="diplomacy-clan">{a.name}</span>
               <span className={`diplomacy-stance ${stance.toLowerCase()}`}>
-                {STANCE_LABELS[stance]} {value > 0 ? '+' : ''}{Math.round(value)}
+                {plain(STANCE_LABELS[stance].normal, STANCE_LABELS[stance].simple)} {value > 0 ? '+' : ''}{Math.round(value)}
               </span>
               <span className="diplomacy-clan">{b.name}</span>
             </span>
@@ -67,14 +69,14 @@ export function DiplomacyPanel() {
                 disabled={!canGift(world, a.id, b.id)}
                 onClick={() => run(() => giftClan(world, a.id, b.id))}
               >
-                Gift +{GIFT_AMOUNT} - {GIFT_COST} faith
+                {plain('Gift', 'Give a gift')} +{GIFT_AMOUNT} - {GIFT_COST} faith
               </button>
               <button
                 className="diplomacy-btn incite"
                 disabled={!canIncite(world, a.id, b.id)}
                 onClick={() => run(() => inciteClan(world, a.id, b.id))}
               >
-                Incite {INCITE_AMOUNT} - {INCITE_COST} fear
+                {plain('Incite', 'Start a fight')} {INCITE_AMOUNT} - {INCITE_COST} fear
               </button>
               {stance === 'WAR' && (
                 <button
@@ -82,7 +84,7 @@ export function DiplomacyPanel() {
                   disabled={!canBrokerPeace(world, a.id, b.id)}
                   onClick={() => run(() => brokerPeace(world, a.id, b.id))}
                 >
-                  Peace - {PEACE_COST} faith
+                  {plain('Peace', 'Make peace')} - {PEACE_COST} faith
                 </button>
               )}
             </span>

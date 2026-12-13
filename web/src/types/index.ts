@@ -518,6 +518,8 @@ export interface SettingsStore {
   reducedMotion: boolean;
   colorBlindSafe: boolean;
   readAloud: boolean;
+  /** Plain-language copy for younger players (jargon gets a simple phrase). */
+  simpleWords: boolean;
   setSettings: (settings: Partial<{
     masterVolume: number;
     sfxVolume: number;
@@ -528,6 +530,7 @@ export interface SettingsStore {
     reducedMotion: boolean;
     colorBlindSafe: boolean;
     readAloud: boolean;
+    simpleWords: boolean;
   }>) => void;
 }
 

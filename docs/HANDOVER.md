@@ -82,6 +82,36 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-14 (simple words)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Simple Words: a persisted accessibility setting plus `usePlainCopy()`
+  (`utils/plainCopy.ts`). The Powers tab (branch titles, power descriptions,
+  divine acts) and the diplomacy panel (title, action labels, stance names)
+  now have plain-language variants.
+- This is the first slice of the last open Tier 2 item: converting the rest of
+  the UI copy remains, and is tracked in `ROADMAP.md`.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1668 unit tests passed, 6 probes skipped, 210 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Convert more copy to `plain()` (journal, tutorial, settlement labels), or
+   move to Tier 3 - leaderboards and classroom accounts need a backend.
+2. Optionally raise `saveSystem` further - its remaining survivors are the
+   validator sub-branches of imported entities.
+
+### Drift checks
+- Two-way copy lives beside the string it replaces; tests assert the normal
+  copy by default, so only add a simple variant when both read well.
+- `simpleWords` persists in the settings store - no `SAVE_VERSION` involved.
+
 ## Session handover - 2026-12-14 (seeded lessons)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

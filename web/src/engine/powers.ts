@@ -17,6 +17,8 @@ export interface PowerNode {
   id: PowerId
   name: string
   description: string
+  /** Plain-language version of the description, for Simple Words mode. */
+  simpleDescription?: string
   branch: 'FAITH' | 'FEAR'
   tier: number
   cost: number
@@ -27,26 +29,32 @@ export const POWER_NODES: PowerNode[] = [
   {
     id: 'kind-hands', name: 'Kind Hands', branch: 'FAITH', tier: 1, cost: 25,
     description: 'Your Blessing mends 50% more.',
+    simpleDescription: 'Your Blessing heals 50% more.',
   },
   {
     id: 'deep-roots', name: 'Deep Roots', branch: 'FAITH', tier: 2, cost: 60, requires: 'kind-hands',
     description: 'Every shrine offering yields one more faith.',
+    simpleDescription: 'Shrines give one more faith.',
   },
   {
     id: 'divine-harvest', name: 'Divine Harvest', branch: 'FAITH', tier: 3, cost: 120, requires: 'deep-roots',
     description: 'Your farms grow food twice as fast.',
+    simpleDescription: 'Farms grow food twice as fast.',
   },
   {
     id: 'war-drums', name: 'War Drums', branch: 'FEAR', tier: 1, cost: 25,
     description: 'Your war parties batter structures 25% harder.',
+    simpleDescription: 'Your fighters hit buildings 25% harder.',
   },
   {
     id: 'long-night', name: 'Long Night', branch: 'FEAR', tier: 2, cost: 60, requires: 'war-drums',
     description: 'Dread keeps its victims panicking three seconds longer.',
+    simpleDescription: 'Dread scares creatures for 3 more seconds.',
   },
   {
     id: 'warband', name: 'Warband', branch: 'FEAR', tier: 3, cost: 120, requires: 'long-night',
     description: 'War parties march with one extra warrior.',
+    simpleDescription: 'One more fighter joins each war group.',
   },
 ]
 

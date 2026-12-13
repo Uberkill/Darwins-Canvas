@@ -72,8 +72,9 @@ Every feature below should serve at least two of those.
 15. **Accessibility pass.** ~~Colour-blind-safe palette option, larger type
     mode, read-aloud labels, and a "simple words" mode for younger players.~~
     Partly shipped: Large Text, High Contrast, Reduced Motion, a
-    colour-blind-safe diet palette and read-aloud labels; the simple-words
-    mode is open.
+    colour-blind-safe diet palette, read-aloud labels and a Simple Words
+    setting that plain-languages the Powers and diplomacy panels; converting
+    the rest of the copy is open.
 
 ## Tier 3 - Later (big bets)
 
