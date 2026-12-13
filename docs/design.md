@@ -187,6 +187,7 @@ Players can save individual creatures to a persistent catalog:
 - **Balance:** hold grade B+ for 5 minutes with every diet alive.
 
 ### Keeping a Run
+- **Share codes** turn an exported save into pasteable text (`utils/shareCode.ts`): deflate-raw plus base64url when the browser supports it, plain base64url otherwise, with a prefix that says which. The pause menu can copy the active slot's code or import a pasted one (same confirmation as files). This is the mobile-friendly alternative to a file download.
 - A running expedition has no save slot. The pause menu offers **Save World to a Slot**: pick one of the three slots and the world is written there, becomes the active slot and autosaves like any sandbox game. Occupied slots ask before overwriting.
 - The saved world reloads as a plain sandbox (scenario state is not persisted).
 - In the other direction, the pause menu has an **Expeditions** shortcut that returns to the title with the picker open, and the Director suggests it after three minutes in a sandbox.

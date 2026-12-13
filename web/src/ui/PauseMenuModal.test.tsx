@@ -30,6 +30,7 @@ vi.mock('../features/experiments/ExperimentsPanel', () => ({ ExperimentsPanel: (
 vi.mock('../features/breeding/BreedingPanel', () => ({ BreedingPanel: () => <div>BREEDING PANEL</div> }))
 
 import { PauseMenuModal } from './PauseMenuModal'
+import { encodeShareCode } from '../utils/shareCode'
 import { useUIStore } from '../store/useUIStore'
 import { useEngineStore } from '../store/useEngineStore'
 import { worldRef } from '../engine/worldRef'
@@ -145,6 +146,41 @@ describe('PauseMenuModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Export/ }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Nothing to export in this slot.')
+  })
+
+  it('builds a share code from the active save', async () => {
+    saves.exportSave.mockResolvedValue(new Blob(['{"save":1}']))
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Share Code/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Copy my world code/ }))
+
+    const field = await screen.findByLabelText('World share code') as HTMLTextAreaElement
+    expect(field.value.startsWith('DC1')).toBe(true)
+  })
+
+  it('imports a pasted share code after confirmation', async () => {
+    const code = await encodeShareCode('{"save":1}')
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Share Code/ }))
+    fireEvent.change(screen.getByLabelText('Paste a share code'), { target: { value: code } })
+    fireEvent.click(screen.getByRole('button', { name: 'Import Code' }))
+
+    await waitFor(() => expect(useUIStore.getState().confirmDialog).not.toBeNull())
+    await useUIStore.getState().confirmDialog?.onConfirm?.()
+
+    expect(saves.importSave).toHaveBeenCalledWith('slot_1', '{"save":1}')
+  })
+
+  it('rejects a malformed share code', async () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Share Code/ }))
+    fireEvent.change(screen.getByLabelText('Paste a share code'), { target: { value: 'junk' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Import Code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/share code/)
   })
 
   it('imports a save file after confirmation', async () => {

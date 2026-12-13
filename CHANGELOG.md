@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: world share codes
+
+### Added
+- A Share Code panel in the pause menu (`utils/shareCode.ts`): an exported save becomes pasteable text - deflate-raw plus base64url when the browser supports it, plain base64url otherwise, with a prefix that says which.
+- Copy the active slot's code or import a pasted one, with the same confirmation as a file import. This is the mobile-friendly alternative to downloading a JSON file.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1528 unit tests passed, 6 probes skipped, across 196 files
+- Coverage 96.33% statements / 97.73% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: the breeding lab
 
 ### Added

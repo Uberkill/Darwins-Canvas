@@ -86,8 +86,9 @@ Every feature below should serve at least two of those.
 17. **Breeding lab.** ~~Pick two creatures, see inherited traits, steer a
     lineage.~~ Shipped: a Breeding Lab tab with a stat/meme preview and a real
     birth; cross-diet hybrids and long-term lineage steering are open.
-18. **Share codes for worlds and creatures.** Import/export already exists;
-    make it a short code.
+18. **Share codes for worlds and creatures.** ~~Import/export already exists;
+    make it a short code.~~ Partly shipped: pasteable, optionally compressed
+    world codes in the pause menu; creature codes are still open.
 19. **Comparison and leaderboards.** Same seed, different runs - needs a small
     backend or static daily seed files.
 20. **Classroom accounts.** Progress sync and teacher dashboards.

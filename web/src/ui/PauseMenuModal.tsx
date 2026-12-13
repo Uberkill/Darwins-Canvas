@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope, Dna } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope, Dna, ClipboardCopy } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
+import { decodeShareCode, encodeShareCode } from '../utils/shareCode'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
 import { worldRef } from '../engine/worldRef'
@@ -49,6 +50,9 @@ export function PauseMenuModal() {
   const [transferError, setTransferError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<PauseTab>('main')
   const [showSlotPicker, setShowSlotPicker] = useState(false)
+  const [showCode, setShowCode] = useState(false)
+  const [shareCode, setShareCode] = useState('')
+  const [importCode, setImportCode] = useState('')
   const [slotSaves, setSlotSaves] = useState<Record<string, SaveSlotMetadata | null>>({})
   const containerRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -152,6 +156,54 @@ export function PauseMenuModal() {
       console.error('Export failed:', e)
       setTransferError('Export failed. Try again.')
     }
+  }
+
+  const handleCopyCode = async () => {
+    if (!activeSaveSlot || isSaving) return
+    setTransferError(null)
+    try {
+      const blob = await exportSave(activeSaveSlot)
+      if (!blob) {
+        setTransferError('Nothing to export in this slot.')
+        return
+      }
+      const code = await encodeShareCode(await blob.text())
+      setShareCode(code)
+      try {
+        await navigator.clipboard.writeText(code)
+      } catch {
+        // Clipboard can be denied: the code stays in the field to copy by hand.
+      }
+    } catch (e) {
+      console.error('Share code failed:', e)
+      setTransferError('Could not build a share code. Try again.')
+    }
+  }
+
+  const handleImportCode = async () => {
+    if (!activeSaveSlot || !importCode.trim()) return
+    setTransferError(null)
+    let text: string
+    try {
+      text = await decodeShareCode(importCode)
+    } catch (e) {
+      setTransferError(e instanceof Error ? e.message : 'Not a valid share code.')
+      return
+    }
+
+    requestConfirm(
+      'Importing will replace this save slot and close the current ecosystem. Continue?',
+      async () => {
+        try {
+          await importSave(activeSaveSlot, text)
+          window.dispatchEvent(new CustomEvent('QUIT_TO_TITLE'))
+          close()
+        } catch (err) {
+          console.error('Import failed:', err)
+          setTransferError('That code could not be imported.')
+        }
+      },
+    )
   }
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -294,6 +346,41 @@ export function PauseMenuModal() {
               {transferError && (
                 <div role="alert" style={{ color: 'var(--color-danger)', fontWeight: 800, fontSize: '0.85rem', textAlign: 'center' }}>
                   {transferError}
+                </div>
+              )}
+
+              <button
+                className="pause-btn"
+                onClick={() => setShowCode((visible) => !visible)}
+                disabled={!activeSaveSlot || isSaving}
+              >
+                <ClipboardCopy size={20} /> {showCode ? 'Hide Share Code' : 'Share Code'}
+              </button>
+
+              {showCode && (
+                <div className="share-code-box">
+                  <button className="pause-btn" onClick={handleCopyCode} disabled={isSaving}>
+                    Copy my world code
+                  </button>
+                  {shareCode && (
+                    <textarea
+                      className="share-code-text"
+                      readOnly
+                      value={shareCode}
+                      aria-label="World share code"
+                      onFocus={(event) => event.target.select()}
+                    />
+                  )}
+                  <textarea
+                    className="share-code-text"
+                    placeholder="Paste a share code here"
+                    aria-label="Paste a share code"
+                    value={importCode}
+                    onChange={(event) => setImportCode(event.target.value)}
+                  />
+                  <button className="pause-btn" onClick={handleImportCode} disabled={!importCode.trim()}>
+                    Import Code
+                  </button>
                 </div>
               )}
 
