@@ -22,7 +22,12 @@ Darwin's Canvas is a 2.5D ecosystem simulation built with React and HTML5 Canvas
 - **Weather & Ecosystem Dynamics:** Deterministic `RAIN` and `DROUGHT` cycles affect plant yields, while an Immigration system prevents irreversible extinction, and telegraphed Acts of God (meteor, plague, bloom, migration, cold snap) shake up the sandbox.
 - **Directed Play:** Expeditions with win/fail rules, a seeded Daily Terrarium and best-score records, plus a Director that surfaces situational tips.
 - **Progression:** S-D biodiversity grading, milestones with a Trophy Shelf, Darwinpedia completion sets, rotating goals, and a Research tree that spends Research Points on real unlocks (tools, decals, starting bonuses, a fourth research pin).
-- **Clans & Settlements:** creatures inherit named, coloured clans, discover knowledge as memes that spread by teaching and can be lost, and build settlements (nest, farm, mine, hut, granary) through a gather/haul/build work AI.
+- **Clans & Civilizations:** creatures inherit named, coloured clans, discover knowledge as memes that spread by teaching and can be lost, and grow settlements from camp to city-state (nest, farm, mine, hut, granary, wall, shrine) through a gather/haul/build work AI with a clan stockpile and visible territory.
+- **Diplomacy & War:** persisted pairwise clan relations moved by mating, kills, raids and trade; alliances that swap materials and memes and get dragged into each other's wars; war parties that siege enemy nests until exhaustion forces peace.
+- **Skills & Roles:** creatures learn by doing - builder, miner, forager, guard, farmer, healer, shaman - specialise over generations, and their roles steer what they do next.
+- **Devotion & Powers:** faith from kindness and shrine offerings, fear from smites, spent on the Bless and Dread god tools and a permanent Faith/Fear Powers tree.
+- **The Chronicle:** journal chapters, consolidated clan pages and the Hall of Fame turn a world's history into readable story.
+- **Sharing & Accessibility:** world and creature share codes, a shareable creature card, and Large Text, High Contrast, Reduced Motion, Colour-Blind Safe and Read Aloud settings.
 - **Presentation Layer:** Mathematical VFX offsets and Web Audio API synthesized sounds, with optional recorded SFX/BGM files under `public/audio`.
 - **Analytics & Tracking:** Tracks ecosystem data at exactly 1Hz and supports real-time HUD pinning for up to 3 individual creatures.
 
@@ -33,3 +38,13 @@ Run the UI visual audit suite via Playwright to verify layout integrity across a
 npm run dev
 npm run audit:ui
 ```
+
+From `web/`, the rest of the gate:
+```bash
+npm test              # unit tests
+npm run test:coverage # unit tests with the whole-tree coverage gate
+npm run test:e2e      # Playwright across desktop, phone and tablet
+npm run docs:check    # Markdown links resolve and every doc is in the map
+```
+
+Diagnostic simulation probes (balance, soak, civilization) are skipped by default; run them with `BALANCE_PROBES=1 npm test`.
