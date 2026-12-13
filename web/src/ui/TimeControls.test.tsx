@@ -57,12 +57,25 @@ describe('TimeControls', () => {
   it('sets each speed', () => {
     render(<TimeControls />)
 
+    fireEvent.click(screen.getByRole('button', { name: 'Speed 0.25x' }))
+    expect(useEngineStore.getState().timeScale).toBe(0.25)
     fireEvent.click(screen.getByRole('button', { name: 'Speed 1x' }))
     expect(useEngineStore.getState().timeScale).toBe(1)
     fireEvent.click(screen.getByRole('button', { name: 'Speed 2x' }))
     expect(useEngineStore.getState().timeScale).toBe(2)
     fireEvent.click(screen.getByRole('button', { name: 'Speed 10x' }))
     expect(useEngineStore.getState().timeScale).toBe(10)
-    expect(audio.playUIClick).toHaveBeenCalledTimes(3)
+    expect(audio.playUIClick).toHaveBeenCalledTimes(4)
+  })
+
+  it('resumes at the slow speed after a pause', () => {
+    render(<TimeControls />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Speed 0.25x' }))
+    fireEvent.click(screen.getByRole('button', { name: /Pause simulation/ }))
+    expect(useEngineStore.getState().timeScale).toBe(0)
+
+    fireEvent.click(screen.getByRole('button', { name: /Resume simulation/ }))
+    expect(useEngineStore.getState().timeScale).toBe(0.25)
   })
 })

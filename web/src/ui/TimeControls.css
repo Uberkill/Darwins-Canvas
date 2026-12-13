@@ -37,6 +37,12 @@
   .media-divider {
     display: none;
   }
+
+  /* The bottom-left HUD is already compacted here: slow motion yields the
+     space rather than overlapping the toolbar on a 568px-wide phone. */
+  .media-btn.media-btn-slow {
+    display: none;
+  }
 }
 
 .time-icon-media {

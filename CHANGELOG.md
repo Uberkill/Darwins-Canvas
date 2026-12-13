@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: slow motion
+
+### Added
+- A 0.25x slow-motion speed in the time controls (the snail button) for watching hunts, builds and courtship; pause/resume returns to it like any other speed.
+- It is hidden on short landscape phones, where the compacted bottom-left HUD would otherwise overlap the camera controls (caught by the HUD geometry e2e).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1586 unit tests passed, 6 probes skipped, across 204 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: divine diplomacy
 
 ### Added

@@ -81,6 +81,34 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (slow motion)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- 0.25x slow motion in the time controls (pause/resume returns to it), hidden
+  on short landscape phones: the HUD geometry e2e caught a 16px overlap with
+  the camera controls at 568x320, and the hide rule needs
+  `.media-btn.media-btn-slow` specificity to beat `.media-btn`.
+- Photo mode was skipped on purpose: the pause-menu Postcard already exports
+  the live canvas with a caption, so a separate mode would duplicate it.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1586 unit tests passed, 6 probes skipped, 204 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Timeline scrubber, or a real photo mode (framing + custom caption) if the
+   Postcard is not enough.
+2. Mutation testing on `reproduction` (57.6%) per `QUALITY.md`.
+
+### Drift checks
+- Keep the slow-motion button hidden in the short-landscape media query; the
+  bottom HUD is measured by e2e at 568x320.
+
 ## Session handover - 2026-12-13 (divine diplomacy)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

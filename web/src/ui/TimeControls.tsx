@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Sun, Moon, Play, Pause, FastForward, Zap } from 'lucide-react'
+import { Sun, Moon, Play, Pause, FastForward, Snail, Zap } from 'lucide-react'
 import { worldRef } from '../engine/worldRef'
 import { audio } from '../engine/audioEngine'
 import { DAY_NIGHT_CYCLE_DURATION } from '../constants'
@@ -59,6 +59,16 @@ export function TimeControls() {
         {timeScale === 0
           ? <Play size={20} fill="currentColor" />
           : <Pause size={20} fill="currentColor" />}
+      </button>
+      <button 
+        className={`media-btn media-btn-slow ${timeScale === 0.25 ? 'active' : 'inactive'}`}
+        onClick={() => {
+          audio.playUIClick()
+          setTimeScale(0.25)
+        }}
+        aria-label="Speed 0.25x"
+      >
+        <Snail size={20} />
       </button>
       <button 
         className={`media-btn ${timeScale === 1 ? 'active' : 'inactive'}`}
