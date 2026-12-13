@@ -106,6 +106,7 @@ Players can save individual creatures to a persistent catalog:
 - **Hall of Fame:** every death passes `flushDeadEntities`, which records legendary creatures (5+ kills, 200+ seconds old or level 5+) into a capped, ranked localStorage registry (`features/hallOfFame`). It survives every world and save slot; the Legends view shows rank, name, traits, clan, lifetime stats and epitaph.
 - **Share card:** a selected entry exports a 600x800 PNG card (`utils/creatureCard.ts`) with its portrait, traits, lifetime stats, insight and epitaph, then hands it to the share sheet or a download through the postcard pipeline.
 - **Creature codes:** any entry can be exported as pasteable text and imported into an empty Darwinpedia (`utils/creatureCode.ts`, the same codec as worlds). Imported text is validated field by field - unknown diets, movements or sizes are rejected, malformed decals are dropped - before anything reaches the collection database.
+- **Search & sort:** the creatures catalog filters by name and sorts by catalog number, newest save, or A-Z (`features/collection/catalogFilter.ts`); the sort and search are view-only and never reorder the stored collection.
 
 ## Story & Lineage
 
@@ -151,6 +152,7 @@ Players can save individual creatures to a persistent catalog:
 ### Field Journal
 - A capped 200-entry log of notable events: kills, starvation, old age, extinctions, immigration, weather changes, level 5/10 milestones and player actions.
 - Entries store a template key plus data, so old saves stay readable when copy changes.
+- A search box filters entries by their formatted text - creature names, clan names and event words all match - and combines with the category tabs.
 - Record-breaking generations are logged; ordinary births are not, keeping the log a highlight reel.
 - Deaths are explained as "why it died" toasts: starvation, old age, drowning, predation (predator and prey) or a generic perishing.
 

@@ -1,8 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Trash2, Download, Share2 } from 'lucide-react';
 import { useCollectionStore } from './useCollectionStore';
 import { getCollectionBlob, MAX_COLLECTION_ENTRIES, saveToCollection } from './collectionDB';
 import type { CollectionBlob, CollectionMeta } from './collectionDB';
+import { CATALOG_SORTS, filterCatalog, sortCatalog } from './catalogFilter';
+import type { CatalogSort } from './catalogFilter';
 import { useEngineStore } from '../../store/useEngineStore';
 import { useUIStore } from '../../store/useUIStore';
 import { audio } from '../../engine/audioEngine';
@@ -39,6 +41,8 @@ export const CollectionModal: React.FC = () => {
   const [creatureCode, setCreatureCode] = useState('');
   const [importCode, setImportCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<CatalogSort>('catalog');
   const containerRef = useRef<HTMLDivElement>(null);
   const heroImageRef = useRef<HTMLImageElement>(null);
   useFocusTrap(containerRef, isOpen);
@@ -59,6 +63,11 @@ export const CollectionModal: React.FC = () => {
   }, [selectedId]);
 
   useEscapeKey(isOpen, closeCollection);
+
+  const visibleMetadata = useMemo(
+    () => sortCatalog(filterCatalog(metadata, search), sort),
+    [metadata, search, sort],
+  );
 
   if (!isOpen) return null;
 
@@ -349,11 +358,40 @@ export const CollectionModal: React.FC = () => {
               ) : (
                 <>
                   <CollectionSetsStrip metadata={metadata} />
-                  <CollectionList
-                    metadata={metadata}
-                    selectedId={selectedId}
-                    onSelect={selectCreature}
-                  />
+                  <div className="collection-catalog-toolbar">
+                    <input
+                      type="search"
+                      className="collection-search-input"
+                      placeholder="Search creatures"
+                      aria-label="Search creatures"
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                    />
+                    <div className="collection-sort-pills" role="group" aria-label="Sort creatures">
+                      {CATALOG_SORTS.map(({ id, label }) => (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`collection-sort-pill ${sort === id ? 'active' : ''}`}
+                          aria-pressed={sort === id}
+                          onClick={() => { audio.playUIClick(); setSort(id); }}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {visibleMetadata.length === 0 ? (
+                    <div className="collection-empty-catalog">
+                      No creatures match "{search.trim()}".
+                    </div>
+                  ) : (
+                    <CollectionList
+                      metadata={visibleMetadata}
+                      selectedId={selectedId}
+                      onSelect={selectCreature}
+                    />
+                  )}
                 </>
               )}
             </div>

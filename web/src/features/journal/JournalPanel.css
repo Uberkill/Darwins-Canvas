@@ -37,6 +37,29 @@
   box-shadow: 0 3px 0 var(--color-tertiary-shadow);
 }
 
+.journal-search {
+  align-self: center;
+  width: min(420px, 100%);
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+  background: white;
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-full);
+  outline: none;
+}
+
+.journal-search:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.journal-search::placeholder {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
 .journal-entries {
   display: flex;
   flex-direction: column;
@@ -146,7 +169,8 @@
 }
 
 @media (pointer: coarse) {
-  .journal-filter {
+  .journal-filter,
+  .journal-search {
     min-height: 44px;
   }
 }

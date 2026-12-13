@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: Darwinpedia search and sort, journal search
+
+### Added
+- The Darwinpedia creatures catalog has a search box and sort pills (Catalog, Newest, A-Z). The logic is pure and tested (`features/collection/catalogFilter.ts`), and the stored collection order is never mutated - only the visible list is.
+- The Field Journal has a search box that matches the formatted entry text (so creature and clan names match too) and combines with the category tabs. A no-match message names the query.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1568 unit tests passed, 6 probes skipped, across 202 files
+- Coverage 96.28% statements / 97.72% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: readable work states and the civilization ladder
 
 ### Added

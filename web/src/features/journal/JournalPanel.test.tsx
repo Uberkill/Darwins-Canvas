@@ -64,6 +64,50 @@ describe('JournalPanel', () => {
     expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
   })
 
+  it('searches entries by their visible text, including creature names', () => {
+    worldRef.current.journal = [
+      { t: 5, type: 'KILL', textKey: 'kill', data: { predator: 'Fang', prey: 'Hop' } },
+      { t: 70, type: 'WEATHER', textKey: 'weather', data: { weather: 'rain' } },
+      { t: 80, type: 'EVENT', textKey: 'clanDiscovery', data: { clan: 'Ember', knowledge: 'Fire' } },
+    ]
+    render(<JournalPanel />)
+
+    fireEvent.change(screen.getByLabelText('Search journal entries'), { target: { value: 'fang' } })
+    expect(screen.getByText('Fang hunted Hop')).toBeDefined()
+    expect(screen.queryByText('Weather turned to rain')).toBeNull()
+
+    fireEvent.change(screen.getByLabelText('Search journal entries'), { target: { value: 'ember' } })
+    expect(screen.getByText('The Ember clan discovered Fire')).toBeDefined()
+    expect(screen.queryByText('Fang hunted Hop')).toBeNull()
+  })
+
+  it('combines the search with the category filter', () => {
+    worldRef.current.journal = [
+      { t: 5, type: 'KILL', textKey: 'kill', data: { predator: 'Fang', prey: 'Hop' } },
+      { t: 70, type: 'WEATHER', textKey: 'weather', data: { weather: 'rain' } },
+    ]
+    render(<JournalPanel />)
+
+    fireEvent.change(screen.getByLabelText('Search journal entries'), { target: { value: 'a' } })
+    fireEvent.click(screen.getByRole('tab', { name: 'Ecology' }))
+    expect(screen.getByText('Weather turned to rain')).toBeDefined()
+    expect(screen.queryByText('Fang hunted Hop')).toBeNull()
+  })
+
+  it('explains when the search has no matches and recovers when cleared', () => {
+    worldRef.current.journal = [
+      { t: 5, type: 'KILL', textKey: 'kill', data: { predator: 'Fang', prey: 'Hop' } },
+    ]
+    render(<JournalPanel />)
+
+    const search = screen.getByLabelText('Search journal entries')
+    fireEvent.change(search, { target: { value: 'dragon' } })
+    expect(screen.getByText('No events match "dragon".')).toBeDefined()
+
+    fireEvent.change(search, { target: { value: '' } })
+    expect(screen.getByText('Fang hunted Hop')).toBeDefined()
+  })
+
   it('shows an empty message for a filter with no matches', () => {
     worldRef.current.journal = [
       { t: 5, type: 'KILL', textKey: 'kill', data: { predator: 'Fang', prey: 'Hop' } },

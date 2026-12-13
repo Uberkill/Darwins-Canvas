@@ -50,16 +50,21 @@ function formatTime(seconds: number): string {
 
 export function JournalPanel() {
   const [filter, setFilter] = useState<Filter>('ALL')
+  const [query, setQuery] = useState('')
   // The pause menu freezes the simulation, so a snapshot of the array is enough.
   const entries = worldRef.current.journal
 
   const filtered = useMemo(() => {
     const list = entries ?? []
+    const needle = query.trim().toLowerCase()
     return list
       .filter((entry) => filter === 'ALL' || FILTER_TYPES[filter].includes(entry.type))
+      // Search the text the player actually sees, so names, clans and event
+      // words all match without a second index to keep in sync.
+      .filter((entry) => !needle || formatJournalEntry(entry).toLowerCase().includes(needle))
       .slice()
       .reverse()
-  }, [filter, entries])
+  }, [filter, entries, query])
 
   const groups = useMemo(() => {
     const byMinute = new Map<number, JournalEntry[]>()
@@ -108,9 +113,22 @@ export function JournalPanel() {
         ))}
       </div>
 
+      <input
+        type="search"
+        className="journal-search"
+        placeholder="Search creatures, clans, events..."
+        aria-label="Search journal entries"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+
       <div className="journal-entries">
         {groups.length === 0 && (
-          <div className="journal-empty small">No {filter.toLowerCase()} events yet.</div>
+          <div className="journal-empty small">
+            {query.trim()
+              ? `No events match "${query.trim()}".`
+              : `No ${filter.toLowerCase()} events yet.`}
+          </div>
         )}
         {groups.map(([minute, items]) => (
           <section key={minute} className="journal-group">

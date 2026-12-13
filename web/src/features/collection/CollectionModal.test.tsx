@@ -56,6 +56,9 @@ const blob = {
   bakedSprites: { IDLE: 'data:image/png;base64,idle', SLEEPING: 's', EATING: 'e', FIGHTING: 'f' },
 }
 
+const catalogNames = (container: HTMLElement) =>
+  [...container.querySelectorAll('.collection-catalog-item-name')].map((el) => el.textContent)
+
 describe('CollectionModal', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -215,6 +218,52 @@ describe('CollectionModal', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Creatures' }))
     expect(screen.queryByText('1 of 27 species documented')).not.toBeInTheDocument()
     expect(screen.queryByText(/No legends yet/)).not.toBeInTheDocument()
+  })
+
+  it('searches the catalog by name', () => {
+    useCollectionStore.setState({
+      isOpen: true,
+      metadata: [
+        meta({ id: 'a', catalogId: 1, name: 'Zebra Fish' }),
+        meta({ id: 'b', catalogId: 2, name: 'Alpha Bug' }),
+      ],
+    })
+    const { container } = render(<CollectionModal />)
+
+    fireEvent.change(screen.getByLabelText('Search creatures'), { target: { value: 'zeb' } })
+
+    expect(catalogNames(container)).toEqual(['Zebra Fish'])
+  })
+
+  it('sorts the catalog by number, name and newest', () => {
+    useCollectionStore.setState({
+      isOpen: true,
+      metadata: [
+        meta({ id: 'a', catalogId: 3, name: 'Alpha Bug', dateSaved: 300 }),
+        meta({ id: 'b', catalogId: 1, name: 'Zebra Fish', dateSaved: 100 }),
+        meta({ id: 'c', catalogId: 2, name: 'Moss Snail', dateSaved: 200 }),
+      ],
+    })
+    const { container } = render(<CollectionModal />)
+
+    expect(catalogNames(container)).toEqual(['Zebra Fish', 'Moss Snail', 'Alpha Bug'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'A-Z' }))
+    expect(catalogNames(container)).toEqual(['Alpha Bug', 'Moss Snail', 'Zebra Fish'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Newest' }))
+    expect(catalogNames(container)).toEqual(['Alpha Bug', 'Moss Snail', 'Zebra Fish'])
+    expect(screen.getByRole('button', { name: 'Newest' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Catalog' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('explains when no creature matches the search', () => {
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()] })
+    render(<CollectionModal />)
+
+    fireEvent.change(screen.getByLabelText('Search creatures'), { target: { value: 'dragon' } })
+
+    expect(screen.getByText('No creatures match "dragon".')).toBeInTheDocument()
   })
 
   it('closes from the close button', () => {
