@@ -17,6 +17,7 @@ import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './cul
 import { tickSettlements, updateWork } from './settlements'
 import { tickRelations } from './relations'
 import { tickWar, updateWar } from './war'
+import { updateRoles } from './roles'
 import { audio } from './audioEngine'
 import { SpatialGrid } from './SpatialGrid'
 import {
@@ -93,6 +94,7 @@ export function simulate(world: WorldState, dt: number): void {
   // escape (NavigationSystem already set those directions).
   updateWork(world, dt);
   updateWar(world, dt);
+  updateRoles(world, dt);
 
   // ─── 3. Movement ──────────────────────────────────────────────────────────
   // Hoist terrain constants outside the loop — they are frame-constants.

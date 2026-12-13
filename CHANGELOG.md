@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: professions act
+
+### Added
+- Roles now drive behaviour (`roles.ts`): an idle, fed healer walks to and mends the most wounded clanmate while earning Healer XP; farmers and shamans drift back to their farm or shrine when nothing else needs them.
+- Roles never override fleeing, courting, sleeping, a work order or a war party.
+- War parties now prefer veteran guards when staffing.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1461 unit tests passed, 6 probes skipped, across 183 files
+- Coverage 96.66% statements / 97.93% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: tending roles - Farmer, Healer, Shaman
 
 ### Added

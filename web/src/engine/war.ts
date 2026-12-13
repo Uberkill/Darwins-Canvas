@@ -39,7 +39,8 @@ function assignParty(world: WorldState, clanId: string, enemyId: string): void {
 
   const available = members
     .filter((member) => !parties.has(member.id) && member.hunger > WAR_MIN_HUNGER)
-    .sort((x, y) => y.damage - x.damage || y.health - x.health)
+    .sort((x, y) =>
+      y.damage * siegeMultiplier(y) - x.damage * siegeMultiplier(x) || y.health - x.health)
   for (const warrior of available) {
     if (marching >= WARRIORS_PER_SIDE) break
     parties.set(warrior.id, { targetClanId: enemyId })

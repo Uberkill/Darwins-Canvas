@@ -132,6 +132,14 @@ describe('war', () => {
     expect(world.scratchpad.warParties!.size).toBe(0)
   })
 
+  it('prefers a veteran guard for the war party', () => {
+    world.creatures.find((creature) => creature.id === 'a4')!.skills = { GUARD: 30 }
+
+    tickWar(world)
+
+    expect(world.scratchpad.warParties!.has('a4')).toBe(true)
+  })
+
   it('drags allies toward the war', () => {
     world.clans!.push({ id: 'clan-c', name: 'Tide Walkers', color: '#36C5F0', foundedAt: 0 })
     world.relations!.push({ a: 'clan-a', b: 'clan-c', value: 60 })
