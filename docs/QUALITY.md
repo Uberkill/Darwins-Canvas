@@ -74,8 +74,9 @@ trigger.
 7. **ADRs** - the load-bearing decisions are recorded in `docs/decisions/`
    (one running tab, Darwinpedia cap, contrast kept, canvas pointer mapping,
    deterministic rendering).
-8. **Docs check in CI** - link checking and a stale-claim pass, matching the
-   no-unverified-links rule.
+8. **Docs check in CI** - done: `npm run docs:check` verifies every relative
+   Markdown link resolves and every document is listed in `docs/README.md`;
+   the verify job runs it. A stale-claim pass is still manual.
 
 ## Invariants to keep
 

@@ -20,7 +20,11 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 8. **ImmigrationSystem.ts (queue):** Physics checks for extinction and pushes diets to `scratchpad.pendingImmigrations`. The game loop drains the queue between fixed steps and spawns the creatures; no IndexedDB access is involved.
 9. **terrainGenerator.ts:** Asynchronous procedural map generation powered by the `simplex-noise` library. Uses radial falloff math to sculpt Pangaea and Archipelago continents. Yields to the event loop with `setTimeout(0)` between chunks to keep the UI responsive.
 10. **AI decision stack (`ai/`):** `perception.ts` (what can be seen, priority-ordered), `targeting.ts` (target commitment, food memory), and `creatureState.ts` (the single owner of behavior/mood/intent via a priority table with hysteresis). `Thoughts.ts` only composes them.
-11. **Culture & settlement systems:** `clans.ts` (bounded cultural registry, membership derived from the living world), `culture.ts` (knowledge memes, teaching within range, loss when the last holder dies) and `settlements.ts` (structures, the gather/haul/build work AI, and per-second building effects). They run on the same fixed step; work steers creatures but yields to survival behaviours.
+11. **Culture & settlement systems:** `clans.ts` (bounded cultural registry, membership derived from the living world), `culture.ts` (knowledge memes, teaching within range, loss when the last holder dies) and `settlements.ts` (structures, the gather/haul/build work AI, per-second building effects, raids, war-party sieges and the clan stockpile). They run on the same fixed step; work steers creatures but yields to survival behaviours.
+12. **Diplomacy (`relations.ts`, `war.ts`):** pairwise clan relations persisted as one record per unordered pair (mating, kills, raids, border friction, trade, alliance drag), plus organised war - war parties, siege damage and a war-exhaustion clock. All war state is transient scratchpad data.
+13. **Skills & roles (`skills.ts`, `roles.ts`):** skill XP from work, war and ritual; levels are derived; role behaviour (healer, builder, guard, farmer, shaman) steers only idle, fed creatures without a job.
+14. **Devotion (`devotion.ts`, `powers.ts`):** the player's faith/fear pool and the permanent power tree bought from it. Devotion lives on the world; powers are a string list.
+15. **Derived civilization views (`claims.ts` plus the `features/` layer):** territory from finished nests, and the read-only views that never store state - chronicle chapters and clan pages, species cards, hall of fame, campaigns, streaks, experiments and lessons.
 
 ## Presentation Layer (Audio & VFX)
 - **VFX & 2.5D Math (`math2_5d.ts`):** All visual math (isometric camera tilt, shadows, wobble, and breathing scaling) is extracted into pure, stateless mathematical functions in `math2_5d.ts`. They NEVER mutate core physics (`creature.z` or `creature.y`). This separation ensures rendering remains stateless and safely fuzz-testable.
@@ -31,7 +35,9 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 - Serializes the entire `WorldState` to IndexedDB save slots (settings persist separately to `localStorage`).
 - Saves are versioned (`SAVE_VERSION`) and migrated on load; writes resolve on transaction completion with strict durability.
 - Slots can be exported and re-imported as `.darwin.json` files (validated, terrain-normalized, migrated on import).
-- The event journal (200 entries), lineage registry (500 nodes), clan registry (60 clans) and settlement structures are persisted with each slot; all are hard-capped so save size stays bounded.
+- The event journal (200 entries), lineage registry (500 nodes), clan registry (60 clans), settlement structures, clan relations, the devotion pool and owned powers are persisted with each slot; all are hard-capped so save size stays bounded. Creatures also persist their skills and clan.
+- Several things are deliberately **derived on read** instead of saved: settlement stage, territory claims, dynasties, chronicle chapters, clan pages and species ownership. They cannot drift from the world because they are recomputed from it (see `docs/decisions/0006`).
+- **Transient** state lives only in `world.scratchpad` and is cleared by `resetWorld`: work orders, war parties and clocks, trade clocks, shelter sets, running experiments, lessons and the last experiment outcome (see `docs/decisions/0007`).
 - Contains thorough versioning to migrate old saves.
 
 ## Performance Constraints
@@ -44,5 +50,6 @@ The core simulation (`simulate.ts`) is strictly modularized into isolated system
 - **GC-Free Transient IDs:** `crypto.randomUUID()` is strictly banned in the hot path. Transient entities (meat chunks, plants) must use the monotonic integer counter `nextPlantId()`. While JS `Number.MAX_SAFE_INTEGER` is 9 quadrillion (meaning it won't realistically overflow), using integer counters is safe solely because these entities are transient and never persisted to IndexedDB across sessions.
 
 ## Determinism & Testing
-- **PRNG Injection (`random.ts`):** The simulation strictly avoids native `Math.random()`. A custom, Dependency-Injected Pseudo-Random Number Generator is used throughout the physics and logic engines. This ensures deterministic execution for rigorous fuzz testing.
+- **PRNG Injection (`random.ts`):** The simulation strictly avoids native `Math.random()`. A custom, Dependency-Injected Pseudo-Random Number Generator is used throughout the physics and logic engines. This ensures deterministic execution for rigorous fuzz testing. Every civilization system added since follows the rule - relations, war, trade, devotion and claims draw no randomness at all; experiments and breeding draw through `random()` because the player triggered them.
+- **Simulation probes:** `balance.simulation.test.ts`, `soak.simulation.test.ts` and `civilization.simulation.test.ts` are diagnostic runs (skipped unless `BALANCE_PROBES=1`). They report, they do not assert a fantasy ecosystem; the soak also pins seeded determinism.
 - **Visual Auditing (Playwright):** `npm run audit:ui` captures screenshots of the main modals for human review - it does not assert on them. Behavioural assertions live in the Playwright e2e suite (`npm run test:e2e`).

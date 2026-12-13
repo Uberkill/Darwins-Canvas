@@ -36,6 +36,9 @@ jobs:
       - name: Typecheck
         working-directory: ./web
         run: npm run typecheck
+      - name: Docs check
+        working-directory: ./web
+        run: npm run docs:check
       - name: Unit tests
         working-directory: ./web
         run: npm run test:coverage
