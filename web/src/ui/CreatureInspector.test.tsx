@@ -75,6 +75,14 @@ describe('CreatureInspector', () => {
     expect(await screen.findByText('House Founder')).toBeInTheDocument()
   })
 
+  it('shows the creature role when it has earned one', async () => {
+    setup({ skills: { MINER: 20 } })
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Miner Lv 2')).toBeInTheDocument()
+  })
+
   it('renames the creature from the header', async () => {
     setup()
     render(<CreatureInspector />)

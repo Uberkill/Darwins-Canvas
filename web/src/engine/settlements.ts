@@ -7,6 +7,7 @@ import { getPlantCap } from '../constants'
 import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from './devotion'
 import { adjustRelation, RELATION_RAID } from './relations'
 import { clanStockpile } from './clans'
+import { buildSpeedMultiplier, grantSkill, SKILL_XP, yieldBonus } from './skills'
 
 /**
  * settlements.ts - creatures that work together on a home.
@@ -701,9 +702,10 @@ export function updateWork(world: WorldState, dt: number): void {
       deliverLoad(world, order, site, def)
       if (!retargetOrder(world, creature, order, site, def)) orders.delete(creature.id)
     } else {
-      site.progress = Math.min(1, site.progress + dt / def.buildTime)
+      site.progress = Math.min(1, site.progress + (dt / def.buildTime) * buildSpeedMultiplier(creature))
       if (site.progress >= 1) {
         site.builtAt = world.totalTime
+        grantSkill(creature, 'BUILDER', SKILL_XP.BUILD)
         const clan = world.clans?.find((entry) => entry.id === site.clanId)
         pushJournal(world, {
           type: 'MILESTONE',
@@ -740,7 +742,8 @@ function fillLoad(world: WorldState, creature: Creature, order: WorkOrder, site:
       !world.scratchpad.deletedPlantIds.has(entry.id) &&
       Math.hypot(entry.x - order.gatherX, entry.y - order.gatherY) < 20)
     if (!plant) return order.carried > 0
-    order.carried += plantWoodYield(plant)
+    order.carried += plantWoodYield(plant) + yieldBonus(creature, 'FORAGER')
+    grantSkill(creature, 'FORAGER', SKILL_XP.GATHER)
     killPlant(world, plant.id)
     return true
   }
@@ -756,7 +759,8 @@ function fillLoad(world: WorldState, creature: Creature, order: WorkOrder, site:
   }
   terrain[py * tw + px] = 1 // mined out
   world.flags.terrainChanged = true
-  order.carried += STONE_PER_ROCK_CELL
+  order.carried += STONE_PER_ROCK_CELL + yieldBonus(creature, 'MINER')
+  grantSkill(creature, 'MINER', SKILL_XP.MINE)
   return true
 }
 

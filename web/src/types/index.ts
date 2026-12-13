@@ -111,7 +111,12 @@ export interface Creature {
   clanId?: string;
   /** Memes (knowledge ids) this creature carries; taught, inherited, and lost. */
   knowledge?: string[];
+  /** Accumulated skill XP; levels are derived. Persisted with saves. */
+  skills?: Partial<Record<SkillId, number>>;
 }
+
+/** Competence earned by work (see engine/skills.ts). */
+export type SkillId = 'BUILDER' | 'MINER' | 'FORAGER';
 
 // ─── Structures (settlements) ────────────────────────────────────────────────
 export type StructureType = 'NEST' | 'FARM' | 'MINE' | 'HUT' | 'GRANARY' | 'WALL' | 'SHRINE';

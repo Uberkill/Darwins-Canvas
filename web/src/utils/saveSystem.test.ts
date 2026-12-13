@@ -98,6 +98,18 @@ describe('saveSystem Compatibility', () => {
     expect(migrated.plants).toHaveLength(1)
   })
 
+  it('repairs creature skills from imported saves', () => {
+    const creature = createMockCreature({ id: 'skilled' })
+    creature.skills = { BUILDER: -5, MINER: Number.NaN, FORAGER: 3 }
+
+    const migrated = migrateSave({
+      id: 'slot_skills', name: 'Skills', lastSaved: 1, creatureCount: 1,
+      creatures: [creature], plants: [], timeOfDay: 0.2, weather: 'CLEAR', totalTime: 1,
+    } as any)
+
+    expect(migrated.creatures[0].skills).toEqual({ FORAGER: 3 })
+  })
+
   it('upgrades a v2 payload with empty story data', () => {
     const migrated = migrateSave({
       id: 'slot_v2', name: 'V2', lastSaved: 1, creatureCount: 0,
@@ -128,7 +140,10 @@ describe('saveSystem Compatibility', () => {
       { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 }, devotion: 42 },
       { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 }, devotion: 0 },
     ]
-    world.creatures = [createMockCreature({ id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'] })]
+    world.creatures = [createMockCreature({
+      id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'],
+      skills: { BUILDER: 12, FORAGER: 4 },
+    })]
     world.devotion = { faith: 9, fear: 4 }
     world.relations = [{ a: 'clan-a', b: 'clan-b', value: -20 }]
 
@@ -137,6 +152,7 @@ describe('saveSystem Compatibility', () => {
 
     expect(loaded?.clans).toEqual(world.clans)
     expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
+    expect(loaded?.creatures[0].skills).toEqual({ BUILDER: 12, FORAGER: 4 })
     expect(loaded?.devotion).toEqual({ faith: 9, fear: 4 })
     expect(loaded?.relations).toEqual(world.relations)
   })

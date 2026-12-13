@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1442 passed, 6 diagnostic probes skipped, 181 files |
+| Unit tests | 1449 passed, 6 diagnostic probes skipped, 182 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.65% statements / 97.92% lines**, enforced by
+Whole-tree unit coverage: **96.68% statements / 97.93% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,34 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (skills from work)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `engine/skills.ts`: Builder, Miner and Forager XP from real work, levels
+  derived from XP (10 per level, max 5), persisted per creature
+  (`SAVE_VERSION` 12, validated on import).
+- Effects: build speed +10% per Builder level; +1 unit of yield per two
+  Miner/Forager levels.
+- The inspector shows the strongest earned role.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1449 unit tests passed, 6 probes skipped, 182 files
+- Coverage 96.68% statements / 97.93% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. More skills from the roadmap (farmer, guard, healer, shaman) and role
+   assignment, or
+2. Faith/Fear power tree, or a Tier 2 item.
+
+### Drift checks
+- Skill ids are validated in `entityValidation.ts` (`SKILL_IDS`) and listed in
+  `types/index.ts`; add a new skill in both places plus `skills.ts`.
+- Levels are always derived (`skillLevel`), never stored.
 
 ## Session handover - 2026-12-13 (migration damping)
 

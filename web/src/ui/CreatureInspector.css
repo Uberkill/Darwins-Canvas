@@ -99,6 +99,18 @@
   color: var(--color-text-muted);
 }
 
+.inspector-role {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-secondary);
+  border: 1.5px solid var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
 .inspector-gen-badge {
   background: var(--color-tertiary);
   color: white;

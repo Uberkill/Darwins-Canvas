@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { worldRef } from '../engine/worldRef';
 import { getAncestry, getDynasty, getLivingDescendants, renameCreature } from '../engine/lineage';
+import { creatureRole, SKILL_NAMES } from '../engine/skills';
 import type { Creature } from '../types';
 import { Check, Pencil, Target, X } from 'lucide-react';
 import './CreatureInspector.css';
@@ -70,6 +71,7 @@ export const CreatureInspector: React.FC = () => {
   const clan = getClan(worldRef.current, creature.clanId);
   const clanMembers = clan ? worldRef.current.creatures.filter((c) => c.clanId === clan.id).length : 0;
   const dynasty = getDynasty(worldRef.current.lineage, creature.id);
+  const role = creatureRole(creature);
 
   const commitRename = () => {
     const trimmed = nameDraft.trim();
@@ -173,6 +175,7 @@ export const CreatureInspector: React.FC = () => {
             {creature.diet} • {creature.movement} • Level {creature.level}
           </p>
           {dynasty && <span className="inspector-house">{dynasty}</span>}
+          {role && <span className="inspector-role">{SKILL_NAMES[role.skill]} Lv {role.level}</span>}
           <div className="inspector-xp-bar">
              <div className="inspector-xp-fill" style={{ width: `${xpPercent}%` }} />
              <span className="inspector-xp-text">

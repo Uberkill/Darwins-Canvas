@@ -1,5 +1,7 @@
 import type { Creature, CreatureSize, Decal, DietType, MovementType, Plant } from '../types'
 
+const SKILL_IDS = ['BUILDER', 'MINER', 'FORAGER'] as const
+
 /**
  * entityValidation.ts - repairs persisted entity records before they enter the
  * simulation.
@@ -37,6 +39,17 @@ function timer(value: unknown): number {
 function optionalId(value: unknown): string | null | undefined {
   if (value === null || value === undefined) return value
   return typeof value === 'string' ? value : null
+}
+
+function validSkills(value: unknown): Creature['skills'] {
+  if (!value || typeof value !== 'object') return undefined
+  const source = value as Record<string, unknown>
+  const skills: NonNullable<Creature['skills']> = {}
+  for (const id of SKILL_IDS) {
+    const xp = source[id]
+    if (typeof xp === 'number' && Number.isFinite(xp) && xp > 0) skills[id] = xp
+  }
+  return Object.keys(skills).length > 0 ? skills : undefined
 }
 
 function validDecals(value: unknown): Decal[] {
@@ -143,6 +156,7 @@ export function sanitizeCreature(raw: unknown): Creature | null {
     knowledge: Array.isArray(c.knowledge)
       ? c.knowledge.filter((meme): meme is string => typeof meme === 'string')
       : undefined,
+    skills: validSkills(c.skills),
     hueShift: finite(c.hueShift, 0),
     baseDrainRate: Math.max(0.01, finite(c.baseDrainRate, 1)),
     baseStats: {

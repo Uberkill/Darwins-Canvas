@@ -3,6 +3,20 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: skills from work
+
+### Added
+- Creatures learn by doing (`engine/skills.ts`, persisted, `SAVE_VERSION` 12): gathering plants trains Forager, mining trains Miner and finishing a structure trains Builder.
+- Levels are derived from XP (10 per level, max 5): builders raise structures 10% faster per level, and every two Miner/Forager levels add a unit of yield.
+- The inspector shows a creature's strongest earned role (for example "Miner Lv 2").
+- Imported skills are validated; unknown or malformed values are dropped.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1449 unit tests passed, 6 probes skipped, across 182 files
+- Coverage 96.68% statements / 97.93% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Fix: buildings rendered squashed
 
 ### Fixed

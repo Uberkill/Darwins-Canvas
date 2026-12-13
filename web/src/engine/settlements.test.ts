@@ -10,6 +10,7 @@ import {
   STRUCTURE_DEFS, STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
 import { FEAR_PER_SMITE } from './devotion'
+import { SKILL_XP } from './skills'
 import { createClan } from './clans'
 import { getRelation, RELATION_RAID } from './relations'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
@@ -117,6 +118,8 @@ describe('settlements', () => {
     expect(site.builtAt).toBe(s.world.totalTime)
     expect(s.world.journal!.some((entry) => entry.textKey === 'structureBuilt')).toBe(true)
     expect(s.world.scratchpad.workOrders!.has(worker.id)).toBe(false)
+    expect(worker.skills?.BUILDER).toBe(SKILL_XP.BUILD)
+    expect(worker.skills?.FORAGER).toBeGreaterThan(0)
   })
 
   it('scales carry capacity with creature size', () => {
@@ -303,6 +306,27 @@ describe('settlements', () => {
     worker.y = 500
     updateWork(s.world, HAUL_TIME)
     expect(s.world.structures![0].stone).toBe(STONE_PER_ROCK_CELL)
+    expect(worker.skills?.MINER).toBe(SKILL_XP.MINE)
+  })
+
+  it('lets a skilled miner read more stone from a cell', () => {
+    s.world.scratchpad.terrain = new Uint8Array(20 * 10).fill(1)
+    s.world.scratchpad.terrainWidth = 20
+    s.world.scratchpad.terrainHeight = 10
+    s.world.scratchpad.terrain[5 * 20 + 5] = 3
+    s.world.structures = [structure({
+      type: 'HUT', clanId: s.clan.id, progress: 0, wood: STRUCTURE_DEFS.HUT.woodCost, stone: 0,
+    })]
+    s.a.skills = { MINER: 20 } // level 2 -> +1 stone
+    tickSettlements(s.world)
+    const worker = s.a
+    const order = s.world.scratchpad.workOrders!.get(worker.id)!
+
+    worker.x = order.gatherX
+    worker.y = order.gatherY
+    updateWork(s.world, GATHER_TIME)
+
+    expect(order.carried).toBe(STONE_PER_ROCK_CELL + 1)
   })
 
   it('marks clan members inside a finished wall as sheltered', () => {
