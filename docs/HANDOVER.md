@@ -82,6 +82,38 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-14 (divine acts)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Two priced one-shot miracles in the Powers tab (`engine/divineActs.ts`):
+  Bring Rain (8 faith - 30s of rain overriding the weather cycle via
+  `scratchpad.rainUntil`) and Strike a Meteor (15 fear - at the camera centre).
+- The meteor blast is now a shared `strikeMeteorAt`, so the random Act of God
+  and the player act cannot drift apart.
+- `rainUntil` is transient: `EnvironmentSystem` clears it on expiry and
+  `resetWorld` clears it on a world reset. No new saved state.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1663 unit tests passed, 6 probes skipped, 209 files
+- Coverage 96.29% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. The next open `ROADMAP.md` Tier 2 item: lesson-mode leftovers (seeded
+   scenario tie-in, class sharing) or the simple-words accessibility mode.
+2. Optionally raise `saveSystem` further - its remaining survivors are the
+   validator sub-branches of imported entities.
+
+### Drift checks
+- `rainUntil` is transient: clear it in `resetWorld`, and let
+  `EnvironmentSystem` clear it when it expires.
+- The camera centre is visual space: always divide `camera.y` by
+  `CAMERA_TILT` to get world y.
+
 ## Session handover - 2026-12-14 (rewind polish)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

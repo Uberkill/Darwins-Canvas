@@ -12,7 +12,16 @@ export class EnvironmentSystem {
    */
   static update(world: WorldState, dt: number): number {
     world.timeOfDay = (world.timeOfDay + dt / DAY_NIGHT_CYCLE_DURATION) % 1.0;
-    
+
+    // A god-brought rain overrides the deterministic cycle until it ends.
+    if (world.scratchpad.rainUntil !== undefined) {
+      if (world.totalTime < world.scratchpad.rainUntil) {
+        world.weather = 'RAIN';
+        return getSightPenalty(world.timeOfDay);
+      }
+      world.scratchpad.rainUntil = undefined;
+    }
+
     const weatherPhase = (world.totalTime % (WEATHER_CYCLE_DURATION * 2)) / WEATHER_CYCLE_DURATION;
     if (weatherPhase < 1.0) {
       world.weather = 'CLEAR';

@@ -110,6 +110,7 @@ export function resetWorld(world: WorldState): void {
   world.scratchpad.lesson = undefined
   world.scratchpad.pendingImmigrations = []
   world.scratchpad.immigrationTimer = 0
+  world.scratchpad.rainUntil = undefined
   world.plantSpawnTimer = 0
   world.scratchpad.immigrationDisabled = false
   world.scratchpad.scenarioSubjectId = undefined

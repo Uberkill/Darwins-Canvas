@@ -39,4 +39,33 @@ describe('PowersPanel', () => {
     expect(worldRef.current.devotion.faith).toBe(5)
     expect(screen.getByText('Unlocked')).toBeInTheDocument()
   })
+
+  it('brings rain as a divine act', () => {
+    worldRef.current.devotion = { faith: 10, fear: 0 }
+    worldRef.current.weather = 'CLEAR'
+    render(<PowersPanel />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bring rain - 8 faith' }))
+
+    expect(worldRef.current.weather).toBe('RAIN')
+    expect(worldRef.current.scratchpad.rainUntil).toBeGreaterThan(worldRef.current.totalTime)
+    expect(worldRef.current.devotion.faith).toBe(2)
+  })
+
+  it('strikes a meteor as a divine act', () => {
+    worldRef.current.devotion = { faith: 0, fear: 20 }
+    render(<PowersPanel />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Strike a meteor - 15 fear' }))
+
+    expect(worldRef.current.devotion.fear).toBe(5)
+    expect(worldRef.current.visualEffects?.some((effect) => effect.type === 'LIGHTNING')).toBe(true)
+  })
+
+  it('greys out acts the pool cannot pay for', () => {
+    render(<PowersPanel />)
+
+    expect(screen.getByRole('button', { name: 'Bring rain - 8 faith' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Strike a meteor - 15 fear' })).toBeDisabled()
+  })
 })

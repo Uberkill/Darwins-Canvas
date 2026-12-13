@@ -101,4 +101,19 @@ describe('EnvironmentSystem — Weather', () => {
     EnvironmentSystem.update(world, 0)
     expect(world.weather).toBe('DROUGHT')
   })
+
+  it('lets a divine act override the cycle until it ends', () => {
+    const world = createMockWorld()
+    world.totalTime = 0 // the cycle says CLEAR
+    world.timeOfDay = 0
+    world.scratchpad.rainUntil = 5
+
+    EnvironmentSystem.update(world, 0)
+    expect(world.weather).toBe('RAIN')
+
+    world.totalTime = 5
+    EnvironmentSystem.update(world, 0)
+    expect(world.weather).toBe('CLEAR')
+    expect(world.scratchpad.rainUntil).toBeUndefined()
+  })
 })

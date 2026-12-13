@@ -52,6 +52,8 @@ describe('journal', () => {
       ['diplomacyGift', { a: 'Ember', b: 'Moss' }, /blessed the bond between the Ember clan and the Moss clan/],
       ['diplomacyIncite', { a: 'Ember', b: 'Moss' }, /turned the Ember clan against the Moss clan/],
       ['diplomacyPeace', { a: 'Ember', b: 'Moss' }, /brokered peace between the Ember clan and the Moss clan/],
+      ['divineRain', {}, /brought the rain/],
+      ['divineMeteor', {}, /called down a meteor/],
       ['eventMeteor', {}, /meteor/i],
       ['eventPlague', {}, /plague/i],
       ['eventBloom', {}, /bloomed/i],

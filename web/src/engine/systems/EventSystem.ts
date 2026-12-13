@@ -31,6 +31,37 @@ const COLD_SNAP_EXTRA_HUNGER = 0.5
 const METEOR_DAMAGE = 150
 const BLOOM_PLANTS = 30
 
+/**
+ * The meteor blast itself: radial damage, panic and a lightning flash.
+ * Shared by the random Act of God and the priced Strike a Meteor act; the
+ * caller decides how the event is logged.
+ */
+export function strikeMeteorAt(world: WorldState, x: number, y: number): void {
+  const radius = Math.min(220, Math.max(120, Math.min(world.worldWidth, world.worldHeight) * 0.15))
+  const radiusSq = radius * radius
+
+  for (const creature of world.creatures) {
+    if (creature.health <= 0) continue
+    const dx = creature.x - x
+    const dy = creature.y - y
+    if (dx * dx + dy * dy > radiusSq) continue
+    creature.health -= METEOR_DAMAGE
+    creature.lastDamageCause = 'EVENT'
+    creature.hitTimer = Math.max(creature.hitTimer, 0.5)
+    creature.panicTimer = Math.max(creature.panicTimer, 2)
+  }
+
+  if (!world.visualEffects) world.visualEffects = []
+  world.visualEffects.push({
+    id: crypto.randomUUID(),
+    type: 'LIGHTNING',
+    x, y,
+    timer: 0.8,
+    maxTimer: 0.8,
+    seed: random(),
+  })
+}
+
 export class EventSystem {
   static update(world: WorldState, dt: number): void {
     if (world.scratchpad.eventsDisabled) return
@@ -91,31 +122,7 @@ export class EventSystem {
   }
 
   private static meteor(world: WorldState): void {
-    const x = random() * world.worldWidth
-    const y = random() * world.worldHeight
-    const radius = Math.min(220, Math.max(120, Math.min(world.worldWidth, world.worldHeight) * 0.15))
-    const radiusSq = radius * radius
-
-    for (const creature of world.creatures) {
-      if (creature.health <= 0) continue
-      const dx = creature.x - x
-      const dy = creature.y - y
-      if (dx * dx + dy * dy > radiusSq) continue
-      creature.health -= METEOR_DAMAGE
-      creature.lastDamageCause = 'EVENT'
-      creature.hitTimer = Math.max(creature.hitTimer, 0.5)
-      creature.panicTimer = Math.max(creature.panicTimer, 2)
-    }
-
-    if (!world.visualEffects) world.visualEffects = []
-    world.visualEffects.push({
-      id: crypto.randomUUID(),
-      type: 'LIGHTNING',
-      x, y,
-      timer: 0.8,
-      maxTimer: 0.8,
-      seed: random(),
-    })
+    strikeMeteorAt(world, random() * world.worldWidth, random() * world.worldHeight)
     pushJournal(world, { type: 'EVENT', textKey: 'eventMeteor' })
   }
 

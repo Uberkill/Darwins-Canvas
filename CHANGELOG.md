@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: divine acts
+
+### Added
+- Two one-shot miracles in the Powers tab, paid from the devotion pool: Bring Rain (8 faith) overrides the deterministic weather cycle for 30 seconds, and Strike a Meteor (15 fear) blasts the centre of your view, reusing the Acts of God meteor damage.
+- `engine/divineActs.ts` owns the costs and the camera-to-world mapping; the meteor blast is now a shared `strikeMeteorAt`, so the random event and the priced act cannot drift apart.
+- The rain clock is transient (`scratchpad.rainUntil`): cleared when it expires and by `resetWorld`.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1663 unit tests passed, 6 probes skipped, across 209 files
+- Coverage 96.29% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: rewind scrubber polish
 
 ### Changed

@@ -34,6 +34,18 @@
   gap: 6px;
 }
 
+.powers-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.powers-act-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .powers-branch-title {
   margin: 0;
   font-size: var(--text-sm);

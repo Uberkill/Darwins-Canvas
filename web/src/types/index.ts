@@ -324,6 +324,8 @@ export interface WorldScratchpad {
   preGeneratedTerrain?: { data: Uint8Array; tw: number; th: number }; // handed from the World Builder
   immigrationTimer?:  number;
   pendingImmigrations?: DietType[];
+  /** World time until the player-brought rain ends (see engine/divineActs.ts). */
+  rainUntil?:         number;
   /** Seconds left before a rescued diet may be rescued again. Transient. */
   immigrationCooldowns?: Map<DietType, number>;
   journalTimer?:      number;

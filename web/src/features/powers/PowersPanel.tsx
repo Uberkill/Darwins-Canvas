@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { worldRef } from '../../engine/worldRef'
 import { buyPower, canBuyPower, hasPower, powerResource, POWER_NODES } from '../../engine/powers'
 import type { PowerNode } from '../../engine/powers'
+import {
+  bringRain, canBringRain, canStrikeMeteor, strikeMeteor,
+  METEOR_COST, RAIN_COST,
+} from '../../engine/divineActs'
 import './PowersPanel.css'
 
 const BRANCHES = ['FAITH', 'FEAR'] as const
@@ -36,6 +40,28 @@ export function PowersPanel() {
         <span className="powers-pool-item faith">Faith {pool.faith}</span>
         <span className="powers-pool-item fear">Fear {pool.fear}</span>
       </div>
+
+      <section className="powers-acts" aria-label="Divine acts">
+        <h3 className="powers-branch-title">Divine acts - spend now</h3>
+        <div className="powers-act-row">
+          <button
+            className="power-buy"
+            disabled={!canBringRain(world)}
+            title="30 seconds of rain over the whole world"
+            onClick={() => { if (bringRain(world)) setTick((tick) => tick + 1) }}
+          >
+            Bring rain - {RAIN_COST} faith
+          </button>
+          <button
+            className="power-buy"
+            disabled={!canStrikeMeteor(world)}
+            title="At the centre of your view"
+            onClick={() => { if (strikeMeteor(world)) setTick((tick) => tick + 1) }}
+          >
+            Strike a meteor - {METEOR_COST} fear
+          </button>
+        </div>
+      </section>
 
       {BRANCHES.map((branch) => (
         <section key={branch} className={`powers-branch ${branch.toLowerCase()}`}>
