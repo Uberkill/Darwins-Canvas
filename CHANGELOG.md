@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: seeded lessons
+
+### Added
+- Starting a guided lesson now seeds the session from the lesson id, so every student gets the same random draws; the copyable summary prints the seed for the class. Ending the lesson restores the previous generator, so a daily expedition keeps its own seed.
+- `currentRandomFn()` exposes the active generator so the restore is exact.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1664 unit tests passed, 6 probes skipped, across 209 files
+- Coverage 96.31% statements / 97.77% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: divine acts
 
 ### Added

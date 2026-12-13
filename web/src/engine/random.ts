@@ -36,6 +36,14 @@ export function resetRandom(): void {
   _randomFn = Math.random;
 }
 
+/**
+ * The current generator. Used to restore exactly this closure after a
+ * temporary seed - a seeded run keeps its own sequence.
+ */
+export function currentRandomFn(): () => number {
+  return _randomFn;
+}
+
 /** Stable 32-bit seed from an arbitrary string (e.g. a date key). */
 export function hashSeed(input: string): number {
   let hash = 2166136261;

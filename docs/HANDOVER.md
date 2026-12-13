@@ -82,6 +82,35 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-14 (seeded lessons)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Lesson mode's seeded-scenario tie-in: starting a lesson seeds the session
+  from `hashSeed('lesson:<id>')` and prints the seed in the copyable summary;
+  ending the lesson restores the exact previous generator
+  (`currentRandomFn`), so a daily expedition keeps its own seed.
+- A fully seeded *starting world* for lessons is still open: the seed makes
+  the draws identical, not the ecosystem.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1664 unit tests passed, 6 probes skipped, 209 files
+- Coverage 96.31% statements / 97.77% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. The simple-words accessibility mode (the other open Tier 2 item), or class
+   sharing for lessons (needs a backend).
+2. Optionally raise `saveSystem` further - its remaining survivors are the
+   validator sub-branches of imported entities.
+
+### Drift checks
+- Lesson seeding is temporary module state (`randomBeforeLesson`): always
+  restore it in `endLesson`, and reset it in tests.
+
 ## Session handover - 2026-12-14 (divine acts)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

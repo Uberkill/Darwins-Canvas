@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
-  answerLesson, endLesson, lessonById, lessonComplete, lessonSummary, startLesson, tickLesson,
+  answerLesson, endLesson, lessonById, lessonComplete, lessonSeed, lessonSummary, startLesson, tickLesson,
 } from './lessons'
 import { EXPERIMENT_WINDOW, tickExperiments } from './experiments'
+import { random, resetRandom, setRandomFn } from './random'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { WorldState } from '../types'
 
@@ -19,6 +20,11 @@ describe('lessons', () => {
     world.scratchpad.experiment = undefined
     world.scratchpad.lastExperiment = undefined
     world.scratchpad.lesson = undefined
+  })
+
+  afterEach(() => {
+    endLesson(world)
+    resetRandom()
   })
 
   it('starts a lesson at the first step', () => {
@@ -61,7 +67,20 @@ describe('lessons', () => {
     const summary = lessonSummary(world)
     expect(summary).toContain("Lesson: Predators & Prey")
     expect(summary).toContain('Score:')
+    expect(summary).toContain(`World seed: ${lessonSeed('predator-prey')}`)
     expect(summary).toContain(steps[0].question)
+  })
+
+  it('seeds the session for the class and restores the previous generator', () => {
+    setRandomFn(() => 0.42)
+    startLesson(world, 'predator-prey')
+    const draws = [random(), random(), random()]
+
+    endLesson(world)
+    expect(random()).toBe(0.42)
+
+    startLesson(world, 'predator-prey')
+    expect([random(), random(), random()]).toEqual(draws)
   })
 
   it('ignores an unrelated experiment and ends on request', () => {

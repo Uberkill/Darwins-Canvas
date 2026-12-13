@@ -1,6 +1,7 @@
 import type { ExperimentOutcome, WorldState } from '../types'
 import { startExperiment } from './experiments'
 import type { ExperimentDirection } from './experiments'
+import { currentRandomFn, hashSeed, seedSession, setRandomFn } from './random'
 
 /**
  * lessons.ts - a guided worksheet over the experiment engine.
@@ -38,16 +39,34 @@ export function lessonById(id: string): Lesson | undefined {
   return LESSONS.find((lesson) => lesson.id === id)
 }
 
+/**
+ * The seed a lesson's session runs on: derived from its id, so every student
+ * gets the same random draws. Printed in the summary for the class.
+ */
+export function lessonSeed(id: string): number {
+  return hashSeed(`lesson:${id}`)
+}
+
+/** The generator in use before the lesson seeded the session, if any. */
+let randomBeforeLesson: (() => number) | null = null
+
 export function startLesson(world: WorldState, id: string): boolean {
   if (!lessonById(id)) return false
   world.scratchpad.experiment = undefined
   world.scratchpad.lastExperiment = undefined
   world.scratchpad.lesson = { id, step: 0, results: [] }
+  // Same draws for the whole class; the previous generator is restored on end.
+  if (!randomBeforeLesson) randomBeforeLesson = currentRandomFn()
+  seedSession(lessonSeed(id))
   return true
 }
 
 export function endLesson(world: WorldState): void {
   world.scratchpad.lesson = undefined
+  if (randomBeforeLesson) {
+    setRandomFn(randomBeforeLesson)
+    randomBeforeLesson = null
+  }
 }
 
 export function lessonStep(world: WorldState): LessonStep | undefined {
@@ -94,6 +113,7 @@ export function lessonSummary(world: WorldState): string {
   const lines = [
     `Darwin's Canvas - Lesson: ${definition.title}`,
     `Score: ${correct}/${lesson.results.length} predictions right`,
+    `World seed: ${lessonSeed(lesson.id)} - the same draws for every student`,
   ]
   for (const [index, result] of lesson.results.entries()) {
     const question = definition.steps[index]?.question ?? result.title
