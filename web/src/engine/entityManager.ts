@@ -92,6 +92,7 @@ export function resetWorld(world: WorldState): void {
   world.structures = []
   world.relations = []
   world.devotion = { faith: 0, fear: 0 }
+  world.powers = []
   world.scratchpad.journalTimer = 0
   world.scratchpad.lastDietCounts = undefined
   world.scratchpad.lastWeather = undefined

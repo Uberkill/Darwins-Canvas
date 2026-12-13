@@ -13,6 +13,7 @@ import { currentResearchTotals } from '../features/research/researchEffects';
 import { creditFaith, creditFear } from '../engine/settlements';
 import { spendDevotion } from '../engine/devotion';
 import { GOD_TOOL_COSTS } from '../constants/godTools';
+import { hasPower } from '../engine/powers';
 
 /** Radius of the two priced powers: a local miracle, not a map-wide one. */
 const POWER_RADIUS = 250;
@@ -221,10 +222,11 @@ export function useGodTools() {
       const cost = GOD_TOOL_COSTS.DREAD;
       if (cost && spendDevotion(worldRef.current, cost.resource, cost.amount)) {
         audio.playGodTool('SMITE');
+        const panic = 4 + (hasPower(worldRef.current, 'long-night') ? 3 : 0);
         for (const c of worldRef.current.creatures) {
           const dx = c.x - pt.x, dy = c.y - pt.y;
           if (dx * dx + dy * dy > POWER_RADIUS * POWER_RADIUS) continue;
-          c.panicTimer = Math.max(c.panicTimer, 4);
+          c.panicTimer = Math.max(c.panicTimer, panic);
         }
         if (!worldRef.current.visualEffects) worldRef.current.visualEffects = [];
         worldRef.current.visualEffects.push({

@@ -377,6 +377,7 @@ export interface WorldState {
   structures?: Structure[];  // settlements
   relations?: ClanRelation[]; // diplomacy between clans
   devotion: Devotion;        // the player's faith and fear, fed by the world
+  powers?: string[];         // devotion powers bought this world (see engine/powers.ts)
 }
 
 // ─── Zustand store (command bus only — zero simulation state) ─────────────────

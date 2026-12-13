@@ -5,6 +5,7 @@ import { ALLY_AT, adjustRelation, getRelation, pairKey, WAR_AT } from './relatio
 import { killStructure } from './entityManager'
 import { pushJournal } from './journal'
 import { grantSkill, siegeMultiplier, SKILL_XP } from './skills'
+import { hasPower } from './powers'
 
 /**
  * war.ts - organised conflict between clans.
@@ -158,7 +159,7 @@ export function updateWar(world: WorldState, dt: number): void {
       continue
     }
 
-    target.health -= WAR_SIEGE_DPS * siegeMultiplier(creature) * dt
+    target.health -= WAR_SIEGE_DPS * siegeMultiplier(creature) * (hasPower(world, 'war-drums') ? 1.25 : 1) * dt
     grantSkill(creature, 'GUARD', SKILL_XP.SIEGE * dt)
     if (target.health > 0) continue
     target.health = 0

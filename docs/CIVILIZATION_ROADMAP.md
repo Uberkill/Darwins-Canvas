@@ -323,7 +323,9 @@ Deliverable: two clans with different cultures can fight and trade.
 
 *Progress:* faith is a real economy - one persisted devotion pool (faith from
 kindness and shrines, fear from smites), shown on the God Toolbar, spent on the
-Settlements-tab Blessing and on the priced Bless and Dread god tools. Clans now
+Settlements-tab Blessing, on the priced Bless and Dread god tools, and on a
+two-branch Powers tree (Faith: Kind Hands, Deep Roots; Fear: War Drums, Long
+Night). Clans now
 keep persisted pairwise relations: mating warms a pair, kills and raids cool
 it, border friction wears it down, wars close mating borders, and the Clans tab
 shows the strongest ties. War now has war parties that march on enemy nests and

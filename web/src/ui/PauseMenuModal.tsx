@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -11,6 +11,7 @@ import { ClanPanel } from '../features/clans/ClanPanel'
 import { SettlementPanel } from '../features/settlements/SettlementPanel'
 import { ChroniclePanel } from '../features/chronicle/ChroniclePanel'
 import { buildChronicle } from '../features/chronicle/chronicle'
+import { PowersPanel } from '../features/powers/PowersPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -18,7 +19,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { SettingsControls } from './components/SettingsControls';
 import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
-type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle'
+type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers'
 
 const TAB_TITLES: Record<PauseTab, string> = {
   main: 'Paused',
@@ -28,6 +29,7 @@ const TAB_TITLES: Record<PauseTab, string> = {
   clans: 'Clans',
   settlements: 'Settlements',
   chronicle: 'Chronicle',
+  powers: 'Powers',
 }
 
 export function PauseMenuModal() {
@@ -356,6 +358,10 @@ export function PauseMenuModal() {
                 <History size={24} /> Chronicle
               </button>
 
+              <button className="pause-btn" onClick={() => setActiveTab('powers')}>
+                <Sparkles size={24} /> Powers
+              </button>
+
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
                 <Settings size={24} /> Audio & UI Scale
               </button>
@@ -415,6 +421,13 @@ export function PauseMenuModal() {
           ) : activeTab === 'chronicle' ? (
             <>
               <ChroniclePanel />
+              <button className="pause-btn" onClick={() => setActiveTab('main')}>
+                <Check size={24} /> Back
+              </button>
+            </>
+          ) : activeTab === 'powers' ? (
+            <>
+              <PowersPanel />
               <button className="pause-btn" onClick={() => setActiveTab('main')}>
                 <Check size={24} /> Back
               </button>

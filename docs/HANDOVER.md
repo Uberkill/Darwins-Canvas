@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1465 passed, 6 diagnostic probes skipped, 183 files |
+| Unit tests | 1475 passed, 6 diagnostic probes skipped, 185 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.6% statements / 97.94% lines**, enforced by
+Whole-tree unit coverage: **96.6% statements / 97.95% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,34 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (the Powers tree)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `engine/powers.ts`: four devotion powers in two branches with tier
+  prerequisites - Faith: Kind Hands (Blessing +50% heal), Deep Roots (shrines
+  +1 faith); Fear: War Drums (siege +25%), Long Night (Dread +3s panic).
+- Persisted as `world.powers` (`SAVE_VERSION` 13) with a Powers tab in the
+  pause menu (pools, owned/locked states, buy buttons).
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1475 unit tests passed, 6 probes skipped, 185 files
+- Coverage 96.6% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. More powers / deeper branches, or
+2. Tier 2 items (predict-then-observe experiments, lesson mode, achievements
+   album, accessibility pass).
+
+### Drift checks
+- Power ids are plain strings in the save; `POWER_NODES` is the source of
+  truth and unknown ids in `world.powers` are simply ignored by `hasPower`.
+- Each power's effect lives at its consumer (settlements, war, useGodTools):
+  when adding one, wire the effect and a test in the same place.
 
 ## Session handover - 2026-12-13 (professions act)
 

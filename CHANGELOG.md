@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the Powers tree
+
+### Added
+- A Powers tab in the pause menu spends the world's devotion pool on a two-branch tree (`engine/powers.ts`, persisted as `world.powers`, `SAVE_VERSION` 13): Kind Hands (Blessing heals 50% more) and Deep Roots (shrines +1 faith) on the Faith side; War Drums (siege damage +25%) and Long Night (Dread panics 3s longer) on the Fear side.
+- A tier needs the one below it; the panel greys out owned, locked or unaffordable nodes and shows both pools.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1475 unit tests passed, 6 probes skipped, across 185 files
+- Coverage 96.6% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: guards defend the settlement
 
 ### Added

@@ -109,6 +109,20 @@ describe('war', () => {
     expect(warrior.skills!.GUARD).toBe(20 + SKILL_XP.SIEGE)
   })
 
+  it('lets War Drums batter harder', () => {
+    world.powers = ['war-drums']
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.x = 1600
+    warrior.y = 500
+    const nest = world.structures!.find((structure) => structure.id === 'nest-b')!
+
+    updateWar(world, 1)
+
+    expect(nest.health).toBeCloseTo(120 - WAR_SIEGE_DPS * 1.25)
+  })
+
   it('destroys a battered nest and journals it', () => {
     tickWar(world)
     const warrior = world.creatures.find((creature) =>

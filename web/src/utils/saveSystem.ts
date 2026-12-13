@@ -12,7 +12,7 @@ const DB_VERSION = 2
  * Version of the persisted SaveSlotData shape. Bump this whenever a field is
  * removed or its meaning changes, and add a branch to migrateSave().
  */
-export const SAVE_VERSION = 12
+export const SAVE_VERSION = 13
 
 export interface SaveSlotMetadata {
   id: string
@@ -40,6 +40,7 @@ export interface SaveSlotData extends SaveSlotMetadata {
   structures?: Structure[];
   relations?: ClanRelation[];
   devotion?: Devotion;
+  powers?: string[];
 }
 
 let dbPromise: Promise<IDBDatabase> | null = null
@@ -219,6 +220,10 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     migrated = { ...migrated, version: 12 }
   }
 
+  if (version < 13) {
+    migrated = { ...migrated, version: 13, powers: migrated.powers ?? [] }
+  }
+
   const creatures = Array.isArray(migrated.creatures)
     ? migrated.creatures.map(sanitizeCreature).filter((c): c is Creature => c !== null)
     : []
@@ -236,6 +241,9 @@ export function migrateSave(data: SaveSlotData): SaveSlotData {
     clans: Array.isArray(migrated.clans) ? migrated.clans.filter(isClan).map(sanitizeClan) : [],
     structures: Array.isArray(migrated.structures) ? migrated.structures.filter(isStructure) : [],
     relations: sanitizeRelations(migrated.relations),
+    powers: Array.isArray(migrated.powers)
+      ? migrated.powers.filter((id): id is string => typeof id === 'string')
+      : [],
     devotion: {
       faith: Math.max(0, Number.isFinite(migrated.devotion?.faith) ? migrated.devotion!.faith : 0),
       fear: Math.max(0, Number.isFinite(migrated.devotion?.fear) ? migrated.devotion!.fear : 0),
@@ -378,6 +386,7 @@ export async function saveGame(slotId: string, world: WorldState, slotName: stri
     structures: world.structures ?? [],
     relations: world.relations ?? [],
     devotion: world.devotion,
+    powers: world.powers ?? [],
   }
 
   await writeSave(data)

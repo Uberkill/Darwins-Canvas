@@ -471,6 +471,27 @@ describe('settlements', () => {
     expect(shaman.skills!.SHAMAN).toBeGreaterThan(40)
   })
 
+  it('lets Kind Hands deepen a blessing', () => {
+    s.world.structures = [structure({ clanId: s.clan.id, x: 500, y: 500 })]
+    s.world.devotion.faith = BLESSING_COST
+    s.world.powers = ['kind-hands']
+    s.a.health = 40
+
+    blessSettlement(s.world, s.clan.id)
+
+    expect(s.a.health).toBe(40 + BLESSING_HEAL * 1.5)
+  })
+
+  it('lets Deep Roots add a faith to each offering', () => {
+    s.world.totalTime = SHRINE_INTERVAL
+    s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id })]
+    s.world.powers = ['deep-roots']
+
+    tickSettlements(s.world)
+
+    expect(s.world.devotion.faith).toBe(SHRINE_FAITH + 1)
+  })
+
   it('credits faith for a kindness, amplified by shrines', () => {
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH)
     expect(s.world.devotion.faith).toBe(HEAL_FAITH)

@@ -146,6 +146,7 @@ describe('saveSystem Compatibility', () => {
     })]
     world.devotion = { faith: 9, fear: 4 }
     world.relations = [{ a: 'clan-a', b: 'clan-b', value: -20 }]
+    world.powers = ['kind-hands']
 
     await saveGame('slot_clans', world, 'Clans')
     const loaded = await loadGame('slot_clans')
@@ -154,6 +155,7 @@ describe('saveSystem Compatibility', () => {
     expect(loaded?.creatures[0].knowledge).toEqual(['FORAGING', 'FIRE'])
     expect(loaded?.creatures[0].skills).toEqual({ BUILDER: 12, FORAGER: 4 })
     expect(loaded?.devotion).toEqual({ faith: 9, fear: 4 })
+    expect(loaded?.powers).toEqual(['kind-hands'])
     expect(loaded?.relations).toEqual(world.relations)
   })
 
@@ -222,6 +224,22 @@ describe('saveSystem Compatibility', () => {
     } as any)
 
     expect(migrated.relations).toEqual([{ a: 'a', b: 'b', value: 100 }])
+  })
+
+  it('upgrades a v12 payload with no powers and drops malformed ones', () => {
+    const upgraded = migrateSave({
+      id: 'slot_v12', name: 'V12', lastSaved: 1, creatureCount: 0,
+      version: 12, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+    } as any)
+    expect(upgraded.version).toBe(SAVE_VERSION)
+    expect(upgraded.powers).toEqual([])
+
+    const junk = migrateSave({
+      id: 'slot_powers', name: 'Powers', lastSaved: 1, creatureCount: 0,
+      version: 13, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      powers: ['kind-hands', 42, null],
+    } as any)
+    expect(junk.powers).toEqual(['kind-hands'])
   })
 
   it('repairs malformed devotion', () => {

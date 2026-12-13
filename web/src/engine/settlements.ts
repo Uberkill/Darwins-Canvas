@@ -6,6 +6,7 @@ import { TERRAIN_CELL_SIZE } from './worldRef'
 import { getPlantCap } from '../constants'
 import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from './devotion'
 import { adjustRelation, RELATION_RAID } from './relations'
+import { hasPower } from './powers'
 import { clanStockpile } from './clans'
 import { buildSpeedMultiplier, grantSkill, skillLevel, SKILL_XP, yieldBonus } from './skills'
 import type { WorkSkill } from './skills'
@@ -204,9 +205,10 @@ export function blessSettlement(world: WorldState, clanId: string): boolean {
   if (!spendDevotion(world, 'faith', BLESSING_COST)) return false
   creditClanDevotion(world, clanId, DEVOTION_BLESSING)
 
+  const blessingHeal = BLESSING_HEAL * (hasPower(world, 'kind-hands') ? 1.5 : 1)
   for (const member of world.creatures) {
     if (member.clanId !== clanId) continue
-    member.health = Math.min(member.maxHealth, member.health + BLESSING_HEAL)
+    member.health = Math.min(member.maxHealth, member.health + blessingHeal)
   }
 
   const cap = getPlantCap(world.worldWidth, world.worldHeight)
@@ -483,7 +485,8 @@ function applyShrine(world: WorldState, members: Creature[], structure: Structur
   const devotion = clampDevotion((clan.devotion ?? 0) + DEVOTION_SHRINE + (offered ? DEVOTION_OFFERING : 0))
   clan.devotion = devotion
   creditDevotion(world, 'faith',
-    SHRINE_FAITH + Math.floor(devotion / DEVOTION_PER_FAITH) + Math.floor(shaman / 2) + (offered ? 1 : 0))
+    SHRINE_FAITH + Math.floor(devotion / DEVOTION_PER_FAITH) + Math.floor(shaman / 2) + (offered ? 1 : 0) +
+    (hasPower(world, 'deep-roots') ? 1 : 0))
 
   for (const tender of tenders) grantSkill(tender, 'SHAMAN', SKILL_XP.TEND)
   for (const member of members) {

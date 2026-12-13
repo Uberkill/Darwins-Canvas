@@ -95,6 +95,7 @@ export function useSaves() {
       worldRef.current.structures = save.structures ?? [];
       worldRef.current.relations = save.relations ?? [];
       worldRef.current.devotion = save.devotion ?? { faith: 0, fear: 0 };
+      worldRef.current.powers = save.powers ?? [];
       worldRef.current.scratchpad.maxGenerationSeen = (save.lineage ?? []).reduce(
         (max, node) => Math.max(max, node.generation), 0,
       );
@@ -135,6 +136,7 @@ export function useSaves() {
       worldRef.current.clans = [];
       worldRef.current.relations = [];
       worldRef.current.devotion = { faith: 0, fear: 0 };
+      worldRef.current.powers = [];
       worldRef.current.timeOfDay = 0.1;
       worldRef.current.totalTime = 0;
       // Research bonuses are read once at seed time; they never change mid-world.

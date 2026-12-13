@@ -138,6 +138,12 @@ describe('useGodTools', () => {
     expect(near.panicTimer).toBe(4)
     expect(far.panicTimer).toBe(0)
     expect(worldRef.current.journal?.some((e) => e.textKey === 'dread')).toBe(true)
+
+    near.panicTimer = 0
+    worldRef.current.powers = ['long-night']
+    worldRef.current.devotion.fear = 10
+    result.current.handleGodToolClick({ x: 100, y: 100 }, null, 'DREAD')
+    expect(near.panicTimer).toBe(7)
   })
 
   it('does nothing for a power that cannot be paid for', () => {

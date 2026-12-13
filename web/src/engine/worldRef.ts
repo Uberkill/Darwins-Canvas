@@ -78,6 +78,7 @@ function createInitialWorldState(): WorldState {
     lineage: [],
     relations: [],
     devotion: { faith: 0, fear: 0 },
+    powers: [],
   }
 }
 

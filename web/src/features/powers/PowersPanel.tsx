@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import { worldRef } from '../../engine/worldRef'
+import { buyPower, canBuyPower, hasPower, powerResource, POWER_NODES } from '../../engine/powers'
+import type { PowerNode } from '../../engine/powers'
+import './PowersPanel.css'
+
+const BRANCHES = ['FAITH', 'FEAR'] as const
+
+const BRANCH_TITLES: Record<(typeof BRANCHES)[number], string> = {
+  FAITH: 'Faith - Benevolence',
+  FEAR: 'Fear - Dominion',
+}
+
+/**
+ * PowersPanel - the devotion tree in the pause menu.
+ *
+ * Reads worldRef at 1 Hz like the other panels; buying spends the world's
+ * devotion pool through the engine, then forces a re-read.
+ */
+export function PowersPanel() {
+  const [, setTick] = useState(0)
+  useEffect(() => {
+    const interval = setInterval(() => setTick((tick) => tick + 1), 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const world = worldRef.current
+  const pool = world.devotion
+
+  const requirementName = (node: PowerNode): string =>
+    POWER_NODES.find((entry) => entry.id === node.requires)?.name ?? 'a lower power'
+
+  return (
+    <div className="powers-panel">
+      <div className="powers-pool" aria-label={`Faith ${pool.faith}, Fear ${pool.fear}`}>
+        <span className="powers-pool-item faith">Faith {pool.faith}</span>
+        <span className="powers-pool-item fear">Fear {pool.fear}</span>
+      </div>
+
+      {BRANCHES.map((branch) => (
+        <section key={branch} className={`powers-branch ${branch.toLowerCase()}`}>
+          <h3 className="powers-branch-title">{BRANCH_TITLES[branch]}</h3>
+          <ul className="powers-nodes">
+            {POWER_NODES.filter((node) => node.branch === branch).map((node) => {
+              const owned = hasPower(world, node.id)
+              const locked = !!node.requires && !hasPower(world, node.requires)
+              return (
+                <li key={node.id} className={`power-node ${owned ? 'owned' : locked ? 'locked' : ''}`}>
+                  <span className="power-name">{node.name}</span>
+                  <span className="power-desc">{node.description}</span>
+                  {owned ? (
+                    <span className="power-state">Unlocked</span>
+                  ) : (
+                    <button
+                      className="power-buy"
+                      disabled={!canBuyPower(world, node)}
+                      onClick={() => {
+                        if (buyPower(world, node.id)) setTick((tick) => tick + 1)
+                      }}
+                    >
+                      {locked
+                        ? `Requires ${requirementName(node)}`
+                        : `Buy - ${node.cost} ${powerResource(node)}`}
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
