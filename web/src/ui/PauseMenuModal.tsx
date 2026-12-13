@@ -399,6 +399,13 @@ export function PauseMenuModal() {
                 >
                   <Camera size={20} /> Postcard
                 </button>
+                <button
+                  className="pause-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => useUIStore.getState().openPhotoMode()}
+                >
+                  <Camera size={20} /> Photo
+                </button>
               </div>
 
               {/* Expedition worlds run without a slot; let the player adopt one. */}

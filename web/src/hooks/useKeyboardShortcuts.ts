@@ -14,8 +14,8 @@ export const TOOL_HOTKEYS: GodTool[] = GOD_TOOL_ORDER;
 function isModalOpen(): boolean {
   const ui = useUIStore.getState();
   return ui.isPanelOpen || ui.isPauseMenuOpen || ui.isTutorialOpen ||
-    ui.isOnboardingOpen || ui.isStatsOpen || ui.isWorldMapOpen || !!ui.confirmDialog ||
-    useCollectionStore.getState().isOpen;
+    ui.isOnboardingOpen || ui.isStatsOpen || ui.isWorldMapOpen || ui.isPhotoMode ||
+    !!ui.confirmDialog || useCollectionStore.getState().isOpen;
 }
 
 /**

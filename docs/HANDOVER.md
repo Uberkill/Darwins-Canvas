@@ -82,6 +82,40 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (photo mode)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Photo mode from the pause menu (`ui/PhotoModeBar.tsx`, `isPhotoMode` in the UI
+  store): HUD hidden, simulation paused, god tool disarmed; caption field plus
+  Capture through the postcard pipeline; Escape/Exit restores the previous
+  speed only if the world was running.
+- `App` hides the terrarium overlay and the notice stack while it is open, and
+  the keyboard shortcuts treat it as a modal.
+- The timeline scrubber is still the big open item: it needs a world
+  snapshot/restore design across every system, not a single batch.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1620 unit tests passed, 6 probes skipped, 205 files
+- Coverage 96.29% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Timeline scrubber (the big one) - design the snapshot/restore boundary
+   first.
+2. Mutation testing for `collectionDB` and the tab lock; `saveSystem` is at
+   79.6%.
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- Photo mode is UI state only and never saved; the pause/resume lifecycle
+  lives in `PhotoModeBar`'s mount effect.
+- Hiding HUD JSX can turn inline store selectors into conditional hooks -
+  hoist selectors to the top of `App`.
+
 ## Session handover - 2026-12-13 (reproduction mutation score)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

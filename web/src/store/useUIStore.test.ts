@@ -15,6 +15,7 @@ describe('useUIStore', () => {
       isOnboardingOpen: false,
       isStatsOpen: false,
       isPauseMenuOpen: false,
+      isPhotoMode: false,
       confirmDialog: null,
     });
   });
@@ -87,6 +88,17 @@ describe('useUIStore', () => {
     expect(useUIStore.getState().isPauseMenuOpen).toBe(true);
     useUIStore.getState().closePauseMenu();
     expect(useUIStore.getState().isPauseMenuOpen).toBe(false);
+  });
+
+  it('photo mode replaces the pause menu and disarms the god tool', () => {
+    useUIStore.getState().openPauseMenu();
+    useUIStore.getState().setActiveTool('SMITE');
+    useUIStore.getState().openPhotoMode();
+    expect(useUIStore.getState().isPhotoMode).toBe(true);
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false);
+    expect(useUIStore.getState().activeTool).toBe('POINTER');
+    useUIStore.getState().closePhotoMode();
+    expect(useUIStore.getState().isPhotoMode).toBe(false);
   });
 
   it('confirm dialog request and close', () => {

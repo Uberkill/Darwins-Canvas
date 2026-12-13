@@ -44,6 +44,11 @@ export const useUIStore = create<UIStore>()((set) => ({
   openPauseMenu: () => set({ isPauseMenuOpen: true }),
   closePauseMenu: () => set({ isPauseMenuOpen: false }),
 
+  isPhotoMode: false,
+  // A clean view: no god tool stays armed while the toolbar is hidden.
+  openPhotoMode: () => set({ isPhotoMode: true, isPauseMenuOpen: false, activeTool: 'POINTER' }),
+  closePhotoMode: () => set({ isPhotoMode: false }),
+
   isTabBlocked: false,
   setTabBlocked: (blocked) => set({ isTabBlocked: blocked }),
 

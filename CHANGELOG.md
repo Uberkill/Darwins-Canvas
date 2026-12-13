@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: photo mode
+
+### Added
+- A Photo mode from the pause menu: the HUD hides, the world pauses and the god tool is disarmed for a clean shot. A caption field (default: the save name) titles the image, and Capture composites it through the postcard pipeline with the usual share sheet or download.
+- Escape or Exit returns to the game, resuming only if the world was running before. Shortcuts are suppressed while photo mode is open, and canvas gestures (pan, zoom, pinch) stay available for framing.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1620 unit tests passed, 6 probes skipped, across 205 files
+- Coverage 96.29% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Quality: survivor-driven tests for reproduction
 
 ### Changed

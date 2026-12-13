@@ -463,6 +463,11 @@ export interface UIStore {
   openPauseMenu:    () => void;
   closePauseMenu:   () => void;
 
+  /** Clean-view photo mode: the HUD hides and the world pauses for a shot. */
+  isPhotoMode:      boolean;
+  openPhotoMode:    () => void;
+  closePhotoMode:   () => void;
+
   /** Another tab owns the running world; this one is paused and read-only. */
   isTabBlocked:     boolean;
   setTabBlocked:    (blocked: boolean) => void;

@@ -554,6 +554,16 @@ describe('PauseMenuModal', () => {
     click.mockRestore()
   })
 
+  it('opens photo mode from the pause menu', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Photo/ }))
+
+    expect(useUIStore.getState().isPhotoMode).toBe(true)
+    expect(useUIStore.getState().isPauseMenuOpen).toBe(false)
+    useUIStore.setState({ isPhotoMode: false })
+  })
+
   it('reports a generic import failure for a non-Error rejection', async () => {
     saves.importSave.mockRejectedValue('boom')
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})

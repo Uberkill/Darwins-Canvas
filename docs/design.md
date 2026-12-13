@@ -16,6 +16,9 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 ### Time
 - The time controls offer pause/resume, 0.25x slow motion, 1x, 2x and 10x. Resuming returns to the last chosen speed; slow motion is hidden on short landscape phones where the HUD has no room for it.
 
+### Photo mode
+- The pause menu's Photo button hides the HUD, pauses the world and disarms the active god tool for a clean shot. A caption field names the image (default: the save name), Capture composites it through the postcard pipeline, and Escape or Exit returns to the game - resuming the previous speed only if it was running.
+
 ### Keyboard
 - `1`-`9`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone, Thicket, Bloom - the last needs research)
 - `Space`: pause or resume the simulation (resumes at the previous speed)

@@ -54,6 +54,7 @@ import { GoalChips } from './features/goals/GoalChips';
 import { DeathPostMortems } from './features/postmortem/DeathPostMortems';
 import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
+import { PhotoModeBar } from './ui/PhotoModeBar';
 
 /** Subscribe to creature count changes via a polling interval. */
 function useCreatureCount(): number {
@@ -70,6 +71,9 @@ function App() {
   const canvasRef     = useRef<HTMLCanvasElement>(null)
   const creatureCount = useCreatureCount()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
+  const isPhotoMode   = useUIStore((s) => s.isPhotoMode)
+  const selectedCreatureId = useUIStore((s) => s.selectedCreatureId)
+  const pendingCreature = useEngineStore((s) => s.pendingCreature)
   const uiScale       = useSettingsStore((s) => s.uiScale)
   const largeText     = useSettingsStore((s) => s.largeText)
   const highContrast  = useSettingsStore((s) => s.highContrast)
@@ -169,10 +173,11 @@ function App() {
         onWheel={handleWheel}
       />
 
-      {/* Terrarium Overlay UI */}
-      <div className={`terrarium-overlay ${useUIStore((s) => s.selectedCreatureId) ? 'inspector-open' : ''}`}>
+      {/* Terrarium Overlay UI (hidden in photo mode for a clean shot) */}
+      {!isPhotoMode && (
+      <div className={`terrarium-overlay ${selectedCreatureId ? 'inspector-open' : ''}`}>
         {isPlaying && <HoverOverlay />}
-        {useEngineStore((s) => s.pendingCreature) && (
+        {pendingCreature && (
           <div className="toast-notification">
             Click anywhere to drop your creature!
           </div>
@@ -248,6 +253,10 @@ function App() {
         {/* Camera Controls */}
         {isPlaying && !isPanelOpen && <CameraControls />}
       </div>
+      )}
+
+      {/* Clean-view capture bar while the HUD is hidden */}
+      {isPhotoMode && <PhotoModeBar canvasRef={canvasRef} />}
 
       {/* Creation Lab UI Full-Screen Modal */}
       <CreationPanel />
@@ -281,6 +290,7 @@ function App() {
       <ConfirmModal />
 
       {/* Transient notices: milestone unlocks, post-mortems and Director tips */}
+      {!isPhotoMode && (
       <div className="notice-stack">
         <MilestoneToast />
         {isPlaying && <DeathPostMortems />}
@@ -288,6 +298,7 @@ function App() {
         <EvolutionPrompt />
         <BossHUD />
       </div>
+      )}
 
       {/* Expedition result */}
       <ScenarioResultModal />
