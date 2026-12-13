@@ -10,7 +10,8 @@ vi.mock('../../engine/audioEngine', () => ({
 describe('SettingsControls', () => {
   beforeEach(() => {
     useSettingsStore.setState({
-      largeText: false, highContrast: false, reducedMotion: false, colorBlindSafe: false, uiScale: 1.0,
+      largeText: false, highContrast: false, reducedMotion: false, colorBlindSafe: false,
+      readAloud: false, uiScale: 1.0,
     })
   })
 

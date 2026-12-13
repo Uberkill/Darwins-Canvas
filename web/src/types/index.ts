@@ -505,6 +505,7 @@ export interface SettingsStore {
   highContrast: boolean;
   reducedMotion: boolean;
   colorBlindSafe: boolean;
+  readAloud: boolean;
   setSettings: (settings: Partial<{
     masterVolume: number;
     sfxVolume: number;
@@ -514,6 +515,7 @@ export interface SettingsStore {
     highContrast: boolean;
     reducedMotion: boolean;
     colorBlindSafe: boolean;
+    readAloud: boolean;
   }>) => void;
 }
 

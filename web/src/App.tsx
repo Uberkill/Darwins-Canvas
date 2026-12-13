@@ -7,7 +7,8 @@ import { resetWorld } from './engine/entityManager'
 import { Settings, Save, Check, AlertTriangle } from 'lucide-react'
 
 import { useSettingsStore } from './store/useSettingsStore'
-import { useStreakStore } from './features/streaks/useStreakStore';
+import { useStreakStore } from './features/streaks/useStreakStore'
+import { useReadAloud } from './hooks/useReadAloud';
 import { useEngineStore } from './store/useEngineStore';
 import { AudioController } from './components/AudioController';
 import { FAB } from './ui/FAB'
@@ -73,6 +74,8 @@ function App() {
   const largeText     = useSettingsStore((s) => s.largeText)
   const highContrast  = useSettingsStore((s) => s.highContrast)
   const reducedMotion = useSettingsStore((s) => s.reducedMotion)
+  const readAloud     = useSettingsStore((s) => s.readAloud)
+  useReadAloud(readAloud)
   const saveStatus    = useEngineStore((s) => s.saveStatus)
   
   const [isPlaying, setIsPlaying] = useState(false)

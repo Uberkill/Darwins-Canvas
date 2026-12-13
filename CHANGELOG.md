@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: read-aloud labels
+
+### Added
+- A Read Aloud setting: hovering or focusing a control speaks its label (aria-label first, then visible text, capped at 120 characters) through the browser's speech synthesis, once per hover.
+- Silent where the speech API is missing; off by default.
+- The accessibility item is now down to the simple-words mode.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1549 unit tests passed, 6 probes skipped, across 200 files
+- Coverage 96.24% statements / 97.71% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: territory claims
 
 ### Added
