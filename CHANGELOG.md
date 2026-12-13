@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: survivor-driven tests for reproduction
+
+### Changed
+- `reproduction.ts` mutation score rose from 57.6% to **87.2%** (382 mutants: 333 killed, 49 survived). New contract tests pin per-diet thresholds, cooldowns and chances, mate eligibility guards, exact-threshold boundaries, bond reunion radius, inheritance averaging, mutation bounds and spawn offset/clamping.
+- The 49 remaining survivors are triaged in `QUALITY.md` as equivalent or low value (cap guards already covered by inner checks, single-tick counters, the overwritten mate buffer).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1609 unit tests passed, 6 probes skipped, across 204 files
+- Coverage 96.29% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: slow motion
 
 ### Added

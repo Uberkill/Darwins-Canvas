@@ -65,7 +65,8 @@ Coverage (diminishing returns, all defensive paths):
   `renderer/canvasUtils.ts` and `engine/systems/CameraSystem.ts`
 
 Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
-`reproduction` is the one furthest from done (57.6%).
+`reproduction` is now at 87.2% and `saveSystem` at 79.6%, with
+`collectionDB` and the tab lock still unmeasured.
 
 Blocked on the outside world:
 
@@ -80,6 +81,42 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (reproduction mutation score)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Survivor-driven contract tests for `reproduction.ts`: the mutation score
+  went 57.6% -> **87.2%** (382 mutants: 333 killed, 49 survived). The new
+  tests pin each diet's threshold/cooldown/chance, mate eligibility guards,
+  exact-threshold boundaries, bond reunion radius, inherited-stat averaging,
+  hue/bravery mutation bounds and spawn offset/clamping.
+- Triage of the remaining 49 survivors: population-cap guards made redundant
+  by inner checks, single-tick bookkeeping counters, and the shared
+  `nearbyMates` buffer (overwritten every search). Equivalent or low value -
+  left alone rather than chased.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1609 unit tests passed, 6 probes skipped, 204 files
+- Coverage 96.29% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Timeline scrubber (the big one), or a real photo mode.
+2. Mutation testing for `collectionDB` and the tab lock; `saveSystem` is at
+   79.6%.
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- `reproduction.test.ts` expects values from the shared constants
+  (`HERBIVORE_REPRO_*` etc.), so tuning updates most expectations
+  automatically - the exact-threshold assertions are the point and should
+  stay.
+- Stryker's command runner takes the test command per target; the config only
+  holds the `saveSystem` default.
 
 ## Session handover - 2026-12-13 (slow motion)
 

@@ -4,9 +4,14 @@ import { generateTintedImage } from '../renderer/imageCache'
 import { createMockWorld, createMockCreature } from '../test/factories'
 import { SpatialGrid } from './SpatialGrid'
 import { setRandomFn, resetRandom } from './random'
-import { COURTSHIP_DURATION, STARTING_HUNGER } from '../constants'
+import { COURTSHIP_DURATION, STARTING_HUNGER, BOND_REUNION_RADIUS, REPRO_SPAWN_OFFSET,
+  HERBIVORE_REPRO_THRESHOLD, HERBIVORE_REPRO_COOLDOWN, HERBIVORE_REPRO_CHANCE,
+  CARNIVORE_REPRO_THRESHOLD, CARNIVORE_REPRO_COOLDOWN, CARNIVORE_REPRO_CHANCE,
+  OMNIVORE_REPRO_THRESHOLD, OMNIVORE_REPRO_COOLDOWN, OMNIVORE_REPRO_CHANCE,
+} from '../constants'
 import { calculateCreatureStats } from './creatureFactory'
 import { getRelation, RELATION_MATING } from './relations'
+import { CULTURE_BIRTH } from './culture'
 import type { Creature, LineageNode } from '../types'
 
 vi.mock('../renderer/imageCache', () => ({
@@ -218,6 +223,8 @@ describe('spawnBaby', () => {
     expect(baby.eatingTimer).toBe(0)
     expect(baby.z).toBe(0)
     expect(baby.targetId).toBeNull()
+    expect(baby.pacerPaused).toBe(false)
+    expect(baby.mode).toBe('WANDER')
   })
 
   it('charges the budding parent but not a mated one', () => {
@@ -394,5 +401,319 @@ describe('checkReproduction guards', () => {
     for (let i = 0; i < 3; i++) checkReproduction(world, 1 / 60)
 
     expect(c1.mateId).toBe('c2')
+  })
+})
+
+describe('reproduction contracts', () => {
+  beforeEach(() => vi.clearAllMocks())
+  afterEach(() => resetRandom())
+
+  const dt = 1 / 60
+  // Young prey: counted by the predator-prey guard, never reproducing.
+  const prey = (herbivores: number, omnivores = 0) => [
+    ...Array.from({ length: herbivores }, (_, i) =>
+      adult('HERBIVORE', { id: `prey-h${i}`, x: 300 + i * 10, y: 300, age: 1 })),
+    ...Array.from({ length: omnivores }, (_, i) =>
+      adult('OMNIVORE', { id: `prey-o${i}`, x: 320 + i * 10, y: 320, age: 1 })),
+  ]
+
+  it('pins each diet threshold, cooldown and chance', () => {
+    const diets = [
+      ['HERBIVORE', HERBIVORE_REPRO_THRESHOLD, HERBIVORE_REPRO_COOLDOWN, HERBIVORE_REPRO_CHANCE],
+      ['CARNIVORE', CARNIVORE_REPRO_THRESHOLD, CARNIVORE_REPRO_COOLDOWN, CARNIVORE_REPRO_CHANCE],
+      ['OMNIVORE', OMNIVORE_REPRO_THRESHOLD, OMNIVORE_REPRO_COOLDOWN, OMNIVORE_REPRO_CHANCE],
+    ] as const
+
+    for (const [diet, threshold, cooldown, chance] of diets) {
+      setRandomFn(() => 0)
+      const below = adult(diet, { id: 'below', hunger: threshold - 1 })
+      expect(checkReproduction(makeWorld([below, ...prey(2)]), dt), `${diet} below threshold`).toEqual([])
+
+      setRandomFn(() => 0)
+      const at = adult(diet, { id: 'at', hunger: threshold })
+      const babies = checkReproduction(makeWorld([at, ...prey(2)]), dt)
+      expect(babies, `${diet} at threshold`).toHaveLength(1)
+      expect(babies[0].reproductionCooldown, `${diet} cooldown`).toBe(cooldown)
+
+      // Exactly the chance still buds; a hair above it does not.
+      setRandomFn(() => chance * dt)
+      expect(checkReproduction(makeWorld([adult(diet, { id: 'edge' }), ...prey(2)]), dt), `${diet} at chance`)
+        .toHaveLength(1)
+      setRandomFn(() => chance * dt + 1e-9)
+      expect(checkReproduction(makeWorld([adult(diet, { id: 'over' }), ...prey(2)]), dt), `${diet} over chance`)
+        .toEqual([])
+    }
+  })
+
+  it('skips a creature at exactly zero health', () => {
+    setRandomFn(() => 0)
+    const dying = adult('HERBIVORE', { health: 0 })
+    expect(checkReproduction(makeWorld([dying]), dt)).toEqual([])
+  })
+
+  it('allows an adult exactly at the adult age', () => {
+    setRandomFn(() => 0)
+    expect(checkReproduction(makeWorld([adult('HERBIVORE', { age: 30 })]), dt)).toHaveLength(1)
+  })
+
+  it('does not complete a courtship when the mate is already dead', () => {
+    const dancer = adult('HERBIVORE', { id: 'a', courtshipTimer: 1, mateId: 'b' })
+    const deadMate = adult('HERBIVORE', { id: 'b', health: 0, x: 1100 })
+    setRandomFn(() => 1)
+
+    checkReproduction(makeWorld([dancer, deadMate]), dt)
+
+    expect(dancer.courtshipTimer).toBe(0)
+    expect(dancer.mateId).toBeNull()
+  })
+
+  it('completes a birth on the exact frame the dance ends', () => {
+    const dancer = adult('HERBIVORE', { id: 'a', courtshipTimer: dt, mateId: 'b' })
+    const mate = adult('HERBIVORE', { id: 'b', x: 1100 })
+    setRandomFn(() => 0.5)
+
+    expect(checkReproduction(makeWorld([dancer, mate]), dt)).toHaveLength(1)
+  })
+
+  it('paints the heart between the parents and journals the pair', () => {
+    const a = adult('HERBIVORE', { id: 'a', name: 'Ember', x: 1000, y: 900 })
+    const b = adult('HERBIVORE', { id: 'b', name: 'Moss', x: 1100, y: 1000 })
+    const world = makeWorld([a, b])
+
+    dance(world)
+
+    const heart = world.visualEffects?.find((effect) => effect.type === 'HEART')
+    expect(heart?.x).toBe(1050)
+    expect(heart?.y).toBe(950)
+    const entry = world.journal?.find((event) => event.textKey === 'matedBirth')
+    expect(entry?.type).toBe('BORN')
+    expect(entry?.creatureIds).toHaveLength(1)
+    // The mate that finishes first writes the line, so the order is not fixed.
+    expect(String(entry?.data?.parents)).toContain('Ember')
+    expect(String(entry?.data?.parents)).toContain('Moss')
+    expect(world.visualEffects).toHaveLength(1)
+  })
+
+  it('keeps existing visual effects when adding a heart', () => {
+    const a = adult('HERBIVORE', { id: 'a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100 })
+    const world = makeWorld([a, b])
+    world.visualEffects = [{ id: 'old', type: 'HEART', x: 0, y: 0, timer: 1, maxTimer: 1, seed: 0 }]
+
+    dance(world)
+
+    expect(world.visualEffects?.some((effect) => effect.id === 'old')).toBe(true)
+  })
+
+  it('reunites a bond only within the reunion radius', () => {
+    setRandomFn(() => 1) // no budding
+    const suitor = adult('HERBIVORE', { id: 'a', bondId: 'b' })
+    const partner = adult('HERBIVORE', { id: 'b', x: 1400, y: 1400 })
+    const world = makeWorld([suitor, partner])
+
+    checkReproduction(world, dt)
+    expect(suitor.mateId ?? null).toBeNull()
+
+    // Exactly on the radius still counts.
+    partner.x = 1000 + BOND_REUNION_RADIUS
+    partner.y = 1000
+    checkReproduction(world, dt)
+    expect(suitor.mateId).toBe('b')
+  })
+
+  it('falls through when a bond points at a missing creature', () => {
+    setRandomFn(() => 1)
+    const suitor = adult('HERBIVORE', { id: 'a', bondId: 'gone' })
+    const world = makeWorld([suitor])
+
+    expect(() => checkReproduction(world, dt)).not.toThrow()
+    expect(suitor.mateId ?? null).toBeNull()
+  })
+
+  it('refuses to court an ineligible mate', () => {
+    setRandomFn(() => 1) // no budding
+    const cases: Array<[string, Partial<Creature>]> = [
+      ['a dead mate', { health: 0 }],
+      ['a cooling-down mate', { reproductionCooldown: 5 }],
+      ['a young mate', { age: 29 }],
+      ['a hungry mate', { hunger: HERBIVORE_REPRO_THRESHOLD - 1 }],
+      ['a busy mate', { mateId: 'someone' }],
+      ['a dancing mate', { courtshipTimer: 1 }],
+    ]
+    for (const [label, over] of cases) {
+      const suitor = adult('HERBIVORE', { id: 'a' })
+      const other = adult('HERBIVORE', { id: 'b', x: 1100, ...over })
+      // Only the suitor acts; the candidate is visible through the grid, so the
+      // candidate cannot court back and the guard under test is the only actor.
+      const world = makeWorld([suitor])
+      world.scratchpad.spatialGrid.insertCreature(other)
+
+      checkReproduction(world, dt)
+
+      expect(suitor.mateId ?? null, label).toBeNull()
+    }
+  })
+
+  it('courts a mate exactly at the eligibility boundaries', () => {
+    setRandomFn(() => 1)
+    const suitor = adult('HERBIVORE', { id: 'a' })
+    const other = adult('HERBIVORE', {
+      id: 'b', x: 1100, age: 30, hunger: HERBIVORE_REPRO_THRESHOLD,
+    })
+    const world = makeWorld([suitor, other])
+
+    checkReproduction(world, dt)
+
+    expect(suitor.mateId).toBe('b')
+  })
+
+  it('spawns offset from the parent and clamps at the far edge', () => {
+    setRandomFn(() => 0.5) // no mutation
+    const parent = adult('HERBIVORE', { x: 1000, y: 1000, direction: { vx: 1, vy: 1 } })
+    const baby = spawnBaby(parent, 2000, 2000, 5)
+    expect(baby.x).toBe(1000 + REPRO_SPAWN_OFFSET)
+    expect(baby.y).toBe(1000 + REPRO_SPAWN_OFFSET)
+
+    const edge = adult('HERBIVORE', { x: 1995, y: 995, direction: { vx: 1, vy: 1 } })
+    const clipped = spawnBaby(edge, 2000, 1000, 5)
+    expect(clipped.x).toBe(1990)
+    expect(clipped.y).toBe(990)
+  })
+
+  it('mutates stats at the random extremes', () => {
+    const parent = adult('HERBIVORE')
+    setRandomFn(() => 0)
+    const low = spawnBaby(parent, 2000, 1000, 5)
+    expect(low.baseStats.speed).toBeCloseTo(parent.baseStats.speed * 0.95)
+    expect(low.hueShift).toBe(345) // 0 hue - 15, wrapped
+
+    setRandomFn(() => 1)
+    const high = spawnBaby(adult('HERBIVORE', { hueShift: 150 }), 2000, 1000, 5)
+    expect(high.hueShift).toBe(165)
+  })
+
+  it('needs two different clans to warm relations', () => {
+    const same = makeWorld([
+      adult('HERBIVORE', { id: 'a', clanId: 'same' }),
+      adult('HERBIVORE', { id: 'b', x: 1100, clanId: 'same' }),
+    ])
+    dance(same)
+    expect(same.relations ?? []).toEqual([])
+
+    const oneClan = makeWorld([
+      adult('HERBIVORE', { id: 'c', clanId: 'clan-a' }),
+      adult('HERBIVORE', { id: 'd', x: 1100 }),
+    ])
+    dance(oneClan)
+    expect(oneClan.relations ?? []).toEqual([])
+  })
+
+  it('moves a newborn to its clan nest and credits clan culture', () => {
+    const parent = adult('HERBIVORE', { id: 'p', clanId: 'c1', x: 1000, y: 1000 })
+    const world = makeWorld([parent])
+    world.clans = [{ id: 'c1', name: 'Ember', color: '#FF6B9E', foundedAt: 0, culture: 0 }]
+    world.structures = [{
+      id: 'nest', type: 'NEST', x: 2000, y: 500, clanId: 'c1',
+      health: 100, maxHealth: 100, progress: 1, wood: 0,
+    }]
+    setRandomFn(() => 0)
+
+    const [baby] = checkReproduction(world, dt)
+
+    expect(Math.hypot(baby.x - 2000, baby.y - 500)).toBeCloseTo(30, 5)
+    expect(world.clans[0].culture).toBe(CULTURE_BIRTH)
+  })
+
+  it('blends every inherited stat from both parents', () => {
+    setRandomFn(() => 0.5) // no mutation
+    const base = calculateCreatureStats('MEDIUM', 'CRAWLER', 'HERBIVORE', [])
+    const mother = adult('HERBIVORE', { id: 'm' })
+    const father = adult('HERBIVORE', { id: 'f' })
+    mother.baseStats = {
+      speed: base.speed, sightRadius: base.sight, maxHealth: base.maxHealth,
+      renderScale: base.renderScale, damage: base.damage,
+    }
+    father.baseStats = {
+      speed: base.speed * 1.5, sightRadius: base.sight * 1.5, maxHealth: base.maxHealth * 1.5,
+      renderScale: base.renderScale * 1.5, damage: base.damage * 1.5,
+    }
+
+    const baby = spawnBaby(mother, 2000, 1000, 5, father)
+
+    expect(baby.baseStats.speed).toBeCloseTo(base.speed * 1.25)
+    expect(baby.baseStats.sightRadius).toBeCloseTo(base.sight * 1.25)
+    expect(baby.baseStats.maxHealth).toBeCloseTo(base.maxHealth * 1.25)
+    expect(baby.baseStats.renderScale).toBeCloseTo(base.renderScale * 1.25)
+    expect(baby.baseStats.damage).toBeCloseTo(base.damage * 1.25)
+  })
+
+  it('averages the parents hue and bravery before mutating', () => {
+    setRandomFn(() => 0.5) // hue offset 0, bravery offset 0
+    const mother = adult('HERBIVORE', { id: 'm', hueShift: 100, bravery: 0.4 })
+    const father = adult('HERBIVORE', { id: 'f', hueShift: 200, bravery: 0.6 })
+
+    const baby = spawnBaby(mother, 2000, 1000, 5, father)
+
+    expect(baby.hueShift).toBe(150)
+    expect(baby.bravery).toBeCloseTo(0.5)
+  })
+
+  it('scales lifespan from the species base', () => {
+    setRandomFn(() => 0)
+    expect(spawnBaby(adult('HERBIVORE'), 2000, 1000, 5).maxAge).toBeCloseTo(300 * 0.8)
+    setRandomFn(() => 1)
+    expect(spawnBaby(adult('CARNIVORE'), 2000, 1000, 5).maxAge).toBeCloseTo(420 * 1.2)
+  })
+
+  it('starts the hop phase anywhere in the circle', () => {
+    setRandomFn(() => 0.5)
+    expect(spawnBaby(adult('HERBIVORE'), 2000, 1000, 5).hopPhase).toBeCloseTo(Math.PI)
+  })
+
+  it('leaves knowledge undefined when neither parent knows anything', () => {
+    const baby = spawnBaby(adult('HERBIVORE'), 2000, 1000, 5, adult('HERBIVORE', { id: 'other' }))
+    expect(baby.knowledge).toBeUndefined()
+  })
+
+  it('tints every baked frame under the baby id', () => {
+    setRandomFn(() => 0)
+    const parent = adult('HERBIVORE', {
+      bakedSprites: { IDLE: 'i', SLEEPING: 's', EATING: 'e', FIGHTING: 'f' },
+    })
+
+    const baby = spawnBaby(parent, 2000, 1000, 5)
+
+    expect(generateTintedImage).toHaveBeenCalledWith(`${baby.id}_IDLE`, 'i', baby.hueShift)
+    expect(generateTintedImage).toHaveBeenCalledWith(`${baby.id}_SLEEPING`, 's', baby.hueShift)
+    expect(generateTintedImage).toHaveBeenCalledWith(`${baby.id}_EATING`, 'e', baby.hueShift)
+    expect(generateTintedImage).toHaveBeenCalledWith(`${baby.id}_FIGHTING`, 'f', baby.hueShift)
+  })
+
+  it('falls back to the drawing when there are no baked sprites', () => {
+    const parent = adult('HERBIVORE', { bakedSprites: undefined })
+    const baby = spawnBaby(parent, 2000, 1000, 5)
+    expect(generateTintedImage).toHaveBeenCalledWith(baby.id, parent.drawingData, baby.hueShift)
+  })
+
+  it('breeds carnivores only at twice their number in prey', () => {
+    setRandomFn(() => 1) // no budding: read mateId instead
+
+    // 3 prey (1 herbivore + 2 omnivores) is under the line for 2 carnivores.
+    const blocked = makeWorld([
+      adult('CARNIVORE', { id: 'c1' }),
+      adult('CARNIVORE', { id: 'c2', x: 1100 }),
+      ...prey(1, 2),
+    ])
+    checkReproduction(blocked, dt)
+    expect(blocked.creatures[0].mateId ?? null).toBeNull()
+
+    // 4 prey (3 herbivores + 1 omnivore) is exactly twice the pack.
+    const allowed = makeWorld([
+      adult('CARNIVORE', { id: 'c3' }),
+      adult('CARNIVORE', { id: 'c4', x: 1100 }),
+      ...prey(3, 1),
+    ])
+    checkReproduction(allowed, dt)
+    expect(allowed.creatures[0].mateId).toBe('c4')
   })
 })
