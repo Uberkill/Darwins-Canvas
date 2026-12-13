@@ -16,6 +16,7 @@ describe('useUIStore', () => {
       isStatsOpen: false,
       isPauseMenuOpen: false,
       isPhotoMode: false,
+      isTimelineOpen: false,
       confirmDialog: null,
     });
   });
@@ -99,6 +100,13 @@ describe('useUIStore', () => {
     expect(useUIStore.getState().activeTool).toBe('POINTER');
     useUIStore.getState().closePhotoMode();
     expect(useUIStore.getState().isPhotoMode).toBe(false);
+  });
+
+  it('timeline open/close functions', () => {
+    useUIStore.getState().openTimeline();
+    expect(useUIStore.getState().isTimelineOpen).toBe(true);
+    useUIStore.getState().closeTimeline();
+    expect(useUIStore.getState().isTimelineOpen).toBe(false);
   });
 
   it('confirm dialog request and close', () => {

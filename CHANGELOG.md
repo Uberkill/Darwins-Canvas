@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: rewind timeline
+
+### Added
+- A 30-second rewind buffer (a snapshot every 5 seconds, at most 6) recorded by the game loop, and a scrubber opened from the rewind button in the time controls: dragging restores a past world and pauses, Resume from here drops the abandoned future and continues, and Stay paused leaves the world stopped.
+- Snapshots clone the durable world and rebuild the scratchpad - terrain and world rules kept, in-flight work dropped like a reload (`docs/decisions/0008`). The buffer skips worlds over 600 creatures to bound memory.
+- On short landscape phones the day/night icon yields to the rewind button; the day count stays.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1635 unit tests passed, 6 probes skipped, across 208 files
+- Coverage 96.31% statements / 97.74% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: pause menu tab strip
 
 ### Changed

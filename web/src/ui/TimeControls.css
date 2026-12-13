@@ -24,9 +24,9 @@
     padding: 3px 6px 3px 4px;
   }
 
-  .time-icon-media {
-    width: 28px;
-    height: 28px;
+  /* No room for the day icon once rewind is in the row; the day count stays. */
+  .time-controls-media .time-icon-media {
+    display: none;
   }
 
   .badge-day-media {

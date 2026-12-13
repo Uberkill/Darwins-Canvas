@@ -16,6 +16,9 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 ### Time
 - The time controls offer pause/resume, 0.25x slow motion, 1x, 2x and 10x. Resuming returns to the last chosen speed; slow motion is hidden on short landscape phones where the HUD has no room for it.
 
+### Rewind
+- The rewind button in the time controls opens a scrubber over the last 30 seconds (a snapshot every 5 seconds, at most 6). Dragging restores a past world and pauses; "Resume from here" drops the abandoned future and continues from that point. In-flight work, war parties and experiments are not restored - they are re-derived, exactly like a reload (see `decisions/0008`). Worlds over 600 creatures skip the buffer to bound memory.
+
 ### Photo mode
 - The camera button in the terrarium header (or the pause menu's Photo button) hides the HUD, pauses the world and disarms the active god tool for a clean shot. A caption field names the image (default: the save name), Capture composites it through the postcard pipeline, and Escape or Exit returns to the game - resuming the previous speed only if it was running.
 

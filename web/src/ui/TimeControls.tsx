@@ -1,15 +1,18 @@
 import { useEffect, useState, useRef } from 'react'
-import { Sun, Moon, Play, Pause, FastForward, Snail, Zap } from 'lucide-react'
+import { Sun, Moon, Play, Pause, FastForward, Snail, RotateCcw, Zap } from 'lucide-react'
 import { worldRef } from '../engine/worldRef'
 import { audio } from '../engine/audioEngine'
 import { DAY_NIGHT_CYCLE_DURATION } from '../constants'
 import './TimeControls.css'
 import { useEngineStore } from '../store/useEngineStore';
+import { useUIStore } from '../store/useUIStore';
 
 export function TimeControls() {
   const timeScale = useEngineStore((s) => s.timeScale)
   const previousTimeScale = useEngineStore((s) => s.previousTimeScale)
   const setTimeScale = useEngineStore((s) => s.setTimeScale)
+  const isTimelineOpen = useUIStore((s) => s.isTimelineOpen)
+  const openTimeline = useUIStore((s) => s.openTimeline)
 
   const [day, setDay] = useState(1)
   const [isDayTime, setIsDayTime] = useState(true)
@@ -99,6 +102,16 @@ export function TimeControls() {
         aria-label="Speed 10x"
       >
         <Zap size={20} fill="currentColor" />
+      </button>
+      <button
+        className={`media-btn media-btn-rewind ${isTimelineOpen ? 'active' : 'inactive'}`}
+        onClick={() => {
+          audio.playUIClick()
+          openTimeline()
+        }}
+        aria-label="Rewind timeline"
+      >
+        <RotateCcw size={20} />
       </button>
     </div>
   )

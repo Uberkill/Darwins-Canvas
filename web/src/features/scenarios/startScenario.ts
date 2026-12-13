@@ -1,5 +1,6 @@
 import { worldRef, updateWorldDimensions, centerCamera, getAutoFitZoom, TERRAIN_CELL_SIZE } from '../../engine/worldRef'
 import { resetWorld } from '../../engine/entityManager'
+import { resetTimeline } from '../../engine/timeline'
 import { random, resetRandom, seedSession } from '../../engine/random'
 import { createStarterCreature } from '../../engine/starterWorld'
 import { TerrainGenerator } from '../../utils/terrainGenerator'
@@ -17,6 +18,7 @@ export async function startScenario(scenario: Scenario): Promise<void> {
   const world = worldRef.current
 
   resetWorld(world)
+  resetTimeline()
   world.totalTime = 0
   world.weather = 'CLEAR'
   world.timeOfDay = 0.1

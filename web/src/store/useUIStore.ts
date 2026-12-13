@@ -49,6 +49,10 @@ export const useUIStore = create<UIStore>()((set) => ({
   openPhotoMode: () => set({ isPhotoMode: true, isPauseMenuOpen: false, activeTool: 'POINTER' }),
   closePhotoMode: () => set({ isPhotoMode: false }),
 
+  isTimelineOpen: false,
+  openTimeline: () => set({ isTimelineOpen: true }),
+  closeTimeline: () => set({ isTimelineOpen: false }),
+
   isTabBlocked: false,
   setTabBlocked: (blocked) => set({ isTabBlocked: blocked }),
 

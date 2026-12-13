@@ -5,6 +5,7 @@ import { worldRef, setWorldDimensions, centerCamera, getAutoFitZoom, resetAnalyt
 import { getWorldWidth, getWorldHeight } from '../constants';
 import { setEntities, clearEntities } from '../engine/entityManager';
 import { resetRandom } from '../engine/random';
+import { resetTimeline } from '../engine/timeline';
 import { seedStarterWorld } from '../engine/starterWorld';
 import { dedupeCreatureAssets } from '../utils/creatureAssets';
 import { useEngineStore } from '../store/useEngineStore';
@@ -72,6 +73,8 @@ export function useSaves() {
     await useRewardsStore.getState().load();
     // A daily expedition seeds the PRNG; normal play must not inherit it.
     resetRandom();
+    // A loaded or new world starts a fresh rewind buffer.
+    resetTimeline();
     // Analytics are not persisted; never let a previous ecosystem's graph
     // bleed into this one (especially when loading an older save).
     resetAnalytics(worldRef.current);

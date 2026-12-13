@@ -82,6 +82,46 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (rewind timeline)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- The timeline scrubber's first real version (`engine/timeline.ts`,
+  `ui/TimelineBar.tsx`): the game loop records a snapshot every 5 simulated
+  seconds (max 6, a 30-second window); the rewind button in the time controls
+  opens a scrubber that restores snapshots, pauses the world and truncates the
+  abandoned future when the bar closes.
+- ADR `0008` records the snapshot boundary: the durable world is deep-cloned,
+  the scratchpad is rebuilt (terrain + world rules kept, in-flight work
+  dropped like a reload), the spatial grid is recreated, and worlds over 600
+  creatures skip the buffer to bound memory.
+- The buffer resets when a world is loaded or a scenario starts
+  (`executePlay`, `startScenario`), and on quit.
+- On short landscape phones the day/night icon yields to the rewind button.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1635 unit tests passed, 6 probes skipped, 208 files
+- Coverage 96.31% statements / 97.74% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Rewind polish: make the restored state obvious (a "rewound" hint) or tune
+   the snapshot cadence.
+2. Mutation testing for `collectionDB` and the tab lock; `saveSystem` is at
+   79.6%.
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- A new durable scratchpad field must be added to `cloneScratchpad` in
+  `timeline.ts`, or it silently vanishes on rewind.
+- A new world-entry path must call `resetTimeline()`.
+- The rewind button competes for HUD width at 568x320; the e2e HUD geometry
+  test measures it, and media-query display rules need specificity to beat the
+  base `.media-btn` / `.time-icon-media` rules.
+
 ## Session handover - 2026-12-13 (pause menu tab strip)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

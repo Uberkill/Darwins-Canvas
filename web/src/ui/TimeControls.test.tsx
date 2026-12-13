@@ -7,6 +7,7 @@ import { TimeControls } from './TimeControls'
 import { worldRef } from '../engine/worldRef'
 import { createMockWorld } from '../test/factories'
 import { useEngineStore } from '../store/useEngineStore'
+import { useUIStore } from '../store/useUIStore'
 import { stubRaf } from '../test/raf'
 import { DAY_NIGHT_CYCLE_DURATION } from '../constants'
 import { audio } from '../engine/audioEngine'
@@ -77,5 +78,15 @@ describe('TimeControls', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Resume simulation/ }))
     expect(useEngineStore.getState().timeScale).toBe(0.25)
+  })
+
+  it('opens the rewind timeline', () => {
+    useUIStore.setState({ isTimelineOpen: false })
+    render(<TimeControls />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rewind timeline' }))
+
+    expect(useUIStore.getState().isTimelineOpen).toBe(true)
+    useUIStore.setState({ isTimelineOpen: false })
   })
 })

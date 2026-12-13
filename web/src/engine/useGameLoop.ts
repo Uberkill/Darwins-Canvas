@@ -16,6 +16,7 @@ import { placeholderDrawing } from './starterWorld'
 import { buildCreature } from './creatureFactory'
 import { findLandSpawnPoint } from './spawnPoint'
 import { getRenderDpr } from '../constants'
+import { recordTimeline } from './timeline'
 
 const FIXED_TIME_STEP = 1000 / 60
 
@@ -111,6 +112,8 @@ export function useGameLoop(canvasRef: React.RefObject<HTMLCanvasElement | null>
         const dtSec = (FIXED_TIME_STEP / 1000) * steps
         AnalyticsSystem.update(world, dtSec);
         JournalSystem.update(world, dtSec);
+        // A short rewind buffer, recorded at its own interval (see timeline.ts).
+        recordTimeline(world);
       }
 
       // ─── Process Async Immigration Queue ───

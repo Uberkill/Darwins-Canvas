@@ -468,6 +468,11 @@ export interface UIStore {
   openPhotoMode:    () => void;
   closePhotoMode:   () => void;
 
+  /** The rewind scrubber is open; the world pauses while it is. */
+  isTimelineOpen:   boolean;
+  openTimeline:     () => void;
+  closeTimeline:    () => void;
+
   /** Another tab owns the running world; this one is paused and read-only. */
   isTabBlocked:     boolean;
   setTabBlocked:    (blocked: boolean) => void;

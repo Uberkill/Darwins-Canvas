@@ -4,6 +4,7 @@ import { useGameLoop } from './engine/useGameLoop'
 import { worldRef } from './engine/worldRef'
 import { audio } from './engine/audioEngine'
 import { resetWorld } from './engine/entityManager'
+import { resetTimeline } from './engine/timeline'
 import { Settings, Save, Check, AlertTriangle } from 'lucide-react'
 
 import { useSettingsStore } from './store/useSettingsStore'
@@ -56,6 +57,7 @@ import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 import { PhotoModeBar } from './ui/PhotoModeBar';
 import { PhotoButton } from './ui/PhotoButton';
+import { TimelineBar } from './ui/TimelineBar';
 
 /** Subscribe to creature count changes via a polling interval. */
 function useCreatureCount(): number {
@@ -73,6 +75,7 @@ function App() {
   const creatureCount = useCreatureCount()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
   const isPhotoMode   = useUIStore((s) => s.isPhotoMode)
+  const isTimelineOpen = useUIStore((s) => s.isTimelineOpen)
   const selectedCreatureId = useUIStore((s) => s.selectedCreatureId)
   const pendingCreature = useEngineStore((s) => s.pendingCreature)
   const uiScale       = useSettingsStore((s) => s.uiScale)
@@ -108,6 +111,7 @@ function App() {
       useEngineStore.getState().setTimeScale(1.0)
       useScenarioStore.getState().stop()
       resetWorld(worldRef.current)
+      resetTimeline()
       useEngineStore.getState().setActiveSaveSlot(null)
       audio.stopBGM()
     }
@@ -259,6 +263,9 @@ function App() {
 
       {/* Clean-view capture bar while the HUD is hidden */}
       {isPhotoMode && <PhotoModeBar canvasRef={canvasRef} />}
+
+      {/* Rewind scrubber over the running world */}
+      {isTimelineOpen && <TimelineBar />}
 
       {/* Creation Lab UI Full-Screen Modal */}
       <CreationPanel />
