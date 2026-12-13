@@ -1,6 +1,6 @@
 import type { Creature, Structure, WorldState } from '../types'
 import { creatureRole, grantSkill, SKILL_XP } from './skills'
-import { clanStructures, WORK_REACH } from './settlements'
+import { clanNest, clanStructures, WORK_REACH } from './settlements'
 
 /**
  * roles.ts - profession as behaviour, not just a label.
@@ -16,6 +16,9 @@ export const HEAL_LOW = 0.6
 export const ROLE_MIN_HUNGER = 40
 export const ROLE_ARRIVED = 80
 export const REPAIR_RATE = 3
+/** A guard challenges predators this close to the clan's nest. */
+export const GUARD_POST = 400
+export const GUARD_PANIC = 1.5
 
 function steerTo(creature: Creature, x: number, y: number): void {
   const dx = x - creature.x
@@ -78,6 +81,38 @@ function repairDamaged(world: WorldState, builder: Creature, dt: number): void {
   grantSkill(builder, 'BUILDER', SKILL_XP.TEND * dt)
 }
 
+/**
+ * A guard intercepts a hungry predator prowling near the nest and, in reach,
+ * keeps it panicking - presence as deterrence, not a new combat path.
+ */
+function guardSettlement(world: WorldState, guard: Creature, dt: number): void {
+  if (!guard.clanId) return
+  const nest = clanNest(world, guard.clanId)
+  if (!nest) return
+
+  let threat: Creature | undefined
+  let bestDistSq = ROLE_SIGHT * ROLE_SIGHT
+  for (const other of world.creatures) {
+    if (other.id === guard.id || other.health <= 0) continue
+    if (other.diet !== 'CARNIVORE' || other.clanId === guard.clanId || other.hunger >= 90) continue
+    const toNestX = other.x - nest.x
+    const toNestY = other.y - nest.y
+    if (toNestX * toNestX + toNestY * toNestY > GUARD_POST * GUARD_POST) continue
+    const dx = other.x - guard.x
+    const dy = other.y - guard.y
+    const distSq = dx * dx + dy * dy
+    if (distSq >= bestDistSq) continue
+    threat = other
+    bestDistSq = distSq
+  }
+  if (!threat) return
+
+  steerTo(guard, threat.x, threat.y)
+  if (bestDistSq > WORK_REACH * WORK_REACH) return
+  threat.panicTimer = Math.max(threat.panicTimer, GUARD_PANIC)
+  grantSkill(guard, 'GUARD', SKILL_XP.TEND * dt)
+}
+
 const ROLE_BUILDING = { FARMER: 'FARM', SHAMAN: 'SHRINE' } as const
 
 export function updateRoles(world: WorldState, dt: number): void {
@@ -97,6 +132,10 @@ export function updateRoles(world: WorldState, dt: number): void {
     }
     if (role.skill === 'BUILDER') {
       repairDamaged(world, creature, dt)
+      continue
+    }
+    if (role.skill === 'GUARD') {
+      guardSettlement(world, creature, dt)
       continue
     }
 

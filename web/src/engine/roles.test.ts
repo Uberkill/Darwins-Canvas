@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HEAL_RATE, REPAIR_RATE, ROLE_MIN_HUNGER, updateRoles } from './roles'
+import { GUARD_PANIC, HEAL_RATE, REPAIR_RATE, ROLE_MIN_HUNGER, updateRoles } from './roles'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { Creature, WorldState } from '../types'
 
@@ -111,6 +111,52 @@ describe('roles', () => {
     hut.health = 40
     updateRoles(world, 1)
     expect(hut.health).toBe(40)
+  })
+
+  it('sends a guard at a hungry predator near the nest', () => {
+    const world = createMockWorld()
+    world.clans = [{ id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    world.structures = [{
+      id: 'nest', type: 'NEST', x: 500, y: 500, clanId: 'clan-a',
+      health: 120, maxHealth: 120, progress: 1, wood: 4,
+    }]
+    const guard = createMockCreature({
+      id: 'guard', clanId: 'clan-a', x: 500, y: 500, hunger: 80, skills: { GUARD: 20 },
+    })
+    const raider = createMockCreature({
+      id: 'raider', diet: 'CARNIVORE', clanId: 'clan-b', x: 800, y: 500, hunger: 50,
+    })
+    world.creatures = [guard, raider]
+    guard.direction = { vx: 0, vy: 0 }
+
+    updateRoles(world, 1 / 60)
+
+    expect(guard.direction.vx).toBeGreaterThan(0)
+  })
+
+  it('intimidates a raider in reach and ignores a sated one', () => {
+    const world = createMockWorld()
+    world.clans = [{ id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    world.structures = [{
+      id: 'nest', type: 'NEST', x: 500, y: 500, clanId: 'clan-a',
+      health: 120, maxHealth: 120, progress: 1, wood: 4,
+    }]
+    const guard = createMockCreature({
+      id: 'guard', clanId: 'clan-a', x: 500, y: 500, hunger: 80, skills: { GUARD: 20 },
+    })
+    const raider = createMockCreature({
+      id: 'raider', diet: 'CARNIVORE', clanId: 'clan-b', x: 510, y: 500, hunger: 50, panicTimer: 0,
+    })
+    world.creatures = [guard, raider]
+
+    updateRoles(world, 1)
+    expect(raider.panicTimer).toBeGreaterThanOrEqual(GUARD_PANIC)
+    expect(guard.skills!.GUARD).toBeGreaterThan(20)
+
+    raider.panicTimer = 0
+    raider.hunger = 95
+    updateRoles(world, 1)
+    expect(raider.panicTimer).toBe(0)
   })
 
   it('sends an idle shaman back to the shrine', () => {

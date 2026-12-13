@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: guards defend the settlement
+
+### Added
+- A Guard-role creature now intercepts hungry predators prowling near its clan's nest and, once in reach, keeps them panicking - deterrence through presence, not a new combat path - while earning Guard XP.
+- Guards ignore sated predators and their own clan's hunters.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1465 unit tests passed, 6 probes skipped, across 183 files
+- Coverage 96.6% statements / 97.94% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: builders repair their settlement
 
 ### Added
