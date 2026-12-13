@@ -3,8 +3,10 @@ import { Map as MapIcon, X } from 'lucide-react'
 import { worldRef } from '../engine/worldRef'
 import { CAMERA_TILT } from '../constants'
 import { mapToWorldPoint, mapTransform } from '../utils/worldMap'
-import { DIET_COLORS, drawWorldMap } from '../utils/worldMapDraw'
+import { drawWorldMap } from '../utils/worldMapDraw'
+import { dietColor } from '../utils/palette'
 import { useUIStore } from '../store/useUIStore'
+import { useSettingsStore } from '../store/useSettingsStore'
 import { useEscapeKey } from '../hooks/useEscapeKey'
 import { useFocusTrap } from '../hooks/useFocusTrap'
 import './WorldMapModal.css'
@@ -19,6 +21,7 @@ import './WorldMapModal.css'
 export function WorldMapModal() {
   const isOpen = useUIStore((s) => s.isWorldMapOpen)
   const close = useUIStore((s) => s.closeWorldMap)
+  const colorBlindSafe = useSettingsStore((s) => s.colorBlindSafe)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   useFocusTrap(containerRef, isOpen)
@@ -30,13 +33,16 @@ export function WorldMapModal() {
       const canvas = canvasRef.current
       const ctx = canvas?.getContext('2d')
       if (!canvas || !ctx) return
-      drawWorldMap(ctx, worldRef.current, canvas.width, canvas.height, window.innerWidth, window.innerHeight)
+      drawWorldMap(
+        ctx, worldRef.current, canvas.width, canvas.height,
+        window.innerWidth, window.innerHeight, colorBlindSafe,
+      )
     }
     draw()
     // 1 Hz: the map is for orientation, not animation.
     const interval = setInterval(draw, 1000)
     return () => clearInterval(interval)
-  }, [isOpen])
+  }, [isOpen, colorBlindSafe])
 
   if (!isOpen) return null
 
@@ -84,9 +90,9 @@ export function WorldMapModal() {
         />
 
         <div className="world-map-legend">
-          <span className="legend-item"><span className="legend-dot" style={{ background: DIET_COLORS.HERBIVORE }} /> Herbivore</span>
-          <span className="legend-item"><span className="legend-dot" style={{ background: DIET_COLORS.OMNIVORE }} /> Omnivore</span>
-          <span className="legend-item"><span className="legend-dot" style={{ background: DIET_COLORS.CARNIVORE }} /> Carnivore</span>
+          <span className="legend-item"><span className="legend-dot" style={{ background: dietColor('HERBIVORE', colorBlindSafe) }} /> Herbivore</span>
+          <span className="legend-item"><span className="legend-dot" style={{ background: dietColor('OMNIVORE', colorBlindSafe) }} /> Omnivore</span>
+          <span className="legend-item"><span className="legend-dot" style={{ background: dietColor('CARNIVORE', colorBlindSafe) }} /> Carnivore</span>
           <span className="legend-item"><span className="legend-frame" /> Camera</span>
         </div>
         <p className="world-map-hint">Click anywhere on the map to move the camera there.</p>

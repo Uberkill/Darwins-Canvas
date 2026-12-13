@@ -20,6 +20,7 @@ describe('useSettingsStore', () => {
       largeText: false,
       highContrast: false,
       reducedMotion: false,
+      colorBlindSafe: false,
     });
   });
 
@@ -32,6 +33,7 @@ describe('useSettingsStore', () => {
     expect(state.largeText).toBe(false);
     expect(state.highContrast).toBe(false);
     expect(state.reducedMotion).toBe(false);
+    expect(state.colorBlindSafe).toBe(false);
   });
 
   it('toggles accessibility modes without touching audio', () => {

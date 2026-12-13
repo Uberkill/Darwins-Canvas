@@ -94,7 +94,8 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 
 ## Accessibility
 - Three persisted settings apply classes at the app root: **Large Text** scales the type tokens, **High Contrast** darkens muted text and borders, and **Reduced Motion** disables transitions and the drifting background. The UI scale remains separate.
-- Still open from the roadmap: a colour-blind-safe canvas palette, read-aloud labels and a "simple words" mode.
+- **Colour-Blind Safe** swaps the semantic diet palette (green/pink/purple) for blue/orange/violet wherever diet colour is drawn, starting with the world map dots and legend (`utils/palette.ts`). Clan and drawing colours are identity, not semantics, and stay as they are.
+- Still open from the roadmap: read-aloud labels and a "simple words" mode.
 
 ## Darwinpedia Collection
 Players can save individual creatures to a persistent catalog:

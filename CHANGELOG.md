@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: colour-blind-safe palette
+
+### Added
+- A Colour-Blind Safe setting that swaps the semantic diet palette (green/pink/purple) for blue/orange/violet, applied first to the world map dots and its legend (`utils/palette.ts`).
+- The palette is a pure lookup keyed by the player's setting; clan and drawing colours stay untouched as identity, not semantics.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1540 unit tests passed, 6 probes skipped, across 198 files
+- Coverage 96.25% statements / 97.7% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: creature share codes
 
 ### Added

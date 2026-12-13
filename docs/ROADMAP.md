@@ -70,8 +70,8 @@ Every feature below should serve at least two of those.
     Expeditions picker.
 15. **Accessibility pass.** ~~Colour-blind-safe palette option, larger type
     mode, read-aloud labels, and a "simple words" mode for younger players.~~
-    Partly shipped: Large Text, High Contrast and Reduced Motion settings; the
-    canvas palette, read-aloud and simple-words mode are open.
+    Partly shipped: Large Text, High Contrast, Reduced Motion and a
+    colour-blind-safe diet palette; read-aloud and simple-words mode are open.
 
 ## Tier 3 - Later (big bets)
 

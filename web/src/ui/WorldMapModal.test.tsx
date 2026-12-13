@@ -2,7 +2,9 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorldMapModal } from './WorldMapModal'
 import { drawWorldMap } from '../utils/worldMapDraw'
+import { DIET_COLORS_SAFE } from '../utils/palette'
 import { useUIStore } from '../store/useUIStore'
+import { useSettingsStore } from '../store/useSettingsStore'
 import { worldRef } from '../engine/worldRef'
 import { createMockCreature, createMockPlant, createMockWorld } from '../test/factories'
 import { createFakeContext, stubCanvasContext } from '../test/fakeCanvas'
@@ -23,6 +25,16 @@ describe('drawWorldMap', () => {
     expect(ctx.fillRect).toHaveBeenCalledTimes(1 + 4 + 2)
     expect(ctx.arc).toHaveBeenCalledTimes(2)
     expect(ctx.strokeRect).toHaveBeenCalledTimes(2)
+  })
+
+  it('uses the colour-blind-safe diet set when asked', () => {
+    const ctx = createFakeContext()
+    const world = createMockWorld()
+    world.creatures = [createMockCreature({ diet: 'CARNIVORE' })]
+
+    drawWorldMap(ctx, world, 400, 300, 800, 600, true)
+
+    expect(ctx.fillStyle).toBe(DIET_COLORS_SAFE.CARNIVORE)
   })
 
   it('draws without terrain', () => {
@@ -63,6 +75,16 @@ describe('WorldMapModal', () => {
     expect(screen.getByRole('dialog', { name: 'World map' })).toBeInTheDocument()
     expect(screen.getByText('Herbivore')).toBeInTheDocument()
     expect(screen.getByText('Camera')).toBeInTheDocument()
+  })
+
+  it('shows the safe palette in the legend when enabled', () => {
+    useSettingsStore.setState({ colorBlindSafe: true })
+    render(<WorldMapModal />)
+
+    const dot = screen.getByText('Herbivore').parentElement?.querySelector('.legend-dot')
+    expect(dot?.getAttribute('style')).toContain('rgb(54, 197, 240)')
+
+    useSettingsStore.setState({ colorBlindSafe: false })
   })
 
   it('moves the camera to a clicked spot and stops tracking', () => {

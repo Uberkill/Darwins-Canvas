@@ -10,7 +10,7 @@ vi.mock('../../engine/audioEngine', () => ({
 describe('SettingsControls', () => {
   beforeEach(() => {
     useSettingsStore.setState({
-      largeText: false, highContrast: false, reducedMotion: false, uiScale: 1.0,
+      largeText: false, highContrast: false, reducedMotion: false, colorBlindSafe: false, uiScale: 1.0,
     })
   })
 
@@ -22,9 +22,11 @@ describe('SettingsControls', () => {
 
     fireEvent.click(largeText)
     fireEvent.click(screen.getByRole('button', { name: 'Reduced Motion' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Colour-Blind Safe' }))
 
     expect(useSettingsStore.getState().largeText).toBe(true)
     expect(useSettingsStore.getState().reducedMotion).toBe(true)
+    expect(useSettingsStore.getState().colorBlindSafe).toBe(true)
     expect(screen.getByRole('button', { name: 'Large Text' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

@@ -2,6 +2,7 @@ import type { WorldState } from '../types'
 import { CAMERA_TILT } from '../constants'
 import { TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { cameraViewport, mapTransform, worldToMapPoint } from './worldMap'
+import { dietColor } from './palette'
 
 export const MAP_TERRAIN_COLORS: Record<number, string> = {
   0: '#4CA8D1', // water
@@ -9,12 +10,6 @@ export const MAP_TERRAIN_COLORS: Record<number, string> = {
   2: '#84C270', // grass
   3: '#979A9E', // rock
   4: '#2F6B3A', // thicket
-}
-
-export const DIET_COLORS: Record<string, string> = {
-  HERBIVORE: '#00A67C',
-  OMNIVORE: '#8E5BD0',
-  CARNIVORE: '#D84277',
 }
 
 /**
@@ -29,6 +24,7 @@ export function drawWorldMap(
   height: number,
   viewportWidth: number,
   viewportHeight: number,
+  colorBlindSafe = false,
 ): void {
   const transform = mapTransform(world.worldWidth, world.worldHeight * CAMERA_TILT, width, height)
 
@@ -66,7 +62,7 @@ export function drawWorldMap(
   for (const creature of world.creatures) {
     const point = worldToMapPoint(transform, creature.x, creature.y * CAMERA_TILT)
     ctx.beginPath()
-    ctx.fillStyle = DIET_COLORS[creature.diet] ?? '#4A3B32'
+    ctx.fillStyle = dietColor(creature.diet, colorBlindSafe)
     ctx.arc(point.x, point.y, 2.5, 0, Math.PI * 2)
     ctx.fill()
   }

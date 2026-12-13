@@ -13,6 +13,7 @@ export const useSettingsStore = create<SettingsStore>()(
       largeText: false,
       highContrast: false,
       reducedMotion: false,
+      colorBlindSafe: false,
       setSettings: (settings) => set((state) => {
         const newState = { ...state, ...settings };
         audio.setVolumes(newState.masterVolume, newState.sfxVolume, newState.musicVolume);
