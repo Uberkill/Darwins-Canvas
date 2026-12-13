@@ -438,11 +438,7 @@ export function PauseMenuModal() {
                 </>
               )}
 
-              <div className="pause-section-title">Options</div>
-
-              <button className="pause-btn" onClick={() => setActiveTab('research')}>
-                <FlaskConical size={24} /> Research
-              </button>
+              <div className="pause-section-title">Your world</div>
 
               <button className="pause-btn" onClick={() => setActiveTab('clans')}>
                 <Users size={24} /> Clans
@@ -456,9 +452,17 @@ export function PauseMenuModal() {
                 <History size={24} /> Chronicle
               </button>
 
+              <div className="pause-section-title">Progress</div>
+
+              <button className="pause-btn" onClick={() => setActiveTab('research')}>
+                <FlaskConical size={24} /> Research
+              </button>
+
               <button className="pause-btn" onClick={() => setActiveTab('powers')}>
                 <Sparkles size={24} /> Powers
               </button>
+
+              <div className="pause-section-title">Lab</div>
 
               <button className="pause-btn" onClick={() => setActiveTab('experiments')}>
                 <Microscope size={24} /> Experiments
@@ -468,8 +472,10 @@ export function PauseMenuModal() {
                 <Dna size={24} /> Breeding Lab
               </button>
 
+              <div className="pause-section-title">Game</div>
+
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
-                <Settings size={24} /> Audio & UI Scale
+                <Settings size={24} /> Settings
               </button>
 
               <button className="pause-btn" onClick={handleBrowseExpeditions}>

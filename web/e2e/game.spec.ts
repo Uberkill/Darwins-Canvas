@@ -234,7 +234,7 @@ test.describe("Darwin's Canvas E2E Flow", () => {
 
     await page.locator('.settings-btn-top-right').click();
     await expect(page.locator('.pause-modal')).toBeVisible();
-    await page.getByRole('button', { name: /Audio & UI Scale/i }).click();
+    await page.locator('.pause-modal').getByRole('button', { name: 'Settings' }).click();
 
     const master = page.locator('.settings-slider-row input[type="range"]').first();
     const readout = page.locator('.settings-value').first();

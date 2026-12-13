@@ -82,6 +82,41 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (scene photo button and pause menu grouping)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Photo mode is now reachable from the terrarium header (camera button,
+  `ui/PhotoButton.tsx`) as well as the pause menu.
+- The pause menu's flat Options list is grouped into Your world / Progress /
+  Lab / Game, and "Audio & UI Scale" became "Settings"; the e2e locators are
+  scoped to `.pause-modal` because the HUD keeps its "Open Settings" button.
+- Deliberately not moved into Settings yet: the deep panels (Clans,
+  Settlements, Chronicle, Research, Powers, Experiments, Breeding) stay one
+  click from the pause screen until the consolidation is decided.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1621 unit tests passed, 6 probes skipped, 206 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Decide the deeper pause-menu consolidation (a tab strip, or moving the Lab
+   into Settings).
+2. Timeline scrubber (the big one) - design the snapshot/restore boundary
+   first.
+3. Mutation testing for `collectionDB` and the tab lock; `saveSystem` is at
+   79.6%.
+
+### Drift checks
+- Header buttons share the `tutorial-button` style; a sixth one may crowd the
+  phone HUD that e2e measures at 568x320.
+- Renaming pause-menu entries breaks e2e locators - scope them to
+  `.pause-modal`, never the bare page.
+
 ## Session handover - 2026-12-13 (photo mode)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

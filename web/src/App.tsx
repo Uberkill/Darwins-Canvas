@@ -55,6 +55,7 @@ import { DeathPostMortems } from './features/postmortem/DeathPostMortems';
 import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 import { PhotoModeBar } from './ui/PhotoModeBar';
+import { PhotoButton } from './ui/PhotoButton';
 
 /** Subscribe to creature count changes via a polling interval. */
 function useCreatureCount(): number {
@@ -188,6 +189,7 @@ function App() {
             {isPlaying && <MapButton />}
             {isPlaying && <StatsButton />}
             {isPlaying && <CollectionButton />}
+            {isPlaying && <PhotoButton />}
           </div>
           
           {isPlaying && <TimeControls />}

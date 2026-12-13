@@ -235,7 +235,7 @@ describe('PauseMenuModal', () => {
     expect(screen.getByText('JOURNAL PANEL')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
 
-    fireEvent.click(screen.getByRole('button', { name: /Audio & UI Scale/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(screen.getByText('SETTINGS CONTROLS')).toBeInTheDocument()
     expect(screen.getByText('CHECK UPDATES')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Apply & Back/ }))

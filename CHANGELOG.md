@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: photo in the scene, grouped pause menu
+
+### Changed
+- Photo mode now has a camera button in the terrarium header, so it is one tap from the scene instead of pause-menu-only.
+- The pause menu's flat Options list is grouped into Your world, Progress, Lab and Game sections, and "Audio & UI Scale" is now "Settings".
+
+### Verified
+- Lint and strict TypeScript clean
+- 1621 unit tests passed, 6 probes skipped, across 206 files
+- Coverage 96.3% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: photo mode
 
 ### Added

@@ -77,7 +77,7 @@ test.describe('Touch devices', () => {
 
     await page.locator('.settings-btn-top-right').tap();
     await expect(page.locator('.pause-modal')).toBeVisible();
-    await page.getByRole('button', { name: /Audio & UI Scale/i }).tap();
+    await page.locator('.pause-modal').getByRole('button', { name: 'Settings' }).tap();
 
     // 0.8x would shrink every 44px target below the touch floor.
     await expect(page.locator('.scale-btn[data-scale="0.8"]')).toBeHidden();
