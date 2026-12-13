@@ -82,6 +82,39 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (pause menu tab strip)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- The pause menu is a two-level strip now: Menu / Journal / World (Clans,
+  Settlements, Chronicle) / Progress (Research, Powers) / Lab (Experiments,
+  Breeding) / Settings. Each group remembers its last panel; the per-panel
+  Back buttons and the duplicated main-screen shortcuts are gone.
+- "Audio & UI Scale" is renamed "Settings" (e2e locators are scoped to
+  `.pause-modal` so they cannot hit the HUD's "Open Settings" button).
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1621 unit tests passed, 6 probes skipped, 206 files
+- Coverage 96.3% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Timeline scrubber (the big one) - design the snapshot/restore boundary
+   first.
+2. Mutation testing for `collectionDB` and the tab lock; `saveSystem` is at
+   79.6%.
+3. Pick the next item from `ROADMAP.md` Tier 2.
+
+### Drift checks
+- A horizontally scrolling strip inside the pause modal makes Playwright's
+  tap unstable ("element is not stable"); keep the strips wrapping, not
+  scrollable.
+- Renaming pause-menu entries breaks both unit tests and e2e locators - update
+  them in the same batch and scope e2e to `.pause-modal`.
+
 ## Session handover - 2026-12-13 (scene photo button and pause menu grouping)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

@@ -35,7 +35,7 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.locator('.pause-modal')).toBeVisible();
     await page.getByRole('button', { name: /Journal/i }).click();
     await expect(page.locator('.journal-entry', { hasText: 'planted food' }).first()).toBeVisible();
-    await page.getByRole('button', { name: /Back/i }).click();
+    await page.getByRole('button', { name: 'Menu' }).click();
 
     // Postcard downloads a PNG (desktop Chromium has no share sheet for files).
     const downloadPromise = page.waitForEvent('download');

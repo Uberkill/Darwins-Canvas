@@ -231,9 +231,8 @@ describe('PauseMenuModal', () => {
   it('switches between the journal and settings tabs', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Journal/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Journal' }))
     expect(screen.getByText('JOURNAL PANEL')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(screen.getByText('SETTINGS CONTROLS')).toBeInTheDocument()
@@ -246,71 +245,77 @@ describe('PauseMenuModal', () => {
   it('opens the research tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Research/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Progress' }))
     expect(screen.getByText('RESEARCH PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
   it('opens the clans tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Clans/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'World' }))
     expect(screen.getByText('CLAN PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
   it('opens the settlements tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Settlements/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'World' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Settlements' }))
     expect(screen.getByText('SETTLEMENT PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
   it('opens the chronicle tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Chronicle/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'World' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Chronicle' }))
     expect(screen.getByText('CHRONICLE PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
   it('opens the powers tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Powers/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Progress' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Powers' }))
     expect(screen.getByText('POWERS PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
   it('opens the experiments tab and comes back', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Experiments/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }))
     expect(screen.getByText('EXPERIMENTS PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
   })
 
-  it('opens the breeding lab and comes back', () => {
+  it('opens the breeding lab and remembers the last panel', () => {
     render(<PauseMenuModal />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Breeding Lab/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Breeding Lab' }))
     expect(screen.getByText('BREEDING PANEL')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
-    expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
+    // Leaving and coming back lands on the same panel, not the first one.
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lab' }))
+    expect(screen.getByText('BREEDING PANEL')).toBeInTheDocument()
   })
 
   it('opens the field guide and closes the pause menu', () => {

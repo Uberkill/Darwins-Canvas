@@ -74,6 +74,63 @@
   overscroll-behavior: contain;
 }
 
+.pause-tab-strip,
+.pause-subtab-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.pause-tab {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  border: 3px solid var(--color-border);
+  background: white;
+  color: var(--color-text-muted);
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pause-tab:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+.pause-tab.active {
+  background: var(--color-tertiary);
+  border-color: white;
+  color: white;
+  box-shadow: 0 3px 0 var(--color-tertiary-shadow);
+}
+
+.pause-subtab {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-base);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.pause-subtab.active {
+  background: var(--color-secondary);
+  border-color: var(--color-text);
+}
+
+@media (pointer: coarse) {
+  .pause-tab,
+  .pause-subtab {
+    min-height: 44px;
+  }
+}
+
 .share-code-box {
   display: flex;
   flex-direction: column;

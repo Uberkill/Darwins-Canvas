@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope, Dna, ClipboardCopy } from 'lucide-react'
+import { Play, Save, LogOut, Check, Download, Upload, Camera, Compass, HelpCircle, ClipboardCopy } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import { decodeShareCode, encodeShareCode } from '../utils/shareCode'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
@@ -23,6 +23,27 @@ import { SettingsControls } from './components/SettingsControls';
 import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
 type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers' | 'experiments' | 'breeding'
+
+type TabGroupId = 'menu' | 'journal' | 'world' | 'progress' | 'lab' | 'settings'
+
+interface TabGroup {
+  id: TabGroupId
+  label: string
+  tabs: PauseTab[]
+}
+
+/**
+ * The pause menu's sections. The main screen is one pill; each other group
+ * opens its first panel and shows a sub-strip when it holds more than one.
+ */
+const TAB_GROUPS: TabGroup[] = [
+  { id: 'menu', label: 'Menu', tabs: ['main'] },
+  { id: 'journal', label: 'Journal', tabs: ['journal'] },
+  { id: 'world', label: 'World', tabs: ['clans', 'settlements', 'chronicle'] },
+  { id: 'progress', label: 'Progress', tabs: ['research', 'powers'] },
+  { id: 'lab', label: 'Lab', tabs: ['experiments', 'breeding'] },
+  { id: 'settings', label: 'Settings', tabs: ['settings'] },
+]
 
 const TAB_TITLES: Record<PauseTab, string> = {
   main: 'Paused',
@@ -49,6 +70,8 @@ export function PauseMenuModal() {
   const [saveError, setSaveError] = useState(false)
   const [transferError, setTransferError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<PauseTab>('main')
+  // Each group remembers its last panel, so returning to World lands where you left it.
+  const lastTabRef = useRef<Partial<Record<TabGroupId, PauseTab>>>({})
   const [showSlotPicker, setShowSlotPicker] = useState(false)
   const [showCode, setShowCode] = useState(false)
   const [shareCode, setShareCode] = useState('')
@@ -81,6 +104,19 @@ export function PauseMenuModal() {
   useEscapeKey(isOpen, close)
 
   if (!isOpen) return null
+
+  const groupOfTab = (tab: PauseTab) => TAB_GROUPS.find((group) => group.tabs.includes(tab))
+  const activeGroup = groupOfTab(activeTab)
+
+  const selectTab = (tab: PauseTab) => {
+    setActiveTab(tab)
+    const group = groupOfTab(tab)
+    if (group) lastTabRef.current[group.id] = tab
+  }
+
+  const openGroup = (group: TabGroup) => {
+    selectTab(lastTabRef.current[group.id] ?? group.tabs[0])
+  }
 
   const handleManualSave = async () => {
     if (!activeSaveSlot || isSaving) return
@@ -302,6 +338,34 @@ export function PauseMenuModal() {
         </div>
 
         <div className="pause-content">
+          <nav className="pause-tab-strip" aria-label="Pause menu sections">
+            {TAB_GROUPS.map((group) => (
+              <button
+                key={group.id}
+                className={`pause-tab ${activeGroup?.id === group.id ? 'active' : ''}`}
+                aria-pressed={activeGroup?.id === group.id}
+                onClick={() => openGroup(group)}
+              >
+                {group.label}
+              </button>
+            ))}
+          </nav>
+
+          {activeGroup && activeGroup.tabs.length > 1 && (
+            <div className="pause-subtab-strip" role="group" aria-label={`${activeGroup.label} panels`}>
+              {activeGroup.tabs.map((tab) => (
+                <button
+                  key={tab}
+                  className={`pause-subtab ${activeTab === tab ? 'active' : ''}`}
+                  aria-pressed={activeTab === tab}
+                  onClick={() => selectTab(tab)}
+                >
+                  {TAB_TITLES[tab]}
+                </button>
+              ))}
+            </div>
+          )}
+
           {activeTab === 'main' ? (
             <>
               <button className="pause-btn primary" onClick={close}>
@@ -388,13 +452,6 @@ export function PauseMenuModal() {
                 <button
                   className="pause-btn"
                   style={{ flex: 1 }}
-                  onClick={() => setActiveTab('journal')}
-                >
-                  <BookOpen size={20} /> Journal
-                </button>
-                <button
-                  className="pause-btn"
-                  style={{ flex: 1 }}
                   onClick={handlePostcard}
                 >
                   <Camera size={20} /> Postcard
@@ -438,45 +495,7 @@ export function PauseMenuModal() {
                 </>
               )}
 
-              <div className="pause-section-title">Your world</div>
-
-              <button className="pause-btn" onClick={() => setActiveTab('clans')}>
-                <Users size={24} /> Clans
-              </button>
-
-              <button className="pause-btn" onClick={() => setActiveTab('settlements')}>
-                <Home size={24} /> Settlements
-              </button>
-
-              <button className="pause-btn" onClick={() => setActiveTab('chronicle')}>
-                <History size={24} /> Chronicle
-              </button>
-
-              <div className="pause-section-title">Progress</div>
-
-              <button className="pause-btn" onClick={() => setActiveTab('research')}>
-                <FlaskConical size={24} /> Research
-              </button>
-
-              <button className="pause-btn" onClick={() => setActiveTab('powers')}>
-                <Sparkles size={24} /> Powers
-              </button>
-
-              <div className="pause-section-title">Lab</div>
-
-              <button className="pause-btn" onClick={() => setActiveTab('experiments')}>
-                <Microscope size={24} /> Experiments
-              </button>
-
-              <button className="pause-btn" onClick={() => setActiveTab('breeding')}>
-                <Dna size={24} /> Breeding Lab
-              </button>
-
-              <div className="pause-section-title">Game</div>
-
-              <button className="pause-btn" onClick={() => setActiveTab('settings')}>
-                <Settings size={24} /> Settings
-              </button>
+              <div className="pause-section-title">More</div>
 
               <button className="pause-btn" onClick={handleBrowseExpeditions}>
                 <Compass size={24} /> Expeditions
@@ -503,61 +522,21 @@ export function PauseMenuModal() {
               </button>
             </>
           ) : activeTab === 'journal' ? (
-            <>
-              <JournalPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <JournalPanel />
           ) : activeTab === 'research' ? (
-            <>
-              <ResearchPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <ResearchPanel />
           ) : activeTab === 'clans' ? (
-            <>
-              <ClanPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <ClanPanel />
           ) : activeTab === 'settlements' ? (
-            <>
-              <SettlementPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <SettlementPanel />
           ) : activeTab === 'chronicle' ? (
-            <>
-              <ChroniclePanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <ChroniclePanel />
           ) : activeTab === 'powers' ? (
-            <>
-              <PowersPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <PowersPanel />
           ) : activeTab === 'experiments' ? (
-            <>
-              <ExperimentsPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <ExperimentsPanel />
           ) : activeTab === 'breeding' ? (
-            <>
-              <BreedingPanel />
-              <button className="pause-btn" onClick={() => setActiveTab('main')}>
-                <Check size={24} /> Back
-              </button>
-            </>
+            <BreedingPanel />
           ) : (
             <>
               <SettingsControls />

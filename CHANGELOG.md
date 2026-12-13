@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: pause menu tab strip
+
+### Changed
+- The pause menu is now a two-level tab strip (Menu / Journal / World / Progress / Lab / Settings) instead of a long list of buttons; groups with several panels show a sub-strip and remember their last panel, and the per-panel Back buttons and duplicated main-screen shortcuts are gone.
+- Menu entries were renamed with the strip: "Audio & UI Scale" is "Settings".
+
+### Verified
+- Lint and strict TypeScript clean
+- 1621 unit tests passed, 6 probes skipped, across 206 files
+- Coverage 96.3% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - UI: photo in the scene, grouped pause menu
 
 ### Changed

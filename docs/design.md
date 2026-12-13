@@ -19,6 +19,9 @@ If a user is procedurally generating a massive map, the UI invokes a race-condit
 ### Photo mode
 - The camera button in the terrarium header (or the pause menu's Photo button) hides the HUD, pauses the world and disarms the active god tool for a clean shot. A caption field names the image (default: the save name), Capture composites it through the postcard pipeline, and Escape or Exit returns to the game - resuming the previous speed only if it was running.
 
+### Pause menu
+- Two-level navigation: Menu (resume, save, share code, postcard/photo, quit), Journal, World (Clans, Settlements, Chronicle), Progress (Research, Powers), Lab (Experiments, Breeding) and Settings. Groups with several panels show a sub-strip and remember the last one you opened.
+
 ### Keyboard
 - `1`-`9`: select god tools in toolbar order (Pointer, Grab, Smite, Heal, Feed, Lure, Clone, Thicket, Bloom - the last needs research)
 - `Space`: pause or resume the simulation (resumes at the previous speed)
