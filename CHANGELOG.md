@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: day streaks and calendar
+
+### Added
+- A persisted day streak (`features/streaks`, localStorage): entering any world marks the day, consecutive days extend the streak, a gap restarts it and the best is kept.
+- A 28-day calendar in the Expeditions picker beside the Daily Terrarium, with played days filled and today ringed.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1504 unit tests passed, 6 probes skipped, across 191 files
+- Coverage 96.44% statements / 97.8% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: guided lesson mode
 
 ### Added

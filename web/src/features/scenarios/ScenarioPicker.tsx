@@ -4,6 +4,7 @@ import { useScenarioStore } from './useScenarioStore'
 import { ScenarioIcon } from './ScenarioIcon'
 import { audio } from '../../engine/audioEngine'
 import type { Scenario } from './scenarioTypes'
+import { StreakCalendar } from '../streaks/StreakCalendar'
 import './ScenarioPicker.css'
 
 interface Props {
@@ -30,6 +31,8 @@ export function ScenarioPicker({ onStart }: Props) {
       <p className="scenario-picker-sub">
         Self-contained challenges in the same terrarium. Your save slots are untouched.
       </p>
+
+      <StreakCalendar />
 
       <div className="scenario-list">
         {cards.map(({ scenario, subtitle }) => {

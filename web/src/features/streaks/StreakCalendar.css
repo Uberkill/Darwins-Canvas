@@ -1,0 +1,51 @@
+.streak-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--color-bg-base);
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-md);
+}
+
+.streak-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.streak-flame {
+  font-weight: 900;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.streak-best {
+  font-weight: 800;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.streak-grid {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 4px;
+}
+
+.streak-day {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: white;
+  border: 1.5px solid var(--color-border);
+}
+
+.streak-day.played {
+  background: var(--color-tertiary);
+  border-color: var(--color-text);
+}
+
+.streak-day.today {
+  outline: 2px solid var(--color-text);
+  outline-offset: 1px;
+}

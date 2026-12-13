@@ -6,7 +6,8 @@ import { audio } from './engine/audioEngine'
 import { resetWorld } from './engine/entityManager'
 import { Settings, Save, Check, AlertTriangle } from 'lucide-react'
 
-import { useSettingsStore } from './store/useSettingsStore';
+import { useSettingsStore } from './store/useSettingsStore'
+import { useStreakStore } from './features/streaks/useStreakStore';
 import { useEngineStore } from './store/useEngineStore';
 import { AudioController } from './components/AudioController';
 import { FAB } from './ui/FAB'
@@ -82,6 +83,7 @@ function App() {
   useEffect(() => {
     if (isPlaying) {
       audio.startBGM()
+      useStreakStore.getState().recordToday()
     }
   }, [isPlaying])
 

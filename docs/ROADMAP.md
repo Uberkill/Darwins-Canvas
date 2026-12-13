@@ -65,7 +65,9 @@ Every feature below should serve at least two of those.
 13. **Achievements album.** ~~Milestones exist; give them a home with set
     completion rewards.~~ Shipped: the trophy shelf opens into an album, and
     completing it pays a one-time bonus.
-14. **Streaks and a daily calendar.** Build on the Daily Terrarium.
+14. **Streaks and a daily calendar.** ~~Build on the Daily Terrarium.~~
+    Shipped: a persisted day streak with a best, and a 28-day calendar in the
+    Expeditions picker.
 15. **Accessibility pass.** ~~Colour-blind-safe palette option, larger type
     mode, read-aloud labels, and a "simple words" mode for younger players.~~
     Partly shipped: Large Text, High Contrast and Reduced Motion settings; the

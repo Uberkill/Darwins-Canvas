@@ -193,6 +193,9 @@ Players can save individual creatures to a persistent catalog:
 - Derivable from the catalog: diets (3), movements (3), sizes (3) and the full 27 species grid. Nothing is stored, so sets can never drift from collected data.
 - Completed sets are badged in the catalog strip.
 
+### Streaks & Calendar
+- Entering any world marks the local calendar day (`features/streaks`, localStorage): consecutive days extend the streak, a gap restarts it and the best is kept. The Expeditions picker shows a 28-day calendar beside the Daily Terrarium.
+
 ### Experiments (predict-then-observe)
 - The pause-menu Experiments tab runs one hypothesis at a time (`engine/experiments.ts`): the game applies exactly one treatment (remove every carnivore, plant a bloom, call a drought), measures a number before and after a 60-second window, and reports whether the observed direction matched the prediction. Running and last verdict live in the scratchpad - transient, never saved.
 - The same tab runs a guided lesson (`engine/lessons.ts`): three steps, each asking the player's own prediction before the experiment runs; the verdicts collect into a plain-text summary that can be copied for a class.
