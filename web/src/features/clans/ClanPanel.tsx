@@ -4,6 +4,7 @@ import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
 import { otherClanId, relationsOf, stance } from '../../engine/relations'
 import type { Stance } from '../../engine/relations'
+import { DiplomacyPanel } from './DiplomacyPanel'
 import './ClanPanel.css'
 
 interface ClanTie {
@@ -144,6 +145,8 @@ export function ClanPanel() {
       <p className="clan-panel-hint">
         Ideas spread by teaching nearby clan mates and are lost when the last holder dies.
       </p>
+
+      <DiplomacyPanel />
     </div>
   )
 }

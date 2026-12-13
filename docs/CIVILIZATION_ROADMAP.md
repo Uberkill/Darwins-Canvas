@@ -334,8 +334,9 @@ shows the strongest ties. War now has war parties that march on enemy nests and
 a war-exhaustion clock that forces peace; friendly settlements trade stockpiles,
 allies stop border friction, allied trade carries memes between cultures, and
 allies are dragged toward each other's wars. Per-clan devotion meters and
-shrine offerings are shipped too; the Faith/Fear power tree and formal
-diplomacy remain.
+shrine offerings are shipped too, as is the Faith/Fear power tree, and the
+Clans tab now lets the player spend devotion to warm, incite or broker peace
+between clans. Formal treaties and alliance pacts chosen by the player remain.
 
 ### Phase 4 - Chronicle and share (medium)
 Chapter generation, the Hall of Fame, the saga postcard, civilization

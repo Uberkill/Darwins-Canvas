@@ -1,0 +1,148 @@
+.diplomacy-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.diplomacy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.diplomacy-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--color-text-muted);
+}
+
+.diplomacy-pool {
+  display: flex;
+  gap: 6px;
+}
+
+.diplomacy-pool-item {
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.diplomacy-pool-item.faith {
+  background: var(--color-tertiary);
+}
+
+.diplomacy-pool-item.fear {
+  background: var(--color-text);
+  color: white;
+}
+
+.diplomacy-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diplomacy-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: white;
+  border: 2px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.diplomacy-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.diplomacy-clan {
+  font-weight: 900;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.diplomacy-stance {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--color-border);
+  background: var(--color-bg-base);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.diplomacy-stance.ally,
+.diplomacy-stance.friendly {
+  background: var(--color-secondary);
+  border-color: var(--color-text);
+}
+
+.diplomacy-stance.war {
+  background: var(--color-danger);
+  border-color: var(--color-text);
+  color: white;
+}
+
+.diplomacy-stance.wary {
+  background: #F0E4D6;
+}
+
+.diplomacy-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.diplomacy-btn {
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-text);
+  background: var(--color-bg-base);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.diplomacy-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.diplomacy-btn.gift {
+  background: var(--color-tertiary);
+}
+
+.diplomacy-btn.incite {
+  background: #F0E4D6;
+}
+
+.diplomacy-btn.peace {
+  background: var(--color-secondary);
+}
+
+@media (pointer: coarse) {
+  .diplomacy-btn {
+    min-height: 44px;
+  }
+}

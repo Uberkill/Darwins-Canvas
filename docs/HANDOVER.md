@@ -81,6 +81,41 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-13 (divine diplomacy)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- `engine/diplomacy.ts` plus the Diplomacy section of the Clans tab: the
+  player spends devotion on a clan pair - Gift (+15, 10 faith), Incite (-20,
+  10 fear) and Peace (15 faith, at war only, sets the uneasy-peace value and
+  clears the war clock).
+- Pairs list wars first, capped at 8; every action writes a PLAYER_TOOL
+  journal line, and inciting across the war line also writes `warDeclared`.
+- No new saved state: relations, war clocks and devotion were already
+  persisted or transient as before.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1585 unit tests passed, 6 probes skipped, 204 files
+- Coverage 96.27% statements / 97.74% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Slow motion (0.25x) and photo mode, or the timeline scrubber.
+2. Mutation testing on `reproduction` (57.6%) per `QUALITY.md`.
+3. More diplomacy depth: player-brokered alliances, treaties, or clan
+   schisms.
+
+### Drift checks
+- Diplomacy moves relations only through `adjustRelation`; war parties and
+  clocks key off the relation, so never write a relation value directly.
+- `brokerPeace` reuses `PEACE_VALUE` from `war.ts` - the exhausted-peace value
+  stays one fact.
+- The three defensive `!pair || !spendDevotion` guards in `diplomacy.ts` are
+  unreachable through the `can*` checks and are left uncovered on purpose.
+
 ## Session handover - 2026-12-13 (Darwinpedia and journal search)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

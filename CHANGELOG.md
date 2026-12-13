@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: divine diplomacy
+
+### Added
+- A Diplomacy section in the Clans tab: the player spends the devotion pool to steer a living clan pair - Gift (+15 relation for 10 faith), Incite (-20 for 10 fear) and, during a war, Peace (15 faith, forces the uneasy-peace value and drops the war clock).
+- `engine/diplomacy.ts` owns the logic and lists at most 8 pairs, wars first; each intervention writes a player-action line to the Field Journal, and brokered peace disbands the war parties on their next tick.
+- No new saved state: relations, war clocks and devotion were already persisted or transient as before.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1585 unit tests passed, 6 probes skipped, across 204 files
+- Coverage 96.27% statements / 97.74% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: Darwinpedia search and sort, journal search
 
 ### Added
