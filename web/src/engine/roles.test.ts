@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { HEAL_RATE, ROLE_MIN_HUNGER, updateRoles } from './roles'
+import { HEAL_RATE, REPAIR_RATE, ROLE_MIN_HUNGER, updateRoles } from './roles'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { Creature, WorldState } from '../types'
 
@@ -68,6 +68,49 @@ describe('roles', () => {
     }]])
     updateRoles(world, 1)
     expect(healer.direction).toEqual({ vx: 0, vy: 0 })
+  })
+
+  it('sends an idle builder to repair the clan\'s damaged building', () => {
+    const world = createMockWorld()
+    world.clans = [{ id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }]
+    world.structures = [{
+      id: 'hut', type: 'HUT', x: 700, y: 500, clanId: 'clan-a',
+      health: 40, maxHealth: 100, progress: 1, wood: 0,
+    }]
+    const builder = createMockCreature({
+      id: 'builder', clanId: 'clan-a', x: 500, y: 500, hunger: 80, skills: { BUILDER: 20 },
+    })
+    world.creatures = [builder]
+    builder.direction = { vx: 0, vy: 0 }
+
+    updateRoles(world, 1 / 60)
+
+    expect(builder.direction.vx).toBeGreaterThan(0)
+  })
+
+  it('repairs in reach but never an enemy building', () => {
+    const world = createMockWorld()
+    world.clans = [
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 0 },
+    ]
+    const hut = {
+      id: 'hut', type: 'HUT' as const, x: 700, y: 500, clanId: 'clan-a',
+      health: 40, maxHealth: 100, progress: 1, wood: 0,
+    }
+    world.structures = [hut]
+    const builder = createMockCreature({
+      id: 'builder', clanId: 'clan-a', x: 690, y: 500, hunger: 80, skills: { BUILDER: 20 },
+    })
+    world.creatures = [builder]
+
+    updateRoles(world, 1)
+    expect(hut.health).toBeCloseTo(40 + REPAIR_RATE)
+
+    hut.clanId = 'clan-b'
+    hut.health = 40
+    updateRoles(world, 1)
+    expect(hut.health).toBe(40)
   })
 
   it('sends an idle shaman back to the shrine', () => {

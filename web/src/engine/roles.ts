@@ -1,4 +1,4 @@
-import type { Creature, WorldState } from '../types'
+import type { Creature, Structure, WorldState } from '../types'
 import { creatureRole, grantSkill, SKILL_XP } from './skills'
 import { clanStructures, WORK_REACH } from './settlements'
 
@@ -15,6 +15,7 @@ export const HEAL_RATE = 1.5
 export const HEAL_LOW = 0.6
 export const ROLE_MIN_HUNGER = 40
 export const ROLE_ARRIVED = 80
+export const REPAIR_RATE = 3
 
 function steerTo(creature: Creature, x: number, y: number): void {
   const dx = x - creature.x
@@ -51,6 +52,32 @@ function tendWounded(world: WorldState, healer: Creature, dt: number): void {
   grantSkill(healer, 'HEALER', SKILL_XP.TEND * dt)
 }
 
+/** An idle builder patches the clan's most battered finished building. */
+function repairDamaged(world: WorldState, builder: Creature, dt: number): void {
+  if (!builder.clanId) return
+  let target: Structure | undefined
+  let worst = 1
+
+  for (const structure of clanStructures(world, builder.clanId)) {
+    if (structure.progress < 1 || structure.health >= structure.maxHealth) continue
+    const ratio = structure.health / structure.maxHealth
+    if (ratio >= worst) continue
+    const dx = structure.x - builder.x
+    const dy = structure.y - builder.y
+    if (dx * dx + dy * dy > ROLE_SIGHT * ROLE_SIGHT) continue
+    target = structure
+    worst = ratio
+  }
+  if (!target) return
+
+  steerTo(builder, target.x, target.y)
+  const dx = target.x - builder.x
+  const dy = target.y - builder.y
+  if (dx * dx + dy * dy > WORK_REACH * WORK_REACH) return
+  target.health = Math.min(target.maxHealth, target.health + REPAIR_RATE * dt)
+  grantSkill(builder, 'BUILDER', SKILL_XP.TEND * dt)
+}
+
 const ROLE_BUILDING = { FARMER: 'FARM', SHAMAN: 'SHRINE' } as const
 
 export function updateRoles(world: WorldState, dt: number): void {
@@ -66,6 +93,10 @@ export function updateRoles(world: WorldState, dt: number): void {
 
     if (role.skill === 'HEALER') {
       tendWounded(world, creature, dt)
+      continue
+    }
+    if (role.skill === 'BUILDER') {
+      repairDamaged(world, creature, dt)
       continue
     }
 

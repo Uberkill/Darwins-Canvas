@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: builders repair their settlement
+
+### Added
+- An idle builder now patches its clan's most battered finished building at 3 HP/s and earns Builder XP, so a raid-damaged settlement can heal itself without a new work-order type.
+- Repairs only ever target the builder's own clan.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1463 unit tests passed, 6 probes skipped, across 183 files
+- Coverage 96.65% statements / 97.93% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: professions act
 
 ### Added
