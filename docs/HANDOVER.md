@@ -82,6 +82,32 @@ Blocked on the outside world:
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
 
+## Session handover - 2026-12-14 (rewind polish)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- The rewind scrubber reads in world time now: the status shows the selected
+  snapshot as `m:ss` plus "Ns ago", both slider ends are labelled, and a hint
+  appears once you are behind the newest snapshot ("Resuming drops the future
+  after this point").
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1654 unit tests passed, 6 probes skipped, 208 files
+- Coverage 96.31% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Pick the next item from `ROADMAP.md` Tier 2.
+2. Optionally raise `saveSystem` further - its remaining survivors are the
+   validator sub-branches of imported entities.
+
+### Drift checks
+- The scrubber's "Ns ago" is relative to the newest snapshot, not the live
+  world (which may already be rewound).
+
 ## Session handover - 2026-12-14 (saveSystem mutation score)
 
 Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.

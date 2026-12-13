@@ -49,13 +49,16 @@ describe('TimelineBar', () => {
     const slider = screen.getByLabelText('Rewind position') as HTMLInputElement
     expect(slider.max).toBe('2')
     expect(slider.value).toBe('2')
-    expect(screen.getByRole('status')).toHaveTextContent('now')
+    expect(screen.getByRole('status')).toHaveTextContent('0:10 - now')
+    expect(screen.getByText('0:10 now')).toBeInTheDocument()
+    expect(screen.queryByText(/drops the future/)).not.toBeInTheDocument()
 
     fireEvent.change(slider, { target: { value: '0' } })
 
     expect(worldRef.current.totalTime).toBe(0)
     expect(worldRef.current.creatures.map((creature) => creature.id)).toEqual(['one'])
-    expect(screen.getByRole('status')).toHaveTextContent('10s ago')
+    expect(screen.getByRole('status')).toHaveTextContent('0:00 - 10s ago')
+    expect(screen.getByText(/drops the future/)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Resume from here' }))
 

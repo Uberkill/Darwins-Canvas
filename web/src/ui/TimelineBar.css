@@ -75,6 +75,14 @@
   text-align: center;
 }
 
+.timeline-hint {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--color-danger);
+  text-align: center;
+}
+
 .timeline-actions {
   display: flex;
   gap: 8px;

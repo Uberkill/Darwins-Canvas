@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - UI: rewind scrubber polish
+
+### Changed
+- The rewind scrubber now reads in world time: the status shows the selected snapshot as `m:ss` plus how long ago it was, both slider ends are labelled, and a hint appears once you are behind the newest snapshot ("Resuming drops the future after this point").
+
+### Verified
+- Lint and strict TypeScript clean
+- 1654 unit tests passed, 6 probes skipped, across 208 files
+- Coverage 96.31% statements / 97.76% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Quality: mutation tests for saveSystem
 
 ### Changed

@@ -7,6 +7,14 @@ import { rewindTo, timelineEntries, truncateTimeline } from '../engine/timeline'
 import { audio } from '../engine/audioEngine'
 import './TimelineBar.css'
 
+/** World time as m:ss for the scrubber labels. */
+function clock(seconds: number): string {
+  const safe = Math.max(0, Math.floor(seconds))
+  const m = Math.floor(safe / 60)
+  const s = safe % 60
+  return `${m}:${s.toString().padStart(2, '0')}`
+}
+
 /**
  * TimelineBar - the rewind scrubber.
  *
@@ -47,6 +55,8 @@ export function TimelineBar() {
   }
 
   const secondsAgo = entries[index]?.secondsAgo ?? 0
+  const selectedTime = entries[index]?.time ?? 0
+  const newestTime = entries[newest]?.time ?? 0
 
   return (
     <div className="timeline-bar" role="dialog" aria-label="Rewind timeline">
@@ -54,7 +64,7 @@ export function TimelineBar() {
         <RotateCcw size={18} />
         <span className="timeline-title">Rewind</span>
         <span className="timeline-ago" role="status">
-          {secondsAgo === 0 ? 'now' : `${secondsAgo}s ago`}
+          {clock(selectedTime)} - {secondsAgo === 0 ? 'now' : `${secondsAgo}s ago`}
         </span>
         <button className="timeline-close" aria-label="Close rewind" onClick={() => finish(false)}>
           <X size={18} />
@@ -76,9 +86,12 @@ export function TimelineBar() {
             onChange={(event) => scrub(Number(event.target.value))}
           />
           <div className="timeline-scale" aria-hidden="true">
-            <span>{entries[0]?.secondsAgo ?? 0}s</span>
-            <span>now</span>
+            <span>{clock(entries[0]?.time ?? 0)}</span>
+            <span>{clock(newestTime)} now</span>
           </div>
+          {index < newest && (
+            <p className="timeline-hint">Resuming drops the future after this point.</p>
+          )}
         </>
       )}
 
