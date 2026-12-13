@@ -88,6 +88,10 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 - Data is strictly capped at a 1-hour rolling window (3,600 data points) to guarantee save-file stability.
 - **Active Research HUD:** Players can pin up to 3 creatures to track their real-time vitals. If a tracked creature dies, the tracking slot is automatically cleared (Ghost Eviction).
 
+## Accessibility
+- Three persisted settings apply classes at the app root: **Large Text** scales the type tokens, **High Contrast** darkens muted text and borders, and **Reduced Motion** disables transitions and the drifting background. The UI scale remains separate.
+- Still open from the roadmap: a colour-blind-safe canvas palette, read-aloud labels and a "simple words" mode.
+
 ## Darwinpedia Collection
 Players can save individual creatures to a persistent catalog:
 - **Lore Generation:** Saving a creature generates a deterministic backstory based on its lifetime statistics (e.g., kills, food eaten).

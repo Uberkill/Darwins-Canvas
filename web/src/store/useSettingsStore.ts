@@ -10,6 +10,9 @@ export const useSettingsStore = create<SettingsStore>()(
       sfxVolume: 0.8,
       musicVolume: 0.4,
       uiScale: 1.0,
+      largeText: false,
+      highContrast: false,
+      reducedMotion: false,
       setSettings: (settings) => set((state) => {
         const newState = { ...state, ...settings };
         audio.setVolumes(newState.masterVolume, newState.sfxVolume, newState.musicVolume);

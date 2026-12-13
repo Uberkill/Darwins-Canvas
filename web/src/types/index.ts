@@ -489,7 +489,19 @@ export interface SettingsStore {
   sfxVolume: number;
   musicVolume: number;
   uiScale: number;
-  setSettings: (settings: Partial<{ masterVolume: number; sfxVolume: number; musicVolume: number; uiScale: number }>) => void;
+  /** Accessibility modes, applied as classes on the app container. */
+  largeText: boolean;
+  highContrast: boolean;
+  reducedMotion: boolean;
+  setSettings: (settings: Partial<{
+    masterVolume: number;
+    sfxVolume: number;
+    musicVolume: number;
+    uiScale: number;
+    largeText: boolean;
+    highContrast: boolean;
+    reducedMotion: boolean;
+  }>) => void;
 }
 
 // ─── What the creation panel hands off on "Release" ──────────────────────────

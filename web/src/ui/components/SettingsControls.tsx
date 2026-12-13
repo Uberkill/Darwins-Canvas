@@ -17,6 +17,9 @@ export function SettingsControls() {
   const sfxVolume = useSettingsStore((s) => s.sfxVolume)
   const musicVolume = useSettingsStore((s) => s.musicVolume)
   const uiScale = useSettingsStore((s) => s.uiScale)
+  const largeText = useSettingsStore((s) => s.largeText)
+  const highContrast = useSettingsStore((s) => s.highContrast)
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion)
   const setSettings = useSettingsStore((s) => s.setSettings)
 
   const slider = (
@@ -70,6 +73,32 @@ export function SettingsControls() {
             {scale}x
           </button>
         ))}
+      </div>
+
+      <div className="pause-section-title">Accessibility</div>
+
+      <div className="scale-buttons">
+        <button
+          className={`scale-btn ${largeText ? 'active' : ''}`}
+          onClick={() => setSettings({ largeText: !largeText })}
+          aria-pressed={largeText}
+        >
+          Large Text
+        </button>
+        <button
+          className={`scale-btn ${highContrast ? 'active' : ''}`}
+          onClick={() => setSettings({ highContrast: !highContrast })}
+          aria-pressed={highContrast}
+        >
+          High Contrast
+        </button>
+        <button
+          className={`scale-btn ${reducedMotion ? 'active' : ''}`}
+          onClick={() => setSettings({ reducedMotion: !reducedMotion })}
+          aria-pressed={reducedMotion}
+        >
+          Reduced Motion
+        </button>
       </div>
     </>
   )

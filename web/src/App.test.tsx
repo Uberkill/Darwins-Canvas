@@ -7,6 +7,7 @@ import { createMockWorld } from './test/factories'
 import { stubCanvasContext } from './test/fakeCanvas'
 import { stubRaf } from './test/raf'
 import { audio } from './engine/audioEngine'
+import { useSettingsStore } from './store/useSettingsStore'
 
 // The PWA register module is virtual (provided by vite-plugin-pwa at build),
 // not resolvable under Vitest; its behaviour is covered by the PWA e2e suite.
@@ -43,6 +44,18 @@ describe('App', () => {
     fireEvent.click(start)
     fireEvent.click(await screen.findByRole('button', { name: /Skip/i }, { timeout: 4000 }))
   }
+
+  it('applies accessibility modes from settings to the app container', () => {
+    useSettingsStore.setState({ largeText: true, highContrast: true, reducedMotion: true })
+    render(<App />)
+
+    const container = document.querySelector('.app-container')!
+    expect(container.classList.contains('a11y-large-text')).toBe(true)
+    expect(container.classList.contains('a11y-high-contrast')).toBe(true)
+    expect(container.classList.contains('a11y-reduced-motion')).toBe(true)
+
+    useSettingsStore.setState({ largeText: false, highContrast: false, reducedMotion: false })
+  })
 
   it('renders the title screen over the terrarium canvas', () => {
     render(<App />)

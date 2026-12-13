@@ -69,6 +69,9 @@ function App() {
   const creatureCount = useCreatureCount()
   const isPanelOpen   = useUIStore((s) => s.isPanelOpen)
   const uiScale       = useSettingsStore((s) => s.uiScale)
+  const largeText     = useSettingsStore((s) => s.largeText)
+  const highContrast  = useSettingsStore((s) => s.highContrast)
+  const reducedMotion = useSettingsStore((s) => s.reducedMotion)
   const saveStatus    = useEngineStore((s) => s.saveStatus)
   
   const [isPlaying, setIsPlaying] = useState(false)
@@ -131,7 +134,15 @@ function App() {
   useScenarioRunner(isPlaying)
 
   return (
-    <div className="app-container" style={{ '--ui-scale': uiScale } as React.CSSProperties}>
+    <div
+      className={[
+        'app-container',
+        largeText ? 'a11y-large-text' : '',
+        highContrast ? 'a11y-high-contrast' : '',
+        reducedMotion ? 'a11y-reduced-motion' : '',
+      ].filter(Boolean).join(' ')}
+      style={{ '--ui-scale': uiScale } as React.CSSProperties}
+    >
       {/* Title Screen Overlay */}
       {!isPlaying && <TitleScreen onPlay={() => {
         audio.playUIClick()

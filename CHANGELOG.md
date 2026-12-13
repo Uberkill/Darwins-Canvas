@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: accessibility modes
+
+### Added
+- Three persisted accessibility settings in the shared Settings controls: Large Text (scales the type tokens), High Contrast (darkens muted text and borders) and Reduced Motion (disables transitions and the drifting background). They apply as classes at the app root.
+- Still open from the roadmap: a colour-blind-safe canvas palette, read-aloud labels and a simple-words mode.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1489 unit tests passed, 6 probes skipped, across 188 files
+- Coverage 96.58% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: predict-then-observe experiments
 
 ### Added

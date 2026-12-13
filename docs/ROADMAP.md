@@ -63,8 +63,10 @@ Every feature below should serve at least two of those.
 13. **Achievements album.** Milestones exist; give them a home with set
     completion rewards.
 14. **Streaks and a daily calendar.** Build on the Daily Terrarium.
-15. **Accessibility pass.** Colour-blind-safe palette option, larger type mode,
-    read-aloud labels, and a "simple words" mode for younger players.
+15. **Accessibility pass.** ~~Colour-blind-safe palette option, larger type
+    mode, read-aloud labels, and a "simple words" mode for younger players.~~
+    Partly shipped: Large Text, High Contrast and Reduced Motion settings; the
+    canvas palette, read-aloud and simple-words mode are open.
 
 ## Tier 3 - Later (big bets)
 

@@ -65,6 +65,36 @@
   --text-3xl:  2.5rem;    /* 40px */
 }
 
+/* ─── Accessibility modes (set from Settings) ─────────────────────────────── */
+.app-container.a11y-large-text {
+  --text-2xs: 0.75rem;
+  --text-xs:  0.875rem;
+  --text-sm:  1rem;
+  --text-md:  1.125rem;
+  --text-lg:  1.375rem;
+  --text-xl:  1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 2.75rem;
+}
+
+.app-container.a11y-high-contrast {
+  --color-text-muted: #5A4736;
+  --color-border: #4A3B32;
+}
+
+.app-container.a11y-reduced-motion::before {
+  animation: none;
+}
+
+.app-container.a11y-reduced-motion *,
+.app-container.a11y-reduced-motion *::before,
+.app-container.a11y-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* ─── Reset ────────────────────────────────────────────────────────────────── */
 *,
 *::before,

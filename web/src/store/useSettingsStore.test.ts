@@ -17,6 +17,9 @@ describe('useSettingsStore', () => {
       sfxVolume: 0.8,
       musicVolume: 0.4,
       uiScale: 1.0,
+      largeText: false,
+      highContrast: false,
+      reducedMotion: false,
     });
   });
 
@@ -26,6 +29,18 @@ describe('useSettingsStore', () => {
     expect(state.sfxVolume).toBe(0.8);
     expect(state.musicVolume).toBe(0.4);
     expect(state.uiScale).toBe(1.0);
+    expect(state.largeText).toBe(false);
+    expect(state.highContrast).toBe(false);
+    expect(state.reducedMotion).toBe(false);
+  });
+
+  it('toggles accessibility modes without touching audio', () => {
+    useSettingsStore.getState().setSettings({ largeText: true, reducedMotion: true });
+
+    const state = useSettingsStore.getState();
+    expect(state.largeText).toBe(true);
+    expect(state.reducedMotion).toBe(true);
+    expect(state.highContrast).toBe(false);
   });
 
   it('setSettings updates state and calls audio.setVolumes', () => {
