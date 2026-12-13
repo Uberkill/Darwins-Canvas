@@ -5,6 +5,8 @@ import { blessSettlement, BLESSING_COST, BUILD_ORDER, settlementStage, STRUCTURE
 import { contestedClanIds } from '../../engine/claims'
 import './SettlementPanel.css'
 
+const STAGE_LADDER = ['Wanderers', 'Camp', 'Settlement', 'Village', 'Town', 'City-state'] as const
+
 interface SettlementRow {
   clan: Clan
   members: number
@@ -86,6 +88,7 @@ export function SettlementPanel() {
   }
 
   const pool = worldRef.current.devotion
+  const leading = rows.reduce((max, row) => Math.max(max, row.stage.level), 0)
   const settlements = rows.filter((row) => row.stage.level > 0).length
   const built = rows.reduce((sum, row) =>
     sum + BUILD_ORDER.filter((type) => slotState(row.structures[type]) === 'built').length, 0)
@@ -104,6 +107,20 @@ export function SettlementPanel() {
         <span className="settlement-devotion-item fear">Fear {pool.fear}</span>
       </div>
 
+      <div
+        className="settlement-ladder"
+        aria-label={`Civilization ladder, leading stage ${STAGE_LADDER[leading]}`}
+      >
+        {STAGE_LADDER.map((label, level) => (
+          <span
+            key={label}
+            className={`settlement-rung ${level === leading ? 'current' : level < leading ? 'past' : ''}`}
+          >
+            {label}
+          </span>
+        ))}
+      </div>
+
       {rows.length === 0 ? (
         <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
@@ -113,7 +130,7 @@ export function SettlementPanel() {
               <div className="settlement-head">
                 <span className="settlement-dot" style={{ background: clan.color }} aria-hidden="true" />
                 <span className="settlement-name">{clan.name}</span>
-                <span className="settlement-stage">{stage.label}</span>
+                <span className="settlement-stage" aria-label={`Stage ${stage.label}`}>{stage.label}</span>
                 {contested && (
                   <span className="settlement-contested" aria-label="Contested territory">Contested</span>
                 )}

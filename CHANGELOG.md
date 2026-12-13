@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: readable work states and the civilization ladder
+
+### Added
+- Work indicators now show three distinct states: a swinging pick while gathering, a carried bundle while hauling, a hammer while building.
+- The creature inspector names the current job ("Building wood - Farm").
+- The Settlements panel shows the full stage ladder (Wanderers, Camp, Settlement, Village, Town, City-state) with the leading stage highlighted, and each stage chip is now labelled for screen readers.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1555 unit tests passed, 6 probes skipped, across 201 files
+- Coverage 96.28% statements / 97.72% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: visible work
 
 ### Added

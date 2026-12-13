@@ -54,7 +54,9 @@ describe('SettlementPanel', () => {
     render(<SettlementPanel />)
 
     expect(screen.getByText('Ember Kin')).toBeInTheDocument()
-    expect(screen.getByText('Camp')).toBeInTheDocument()
+    expect(screen.getByLabelText('Stage Camp')).toBeInTheDocument()
+    expect(screen.getByLabelText('Civilization ladder, leading stage Camp')).toBeInTheDocument()
+    expect(screen.getByText('City-state')).toBeInTheDocument()
     expect(screen.getByText('2 members - 1 working')).toBeInTheDocument()
     expect(screen.getByLabelText('Nest: built')).toBeInTheDocument()
     expect(screen.getByLabelText('Farm: empty')).toBeInTheDocument()
@@ -75,7 +77,7 @@ describe('SettlementPanel', () => {
     render(<SettlementPanel />)
 
     expect(screen.getByLabelText('Farm: building')).toBeInTheDocument()
-    expect(screen.getByText('Camp')).toBeInTheDocument()
+    expect(screen.getByLabelText('Stage Camp')).toBeInTheDocument()
     expect(screen.getByText('1 settlement - 1 structure')).toBeInTheDocument()
   })
 

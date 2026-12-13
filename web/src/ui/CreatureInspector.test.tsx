@@ -83,6 +83,22 @@ describe('CreatureInspector', () => {
     expect(await screen.findByText('Miner Lv 2')).toBeInTheDocument()
   })
 
+  it('shows the creature current job', async () => {
+    setup()
+    worldRef.current.structures = [{
+      id: 's1', type: 'FARM', x: 0, y: 0, clanId: 'clan-a',
+      health: 80, maxHealth: 80, progress: 0.4, wood: 1,
+    }]
+    worldRef.current.scratchpad.workOrders = new Map([['c1', {
+      structureId: 's1', phase: 'BUILD', resource: 'WOOD',
+      gatherX: 0, gatherY: 0, timer: 0, carried: 0, fromStockpile: false,
+    }]])
+
+    render(<CreatureInspector />)
+
+    expect(await screen.findByText('Building wood - Farm')).toBeInTheDocument()
+  })
+
   it('renames the creature from the header', async () => {
     setup()
     render(<CreatureInspector />)

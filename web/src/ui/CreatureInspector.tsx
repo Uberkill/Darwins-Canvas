@@ -9,6 +9,7 @@ import { useUIStore } from '../store/useUIStore';
 import { useTrackingStore, maxTrackedFor } from '../features/tracking/useTrackingStore';
 import { useRewardsStore } from '../features/rewards/useRewardsStore';
 import { getClan } from '../engine/clans';
+import { STRUCTURE_DEFS } from '../engine/settlements';
 import { audio } from '../engine/audioEngine';
 import { MoodIcon } from './MoodIcon';
 import { LineageTreeModal } from './LineageTreeModal';
@@ -72,6 +73,12 @@ export const CreatureInspector: React.FC = () => {
   const clanMembers = clan ? worldRef.current.creatures.filter((c) => c.clanId === clan.id).length : 0;
   const dynasty = getDynasty(worldRef.current.lineage, creature.id);
   const role = creatureRole(creature);
+
+  const order = worldRef.current.scratchpad.workOrders?.get(creature.id);
+  const jobSite = order ? worldRef.current.structures?.find((entry) => entry.id === order.structureId) : undefined;
+  const job = order
+    ? `${order.phase === 'BUILD' ? 'Building' : order.phase === 'HAUL' ? 'Hauling' : 'Gathering'} ${order.resource === 'WOOD' ? 'wood' : 'stone'}${jobSite ? ` - ${STRUCTURE_DEFS[jobSite.type].name}` : ''}`
+    : undefined;
 
   const commitRename = () => {
     const trimmed = nameDraft.trim();
@@ -234,6 +241,13 @@ export const CreatureInspector: React.FC = () => {
       <div className="inspector-intent">
         "{creature.intent}"
       </div>
+
+      {job && (
+        <div className="inspector-job">
+          <span className="inspector-job-label">Job</span>
+          <span className="inspector-job-text">{job}</span>
+        </div>
+      )}
 
       {/* Clan */}
       {clan && (

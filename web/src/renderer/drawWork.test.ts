@@ -11,7 +11,7 @@ const order = (over: Partial<WorkOrder> = {}): WorkOrder => ({
 })
 
 describe('drawWorkIndicator', () => {
-  it('draws a swinging tool and dust at the creature feet', () => {
+  it('draws a swinging pick and dust while gathering', () => {
     const ctx = createFakeContext()
     const creature = createMockCreature({ x: 100, y: 200 })
 
@@ -19,21 +19,39 @@ describe('drawWorkIndicator', () => {
 
     expect(ctx.translate).toHaveBeenCalledWith(100, 200 * 0.4)
     expect(ctx.stroke).toHaveBeenCalledTimes(1)
-    expect(ctx.arc).toHaveBeenCalledTimes(4) // tool head + three dust puffs
+    expect(ctx.arc).toHaveBeenCalledTimes(4) // pick head + three dust puffs
     expect(ctx.restore).toHaveBeenCalled()
   })
 
-  it('colours the head by what is being worked', () => {
-    const headColor = (over: Partial<WorkOrder>): string => {
+  it('draws a carried bundle while hauling, without dust', () => {
+    const ctx = createFakeContext()
+
+    drawWorkIndicator(ctx, createMockCreature(), order({ phase: 'HAUL' }), 1, 900)
+
+    expect(ctx.fillRect).toHaveBeenCalledTimes(1)
+    expect(ctx.strokeRect).toHaveBeenCalledTimes(1)
+    expect(ctx.arc).not.toHaveBeenCalled()
+  })
+
+  it('draws a hammer while building', () => {
+    const ctx = createFakeContext()
+
+    drawWorkIndicator(ctx, createMockCreature(), order({ phase: 'BUILD' }), 1, 900)
+
+    expect(ctx.fillRect).toHaveBeenCalledTimes(1)
+    expect(ctx.arc).toHaveBeenCalledTimes(3) // dust only
+  })
+
+  it('colours the pick head by the resource', () => {
+    const headColor = (resource: WorkOrder['resource']): string => {
       const ctx = createFakeContext()
       const colors: string[] = []
       ;(ctx.arc as ReturnType<typeof vi.fn>).mockImplementation(() => colors.push(ctx.fillStyle as string))
-      drawWorkIndicator(ctx, createMockCreature(), order(over), 0, 900)
-      return colors[0] // the tool head is drawn before the dust
+      drawWorkIndicator(ctx, createMockCreature(), order({ resource }), 0, 900)
+      return colors[0]
     }
 
-    expect(headColor({ resource: 'STONE' })).toBe('#8A8D90')
-    expect(headColor({ phase: 'BUILD' })).toBe('#FFC837')
-    expect(headColor({})).toBe('#5FA84E')
+    expect(headColor('STONE')).toBe('#8A8D90')
+    expect(headColor('WOOD')).toBe('#5FA84E')
   })
 })

@@ -15,6 +15,36 @@
   color: var(--color-text);
 }
 
+.settlement-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.settlement-rung {
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  border: 1.5px dashed var(--color-border);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  background: white;
+}
+
+.settlement-rung.past {
+  border-style: solid;
+  background: var(--color-bg-base);
+  color: var(--color-text);
+}
+
+.settlement-rung.current {
+  border-style: solid;
+  border-color: var(--color-text);
+  background: var(--color-tertiary);
+  color: var(--color-text);
+  box-shadow: 0 2px 0 var(--color-text);
+}
+
 .settlement-empty {
   margin: 0;
   padding: 16px;
