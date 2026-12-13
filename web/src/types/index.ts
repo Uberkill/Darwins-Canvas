@@ -115,8 +115,8 @@ export interface Creature {
   skills?: Partial<Record<SkillId, number>>;
 }
 
-/** Competence earned by work and war (see engine/skills.ts). */
-export type SkillId = 'BUILDER' | 'MINER' | 'FORAGER' | 'GUARD';
+/** Competence earned by work, war and ritual (see engine/skills.ts). */
+export type SkillId = 'BUILDER' | 'MINER' | 'FORAGER' | 'GUARD' | 'FARMER' | 'HEALER' | 'SHAMAN';
 
 // ─── Structures (settlements) ────────────────────────────────────────────────
 export type StructureType = 'NEST' | 'FARM' | 'MINE' | 'HUT' | 'GRANARY' | 'WALL' | 'SHRINE';

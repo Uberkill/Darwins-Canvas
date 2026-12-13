@@ -109,9 +109,9 @@ and plants.
   a builder finishes its trip. Work only above a hunger threshold.
 - **Skills:** work grants XP (builder, miner, farmer, guard, healer, shaman).
   Specialisation emerges from what a creature does, and role labels appear in
-  the inspector. *Shipped so far: Builder, Miner, Forager and Guard XP from real
-  work and sieges, with build-speed, yield and siege effects; clans assign
-  workers by skill and the inspector shows the strongest role.*
+  the inspector. *Shipped: all seven skills train from real work, war or ritual
+  (Builder, Miner, Forager, Guard, Farmer, Healer, Shaman), each with an effect;
+  clans assign workers by skill and the inspector shows the strongest role.*
 
 ## 4. Civilization stages
 

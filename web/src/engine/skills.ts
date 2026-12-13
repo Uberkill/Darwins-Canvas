@@ -12,13 +12,18 @@ export type WorkSkill = SkillId
 export const SKILL_LEVEL_XP = 10
 export const MAX_SKILL_LEVEL = 5
 
-export const WORK_SKILLS: WorkSkill[] = ['BUILDER', 'MINER', 'FORAGER', 'GUARD']
+export const WORK_SKILLS: WorkSkill[] = [
+  'BUILDER', 'MINER', 'FORAGER', 'GUARD', 'FARMER', 'HEALER', 'SHAMAN',
+]
 
 export const SKILL_NAMES: Record<WorkSkill, string> = {
   BUILDER: 'Builder',
   MINER: 'Miner',
   FORAGER: 'Forager',
   GUARD: 'Guard',
+  FARMER: 'Farmer',
+  HEALER: 'Healer',
+  SHAMAN: 'Shaman',
 }
 
 export const SKILL_XP = {
@@ -27,6 +32,8 @@ export const SKILL_XP = {
   GATHER: 2,
   /** XP per second of battering an enemy structure. */
   SIEGE: 4,
+  /** XP per interval of tending a settlement building. */
+  TEND: 1,
 } as const
 
 export function skillLevel(creature: Creature, skill: WorkSkill): number {

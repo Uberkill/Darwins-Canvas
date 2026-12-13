@@ -3,7 +3,7 @@ import {
   blessSettlement, BLESSING_COST, BLESSING_HEAL, BLESSING_PLANTS, BUILD_ORDER, canWork,
   CARRY_CAPACITY, carryCapacity, clanNest, creditClanDevotion, creditFaith, creditFear,
   DEVOTION_BLESSING, DEVOTION_MAX, DEVOTION_OFFERING, DEVOTION_SHRINE, DEVOTION_SMITE, DEVOTION_HEAL,
-  findLandNear, GATHER_TIME,
+  FARM_INTERVAL, findLandNear, GATHER_TIME,
   GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
   moveBabyToNest, nearestPlant, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
   SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STONE_PER_ROCK_CELL,
@@ -426,6 +426,49 @@ describe('settlements', () => {
     tickSettlements(s.world)
 
     expect(s.world.scratchpad.workOrders!.has('skilled')).toBe(true)
+  })
+
+  it('lets a farmer speed the farm and learn from it', () => {
+    s.world.totalTime = FARM_INTERVAL / 2
+    const farmer = createMockCreature({ clanId: s.clan.id, x: s.a.x, y: s.a.y, skills: { FARMER: 50 } })
+    s.world.creatures = [s.a, s.b, farmer]
+    s.world.structures = [structure({ type: 'FARM', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.world.plants = []
+
+    tickSettlements(s.world)
+    expect(s.world.plants).toHaveLength(0) // 6s / 1.75 = 3.43s > 3s
+
+    s.world.totalTime = 4
+    tickSettlements(s.world)
+
+    expect(s.world.plants).toHaveLength(1)
+    expect(farmer.skills!.FARMER).toBeGreaterThan(50)
+  })
+
+  it('lets a healer feed more from a granary', () => {
+    s.world.totalTime = GRANARY_INTERVAL
+    const healer = createMockCreature({ clanId: s.clan.id, x: s.a.x, y: s.a.y, skills: { HEALER: 20 } })
+    s.world.creatures = [s.a, s.b, healer]
+    s.world.structures = [structure({ type: 'GRANARY', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.a.hunger = 5
+
+    tickSettlements(s.world)
+
+    expect(s.a.hunger).toBeCloseTo(5 + GRANARY_MEAL + 10)
+  })
+
+  it('lets a shaman deepen a shrine offering', () => {
+    s.world.totalTime = SHRINE_INTERVAL
+    const shaman = createMockCreature({ clanId: s.clan.id, x: s.a.x, y: s.a.y, skills: { SHAMAN: 40 } })
+    s.world.creatures = [s.a, s.b, shaman]
+    s.world.structures = [structure({ type: 'SHRINE', clanId: s.clan.id, x: s.a.x, y: s.a.y })]
+    s.a.health = 50
+
+    tickSettlements(s.world)
+
+    expect(s.world.devotion.faith).toBe(SHRINE_FAITH + 2)
+    expect(s.a.health).toBe(50 + SHRINE_HEAL + 8)
+    expect(shaman.skills!.SHAMAN).toBeGreaterThan(40)
   })
 
   it('credits faith for a kindness, amplified by shrines', () => {

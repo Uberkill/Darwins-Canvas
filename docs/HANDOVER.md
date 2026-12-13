@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1452 passed, 6 diagnostic probes skipped, 182 files |
+| Unit tests | 1455 passed, 6 diagnostic probes skipped, 182 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.68% statements / 97.91% lines**, enforced by
+Whole-tree unit coverage: **96.69% statements / 97.92% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,36 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (tending roles)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Farmer, Healer and Shaman XP from tending a farm, granary or shrine
+  (`tendersNear`, up to 3 members per building).
+- Their levels improve the building: farm interval / (1 + 0.15 per Farmer
+  level), granary meal +5 per Healer level, shrine faith +1 per 2 Shaman levels
+  and heal +2 per level.
+- The full roadmap skill list (7) is now wired and import-validated.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1455 unit tests passed, 6 probes skipped, 182 files
+- Coverage 96.69% statements / 97.92% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Role assignment UI (pick a profession per creature) or profession-driven
+   behaviour (a healer that actually seeks the wounded), or
+2. Faith/Fear power tree, or a Tier 2 item.
+
+### Drift checks
+- Skill ids live in `types/index.ts`, `SKILL_IDS` in `entityValidation.ts` and
+  `WORK_SKILLS` in `skills.ts` - all three must change together.
+- Tenders are the first `MAX_TENDERS` members within a building's radius in
+  array order: deterministic, but it favours earlier members. Sort deliberately
+  if that ever matters.
 
 ## Session handover - 2026-12-13 (skilled labour and guards)
 

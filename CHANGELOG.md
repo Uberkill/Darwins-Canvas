@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: tending roles - Farmer, Healer, Shaman
+
+### Added
+- The last three roadmap skills train from tending: members near a farm, granary or shrine gain Farmer, Healer or Shaman XP on each of its intervals.
+- Levels improve those buildings: farms run up to 15% faster per Farmer level, granaries feed 5 more hunger per Healer level, and shrines grant more faith and healing per Shaman level.
+- All seven skills are validated on import.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1455 unit tests passed, 6 probes skipped, across 182 files
+- Coverage 96.69% statements / 97.92% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: skilled labour and guards
 
 ### Added

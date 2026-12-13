@@ -67,6 +67,8 @@ export function plantWoodYield(plant: Plant): number {
 
 export const FARM_INTERVAL = 6
 export const FARM_RADIUS = 140
+/** Most members one building counts as tending it. */
+export const MAX_TENDERS = 3
 export const HUT_RADIUS = 150
 export const HUT_HUNGER_PER_SECOND = 0.6
 export const GRANARY_RADIUS = 200
@@ -380,9 +382,29 @@ function createBlueprint(
   return structure
 }
 
-function applyFarm(world: WorldState, structure: Structure): void {
-  if (world.totalTime - (structure.lastActionAt ?? 0) < FARM_INTERVAL) return
+/** Members close enough to work a building, in stable array order. */
+function tendersNear(members: Creature[], structure: Structure, radius: number): Creature[] {
+  const tenders: Creature[] = []
+  for (const member of members) {
+    const dx = member.x - structure.x
+    const dy = member.y - structure.y
+    if (dx * dx + dy * dy > radius * radius) continue
+    tenders.push(member)
+    if (tenders.length >= MAX_TENDERS) break
+  }
+  return tenders
+}
+
+function bestLevel(creatures: Creature[], skill: WorkSkill): number {
+  return creatures.reduce((max, creature) => Math.max(max, skillLevel(creature, skill)), 0)
+}
+
+function applyFarm(world: WorldState, structure: Structure, members: Creature[]): void {
+  const tenders = tendersNear(members, structure, FARM_RADIUS)
+  const interval = FARM_INTERVAL / (1 + bestLevel(tenders, 'FARMER') * 0.15)
+  if (world.totalTime - (structure.lastActionAt ?? 0) < interval) return
   structure.lastActionAt = world.totalTime
+  for (const tender of tenders) grantSkill(tender, 'FARMER', SKILL_XP.TEND)
 
   let living = 0
   for (const plant of world.plants) {
@@ -456,15 +478,19 @@ function applyShrine(world: WorldState, members: Creature[], structure: Structur
     else stock.stone -= 1
     offered = true
   }
+  const tenders = tendersNear(members, structure, SHRINE_RADIUS)
+  const shaman = bestLevel(tenders, 'SHAMAN')
   const devotion = clampDevotion((clan.devotion ?? 0) + DEVOTION_SHRINE + (offered ? DEVOTION_OFFERING : 0))
   clan.devotion = devotion
-  creditDevotion(world, 'faith', SHRINE_FAITH + Math.floor(devotion / DEVOTION_PER_FAITH) + (offered ? 1 : 0))
+  creditDevotion(world, 'faith',
+    SHRINE_FAITH + Math.floor(devotion / DEVOTION_PER_FAITH) + Math.floor(shaman / 2) + (offered ? 1 : 0))
 
+  for (const tender of tenders) grantSkill(tender, 'SHAMAN', SKILL_XP.TEND)
   for (const member of members) {
     const dx = member.x - structure.x
     const dy = member.y - structure.y
     if (dx * dx + dy * dy > SHRINE_RADIUS * SHRINE_RADIUS) continue
-    member.health = Math.min(member.maxHealth, member.health + SHRINE_HEAL)
+    member.health = Math.min(member.maxHealth, member.health + SHRINE_HEAL + shaman * 2)
   }
 }
 
@@ -512,6 +538,8 @@ function applyRaid(world: WorldState, structure: Structure, raiders: Creature[],
 }
 
 function applyGranary(world: WorldState, members: Creature[], structure: Structure): void {
+  const tenders = tendersNear(members, structure, GRANARY_RADIUS)
+  const meal = GRANARY_MEAL + bestLevel(tenders, 'HEALER') * 5
   if (world.totalTime - (structure.lastActionAt ?? 0) < GRANARY_INTERVAL) return
   for (const member of members) {
     if (member.hunger >= GRANARY_HUNGER_THRESHOLD) continue
@@ -519,7 +547,8 @@ function applyGranary(world: WorldState, members: Creature[], structure: Structu
     const dy = member.y - structure.y
     if (dx * dx + dy * dy > GRANARY_RADIUS * GRANARY_RADIUS) continue
     structure.lastActionAt = world.totalTime
-    member.hunger = Math.min(100, member.hunger + GRANARY_MEAL)
+    for (const tender of tenders) grantSkill(tender, 'HEALER', SKILL_XP.TEND)
+    member.hunger = Math.min(100, member.hunger + meal)
     break
   }
 }
@@ -576,7 +605,7 @@ export function tickSettlements(world: WorldState): void {
       if (structure.progress < 1 || structure.health <= 0) continue
       applyRaid(world, structure, raiders, walls)
       if (structure.health <= 0) continue
-      if (structure.type === 'FARM') applyFarm(world, structure)
+      if (structure.type === 'FARM') applyFarm(world, structure, group)
       else if (structure.type === 'HUT') applyHut(group, structure)
       else if (structure.type === 'GRANARY') applyGranary(world, group, structure)
       else if (structure.type === 'MINE') applyMine(world, structure)
