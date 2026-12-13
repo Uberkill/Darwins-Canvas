@@ -45,7 +45,7 @@ Stryker plugin for Vitest 4 yet). `npm run mutate:save` mutates
 
 First results:
 
-- `saveSystem.ts`: **79.6%** mutation score after triage - 262 killed, 72 survived, 19 timed out (the first run scored 77.3%; the survivor-driven tests added the metadata mirror, DB close/reopen and import validation).
+- `saveSystem.ts`: **78.4%** after triage - 639 mutants, 482 killed, 138 survived, 19 timed out (the earlier 79.6% record came from an older mutant set; this run adds tests for save-payload defaults, terrain matching and legacy dimensions, import dimension boundaries, string creature ids, import-name trimming, the export marker and metadata backfill deduplication). Survivors are defensive validation sub-branches of imported entities, abort fallbacks when the transaction carries no error, and equivalent branches JSON input can never reach (a real `Uint8Array` terrain or a real `NaN` dimension).
 - `graphScrub.ts` (validation run): **90.5%** - 4 survivors, all equivalent mutants.
 - `reproduction.ts`: **87.2%** after triage - 333 killed, 49 survived of 382 (was 57.6%: the survivor-driven contracts suite now pins per-diet thresholds, cooldowns and chances, mate eligibility guards, exact-threshold boundaries, bond reunion radius, inheritance averaging, mutation bounds and spawn offset/clamping). The survivors left are population-cap guards already covered by inner checks, single-tick bookkeeping counters, and the shared mate-search buffer that every search overwrites - equivalent or low-value mutants, triaged and left alone.
 

@@ -66,7 +66,7 @@ Coverage (diminishing returns, all defensive paths):
 
 Mutation scores on the critical paths are documented in `docs/QUALITY.md`;
 `reproduction` is at 87.2%, the tab lock at 88.5%, `collectionDB` at 85.1%
-and `saveSystem` at 79.6%.
+and `saveSystem` at 78.4%.
 
 Blocked on the outside world:
 
@@ -81,6 +81,40 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-14 (saveSystem mutation score)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Survivor-driven tests for `saveSystem.ts`: the mutation score measured
+  75.9% -> **78.4%** (639 mutants: 482 killed, 138 survived, 19 timed out).
+  The previously documented 79.6% came from an older mutant set. New tests
+  cover save-payload defaults, terrain dimension matching and legacy terrain,
+  import dimension boundaries, string creature ids, name trimming, the export
+  marker and metadata backfill deduplication.
+- Remaining survivors triaged: defensive entity-validation sub-branches,
+  abort fallbacks when the transaction carries no error, and equivalent
+  branches JSON input can never reach.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1654 unit tests passed, 6 probes skipped, 208 files
+- Coverage 96.31% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+- Production build succeeds
+
+### Task list for the next agent (in order)
+1. Rewind polish (a visible restored-state hint, cadence tuning).
+2. Pick the next item from `ROADMAP.md` Tier 2.
+3. Optionally raise `saveSystem` further - its remaining survivors are the
+   validator sub-branches of imported entities.
+
+### Drift checks
+- `readRawSlot` in the save tests opens IndexedDB without a version: call it
+  only after the app has opened the database, or it would create an empty v1.
+- The mutation scores in `QUALITY.md` come from specific mutant sets; record
+  the mutant count with the score so old and new numbers stay comparable.
 
 ## Session handover - 2026-12-13 (tab lock mutation score)
 

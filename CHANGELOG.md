@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: mutation tests for saveSystem
+
+### Changed
+- `saveSystem.ts` mutation score rose to **78.4%** (639 mutants: 482 killed, 138 survived, 19 timed out; measured from 75.9% at the start of the session - the old 79.6% record came from an earlier mutant set). New tests cover save-payload defaults, terrain dimension matching and legacy terrain, import dimension boundaries, string creature ids, name trimming, the export marker and metadata backfill deduplication.
+- The remaining survivors are triaged in `QUALITY.md` as defensive entity-validation sub-branches, abort fallbacks without a transaction error, and equivalent branches JSON input cannot reach.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1654 unit tests passed, 6 probes skipped, across 208 files
+- Coverage 96.31% statements / 97.75% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Quality: mutation tests for the tab lock
 
 ### Changed

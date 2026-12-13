@@ -3,6 +3,21 @@ import 'fake-indexeddb/auto'
 import { loadGame, saveGame, migrateSave, SAVE_VERSION, exportSave, importSave, parseImportedSave, closeSaveDB, listSaves, deleteGame } from './saveSystem'
 import { createMockWorld, createMockCreature } from '../test/factories'
 
+/** Reads a slot record straight from IndexedDB, bypassing migrateSave. */
+function readRawSlot(slotId: string): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('darwins-canvas-saves')
+    request.onsuccess = () => {
+      const db = request.result
+      const tx = db.transaction('slots', 'readonly')
+      const get = tx.objectStore('slots').get(slotId)
+      get.onsuccess = () => { db.close(); resolve(get.result as Record<string, unknown>) }
+      get.onerror = () => { db.close(); reject(get.error) }
+    }
+    request.onerror = () => reject(request.error)
+  })
+}
+
 describe('saveSystem Compatibility', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -44,6 +59,8 @@ describe('saveSystem Compatibility', () => {
 
     const entry = saves.find((s) => s.id === 'slot_orphan')
     expect(entry?.name).toBe('Orphan')
+    // Backfilled exactly once, not again for every listed key.
+    expect(saves.filter((s) => s.id === 'slot_orphan')).toHaveLength(1)
 
     // The backfill must also WRITE the metadata back, not just report it.
     const stored = await new Promise<{ name?: string } | undefined>((resolve, reject) => {
@@ -876,5 +893,61 @@ describe('saveSystem hardening', () => {
 
     expect(() => parseImportedSave(JSON.stringify({ ...base, terrain: [1, 2, 3], terrainWidth: 2, terrainHeight: 2 })))
       .toThrow('invalid terrain');
+  });
+
+  it('accepts matching terrain dimensions and legacy terrain without them', () => {
+    const base = { creatures: [], plants: [] };
+
+    expect(() => parseImportedSave(JSON.stringify({ ...base, terrain: [1, 2, 3, 4], terrainWidth: 2, terrainHeight: 2 })))
+      .not.toThrow();
+    // One saved dimension is legacy: the loader falls back for the other.
+    expect(() => parseImportedSave(JSON.stringify({ ...base, terrain: [1, 2, 3], terrainWidth: 3 })))
+      .not.toThrow();
+  });
+
+  it('treats a terrain object with non-numeric values as absent', () => {
+    const parsed = parseImportedSave(JSON.stringify({ creatures: [], plants: [], terrain: { 0: 1, 1: 'x' } }));
+    expect(parsed.terrain).toBeUndefined();
+  });
+
+  it('accepts the exact world dimension limits', () => {
+    for (const dimension of [500, 20000]) {
+      expect(() => parseImportedSave(JSON.stringify({
+        creatures: [], plants: [], worldWidth: dimension, worldHeight: dimension,
+      }))).not.toThrow();
+    }
+  });
+
+  it('requires a string creature id', () => {
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [{ id: 5, x: 1, y: 2 }], plants: [] })))
+      .toThrow('invalid creature data');
+  });
+
+  it('trims an imported name', async () => {
+    await importSave('slot_trimmed', JSON.stringify({ creatures: [], plants: [], name: '  Padded  ' }));
+    expect((await loadGame('slot_trimmed'))?.name).toBe('Padded');
+  });
+
+  it('marks exports with the app and export version', async () => {
+    await saveGame('slot_marker', createMockWorld(), 'Marker');
+
+    const blob = await exportSave('slot_marker');
+    const payload = JSON.parse(await blob!.text());
+
+    expect(payload.app).toBe('darwins-canvas');
+    expect(payload.exportVersion).toBe(1);
+  });
+
+  it('writes empty story arrays for a world that has none', async () => {
+    await saveGame('slot_defaults', createMockWorld(), 'Defaults');
+
+    const raw = await readRawSlot('slot_defaults');
+
+    expect(raw.journal).toEqual([]);
+    expect(raw.lineage).toEqual([]);
+    expect(raw.clans).toEqual([]);
+    expect(raw.structures).toEqual([]);
+    expect(raw.relations).toEqual([]);
+    expect(raw.powers).toEqual([]);
   });
 });
