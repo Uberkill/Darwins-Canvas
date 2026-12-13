@@ -15,6 +15,7 @@ import { DustField } from './dust'
 import { drawSpeechBubbles } from './speechBubbles'
 import { EventAtmosphere } from './eventAtmosphere'
 import { settlementClaims } from '../engine/claims'
+import { drawWorkIndicator } from './drawWork'
 
 // Reused every frame: clan id -> colour, only filled when zoomed in.
 const clanColorById = new Map<string, string>()
@@ -303,6 +304,8 @@ export class GameRenderer {
         if (clanColor) drawClanRing(this.ctx, creature, clanColor, worldHeight)
         drawCreatureShadow(this.ctx, creature, worldHeight)
         drawCreature(this.ctx, creature, worldHeight)
+        const order = world.scratchpad.workOrders?.get(creature.id)
+        if (order) drawWorkIndicator(this.ctx, creature, order, world.totalTime, worldHeight)
         
         // Draw Health Bar if damaged or hovered
         if (creature.health < creature.maxHealth || creature.id === world.hoveredEntityId) {

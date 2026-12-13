@@ -138,6 +138,19 @@ describe('GameRenderer passes', () => {
     expect(ctx.ellipse).toHaveBeenCalledWith(400, 300, expect.any(Number), expect.any(Number), 0, 0, Math.PI * 2)
   })
 
+  it('marks creatures that are working', () => {
+    const creature = createMockCreature({ id: 'w1', x: 400, y: 300 })
+    const worldWithOrder = world({ creatures: [creature] })
+    worldWithOrder.scratchpad.workOrders = new Map([['w1', {
+      structureId: 's1', phase: 'BUILD', resource: 'WOOD',
+      gatherX: 0, gatherY: 0, timer: 0, carried: 0, fromStockpile: false,
+    }]])
+
+    renderer.draw(worldWithOrder)
+
+    expect(ctx.arc).toHaveBeenCalled()
+  })
+
   it('draws clan rings only when zoomed in', () => {
     const clan = { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 }
     const creature = createMockCreature({ id: 'c1', x: 400, y: 300, clanId: 'clan-a' })

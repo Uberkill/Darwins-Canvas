@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: visible work
+
+### Added
+- A swinging tool indicator over every creature with an active work order (`renderer/drawWork.ts`): green for plants, grey for stone, yellow while building, with dust puffs at the strike - the work AI finally reads on screen instead of looking idle.
+- Drawn upright at the creature's feet (the ground tilt is undone), purely visual and driven by the transient work order.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1552 unit tests passed, 6 probes skipped, across 201 files
+- Coverage 96.25% statements / 97.7% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: read-aloud labels
 
 ### Added
