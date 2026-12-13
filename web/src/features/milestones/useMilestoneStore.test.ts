@@ -4,6 +4,7 @@ import { useMilestoneStore } from './useMilestoneStore'
 import { MILESTONES } from './milestoneDefinitions'
 import { getCollectionDB, getUnlockedMilestones } from '../collection/collectionDB'
 import { worldRef } from '../../engine/worldRef'
+import { useRewardsStore } from '../rewards/useRewardsStore'
 
 async function clearProgress(): Promise<void> {
   const db = await getCollectionDB()
@@ -41,6 +42,17 @@ describe('useMilestoneStore', () => {
     expect(state.toastQueue).toHaveLength(1)
     expect(worldRef.current.journal?.some((entry) => entry.type === 'MILESTONE')).toBe(true)
     expect(await waitForUnlocked(milestone.id)).toContain(milestone.id)
+  })
+
+  it('pays a one-time bonus for completing the album', async () => {
+    useRewardsStore.setState({ points: 0, spent: 0, unlocks: [], awarded: [], loaded: false })
+
+    useMilestoneStore.getState().unlock(MILESTONES)
+
+    for (let i = 0; i < 30 && !useRewardsStore.getState().awarded.includes('milestone-album'); i++) {
+      await new Promise((resolve) => setTimeout(resolve, 10))
+    }
+    expect(useRewardsStore.getState().awarded).toContain('milestone-album')
   })
 
   it('dismisses the head of the toast queue', () => {

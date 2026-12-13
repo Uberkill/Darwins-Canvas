@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the achievements album
+
+### Added
+- The Darwinpedia trophy shelf now opens into a readable album: one card per achievement with its name, description and RP reward, locked ones hidden behind "???".
+- Filling the album pays a one-time 250 RP bonus (award id `milestone-album`, so it can never pay twice).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1492 unit tests passed, 6 probes skipped, across 188 files
+- Coverage 96.59% statements / 97.95% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: accessibility modes
 
 ### Added

@@ -60,8 +60,9 @@ Every feature below should serve at least two of those.
     result summary. One teacher can run a whole class.
 12. **God powers with costs.** Weather and disasters as deliberate, priced
     actions rather than background events.
-13. **Achievements album.** Milestones exist; give them a home with set
-    completion rewards.
+13. **Achievements album.** ~~Milestones exist; give them a home with set
+    completion rewards.~~ Shipped: the trophy shelf opens into an album, and
+    completing it pays a one-time bonus.
 14. **Streaks and a daily calendar.** Build on the Daily Terrarium.
 15. **Accessibility pass.** ~~Colour-blind-safe palette option, larger type
     mode, read-aloud labels, and a "simple words" mode for younger players.~~

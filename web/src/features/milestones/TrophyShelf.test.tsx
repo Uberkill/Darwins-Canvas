@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { TrophyShelf } from './TrophyShelf'
 import { useMilestoneStore } from './useMilestoneStore'
@@ -26,6 +26,24 @@ describe('TrophyShelf', () => {
 
     expect(screen.getByText(`2/${MILESTONES.length}`)).toBeInTheDocument()
     expect(screen.getByText('60 RP')).toBeInTheDocument()
+  })
+
+  it('opens the album with readable achievement cards', () => {
+    useMilestoneStore.setState({ unlocked: new Set([MILESTONES[0].id]) })
+    render(<TrophyShelf />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open album' }))
+
+    expect(screen.getByText(MILESTONES[0].name)).toBeInTheDocument()
+    expect(screen.getByText(MILESTONES[0].description)).toBeInTheDocument()
+    expect(screen.getAllByText('???')).toHaveLength(MILESTONES.length - 1)
+  })
+
+  it('marks a completed album', () => {
+    useMilestoneStore.setState({ unlocked: new Set(MILESTONES.map((milestone) => milestone.id)) })
+    render(<TrophyShelf />)
+
+    expect(screen.getByText(/Album complete/)).toBeInTheDocument()
   })
 
   it('labels unlocked and locked trophies', () => {

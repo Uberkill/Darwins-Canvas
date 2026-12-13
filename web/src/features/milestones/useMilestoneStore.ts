@@ -5,6 +5,10 @@ import { worldRef } from '../../engine/worldRef'
 import { pushJournal } from '../../engine/journal'
 import { audio } from '../../engine/audioEngine'
 import { useRewardsStore } from '../rewards/useRewardsStore'
+import { MILESTONES } from './milestoneDefinitions'
+
+/** Bonus RP for filling the whole album, paid once. */
+export const ALBUM_REWARD = 250
 
 interface MilestoneState {
   unlocked: Set<string>
@@ -75,6 +79,9 @@ export const useMilestoneStore = create<MilestoneState>((set, get) => ({
         data: { name: milestone.name },
       })
       void useRewardsStore.getState().awardOnce(`milestone:${milestone.id}`, milestone.reward)
+    }
+    if (MILESTONES.every((milestone) => next.has(milestone.id))) {
+      void useRewardsStore.getState().awardOnce('milestone-album', ALBUM_REWARD)
     }
     audio.playUIPop()
   },

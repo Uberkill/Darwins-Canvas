@@ -155,6 +155,7 @@ Players can save individual creatures to a persistent catalog:
 
 ### Milestones & Trophies
 - Ten declarative achievements in `features/milestones`: first release, first meal, first birth, first kill, level 10, 100 creatures, generation 10, grade B, drought survived with every diet alive, first extinction. Each pays Research Points once, so the first unlock lands in the first session.
+- The Darwinpedia trophy shelf expands into a readable album (name, description and reward per achievement, locked ones hidden), and filling all ten pays a one-time 250 RP bonus.
 - Evaluated once per second against the world digest and journal; unlocking shows a toast, writes to the Field Journal and persists in the `collection_progress` IndexedDB store (cross-save).
 
 ### Analytics Scrubber
