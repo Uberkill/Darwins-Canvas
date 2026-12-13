@@ -83,6 +83,10 @@ When a creature eats enough food, it builds up `reproduction reserve`. Once the 
 - **Stat Mutations:** Speed, vision radius, and metabolic efficiency can fluctuate up or down by small percentages.
 - **Hue Shift:** The offspring's visual color shifts slightly to represent its genetic lineage.
 
+### Breeding Lab
+- The pause-menu Breeding Lab (`engine/breeding.ts`) lets the player pick two living creatures and reads the expected child: the average of both parents' stats, the generation to come, the union of their memes and the blended hue. The real birth still runs through `spawnBaby`, so it can mutate by up to 5% - the preview is an expectation, not a promise.
+- Pairs must be adults of the same diet and not close kin; breeding costs both parents hunger and health. Cross-diet hybrids are still open.
+
 ## System Analytics & Tracking
 - The game tracks historical data (Populations, Births, Starvations, Kills, Calories) at exactly 1Hz.
 - Data is strictly capped at a 1-hour rolling window (3,600 data points) to guarantee save-file stability.

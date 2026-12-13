@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the breeding lab
+
+### Added
+- A Breeding Lab tab in the pause menu (`engine/breeding.ts`): pick two living creatures and read the expected child - averaged stats, next generation, the union of their memes and the blended hue.
+- Breed spawns a real baby through the ordinary birth path (so it can still mutate by up to 5%); pairs must be adults of the same diet and not close kin, and both parents pay hunger and health.
+- Cross-diet hybrids and long-term lineage steering remain open.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1521 unit tests passed, 6 probes skipped, across 195 files
+- Coverage 96.4% statements / 97.81% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: story campaigns
 
 ### Added

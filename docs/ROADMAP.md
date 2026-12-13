@@ -83,7 +83,9 @@ Every feature below should serve at least two of those.
     reusing the expedition engine.~~ Partly shipped: "The First People", a
     three-chapter campaign with locked progression and outros. Named recurring
     characters and twists are still open.
-17. **Breeding lab.** Pick two creatures, see inherited traits, steer a lineage.
+17. **Breeding lab.** ~~Pick two creatures, see inherited traits, steer a
+    lineage.~~ Shipped: a Breeding Lab tab with a stat/meme preview and a real
+    birth; cross-diet hybrids and long-term lineage steering are open.
 18. **Share codes for worlds and creatures.** Import/export already exists;
     make it a short code.
 19. **Comparison and leaderboards.** Same seed, different runs - needs a small

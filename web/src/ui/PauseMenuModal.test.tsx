@@ -27,6 +27,7 @@ vi.mock('../features/settlements/SettlementPanel', () => ({ SettlementPanel: () 
 vi.mock('../features/chronicle/ChroniclePanel', () => ({ ChroniclePanel: () => <div>CHRONICLE PANEL</div> }))
 vi.mock('../features/powers/PowersPanel', () => ({ PowersPanel: () => <div>POWERS PANEL</div> }))
 vi.mock('../features/experiments/ExperimentsPanel', () => ({ ExperimentsPanel: () => <div>EXPERIMENTS PANEL</div> }))
+vi.mock('../features/breeding/BreedingPanel', () => ({ BreedingPanel: () => <div>BREEDING PANEL</div> }))
 
 import { PauseMenuModal } from './PauseMenuModal'
 import { useUIStore } from '../store/useUIStore'
@@ -261,6 +262,16 @@ describe('PauseMenuModal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Experiments/ }))
     expect(screen.getByText('EXPERIMENTS PANEL')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /Back/ }))
+    expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()
+  })
+
+  it('opens the breeding lab and comes back', () => {
+    render(<PauseMenuModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Breeding Lab/ }))
+    expect(screen.getByText('BREEDING PANEL')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     expect(screen.getByRole('button', { name: /Resume Game/ })).toBeInTheDocument()

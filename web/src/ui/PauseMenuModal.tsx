@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope } from 'lucide-react'
+import { Play, Save, Settings, LogOut, Check, Download, Upload, Camera, BookOpen, Compass, HelpCircle, FlaskConical, Users, Home, History, Sparkles, Microscope, Dna } from 'lucide-react'
 import { saveGame, exportSave, importSave, listSaves, SAVE_FILE_EXTENSION } from '../utils/saveSystem'
 import type { SaveSlotMetadata } from '../utils/saveSystem'
 import { drawPostcard, canvasToBlob, shareOrDownloadPostcard } from '../utils/postcard'
@@ -13,6 +13,7 @@ import { ChroniclePanel } from '../features/chronicle/ChroniclePanel'
 import { buildChronicle } from '../features/chronicle/chronicle'
 import { PowersPanel } from '../features/powers/PowersPanel'
 import { ExperimentsPanel } from '../features/experiments/ExperimentsPanel'
+import { BreedingPanel } from '../features/breeding/BreedingPanel'
 import { useUIStore } from '../store/useUIStore';
 import { useEngineStore } from '../store/useEngineStore';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -20,7 +21,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { SettingsControls } from './components/SettingsControls';
 import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
-type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers' | 'experiments'
+type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers' | 'experiments' | 'breeding'
 
 const TAB_TITLES: Record<PauseTab, string> = {
   main: 'Paused',
@@ -32,6 +33,7 @@ const TAB_TITLES: Record<PauseTab, string> = {
   chronicle: 'Chronicle',
   powers: 'Powers',
   experiments: 'Experiments',
+  breeding: 'Breeding Lab',
 }
 
 export function PauseMenuModal() {
@@ -368,6 +370,10 @@ export function PauseMenuModal() {
                 <Microscope size={24} /> Experiments
               </button>
 
+              <button className="pause-btn" onClick={() => setActiveTab('breeding')}>
+                <Dna size={24} /> Breeding Lab
+              </button>
+
               <button className="pause-btn" onClick={() => setActiveTab('settings')}>
                 <Settings size={24} /> Audio & UI Scale
               </button>
@@ -441,6 +447,13 @@ export function PauseMenuModal() {
           ) : activeTab === 'experiments' ? (
             <>
               <ExperimentsPanel />
+              <button className="pause-btn" onClick={() => setActiveTab('main')}>
+                <Check size={24} /> Back
+              </button>
+            </>
+          ) : activeTab === 'breeding' ? (
+            <>
+              <BreedingPanel />
               <button className="pause-btn" onClick={() => setActiveTab('main')}>
                 <Check size={24} /> Back
               </button>
