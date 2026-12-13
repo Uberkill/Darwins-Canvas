@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Trash2, Download, Share2 } from 'lucide-react';
 import { useCollectionStore } from './useCollectionStore';
-import { getCollectionBlob, MAX_COLLECTION_ENTRIES } from './collectionDB';
+import { getCollectionBlob, MAX_COLLECTION_ENTRIES, saveToCollection } from './collectionDB';
 import type { CollectionBlob, CollectionMeta } from './collectionDB';
 import { useEngineStore } from '../../store/useEngineStore';
 import { useUIStore } from '../../store/useUIStore';
@@ -23,6 +23,7 @@ import { SpeciesGrid } from './components/SpeciesGrid';
 import { HallOfFameGrid } from '../hallOfFame/HallOfFameGrid';
 import { drawCreatureCard } from '../../utils/creatureCard';
 import { canvasToBlob, shareOrDownloadPostcard } from '../../utils/postcard';
+import { decodeCreatureCode, encodeCreatureCode } from '../../utils/creatureCode';
 
 function formatMegabytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -34,6 +35,10 @@ export const CollectionModal: React.FC = () => {
   const [blob, setBlob] = useState<CollectionBlob | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
   const [view, setView] = useState<'creatures' | 'species' | 'legends'>('creatures');
+  const [showCode, setShowCode] = useState(false);
+  const [creatureCode, setCreatureCode] = useState('');
+  const [importCode, setImportCode] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const heroImageRef = useRef<HTMLImageElement>(null);
   useFocusTrap(containerRef, isOpen);
@@ -98,6 +103,62 @@ export const CollectionModal: React.FC = () => {
     if (!cardBlob) return;
     await shareOrDownloadPostcard(cardBlob, 'darwins-canvas-creature.png', `${selectedMeta.name} - Darwin's Canvas`);
     audio.playUIPop();
+  };
+
+  const handleCopyCreatureCode = async () => {
+    if (!selectedMeta || !blob) return;
+    setCodeError(null);
+    try {
+      const code = await encodeCreatureCode({
+        kind: 'creature',
+        name: selectedMeta.name,
+        diet: selectedMeta.diet,
+        movement: selectedMeta.movement,
+        size: selectedMeta.size,
+        kills: selectedMeta.kills ?? 0,
+        foodEaten: selectedMeta.foodEaten ?? 0,
+        age: selectedMeta.ageAtSave ?? 0,
+        drawingData: blob.drawingData,
+        decals: blob.decals ?? [],
+        bakedSprites: blob.bakedSprites,
+        insightTitle: selectedMeta.loreProfile?.insightTitle,
+        insightText: selectedMeta.loreProfile?.insightText,
+      });
+      setCreatureCode(code);
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch {
+        // Clipboard can be denied: the code stays in the field to copy by hand.
+      }
+    } catch (err) {
+      console.error('Creature code failed', err);
+      setCodeError('Could not build a creature code.');
+    }
+  };
+
+  const handleImportCreatureCode = async () => {
+    if (!importCode.trim()) return;
+    setCodeError(null);
+    try {
+      const payload = await decodeCreatureCode(importCode);
+      await saveToCollection({
+        name: payload.name,
+        size: payload.size,
+        movement: payload.movement,
+        diet: payload.diet,
+        kills: payload.kills,
+        foodEaten: payload.foodEaten,
+        age: payload.age,
+        drawingData: payload.drawingData,
+        decals: payload.decals,
+        bakedSprites: payload.bakedSprites,
+      });
+      setImportCode('');
+      setCreatureCode('');
+      await useCollectionStore.getState().openCollection();
+    } catch (err) {
+      setCodeError(err instanceof Error ? err.message : 'That code could not be imported.');
+    }
   };
 
   const handleRemove = (e: React.MouseEvent) => {
@@ -170,6 +231,51 @@ export const CollectionModal: React.FC = () => {
         </div>
       )}
 
+      <div className="collection-code-section">
+        <button
+          className="collection-code-toggle"
+          onClick={() => setShowCode((visible) => !visible)}
+        >
+          {showCode ? 'Hide Code' : 'Share / Import Code'}
+        </button>
+
+        {showCode && (
+          <div className="collection-code-box">
+            <button
+              className="collection-code-btn"
+              onClick={handleCopyCreatureCode}
+              disabled={!selectedMeta || !blob}
+            >
+              Copy creature code
+            </button>
+            {creatureCode && (
+              <textarea
+                className="collection-code-text"
+                readOnly
+                value={creatureCode}
+                aria-label="Creature share code"
+                onFocus={(event) => event.target.select()}
+              />
+            )}
+            <textarea
+              className="collection-code-text"
+              placeholder="Paste a creature code here"
+              aria-label="Paste a creature code"
+              value={importCode}
+              onChange={(event) => setImportCode(event.target.value)}
+            />
+            <button
+              className="collection-code-btn"
+              onClick={handleImportCreatureCode}
+              disabled={!importCode.trim()}
+            >
+              Import creature code
+            </button>
+            {codeError && <div className="collection-code-error" role="alert">{codeError}</div>}
+          </div>
+        )}
+      </div>
+
       <TrophyShelf />
 
       <div className="collection-modal-content">
@@ -202,6 +308,7 @@ export const CollectionModal: React.FC = () => {
                         Spawn
                       </button>
                     </div>
+
                   </>
                 ) : (
                   <div className="collection-empty-left">

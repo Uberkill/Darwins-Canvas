@@ -103,6 +103,7 @@ Players can save individual creatures to a persistent catalog:
 - **Species cards:** a header toggle switches the catalog to the species shelf - all 27 diet/movement/size archetypes (`speciesCards.ts`), each with a readable name and a real-world ecological parallel (carrying capacity, keystone predators, island gigantism...). Only collected archetypes are revealed; the rest stay locked.
 - **Hall of Fame:** every death passes `flushDeadEntities`, which records legendary creatures (5+ kills, 200+ seconds old or level 5+) into a capped, ranked localStorage registry (`features/hallOfFame`). It survives every world and save slot; the Legends view shows rank, name, traits, clan, lifetime stats and epitaph.
 - **Share card:** a selected entry exports a 600x800 PNG card (`utils/creatureCard.ts`) with its portrait, traits, lifetime stats, insight and epitaph, then hands it to the share sheet or a download through the postcard pipeline.
+- **Creature codes:** any entry can be exported as pasteable text and imported into an empty Darwinpedia (`utils/creatureCode.ts`, the same codec as worlds). Imported text is validated field by field - unknown diets, movements or sizes are rejected, malformed decals are dropped - before anything reaches the collection database.
 
 ## Story & Lineage
 

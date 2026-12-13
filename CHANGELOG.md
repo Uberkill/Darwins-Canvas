@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: creature share codes
+
+### Added
+- A Share / Import Code panel in the Darwinpedia (`utils/creatureCode.ts`, the same codec as world codes): export any entry as pasteable text, or import a code into an empty collection.
+- Decoding is defensive - unknown diets, movements or sizes are rejected and malformed decals dropped before anything reaches the collection database.
+- The panel sits above the content, so an empty Darwinpedia can still receive its first creature by code.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1534 unit tests passed, 6 probes skipped, across 197 files
+- Coverage 96.24% statements / 97.67% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: world share codes
 
 ### Added

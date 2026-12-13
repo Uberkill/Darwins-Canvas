@@ -16,6 +16,7 @@ vi.mock('./collectionDB', async (importOriginal) => {
     ...actual,
     getCollectionBlob: vi.fn(),
     getCollectionThumbnail: vi.fn().mockResolvedValue(null),
+    saveToCollection: vi.fn(),
   }
 })
 
@@ -34,6 +35,8 @@ vi.mock('../../utils/postcard', () => postcard)
 
 import { drawCreatureCard } from '../../utils/creatureCard'
 import { canvasToBlob, shareOrDownloadPostcard } from '../../utils/postcard'
+import { saveToCollection } from './collectionDB'
+import { encodeCreatureCode } from '../../utils/creatureCode'
 
 const meta = (over: Partial<CollectionMeta> = {}): CollectionMeta => ({
   id: 'collect_1',
@@ -66,6 +69,7 @@ describe('CollectionModal', () => {
       closeCollection: vi.fn(),
       selectCreature: vi.fn(),
       removeCreature: vi.fn().mockResolvedValue(undefined),
+      openCollection: vi.fn().mockResolvedValue(undefined),
     })
     useMilestoneStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
     useRewardsStore.setState({ load: vi.fn().mockResolvedValue(undefined) })
@@ -140,6 +144,48 @@ describe('CollectionModal', () => {
     expect(shareOrDownloadPostcard).toHaveBeenCalledWith(
       expect.any(Blob), 'darwins-canvas-creature.png', "Chunky Potato - Darwin's Canvas",
     )
+  })
+
+  it('builds a creature share code', async () => {
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()], selectedId: 'collect_1' })
+    render(<CollectionModal />)
+    await screen.findAllByAltText('Chunky Potato')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share / Import Code' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Copy creature code' }))
+
+    const field = await screen.findByLabelText('Creature share code') as HTMLTextAreaElement
+    expect(field.value.startsWith('DC1')).toBe(true)
+  })
+
+  it('imports a creature share code into the collection', async () => {
+    const code = await encodeCreatureCode({
+      kind: 'creature', name: 'Imported', diet: 'HERBIVORE', movement: 'CRAWLER', size: 'SMALL',
+      kills: 0, foodEaten: 0, age: 0, drawingData: 'data:image/png;base64,abc', decals: [],
+    })
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()] })
+    render(<CollectionModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share / Import Code' }))
+    fireEvent.change(screen.getByLabelText('Paste a creature code'), { target: { value: code } })
+    fireEvent.click(screen.getByRole('button', { name: 'Import creature code' }))
+
+    await waitFor(() => expect(saveToCollection).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Imported', size: 'SMALL', diet: 'HERBIVORE' }),
+    ))
+    expect(useCollectionStore.getState().openCollection).toHaveBeenCalled()
+  })
+
+  it('rejects a malformed creature code', async () => {
+    useCollectionStore.setState({ isOpen: true, metadata: [meta()] })
+    render(<CollectionModal />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share / Import Code' }))
+    fireEvent.change(screen.getByLabelText('Paste a creature code'), { target: { value: 'junk' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Import creature code' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/share code/i)
+    expect(saveToCollection).not.toHaveBeenCalled()
   })
 
   it('deletes the selected creature after confirmation', async () => {
