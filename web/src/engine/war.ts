@@ -4,6 +4,7 @@ import { clanNest, clanStructures, isInsideWall, STRUCTURE_DEFS } from './settle
 import { ALLY_AT, adjustRelation, getRelation, pairKey, WAR_AT } from './relations'
 import { killStructure } from './entityManager'
 import { pushJournal } from './journal'
+import { grantSkill, siegeMultiplier, SKILL_XP } from './skills'
 
 /**
  * war.ts - organised conflict between clans.
@@ -156,7 +157,8 @@ export function updateWar(world: WorldState, dt: number): void {
       continue
     }
 
-    target.health -= WAR_SIEGE_DPS * dt
+    target.health -= WAR_SIEGE_DPS * siegeMultiplier(creature) * dt
+    grantSkill(creature, 'GUARD', SKILL_XP.SIEGE * dt)
     if (target.health > 0) continue
     target.health = 0
     killStructure(world, target.id)

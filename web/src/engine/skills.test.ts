@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildSpeedMultiplier, creatureRole, grantSkill, MAX_SKILL_LEVEL, skillLevel, SKILL_LEVEL_XP, yieldBonus,
+  buildSpeedMultiplier, creatureRole, grantSkill, MAX_SKILL_LEVEL, siegeMultiplier, skillLevel,
+  SKILL_LEVEL_XP, yieldBonus,
 } from './skills'
 import { createMockCreature } from '../test/factories'
 
@@ -42,5 +43,12 @@ describe('skills', () => {
     expect(buildSpeedMultiplier(creature)).toBeCloseTo(1.2)
     expect(yieldBonus(creature, 'MINER')).toBe(1)
     expect(yieldBonus(creature, 'FORAGER')).toBe(0)
+  })
+
+  it('makes veteran guards hit harder', () => {
+    const creature = createMockCreature()
+    grantSkill(creature, 'GUARD', SKILL_LEVEL_XP * 2)
+
+    expect(siegeMultiplier(creature)).toBeCloseTo(1.3)
   })
 })

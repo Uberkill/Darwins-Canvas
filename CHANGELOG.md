@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: skilled labour and guards
+
+### Added
+- Clans assign workers by the site's current need: the best builder raises a supplied site, the best miner or forager supplies it, with hunger breaking ties.
+- GUARD skill: war party members earn XP while battering enemy structures and hit them 15% harder per level.
+- GUARD is validated on import like the other skills.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1452 unit tests passed, 6 probes skipped, across 182 files
+- Coverage 96.68% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: skills from work
 
 ### Added

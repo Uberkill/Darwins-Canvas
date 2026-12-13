@@ -7,23 +7,26 @@ import type { Creature, SkillId } from '../types'
  * better, one that harvests plants wastes less of them. Levels are derived
  * from XP so a save only stores the raw number.
  */
-export type WorkSkill = Extract<SkillId, 'BUILDER' | 'MINER' | 'FORAGER'>
+export type WorkSkill = SkillId
 
 export const SKILL_LEVEL_XP = 10
 export const MAX_SKILL_LEVEL = 5
 
-export const WORK_SKILLS: WorkSkill[] = ['BUILDER', 'MINER', 'FORAGER']
+export const WORK_SKILLS: WorkSkill[] = ['BUILDER', 'MINER', 'FORAGER', 'GUARD']
 
 export const SKILL_NAMES: Record<WorkSkill, string> = {
   BUILDER: 'Builder',
   MINER: 'Miner',
   FORAGER: 'Forager',
+  GUARD: 'Guard',
 }
 
 export const SKILL_XP = {
   BUILD: 10,
   MINE: 3,
   GATHER: 2,
+  /** XP per second of battering an enemy structure. */
+  SIEGE: 4,
 } as const
 
 export function skillLevel(creature: Creature, skill: WorkSkill): number {
@@ -56,4 +59,9 @@ export function buildSpeedMultiplier(creature: Creature): number {
 /** A practiced hand gets an extra unit every two levels. */
 export function yieldBonus(creature: Creature, skill: 'MINER' | 'FORAGER'): number {
   return Math.floor(skillLevel(creature, skill) / 2)
+}
+
+/** Veteran war parties hit structures 15% harder per Guard level. */
+export function siegeMultiplier(creature: Creature): number {
+  return 1 + skillLevel(creature, 'GUARD') * 0.15
 }

@@ -7,7 +7,8 @@ import { getPlantCap } from '../constants'
 import { creditDevotion, FEAR_PER_SMITE, spendDevotion } from './devotion'
 import { adjustRelation, RELATION_RAID } from './relations'
 import { clanStockpile } from './clans'
-import { buildSpeedMultiplier, grantSkill, SKILL_XP, yieldBonus } from './skills'
+import { buildSpeedMultiplier, grantSkill, skillLevel, SKILL_XP, yieldBonus } from './skills'
+import type { WorkSkill } from './skills'
 
 /**
  * settlements.ts - creatures that work together on a home.
@@ -603,7 +604,14 @@ export function tickSettlements(world: WorldState): void {
     // A bigger settlement can put more hands to work, up to a hard cap.
     const workerCap = Math.min(MAX_WORKERS_CAP,
       MAX_WORKERS_PER_CLAN + structures.filter((entry) => entry.progress >= 1).length)
-    const workers = group.filter(canWork).slice(0, workerCap)
+    // Send whoever is best at the site's current need: a born builder to raise
+    // it, a practiced miner or forager to supply it.
+    const needed = neededResource(site, STRUCTURE_DEFS[site.type])
+    const relevant: WorkSkill = !needed ? 'BUILDER' : needed === 'STONE' ? 'MINER' : 'FORAGER'
+    const workers = group
+      .filter(canWork)
+      .sort((x, y) => skillLevel(y, relevant) - skillLevel(x, relevant) || y.hunger - x.hunger)
+      .slice(0, workerCap)
     const workerIds = new Set(workers.map((worker) => worker.id))
     for (const [id, order] of orders) {
       if (order.structureId === site.id && !workerIds.has(id)) orders.delete(id)

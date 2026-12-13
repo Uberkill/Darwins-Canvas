@@ -3,6 +3,7 @@ import {
   ALLY_WAR_DRAG, PEACE_VALUE, tickWar, updateWar, WAR_SIEGE_DPS, WAR_TIMEOUT, WARRIORS_PER_SIDE,
 } from './war'
 import { getRelation, pairKey } from './relations'
+import { SKILL_XP } from './skills'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { WorldState } from '../types'
 
@@ -91,6 +92,21 @@ describe('war', () => {
     const wall = world.structures!.find((structure) => structure.id === 'wall-b')!
     expect(nest.health).toBe(120)
     expect(wall.health).toBe(300 - WAR_SIEGE_DPS)
+  })
+
+  it('lets a veteran guard hit harder and learn from the siege', () => {
+    tickWar(world)
+    const warrior = world.creatures.find((creature) =>
+      creature.clanId === 'clan-a' && world.scratchpad.warParties!.has(creature.id))!
+    warrior.x = 1600
+    warrior.y = 500
+    warrior.skills = { GUARD: 20 } // level 2 -> x1.3
+    const nest = world.structures!.find((structure) => structure.id === 'nest-b')!
+
+    updateWar(world, 1)
+
+    expect(nest.health).toBeCloseTo(120 - WAR_SIEGE_DPS * 1.3)
+    expect(warrior.skills!.GUARD).toBe(20 + SKILL_XP.SIEGE)
   })
 
   it('destroys a battered nest and journals it', () => {

@@ -21,12 +21,12 @@ long coverage campaign followed it. Latest full verification:
 |---|---|
 | Lint (`oxlint`) | clean |
 | Typecheck (`tsc -p tsconfig.app.json`) | clean |
-| Unit tests | 1449 passed, 6 diagnostic probes skipped, 182 files |
+| Unit tests | 1452 passed, 6 diagnostic probes skipped, 182 files |
 | Playwright e2e | 32 passed (desktop, phone, tablet) |
 | Production build | succeeds |
 | Production dependencies | 0 vulnerabilities |
 
-Whole-tree unit coverage: **96.68% statements / 97.93% lines**, enforced by
+Whole-tree unit coverage: **96.68% statements / 97.91% lines**, enforced by
 the gate in `web/vite.config.ts` (currently 95/88/94/96). Mutation testing
 (Stryker) has a baseline on the critical paths - `saveSystem` 79.6%,
 `graphScrub` 90.5%, `reproduction` 57.6% - recorded in `docs/QUALITY.md`.
@@ -80,6 +80,31 @@ Blocked on the outside world:
 - Determinism: no `Math.random` in the render path; seeded randomness in the
   engine.
 - Every batch ends with lint + typecheck + coverage + e2e before it is committed.
+
+## Session handover - 2026-12-13 (skilled labour and guards)
+
+Latest commit: see `git log -1`. `main` is clean; commits are local until the user approves a push.
+
+### Shipped this session
+- Worker selection sorts by the skill the site needs (BUILDER when supplied,
+  MINER/FORAGER while gathering), hunger breaking ties.
+- GUARD skill from sieging; +15% siege damage per level, validated on import.
+
+### Verification (last full run)
+- Lint and strict TypeScript clean
+- 1452 unit tests passed, 6 probes skipped, 182 files
+- Coverage 96.68% statements / 97.91% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
+### Task list for the next agent (in order)
+1. Remaining roadmap skills need real creature behaviours (farmer, healer,
+   shaman), or a role-assignment UI, or
+2. Faith/Fear power tree, or a Tier 2 item.
+
+### Drift checks
+- `WorkSkill` now equals `SkillId`; `SKILL_IDS` in entityValidation and the
+  `SkillId` union must stay in sync with `WORK_SKILLS`.
+- Worker sorting must stay stable: skill first, then hunger.
 
 ## Session handover - 2026-12-13 (skills from work)
 

@@ -414,6 +414,20 @@ describe('settlements', () => {
     expect(s.world.journal!.some((entry) => entry.textKey === 'structureLost')).toBe(true)
   })
 
+  it('sends the most skilled worker to the job first', () => {
+    s.world.structures = [structure({ id: 'nest', clanId: s.clan.id })]
+    s.world.plants = Array.from({ length: 8 }, (_, i) => createMockPlant({ x: 500 + i, y: 520 }))
+    const extras = Array.from({ length: 2 }, (_, i) =>
+      createMockCreature({ id: `w${i}`, clanId: s.clan.id, x: 500 + i, y: 500 }))
+    // Last in array order, first by skill: the four-worker cap must include it.
+    const skilled = createMockCreature({ id: 'skilled', clanId: s.clan.id, x: 490, y: 500, skills: { FORAGER: 20 } })
+    s.world.creatures = [s.a, s.b, ...extras, skilled]
+
+    tickSettlements(s.world)
+
+    expect(s.world.scratchpad.workOrders!.has('skilled')).toBe(true)
+  })
+
   it('credits faith for a kindness, amplified by shrines', () => {
     expect(creditFaith(s.world, s.a)).toBe(HEAL_FAITH)
     expect(s.world.devotion.faith).toBe(HEAL_FAITH)

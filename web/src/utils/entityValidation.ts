@@ -1,6 +1,6 @@
 import type { Creature, CreatureSize, Decal, DietType, MovementType, Plant } from '../types'
 
-const SKILL_IDS = ['BUILDER', 'MINER', 'FORAGER'] as const
+const SKILL_IDS = ['BUILDER', 'MINER', 'FORAGER', 'GUARD'] as const
 
 /**
  * entityValidation.ts - repairs persisted entity records before they enter the
