@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: golden-master simulation baseline
+
+### Added
+- `engine/goldenMaster.test.ts`: the real starter world (clans, land spawn points, rocks, plants) is driven through `simulate` plus the per-frame analytics/journal systems for 30 simulated seconds, and the world fingerprint at 10 s and 30 s must match the recorded reference. This is the missing half of the soak determinism check: soak proves two fresh runs agree with each other, the golden master proves a run still agrees with the recorded past, so a refactor that silently changes behaviour fails even when it stays deterministic.
+- The fingerprint is split into labelled sub-digests (creatures, flora, structures, clans, journal, analytics) so a failure localises the drift instead of reporting one flat hash. Entity ids are excluded on purpose - they are random UUIDs in production, and the audit's id-order bug proved the sim must not depend on them.
+- Every source of nondeterminism is pinned: the session PRNG is seeded via `seedSession`, `crypto.randomUUID` is stubbed with a counter, and the run is verified to fail on a different seed before the reference was recorded.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1669 unit tests passed, 6 probes skipped, across 212 files
+- Coverage 96.37% statements / 97.79% lines (gate 95/88/94/96)
+- 32 Playwright e2e tests
+
 ## [Unreleased] - Feature: simple words
 
 ### Added

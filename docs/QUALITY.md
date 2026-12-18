@@ -6,7 +6,7 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
 
 ## Inventory (current)
 
-- **Unit / integration**: Vitest + jsdom, 169 test files, whole-tree coverage
+- **Unit / integration**: Vitest + jsdom, 212 test files, whole-tree coverage
   gated at 95/88/94/96 in `web/vite.config.ts`. Shared harnesses:
   `src/test/fakeCanvas.ts` (fake 2D context, image loader), `src/test/raf.ts`
   (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
@@ -65,9 +65,11 @@ trigger.
    `useSingleTabWriter` at 88.5%, `collectionDB` at 85.1% and `saveSystem` at
    79.6%. All the paths named here are now measured; raise the lowest next.
    Coverage is already high; this is the honest measure of assertion quality.
-2. **Golden-master simulation tests** - record a seeded run's world digest
-   and replay it; the engine is deterministic by design, so refactors must
-   reproduce it exactly.
+2. **Golden-master simulation tests** - baseline in place:
+   `engine/goldenMaster.test.ts` pins the seeded starter world at 10 s and
+   30 s as labelled sub-digests (creatures, flora, structures, clans, journal,
+   analytics), with the PRNG seeded and `crypto.randomUUID` stubbed. Extend it
+   with a civilization scenario before calling the idea exhausted.
 3. **Visual-regression baselines** - one screenshot per device profile for the
    HUD, creation lab and modals, while the mobile CSS is still moving.
 4. **Accessibility scan in e2e** - automated checks alongside the documented
