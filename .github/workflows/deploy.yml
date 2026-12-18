@@ -39,6 +39,9 @@ jobs:
       - name: Docs check
         working-directory: ./web
         run: npm run docs:check
+      - name: Quarantine check
+        working-directory: ./web
+        run: npm run quarantine:check
       - name: Unit tests
         working-directory: ./web
         run: npm run test:coverage

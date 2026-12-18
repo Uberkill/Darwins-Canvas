@@ -83,8 +83,15 @@ trigger.
    Extend it to the deep panels (journal, clans, research) next.
 5. **Frame-time budget probe** - assert a p95 frame time for a busy world, so
    the 60fps requirement is tested.
-6. **Flake quarantine policy** - a flake is excluded from the gate, owned and
-   dated; the Bloom-cap soak "flake" was a real bug.
+6. **Flake quarantine policy** - done: a flake is a bug. An intermittently
+   failing test is tagged `@quarantined` in its title (the gate script
+   `npm run test:e2e` excludes it), carries a
+   `// @quarantine owner:... since:... expires:... reason:...` comment above
+   it, and `npm run quarantine:check` fails once the entry expires. Run
+   quarantined tests deliberately with `npm run test:e2e:quarantine`. Example
+   from this session: the sandbox HUD axe scan flaked on `page-has-heading-one`
+   under parallel load - a missing `<h1>`, fixed with a visually hidden heading
+   instead of a retry.
 7. **ADRs** - the load-bearing decisions are recorded in `docs/decisions/`
    (one running tab, Darwinpedia cap, contrast kept, canvas pointer mapping,
    deterministic rendering).
@@ -95,5 +102,6 @@ trigger.
 ## Invariants to keep
 
 - No batch is committed until lint, typecheck, coverage and e2e all pass.
+- A flake is quarantined with an owner and an expiry, never retried into green.
 - Read a file (and any existing test) before writing or overwriting it.
 - Probes are honest: they report, they do not assert a fantasy ecosystem.

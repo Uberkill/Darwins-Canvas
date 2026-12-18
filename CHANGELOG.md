@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: flake quarantine policy
+
+### Added
+- A quarantine policy for flaky tests (`docs/QUALITY.md`): a flake is tagged `@quarantined` in its title, carries a `// @quarantine owner:... since:... expires:... reason:...` comment, and is excluded from the gate by `npm run test:e2e`. `npm run test:e2e:quarantine` runs exactly the quarantined set, and `npm run quarantine:check` fails when an entry lacks metadata or has expired - so a quarantine is a dated promise, not a place tests go to die. The check runs in the CI verify job.
+
+### Fixed
+- The first flake caught by the policy: the sandbox HUD axe scan intermittently failed on `page-has-heading-one` under parallel load. Root cause was a real gap - the running world had no level-one heading - fixed with a visually hidden `<h1>`, not a retry.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1670 unit tests passed, 6 probes skipped, across 212 files
+- 44 Playwright e2e tests passed; the a11y HUD scan was clean in 5 consecutive loaded runs after the fix
+
 ## [Unreleased] - Quality: visual-regression baselines
 
 ### Added

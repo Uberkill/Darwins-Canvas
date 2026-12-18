@@ -179,6 +179,9 @@ function App() {
         onWheel={handleWheel}
       />
 
+      {/* One level-one heading for the running world (screen readers, axe). */}
+      {isPlaying && <h1 className="sr-only">Darwin&apos;s Canvas - living terrarium</h1>}
+
       {/* Terrarium Overlay UI (hidden in photo mode for a clean shot) */}
       {!isPhotoMode && (
       <div className={`terrarium-overlay ${selectedCreatureId ? 'inspector-open' : ''}`}>
