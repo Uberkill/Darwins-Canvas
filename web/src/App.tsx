@@ -155,6 +155,7 @@ function App() {
         highContrast ? 'a11y-high-contrast' : '',
         reducedMotion ? 'a11y-reduced-motion' : '',
       ].filter(Boolean).join(' ')}
+      role="main"
       style={{ '--ui-scale': uiScale } as React.CSSProperties}
     >
       {/* Title Screen Overlay */}

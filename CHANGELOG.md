@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: accessibility scan in e2e
+
+### Added
+- `e2e/a11y.spec.ts` with `@axe-core/playwright`: the title screen, world setup, sandbox HUD, pause menu, settings, collection book and creation lab are scanned for axe violations, and a new violation fails with the rule id, its impact and the offending selector. Colour contrast is the one documented exclusion - the kept white-on-accent decision in `AUDIT.md`.
+
+### Fixed
+- Landmark: the app container carries `role="main"`, so the canvas and HUD are no longer flagged as content outside any landmark.
+- Trophy chips are `role="img"` before carrying an `aria-label` (a plain div may not be named).
+- Locked colour chips put the visible cost in the accessible name (`Locked colour: Coral, 50 RP`) instead of parentheses, which axe strips before comparing.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1670 unit tests passed, 6 probes skipped, across 212 files
+- Coverage 96.35% statements / 97.77% lines (gate 95/88/94/96)
+- 38 Playwright e2e tests passed (one load-timing flake failed the first run; clean on rerun)
+
 ## [Unreleased] - Quality: golden-master civilization growth
 
 ### Added

@@ -50,6 +50,7 @@ export function TrophyShelf() {
               key={milestone.id}
               className={`trophy-chip ${isUnlocked ? 'unlocked' : 'locked'}`}
               title={isUnlocked ? `${milestone.name} - ${milestone.description}` : 'Locked milestone'}
+              role="img"
               aria-label={isUnlocked ? milestone.name : 'Locked milestone'}
             >
               <MilestoneIcon name={milestone.icon} size={18} />

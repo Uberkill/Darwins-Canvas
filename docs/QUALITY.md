@@ -11,7 +11,9 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
   `src/test/fakeCanvas.ts` (fake 2D context, image loader), `src/test/raf.ts`
   (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
 - **End-to-end**: Playwright across desktop, phone and tablet projects
-  (`web/e2e/`), plus a PWA offline suite against the production service worker.
+  (`web/e2e/`), an accessibility scan of the main screens
+  (`e2e/a11y.spec.ts`, axe), plus a PWA offline suite against the production
+  service worker.
 - **Simulation probes**: balance, soak and civilization suites that are
   skipped unless `BALANCE_PROBES=1`.
 - **Docs**: `docs/architecture.md`, `docs/design.md`, `docs/style-guide.md`,
@@ -72,8 +74,9 @@ trigger.
    with a civilization scenario before calling the idea exhausted.
 3. **Visual-regression baselines** - one screenshot per device profile for the
    HUD, creation lab and modals, while the mobile CSS is still moving.
-4. **Accessibility scan in e2e** - automated checks alongside the documented
-   contrast limitation.
+4. **Accessibility scan in e2e** - done: `e2e/a11y.spec.ts` scans the main
+   screens with axe; contrast stays excluded as the documented decision.
+   Extend it to the deep panels (journal, clans, research) next.
 5. **Frame-time budget probe** - assert a p95 frame time for a busy world, so
    the 60fps requirement is tested.
 6. **Flake quarantine policy** - a flake is excluded from the gate, owned and

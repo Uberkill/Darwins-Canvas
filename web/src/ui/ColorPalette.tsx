@@ -107,11 +107,11 @@ export function ColorPalette({ selectedColor, onColorChange, isOpen }: ColorPale
               style={{ backgroundColor: color.hex }}
               onClick={() => handleLocked(color.id, color.name, color.cost)}
               aria-disabled={!affordable}
-              aria-label={`Locked colour: ${color.name} (${color.cost} RP)`}
+              aria-label={`Locked colour: ${color.name}, ${color.cost} RP`}
               title={affordable ? `Unlock ${color.name} for ${color.cost} RP` : `${color.name} - needs ${color.cost} RP`}
             >
-              <Lock size={14} />
-              <span className="color-chip-cost">{color.cost}</span>
+              <Lock size={14} aria-hidden="true" />
+              <span className="color-chip-cost" aria-hidden="true">{color.cost}</span>
             </button>
           )
         })}
