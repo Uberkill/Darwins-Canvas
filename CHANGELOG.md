@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: visual-regression baselines
+
+### Added
+- `e2e/visual.spec.ts`: Playwright screenshot baselines for the static entry screens (title, world setup) on desktop, phone and tablet, with a stability wait (four identical frames) before every shot and the procedural preview canvases masked. Baselines are platform-specific (recorded on Windows), so the spec skips on CI until Linux baselines are generated on the runner.
+
+### Notes
+- The live HUD, creation lab and pause menu were tried first and deliberately dropped: their text is a race against the simulation tick at capture time, so the same build produced different screenshots - masking all of it would leave nothing worth asserting. The behavioural e2e suite covers those screens.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1670 unit tests passed, 6 probes skipped, across 212 files
+- 44 Playwright e2e tests passed (one load-timing flake failed the first full run; clean rerun)
+
 ## [Unreleased] - Quality: accessibility scan in e2e
 
 ### Added

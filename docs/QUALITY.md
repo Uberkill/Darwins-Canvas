@@ -12,8 +12,9 @@ steps. Written 2026-12; the numbers live in `docs/HANDOVER.md` and
   (manual rAF driver), `src/test/factories.ts` (world/creature/plant).
 - **End-to-end**: Playwright across desktop, phone and tablet projects
   (`web/e2e/`), an accessibility scan of the main screens
-  (`e2e/a11y.spec.ts`, axe), plus a PWA offline suite against the production
-  service worker.
+  (`e2e/a11y.spec.ts`, axe), visual-regression baselines for the static entry
+  screens (`e2e/visual.spec.ts`, Windows-recorded), plus a PWA offline suite
+  against the production service worker.
 - **Simulation probes**: balance, soak and civilization suites that are
   skipped unless `BALANCE_PROBES=1`.
 - **Docs**: `docs/architecture.md`, `docs/design.md`, `docs/style-guide.md`,
@@ -72,8 +73,11 @@ trigger.
    30 s as labelled sub-digests (creatures, flora, structures, clans, journal,
    analytics), with the PRNG seeded and `crypto.randomUUID` stubbed. Extend it
    with a civilization scenario before calling the idea exhausted.
-3. **Visual-regression baselines** - one screenshot per device profile for the
-   HUD, creation lab and modals, while the mobile CSS is still moving.
+3. **Visual-regression baselines** - baseline in place for the static entry
+   screens (title, world setup) on all three profiles. The live HUD was tried
+   and dropped on purpose: its text races the simulation tick, so the same
+   build produced different shots; revisit with a frozen-world capture (pause
+   before the first tick) if it is wanted.
 4. **Accessibility scan in e2e** - done: `e2e/a11y.spec.ts` scans the main
    screens with axe; contrast stays excluded as the documented decision.
    Extend it to the deep panels (journal, clans, research) next.

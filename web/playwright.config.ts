@@ -11,6 +11,14 @@ export default defineConfig({
     baseURL: 'http://localhost:5180',
     trace: 'on-first-retry',
   },
+  expect: {
+    // Baselines are flat-colour UI shots: tiny raster differences (font
+    // hinting between machines) are tolerated, layout changes are not.
+    toHaveScreenshot: {
+      animations: 'disabled',
+      maxDiffPixelRatio: 0.01,
+    },
+  },
   projects: [
     {
       name: 'chromium',
@@ -26,7 +34,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testMatch: /mobile\.spec\.ts/,
+      testMatch: /(mobile|visual)\.spec\.ts/,
     },
     {
       name: 'tablet-landscape',
@@ -37,7 +45,7 @@ export default defineConfig({
         isMobile: true,
         hasTouch: true,
       },
-      testMatch: /mobile\.spec\.ts/,
+      testMatch: /(mobile|visual)\.spec\.ts/,
     },
   ],
   webServer: {
