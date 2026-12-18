@@ -8,9 +8,10 @@
  * not automatically a bug - but it must be intended. When it is, update the
  * constants below and note the behaviour change in the CHANGELOG.
  *
- * The scenario is the real starter world (clans, land spawn points, rocks and
- * plants) driven through simulate + the per-frame analytics/journal systems,
- * with every source of nondeterminism pinned: the session PRNG is seeded and
+ * Two scenarios run from the same seeded world: a short one (10 s / 30 s) that
+ * pins core ecosystem motion, and a long one (2 min / 5 min) that pins
+ * civilization growth (clan culture, settlement sites, structure progress).
+ * Every source of nondeterminism is pinned: the session PRNG is seeded and
  * entity ids come from a counter, not crypto.randomUUID.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -39,15 +40,17 @@ const W = 2560
 const H = 1440
 const DT = 1 / 60
 const SEED = 0xDA2A1
-const TICKS = 1800
+const ONE_MINUTE = 60 * 60
 
 /**
- * Recorded references (FNV-1a of the world fingerprint). Update only for an
+ * Recorded references (labelled world fingerprint). Update only for an
  * intended behaviour change - a refactor must reproduce them exactly.
  */
 const GOLDEN = {
-  tick600: 'c=2386ec59 p=872a2c91 s=9ffe492b k=49612196 j=811c9dc5 a=10', // 10 simulated seconds
-  tick1800: 'c=7055f82f p=fe6b508c s=55a4cde2 k=914405f4 j=811c9dc5 a=30', // 30 simulated seconds
+  starter10s: 'c=2386ec59 p=872a2c91 s=9ffe492b k=49612196 j=811c9dc5 a=10',
+  starter30s: 'c=7055f82f p=fe6b508c s=55a4cde2 k=914405f4 j=811c9dc5 a=30',
+  civ2m: 'c=a0b8d436 p=571899e4 s=1834e1c7 k=5cf50629 j=f239718e a=120',
+  civ5m: 'c=549e7f1d p=8323ab59 s=fd038b60 k=f5f28ede j=007cd687 a=300',
 }
 
 function fnv1a(text: string): string {
@@ -122,21 +125,36 @@ describe('Golden master: seeded starter world', () => {
     vi.restoreAllMocks()
   })
 
-  it('reproduces the recorded world at 10 s and 30 s', () => {
+  function createGoldenWorld(): WorldState {
     const world = createMockWorld({ worldWidth: W, worldHeight: H })
     initializeTerrain(world)
     seedStarterWorld(world)
+    return world
+  }
 
-    const checkpoints: Record<number, string> = {}
-    for (let tick = 1; tick <= TICKS; tick++) {
+  /** Runs the frame pipeline and returns the fingerprint at each checkpoint. */
+  function runTicks(world: WorldState, ticks: number, checkpoints: number[]): Record<number, string> {
+    const wanted = new Set(checkpoints)
+    const digests: Record<number, string> = {}
+    for (let tick = 1; tick <= ticks; tick++) {
       simulate(world, DT)
       AnalyticsSystem.update(world, DT)
       JournalSystem.update(world, DT)
-      if (tick === 600 || tick === TICKS) checkpoints[tick] = fingerprint(world)
+      if (wanted.has(tick)) digests[tick] = fingerprint(world)
     }
+    return digests
+  }
 
-    expect(checkpoints[600], 'digest at 10 s changed - update GOLDEN only if intended').toBe(GOLDEN.tick600)
-    expect(checkpoints[TICKS], 'digest at 30 s changed - update GOLDEN only if intended').toBe(GOLDEN.tick1800)
+  it('reproduces the recorded world at 10 s and 30 s', () => {
+    const digests = runTicks(createGoldenWorld(), 30 * 60, [10 * 60, 30 * 60])
+    expect(digests[10 * 60], 'digest at 10 s changed - update GOLDEN only if intended').toBe(GOLDEN.starter10s)
+    expect(digests[30 * 60], 'digest at 30 s changed - update GOLDEN only if intended').toBe(GOLDEN.starter30s)
+  })
+
+  it('reproduces the recorded civilization growth at 2 and 5 minutes', () => {
+    const digests = runTicks(createGoldenWorld(), 5 * ONE_MINUTE, [2 * ONE_MINUTE, 5 * ONE_MINUTE])
+    expect(digests[2 * ONE_MINUTE], 'digest at 2 min changed - update GOLDEN only if intended').toBe(GOLDEN.civ2m)
+    expect(digests[5 * ONE_MINUTE], 'digest at 5 min changed - update GOLDEN only if intended').toBe(GOLDEN.civ5m)
   })
 })
 

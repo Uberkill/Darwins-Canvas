@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: golden-master civilization growth
+
+### Added
+- A second golden-master scenario in `engine/goldenMaster.test.ts`: the same seeded starter world runs 5 simulated minutes and must reproduce the recorded fingerprint at 2 and 5 minutes, pinning civilization growth (clan culture, settlement sites, structure progress) as a deterministic reference.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1670 unit tests passed, 6 probes skipped, across 212 files
+- Coverage 96.37% statements / 97.78% lines (gate 95/88/94/96)
+
 ## [Unreleased] - Quality: golden-master simulation baseline
 
 ### Added
