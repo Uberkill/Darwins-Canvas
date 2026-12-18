@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: frame-time budget probe
+
+### Added
+- `engine/frameBudget.test.ts`: a busy 150-creature world is warmed up, then timed over three rounds; the best round's p95 tick must stay under 8 ms (half a 16.67 ms frame). Idle p95 is ~1.6 ms. The budget is loose on purpose - it catches order-of-magnitude regressions, and the best-of rounds absorb the parallel suite's CPU contention (a contended single round measured 9.8 ms while the median stayed at 4 ms).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1671 unit tests passed, 6 probes skipped, across 213 files; three consecutive full coverage runs green
+- Coverage 96.37% statements / 97.77% lines (gate 95/88/94/96)
+
 ## [Unreleased] - Quality: flake quarantine policy
 
 ### Added

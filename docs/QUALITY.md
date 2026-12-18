@@ -81,8 +81,11 @@ trigger.
 4. **Accessibility scan in e2e** - done: `e2e/a11y.spec.ts` scans the main
    screens with axe; contrast stays excluded as the documented decision.
    Extend it to the deep panels (journal, clans, research) next.
-5. **Frame-time budget probe** - assert a p95 frame time for a busy world, so
-   the 60fps requirement is tested.
+5. **Frame-time budget probe** - done: `engine/frameBudget.test.ts` asserts
+   the simulation's best-of-3 p95 tick stays under 8 ms on a 150-creature
+   world (a 16.67 ms frame at 60fps; idle p95 ~1.6 ms). Loose on purpose - it
+   catches order-of-magnitude regressions, not 10% drift, and the best-of
+   rounds keep it quiet under the parallel suite's CPU contention.
 6. **Flake quarantine policy** - done: a flake is a bug. An intermittently
    failing test is tagged `@quarantined` in its title (the gate script
    `npm run test:e2e` excludes it), carries a
