@@ -48,7 +48,7 @@ Stryker plugin for Vitest 4 yet). `npm run mutate:save` mutates
 
 First results:
 
-- `saveSystem.ts`: **78.4%** after triage - 639 mutants, 482 killed, 138 survived, 19 timed out (the earlier 79.6% record came from an older mutant set; this run adds tests for save-payload defaults, terrain matching and legacy dimensions, import dimension boundaries, string creature ids, import-name trimming, the export marker and metadata backfill deduplication). Survivors are defensive validation sub-branches of imported entities, abort fallbacks when the transaction carries no error, and equivalent branches JSON input can never reach (a real `Uint8Array` terrain or a real `NaN` dimension).
+- `saveSystem.ts`: **80.91%** after triage - 639 mutants, 493 killed, 122 survived, 24 timed out (the earlier 78.4% came from the same mutant set; the new tests pin the import cap boundary at exactly 5000 entities, the world-dimension boundaries, a minimal save with no terrain, malformed plants/journal/clan/lineage records dropped on load, and the v8-to-v9 faith carryover counting only finite clan faith). Survivors are idempotent migration steps, defensive validation sub-branches of imported entities, abort fallbacks when the transaction carries no error, and equivalent branches JSON input can never reach (a real `Uint8Array` terrain or a real `NaN` dimension).
 - `graphScrub.ts` (validation run): **90.5%** - 4 survivors, all equivalent mutants.
 - `reproduction.ts`: **87.2%** after triage - 333 killed, 49 survived of 382 (was 57.6%: the survivor-driven contracts suite now pins per-diet thresholds, cooldowns and chances, mate eligibility guards, exact-threshold boundaries, bond reunion radius, inheritance averaging, mutation bounds and spawn offset/clamping). The survivors left are population-cap guards already covered by inner checks, single-tick bookkeeping counters, and the shared mate-search buffer that every search overwrites - equivalent or low-value mutants, triaged and left alone.
 
@@ -66,7 +66,7 @@ trigger.
 
 1. **Mutation testing on the critical paths** - `reproduction` is at 87.2%,
    `useSingleTabWriter` at 88.5%, `collectionDB` at 85.1% and `saveSystem` at
-   79.6%. All the paths named here are now measured; raise the lowest next.
+   80.9%. All the paths named here are now measured; raise the lowest next.
    Coverage is already high; this is the honest measure of assertion quality.
 2. **Golden-master simulation tests** - baseline in place:
    `engine/goldenMaster.test.ts` pins the seeded starter world at 10 s and

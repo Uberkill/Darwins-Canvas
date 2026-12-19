@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: saveSystem mutation score past 80%
+
+### Changed
+- `saveSystem.ts` mutation score rose from 78.4% to **80.91%** (639 mutants: 493 killed, 122 survived, 24 timed out). New tests pin the import cap boundary (exactly 5000 entities accepted, one more rejected), the world-dimension boundaries (500 and 20000 accepted; 499, 20001 and a non-number rejected), a minimal save with no terrain, malformed plants/journal/clan/lineage records dropped on load, and the v8-to-v9 faith carryover counting only finite clan faith.
+- The remaining 122 survivors are triaged in `QUALITY.md`: idempotent migration steps, defensive validator sub-branches, abort fallbacks without a transaction error, and equivalent branches JSON cannot reach.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1677 unit tests passed, 6 probes skipped, across 213 files
+- Coverage 96.37% statements / 97.77% lines (gate 95/88/94/96)
+- 44 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: frame-time budget probe
 
 ### Added

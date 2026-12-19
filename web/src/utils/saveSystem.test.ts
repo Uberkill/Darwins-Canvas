@@ -827,6 +827,60 @@ describe('saveSystem Compatibility', () => {
     await importSave('slot_long_name', JSON.stringify({ creatures: [], plants: [], name: 'x'.repeat(80) }))
     expect((await loadGame('slot_long_name'))?.name).toHaveLength(60)
   })
+
+  it('drops malformed plants and journal entries on load', () => {
+    const migrated = migrateSave({
+      id: 'slot_junk_plants', name: 'Junk Plants', lastSaved: 1, creatureCount: 0,
+      version: 13, creatures: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      plants: [
+        { id: 'ok', x: 1, y: 2 },
+        { id: 'no-pos' },
+        null,
+      ],
+      journal: [
+        { t: 1, type: 'KILL', textKey: 'kill' },
+        { t: 2, type: 'KILL' },
+        { t: 'soon', type: 'KILL', textKey: 'kill' },
+        null,
+      ],
+    } as any)
+
+    expect(migrated.plants?.map((plant) => plant.id)).toEqual(['ok'])
+    expect(migrated.journal).toHaveLength(1)
+  })
+
+  it('drops clan and lineage records with malformed fields', () => {
+    const migrated = migrateSave({
+      id: 'slot_junk_story', name: 'Junk Story', lastSaved: 1, creatureCount: 0,
+      version: 13, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [
+        { id: 'ok', name: 'Fine', color: '#fff', foundedAt: 1 },
+        { id: 'bad-meme', name: 'Bad', color: '#fff', foundedAt: 1, discovered: ['ok', 42] },
+        { id: 'bad-culture', name: 'Bad', color: '#fff', foundedAt: 1, culture: 'lots' },
+      ],
+      lineage: [
+        { id: 'root', parentId: null, name: 'Root', generation: 1 },
+        { id: 'bad-parent', parentId: 42, name: 'Bad', generation: 1 },
+      ],
+    } as any)
+
+    expect(migrated.clans?.map((clan) => clan.id)).toEqual(['ok'])
+    expect(migrated.lineage?.map((node) => node.id)).toEqual(['root'])
+  })
+
+  it('carries only finite clan faith into the devotion pool', () => {
+    const migrated = migrateSave({
+      id: 'slot_faith', name: 'Faith', lastSaved: 1, creatureCount: 0,
+      version: 8, creatures: [], plants: [], timeOfDay: 0.1, weather: 'CLEAR', totalTime: 0,
+      clans: [
+        { id: 'a', name: 'A', color: '#fff', foundedAt: 1, faith: 4 },
+        { id: 'b', name: 'B', color: '#fff', foundedAt: 1 },
+        { id: 'c', name: 'C', color: '#fff', foundedAt: 1, faith: Infinity },
+      ],
+    } as any)
+
+    expect(migrated.devotion).toEqual({ faith: 4, fear: 0 })
+  })
 })
 
 describe('saveSystem hardening', () => {
@@ -949,5 +1003,33 @@ describe('saveSystem hardening', () => {
     expect(raw.structures).toEqual([]);
     expect(raw.relations).toEqual([]);
     expect(raw.powers).toEqual([]);
+  });
+
+  it('accepts a minimal save with no optional fields', () => {
+    const parsed = parseImportedSave(JSON.stringify({ creatures: [], plants: [] }));
+
+    expect(parsed.terrain).toBeUndefined();
+    expect(parsed.creatures).toEqual([]);
+  });
+
+  it('accepts entity counts exactly at the import cap', () => {
+    const creatures = Array.from({ length: 5000 }, (_, i) => ({ id: `c${i}`, x: 0, y: 0 }));
+    expect(() => parseImportedSave(JSON.stringify({ creatures, plants: [] }))).not.toThrow();
+
+    const plants = Array.from({ length: 5000 }, (_, i) => ({ id: `p${i}`, x: 0, y: 0 }));
+    expect(parseImportedSave(JSON.stringify({ creatures: [], plants })).plants).toHaveLength(5000);
+
+    expect(() => parseImportedSave(JSON.stringify({ creatures: [], plants: [...plants, { id: 'p5000', x: 0, y: 0 }] })))
+      .toThrow(/too large/);
+  });
+
+  it('checks world dimensions at their exact boundaries', () => {
+    const save = (worldWidth: unknown) => JSON.stringify({ creatures: [], plants: [], worldWidth, worldHeight: 1000 });
+
+    expect(() => parseImportedSave(save(499))).toThrow(/unsupported world size/);
+    expect(() => parseImportedSave(save(20001))).toThrow(/unsupported world size/);
+    expect(() => parseImportedSave(save('1000'))).toThrow(/unsupported world size/);
+    expect(parseImportedSave(save(500)).creatures).toEqual([]);
+    expect(parseImportedSave(save(20000)).creatures).toEqual([]);
   });
 });
