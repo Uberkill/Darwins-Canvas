@@ -12,7 +12,8 @@ import { pushJournal } from './journal'
 import { sharesRecentAncestor } from './lineage'
 import { addCulture, CULTURE_BIRTH, inheritedKnowledge } from './culture'
 import { moveBabyToNest } from './settlements'
-import { adjustRelation, areAtWar, RELATION_MATING } from './relations'
+import { adjustRelation, ALLY_AT, areAtWar, getRelation, RELATION_MATING } from './relations'
+import { CLAN_CAP, createClan } from './clans'
 
 /**
  * reproduction.ts - ecosystem longevity.
@@ -92,7 +93,13 @@ export function checkReproduction(
           babies.push(baby)
           addCulture(world, creature, CULTURE_BIRTH)
           if (creature.clanId && mate.clanId && creature.clanId !== mate.clanId) {
+            const allied = getRelation(world, creature.clanId, mate.clanId) >= ALLY_AT
             adjustRelation(world, creature.clanId, mate.clanId, RELATION_MATING)
+            // The alliance case from the civilization roadmap: a child of two
+            // allied clans founds a clan of its own instead of inheriting one.
+            if (allied && (world.clans?.length ?? 0) < CLAN_CAP) {
+              baby.clanId = createClan(world).id
+            }
           }
 
           pushJournal(world, {

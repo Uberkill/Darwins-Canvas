@@ -71,6 +71,25 @@
   color: var(--color-text);
 }
 
+.clan-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.clan-tradition {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  background: var(--color-bg-base);
+}
+
 .clan-meta {
   font-size: var(--text-xs);
   font-weight: 700;

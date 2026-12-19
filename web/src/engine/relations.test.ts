@@ -66,7 +66,7 @@ describe('relations', () => {
 
   it('decays old grudges and forgets zero ties', () => {
     const world = worldWithClans('a', 'b')
-    world.relations = [{ a: 'a', b: 'b', value: RELATION_DECAY }]
+    world.relations = [{ a: 'a', b: 'b', value: -RELATION_DECAY }]
 
     tickRelations(world)
     expect(world.relations![0].value).toBe(0)
@@ -147,7 +147,8 @@ describe('relations', () => {
 
     tickRelations(world)
 
-    expect(getRelation(world, 'a', 'b')).toBeCloseTo(60 - RELATION_DECAY)
+    // No border friction for allies - only the slower friendship decay.
+    expect(getRelation(world, 'a', 'b')).toBeCloseTo(60 - RELATION_DECAY / 2)
   })
 
   it('prunes pairs with an extinct clan', () => {
@@ -180,5 +181,46 @@ describe('relations', () => {
 
     expect(ties[0].value).toBe(-70)
     expect(otherClanId(ties[0], 'a')).toBe('c')
+  })
+
+  it("lets a peaceable clan's grudges fade twice as fast", () => {
+    const world = worldWithClans('a', 'b')
+    world.clans![0].tradition = 'PEACEFUL'
+    world.relations = [{ a: 'a', b: 'b', value: -RELATION_DECAY * 3 }]
+
+    tickRelations(world)
+
+    // Normal decay would leave -2 steps; PEACEFUL takes 2 per tick.
+    expect(world.relations![0].value).toBeCloseTo(-RELATION_DECAY)
+  })
+
+  it('wears relations down twice as fast around a war-like clan', () => {
+    const world = worldWithClans('a', 'b')
+    world.clans![1].tradition = 'WARLIKE'
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 200, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+
+    tickRelations(world)
+
+    expect(getRelation(world, 'a', 'b')).toBeCloseTo(RELATION_FRICTION * 2)
+  })
+
+  it('lets a trader clan trade without a prior friendship', () => {
+    const world = worldWithClans('a', 'b')
+    world.clans![0].tradition = 'TRADER'
+    world.clans![0].stockpile = { wood: 10, stone: 10 }
+    world.clans![1].stockpile = { wood: 0, stone: 0 }
+    // Far enough apart not to rub (friction would push the pair below the
+    // trade line), close enough to trade.
+    world.structures = [
+      { id: 's1', type: 'NEST', x: 100, y: 100, clanId: 'a', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+      { id: 's2', type: 'NEST', x: 700, y: 100, clanId: 'b', health: 1, maxHealth: 1, progress: 1, wood: 0 },
+    ]
+
+    for (let i = 0; i < TRADE_INTERVAL; i++) tickRelations(world)
+
+    expect(world.clans![1].stockpile!.wood).toBeGreaterThan(0)
   })
 })

@@ -1,4 +1,4 @@
-import type { Clan, ClanStockpile, Creature, WorldState } from '../types'
+import type { Clan, ClanStockpile, ClanTradition, Creature, WorldState } from '../types'
 import { pushJournal } from './journal'
 
 /**
@@ -11,8 +11,16 @@ import { pushJournal } from './journal'
  * clans cannot perturb a seeded simulation.
  */
 export const CLAN_CAP = 60
-/** How far a newborn castaway looks for a same-diet clan to join. */
+/** How far a newborn castaway looks for a clan to join. */
 export const CLAN_JOIN_RADIUS = 1200
+/** A living clan larger than this splits, so no clan can swallow the world. */
+export const CLAN_SCHISM_AT = 16
+/** The parent keeps this many members; the rest found the daughter clan. */
+export const CLAN_SCHISM_TO = 8
+/** A daughter starts warm with its parent clan. */
+export const CLAN_KINSHIP_WARMTH = 35
+
+export const CLAN_TRADITIONS: ClanTradition[] = ['PEACEFUL', 'WARLIKE', 'TRADER', 'DEVOUT']
 
 export const CLAN_COLORS = [
   '#FF6B9E', '#00D8A1', '#FFC837', '#36C5F0', '#B39DFF',
@@ -67,9 +75,22 @@ export function createClan(world: WorldState): Clan {
     foundedAt: world.totalTime ?? 0,
     stockpile: { wood: 0, stone: 0 },
     devotion: 0,
+    tradition: CLAN_TRADITIONS[index % CLAN_TRADITIONS.length],
   }
   world.clans.push(clan)
   return clan
+}
+
+/**
+ * A daughter clan starts friendly with its parent. Written here rather than
+ * through relations.ts to keep the dependency one-way (relations imports us).
+ */
+function warmKinship(world: WorldState, parentId: string, daughterId: string): void {
+  if (!world.relations) world.relations = []
+  const [a, b] = parentId < daughterId ? [parentId, daughterId] : [daughterId, parentId]
+  const existing = world.relations.find((relation) => relation.a === a && relation.b === b)
+  if (existing) existing.value = Math.min(100, existing.value + CLAN_KINSHIP_WARMTH)
+  else world.relations.push({ a, b, value: CLAN_KINSHIP_WARMTH })
 }
 
 /**
@@ -81,10 +102,14 @@ export function ensureCreatureClan(world: WorldState, creature: Creature): Clan 
   const existing = getClan(world, creature.clanId)
   if (existing) return existing
 
+  // Culture over diet: a same-diet clan is preferred, but any clan in range
+  // will take the newcomer - clans are neighbourhoods, not species.
   let best: Clan | undefined
+  let bestSameDiet: Clan | undefined
   let bestDistSq = CLAN_JOIN_RADIUS * CLAN_JOIN_RADIUS
+  let bestSameDietDistSq = CLAN_JOIN_RADIUS * CLAN_JOIN_RADIUS
   for (const other of world.creatures) {
-    if (other === creature || !other.clanId || other.diet !== creature.diet) continue
+    if (other === creature || !other.clanId) continue
     const clan = getClan(world, other.clanId)
     if (!clan) continue
     const dx = other.x - creature.x
@@ -94,7 +119,12 @@ export function ensureCreatureClan(world: WorldState, creature: Creature): Clan 
       bestDistSq = distSq
       best = clan
     }
+    if (other.diet === creature.diet && distSq < bestSameDietDistSq) {
+      bestSameDietDistSq = distSq
+      bestSameDiet = clan
+    }
   }
+  best = bestSameDiet ?? best
 
   // At the registry cap, join the smallest living clan instead of orphaning
   // anyone by evicting a clan that still has members.
@@ -126,5 +156,56 @@ export function tickClans(world: WorldState): void {
     if ((counts.get(clan.id) ?? 0) > 0) continue
     clan.extinctAt = world.totalTime ?? 0
     pushJournal(world, { type: 'EXTINCTION', textKey: 'clanFaded', data: { name: clan.name } })
+  }
+  schismClans(world)
+}
+
+/**
+ * Splits oversized clans so diversity renews itself: the members farthest from
+ * the clan's heart found a daughter clan that inherits half the knowledge, half
+ * the culture and half the stockpile. Deterministic (distance order, stable
+ * sort), so it draws no PRNG and cannot perturb a seeded run.
+ */
+export function schismClans(world: WorldState): void {
+  if (!world.clans || world.clans.length === 0) return
+  if (world.clans.length >= CLAN_CAP) return
+  const counts = memberCounts(world)
+
+  for (const clan of [...world.clans]) {
+    if (clan.extinctAt !== undefined) continue
+    const count = counts.get(clan.id) ?? 0
+    if (count <= CLAN_SCHISM_AT) continue
+
+    const members = world.creatures.filter((creature) => creature.clanId === clan.id)
+    let cx = 0
+    let cy = 0
+    for (const member of members) { cx += member.x; cy += member.y }
+    cx /= members.length
+    cy /= members.length
+
+    const movers = members
+      .map((member) => ({ member, distSq: (member.x - cx) ** 2 + (member.y - cy) ** 2 }))
+      .sort((a, b) => b.distSq - a.distSq)
+      .slice(0, count - CLAN_SCHISM_TO)
+      .map((entry) => entry.member)
+
+    const daughter = createClan(world)
+    daughter.discovered = [...(clan.discovered ?? [])].slice(0, Math.ceil((clan.discovered?.length ?? 0) / 2))
+    daughter.culture = Math.floor((clan.culture ?? 0) / 2)
+    clan.culture = (clan.culture ?? 0) - daughter.culture
+    if (clan.stockpile) {
+      daughter.stockpile = {
+        wood: Math.floor(clan.stockpile.wood / 2),
+        stone: Math.floor(clan.stockpile.stone / 2),
+      }
+      clan.stockpile.wood -= daughter.stockpile.wood
+      clan.stockpile.stone -= daughter.stockpile.stone
+    }
+    for (const mover of movers) mover.clanId = daughter.id
+    warmKinship(world, clan.id, daughter.id)
+    pushJournal(world, {
+      type: 'MILESTONE', textKey: 'clanSchism',
+      data: { parent: clan.name, daughter: daughter.name },
+    })
   }
 }

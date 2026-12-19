@@ -1,5 +1,7 @@
 import type { WorldState, Creature, Plant, JournalEntry, LineageNode, Clan, Structure, Devotion, ClanRelation } from '../types'
 import { sanitizeCreature, sanitizePlant } from './entityValidation'
+import { CLAN_TRADITIONS } from '../engine/clans'
+import { hashSeed } from '../engine/random'
 
 const DB_NAME = 'darwins-canvas-saves'
 const STORE_NAME = 'slots'
@@ -268,6 +270,7 @@ const isClan = (clan: unknown): clan is Clan => {
     Number.isFinite(c.foundedAt) &&
     (c.extinctAt === undefined || Number.isFinite(c.extinctAt)) &&
     (c.culture === undefined || Number.isFinite(c.culture)) &&
+    (c.tradition === undefined || CLAN_TRADITIONS.includes(c.tradition)) &&
     (c.discovered === undefined ||
       (Array.isArray(c.discovered) && c.discovered.every((meme) => typeof meme === 'string')))
 }
@@ -281,6 +284,10 @@ const sanitizeClan = (clan: Clan): Clan => {
   delete clean.faith
   return {
     ...clean,
+    // Additive field: old saves get a stable tradition from their clan id.
+    tradition: clan.tradition && CLAN_TRADITIONS.includes(clan.tradition)
+      ? clan.tradition
+      : CLAN_TRADITIONS[hashSeed(clan.id) % CLAN_TRADITIONS.length],
     stockpile: {
       wood: Math.max(0, Number.isFinite(clan.stockpile?.wood) ? clan.stockpile!.wood : 0),
       stone: Math.max(0, Number.isFinite(clan.stockpile?.stone) ? clan.stockpile!.stone : 0),

@@ -3,6 +3,24 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: clans that persist, diverge and coexist
+
+### Added
+- **Schisms** (`clans.ts`): a living clan over 16 members splits at the next 1 Hz tick - its farthest-flung members found a daughter clan that inherits half the knowledge, culture and stockpile and starts friendly with the parent (+35 relation). This is the documented roadmap mechanic that never existed; the 20-minute civilization probe now holds 9-19 living clans where it used to collapse from 3 to 1 by minute 10.
+- **Clan traditions**: every clan is founded with a temperament - Peaceful, War-like, Traders or Devout. Peaceful clans let grudges fade twice as fast and keep friendships longer; War-like clans wear relations down twice as fast near their borders; Traders exchange stock at zero relation. Shown as a chip in the Clans tab; old saves get a stable tradition from the clan id on load (additive field, no SAVE_VERSION bump).
+- **Alliance children** (`reproduction.ts`): when two fully allied clans mate, the child founds a fresh clan instead of inheriting one - the roadmap's "alliance case".
+- Clanless creatures now join the nearest clan of any diet (same diet preferred), so clans are neighbourhoods, not species.
+
+### Changed
+- Relations decay asymmetrically: grudges fade at the old rate, friendships at half it (a quarter for Peaceful clans), so coexistence is the default and war needs real friction.
+- The golden-master civilization reference was re-recorded for this intended behaviour change.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1699 unit tests passed, 6 probes skipped, across 214 files
+- Coverage 96.32% statements / 97.75% lines (gate 95/88/94/96)
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: deep-panel a11y scan and collision contracts
 
 ### Added

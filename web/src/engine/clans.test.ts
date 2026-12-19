@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  CLAN_CAP, CLAN_COLORS, CLAN_JOIN_RADIUS, createClan, ensureCreatureClan,
-  getClan, memberCounts, tickClans,
+  CLAN_CAP, CLAN_COLORS, CLAN_JOIN_RADIUS, CLAN_KINSHIP_WARMTH, CLAN_SCHISM_AT, CLAN_SCHISM_TO,
+  createClan, ensureCreatureClan, getClan, memberCounts, tickClans,
 } from './clans'
+import { getRelation } from './relations'
 import { spawnCreature } from './entityManager'
 import { createMockCreature, createMockWorld } from '../test/factories'
 import type { WorldState } from '../types'
@@ -54,15 +55,15 @@ describe('clans', () => {
     expect(newcomer.clanId).toBe(clan.id)
   })
 
-  it('does not join a clan of another diet', () => {
+  it("joins another diet's clan when no same-diet clan is in range", () => {
     const clan = createClan(world)
     world.creatures.push(createMockCreature({ clanId: clan.id, diet: 'CARNIVORE', x: 100, y: 100 }))
     const herbivore = createMockCreature({ diet: 'HERBIVORE', x: 120, y: 100 })
 
     ensureCreatureClan(world, herbivore)
 
-    expect(herbivore.clanId).not.toBe(clan.id)
-    expect(world.clans).toHaveLength(2)
+    expect(herbivore.clanId).toBe(clan.id)
+    expect(world.clans).toHaveLength(1)
   })
 
   it('founds a clan when nobody is nearby', () => {
@@ -149,5 +150,51 @@ describe('clans', () => {
   it('does nothing without a registry', () => {
     world.clans = undefined
     expect(() => tickClans(world)).not.toThrow()
+  })
+
+  it('splits an oversized clan into a daughter that inherits half', () => {
+    const clan = createClan(world)
+    clan.discovered = ['FORAGING', 'FIRE']
+    clan.culture = 10
+    clan.stockpile = { wood: 10, stone: 4 }
+    for (let i = 0; i <= CLAN_SCHISM_AT; i++) {
+      world.creatures.push(createMockCreature({ clanId: clan.id, x: i * 10, y: 0 }))
+    }
+
+    tickClans(world)
+
+    const daughter = world.clans![1]
+    expect(world.creatures.filter((c) => c.clanId === clan.id)).toHaveLength(CLAN_SCHISM_TO)
+    expect(world.creatures.filter((c) => c.clanId === daughter.id)).toHaveLength(CLAN_SCHISM_AT + 1 - CLAN_SCHISM_TO)
+    expect(daughter.discovered).toEqual(['FORAGING'])
+    expect(daughter.culture).toBe(5)
+    expect(clan.culture).toBe(5)
+    expect(daughter.stockpile).toEqual({ wood: 5, stone: 2 })
+    expect(clan.stockpile).toEqual({ wood: 5, stone: 2 })
+    expect(getRelation(world, clan.id, daughter.id)).toBe(CLAN_KINSHIP_WARMTH)
+    expect(world.journal?.some((entry) => entry.textKey === 'clanSchism')).toBe(true)
+  })
+
+  it('does not split a clan exactly at the threshold', () => {
+    const clan = createClan(world)
+    for (let i = 0; i < CLAN_SCHISM_AT; i++) {
+      world.creatures.push(createMockCreature({ clanId: clan.id, x: i * 10, y: 0 }))
+    }
+
+    tickClans(world)
+
+    expect(world.clans).toHaveLength(1)
+  })
+
+  it('prefers a same-diet clan over a nearer foreign one when both are in range', () => {
+    const foreign = createClan(world)
+    const kin = createClan(world)
+    world.creatures.push(createMockCreature({ clanId: foreign.id, diet: 'CARNIVORE', x: 130, y: 100 }))
+    world.creatures.push(createMockCreature({ clanId: kin.id, diet: 'HERBIVORE', x: 200, y: 100 }))
+    const newcomer = createMockCreature({ diet: 'HERBIVORE', x: 100, y: 100 })
+
+    ensureCreatureClan(world, newcomer)
+
+    expect(newcomer.clanId).toBe(kin.id)
   })
 })

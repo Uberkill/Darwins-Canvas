@@ -95,15 +95,24 @@ export function pruneRelations(world: WorldState): void {
 }
 
 /**
- * Once per second: prune dead pairs, let old grudges fade, and let crowded
- * settlements rub each other the wrong way.
+ * Once per second: prune dead pairs, let grudges fade (friendships hold),
+ * apply each clan's tradition, and let crowded settlements rub each other the
+ * wrong way.
  */
 export function tickRelations(world: WorldState): void {
   pruneRelations(world)
 
+  const traditionOf = (clanId: string) => world.clans?.find((clan) => clan.id === clanId)?.tradition
+
   for (const relation of world.relations ?? []) {
     const sign = Math.sign(relation.value)
-    relation.value -= sign * Math.min(Math.abs(relation.value), RELATION_DECAY)
+    const traditions = [traditionOf(relation.a), traditionOf(relation.b)]
+    // Peaceable clans let go of grudges faster and keep friendships; a
+    // friendship otherwise holds while a grudge fades.
+    let decay = RELATION_DECAY
+    if (sign < 0 && traditions.includes('PEACEFUL')) decay *= 2
+    if (sign > 0) decay *= traditions.includes('PEACEFUL') ? 0.25 : 0.5
+    relation.value -= sign * Math.min(Math.abs(relation.value), decay)
   }
 
   const nests = (world.structures ?? []).filter((structure) =>
@@ -117,13 +126,19 @@ export function tickRelations(world: WorldState): void {
       const dy = a.y - b.y
       const distSq = dx * dx + dy * dy
       const value = getRelation(world, a.clanId, b.clanId)
+      const warlike = traditionOf(a.clanId) === 'WARLIKE' || traditionOf(b.clanId) === 'WARLIKE'
 
-      // Allies are past border friction; everyone else wears down nearby.
+      // Allies are past border friction; everyone else wears down nearby -
+      // twice as fast when a war-like clan is involved.
       if (distSq <= FRICTION_RADIUS * FRICTION_RADIUS && value < ALLY_AT) {
-        adjustRelation(world, a.clanId, b.clanId, RELATION_FRICTION)
+        adjustRelation(world, a.clanId, b.clanId, RELATION_FRICTION * (warlike ? 2 : 1))
       }
 
-      if (distSq > TRADE_RADIUS * TRADE_RADIUS || value < TRADE_MIN_VALUE) continue
+      // Traders open the exchange before a friendship exists.
+      const tradeMin = traditionOf(a.clanId) === 'TRADER' || traditionOf(b.clanId) === 'TRADER'
+        ? 0
+        : TRADE_MIN_VALUE
+      if (distSq > TRADE_RADIUS * TRADE_RADIUS || value < tradeMin) continue
       const timers = world.scratchpad.tradeTimers ?? (world.scratchpad.tradeTimers = new Map())
       const key = pairKey(a.clanId, b.clanId)
       const elapsed = (timers.get(key) ?? 0) + 1

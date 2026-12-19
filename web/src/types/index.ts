@@ -201,6 +201,13 @@ export interface WorkOrder {
 }
 
 // ─── Clans (cultural identity on top of lineage) ─────────────────────────────
+/**
+ * A clan's inherited temperament. It biases how the clan's relations move:
+ * WARLIKE wears them down faster, PEACEFUL lets grudges fade and keeps
+ * friendships, TRADER opens trade earlier, DEVOUT earns more faith.
+ */
+export type ClanTradition = 'PEACEFUL' | 'WARLIKE' | 'TRADER' | 'DEVOUT'
+
 export interface Clan {
   id: string;
   name: string;
@@ -216,6 +223,8 @@ export interface Clan {
   stockpile?: ClanStockpile;
   /** How much the clan worships the player, 0-100; raises the faith shrines yield. */
   devotion?: number;
+  /** Inherited temperament; absent in old saves and filled on load. */
+  tradition?: ClanTradition;
 }
 
 // ─── Core entity: Plant ───────────────────────────────────────────────────────

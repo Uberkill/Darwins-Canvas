@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
-import type { Clan, Creature } from '../../types'
+import type { Clan, ClanTradition, Creature } from '../../types'
 import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
 import { otherClanId, relationsOf, stance } from '../../engine/relations'
 import type { Stance } from '../../engine/relations'
 import { DiplomacyPanel } from './DiplomacyPanel'
 import './ClanPanel.css'
+
+const TRADITION_LABELS: Record<ClanTradition, string> = {
+  PEACEFUL: 'Peaceful',
+  WARLIKE: 'War-like',
+  TRADER: 'Traders',
+  DEVOUT: 'Devout',
+}
 
 interface ClanTie {
   id: string
@@ -100,7 +107,12 @@ export function ClanPanel() {
               <li key={clan.id} className={`clan-row ${clan.extinctAt === undefined ? '' : 'extinct'}`}>
                 <span className="clan-dot" style={{ background: clan.color }} aria-hidden="true" />
                 <div className="clan-info">
-                  <span className="clan-name">{clan.name}</span>
+                  <span className="clan-name-row">
+                    <span className="clan-name">{clan.name}</span>
+                    {clan.extinctAt === undefined && clan.tradition && (
+                      <span className="clan-tradition">{TRADITION_LABELS[clan.tradition]}</span>
+                    )}
+                  </span>
                   <span className="clan-meta">
                     {clan.extinctAt === undefined
                       ? `${members} member${members === 1 ? '' : 's'}`

@@ -49,7 +49,9 @@ diet, movement and size. A clan is the *cultural* layer on top of that tree.
   seed always produces the same clan name, so saves stay stable.
 - **Schisms:** a clan over a population or distance threshold splits; the
   daughter clan inherits part of the knowledge. The clan tree then mirrors the
-  family tree, with its own branches and extinctions.
+  family tree, with its own branches and extinctions. *Shipped: a clan over 16
+  members splits off its farthest members into a daughter that inherits half
+  the knowledge, culture and stockpile.*
 - **Extinction:** the last member dies - journal *"Clan Ember faded into
   memory"*, its knowledge is lost with it.
 - **Clan colours** drive a terrarium outline/tint and the HUD, so you can see

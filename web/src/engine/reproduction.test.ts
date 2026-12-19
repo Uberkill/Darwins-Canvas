@@ -10,7 +10,7 @@ import { COURTSHIP_DURATION, STARTING_HUNGER, BOND_REUNION_RADIUS, REPRO_SPAWN_O
   OMNIVORE_REPRO_THRESHOLD, OMNIVORE_REPRO_COOLDOWN, OMNIVORE_REPRO_CHANCE,
 } from '../constants'
 import { calculateCreatureStats } from './creatureFactory'
-import { getRelation, RELATION_MATING } from './relations'
+import { getRelation, ALLY_AT, RELATION_MATING } from './relations'
 import { CULTURE_BIRTH } from './culture'
 import type { Creature, LineageNode } from '../types'
 
@@ -169,6 +169,39 @@ describe('checkReproduction', () => {
     checkReproduction(world, 1 / 60)
 
     expect(a.mateId).toBe('b')
+  })
+
+  it('founds a clan for the child of two allied clans', () => {
+    const a = adult('HERBIVORE', { id: 'a', clanId: 'clan-a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100, clanId: 'clan-b' })
+    const world = makeWorld([a, b])
+    world.clans = [
+      { id: 'clan-a', name: 'A', color: '#fff', foundedAt: 0 },
+      { id: 'clan-b', name: 'B', color: '#fff', foundedAt: 0 },
+    ]
+    world.relations = [{ a: 'clan-a', b: 'clan-b', value: ALLY_AT }]
+
+    const babies = dance(world)
+
+    expect(babies.length).toBeGreaterThan(0)
+    expect(world.clans).toHaveLength(3)
+    expect(['clan-a', 'clan-b']).not.toContain(babies[0].clanId)
+  })
+
+  it('keeps the inherited clan when the parents\' clans are not allied', () => {
+    const a = adult('HERBIVORE', { id: 'a', clanId: 'clan-a' })
+    const b = adult('HERBIVORE', { id: 'b', x: 1100, clanId: 'clan-b' })
+    const world = makeWorld([a, b])
+    world.clans = [
+      { id: 'clan-a', name: 'A', color: '#fff', foundedAt: 0 },
+      { id: 'clan-b', name: 'B', color: '#fff', foundedAt: 0 },
+    ]
+
+    const babies = dance(world)
+
+    expect(babies.length).toBeGreaterThan(0)
+    expect(world.clans).toHaveLength(2)
+    expect(['clan-a', 'clan-b']).toContain(babies[0].clanId)
   })
 })
 

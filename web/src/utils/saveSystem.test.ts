@@ -154,8 +154,8 @@ describe('saveSystem Compatibility', () => {
   it('round-trips clans and creature knowledge', async () => {
     const world = createMockWorld()
     world.clans = [
-      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 }, devotion: 42 },
-      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 }, devotion: 0 },
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 3, culture: 12.5, discovered: ['FORAGING'], stockpile: { wood: 7, stone: 2 }, devotion: 42, tradition: 'WARLIKE' as const },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 9, extinctAt: 42, culture: 0, discovered: [], stockpile: { wood: 0, stone: 0 }, devotion: 0, tradition: 'PEACEFUL' as const },
     ]
     world.creatures = [createMockCreature({
       id: 'c1', clanId: 'clan-a', knowledge: ['FORAGING', 'FIRE'],
