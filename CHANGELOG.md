@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: feature-surface smoke tour
+
+### Added
+- `e2e/feature-surfaces.spec.ts`: a breadth smoke test that walks every feature surface - pause menu groups and panels, HUD modals, all three Darwinpedia views, photo mode, the rewind timeline, the creation lab, procedural world generation and an expedition boot - and fails on any uncaught exception or console error. It is the safety net for features that no focused spec covers.
+
+### Verified
+- Lint and strict TypeScript clean
+- 48 Playwright e2e tests passed
+- 1677 unit tests passed (no source touched)
+
 ## [Unreleased] - Fix: creation canvas collapsing after a resize
 
 ### Fixed
