@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: creation canvas collapsing after a resize
+
+### Fixed
+- The creation lab's drawing canvas collapsed when the window was resized into the tablet grid layout (width 769-1024): the square wrapper became 0x0, the canvas fell back to 8x8 CSS pixels against a 1024px buffer, and the next stroke smeared across the whole canvas because pointer mapping divides by the rendered box. Two cascade bugs caused it: the canvas row was an auto grid track (0 height, since the square canvas is size-contained), and an unscoped `.col-settings { max-height: 100% }` base rule overrode the tablet's `34cqh` cap, letting the settings panel eat the row. The row is now `minmax(0, 1fr)` with a definite container height, the tablet cap wins again, and a regression e2e resizes across the breakpoint and asserts the canvas stays square and usable.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1677 unit tests passed, 6 probes skipped, across 213 files
+- 46 Playwright e2e tests passed
+
 ## [Unreleased] - Fix: UI scale crowding in the HUD
 
 ### Fixed

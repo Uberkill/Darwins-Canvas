@@ -54,12 +54,39 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await page.locator('.btn-skip').click();
 
     // Eleven tools plus dividers once grew taller than a 720px window: the
-    // toolbar must clip or scroll, never leave the screen.
-    const box = await page.locator('.god-toolbar').boundingBox();
+    // toolbar must clip or scroll, never leave the screen. The HUD also
+    // animates in, so poll until it settles instead of asserting one frame.
     const viewport = page.viewportSize()!;
-    expect(box).not.toBeNull();
-    expect(box!.y).toBeGreaterThanOrEqual(-1);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+    await expect.poll(async () => {
+      const box = await page.locator('.god-toolbar').boundingBox();
+      if (!box) return 'missing';
+      const inside = box.y >= -1 && box.y + box.height <= viewport.height + 1;
+      return inside ? 'fits' : `y=${Math.round(box.y)} bottom=${Math.round(box.y + box.height)}`;
+    }, { timeout: 5000 }).toBe('fits');
+  });
+
+  test('keeps the creation canvas usable after a resize across the tablet breakpoint', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    await page.locator('#fab-create').click();
+    await expect(page.locator('.creation-modal-container')).toBeVisible({ timeout: 5000 });
+    await page.waitForTimeout(800);
+    const square = page.locator('.canvas-square');
+    expect((await square.boundingBox())!.width).toBeGreaterThan(100);
+
+    // Crossing into the <=1024 grid layout used to collapse the square to 0
+    // (an auto grid row plus a size-contained canvas), killing pointer mapping.
+    await page.setViewportSize({ width: 900, height: 640 });
+    await page.waitForTimeout(400);
+    const after = (await square.boundingBox())!;
+    expect(after.width, 'canvas keeps a real size after the resize').toBeGreaterThan(100);
+    expect(Math.abs(after.width - after.height), 'canvas stays square').toBeLessThanOrEqual(1);
   });
 
   test('starts an expedition from the title screen', async ({ page }) => {
