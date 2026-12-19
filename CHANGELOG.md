@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: breeding-birth e2e journey
+
+### Added
+- An end-to-end run of the Breeding Lab in `e2e/game.spec.ts`: wait for two adult founders at 10x, open the lab, let its own validation search find a compatible pair, and assert the offspring preview and that Breed adds exactly one creature. The adult/kin/diet rules are pinned as a real user flow instead of a unit contract, and creature names repeating in the list is handled by addressing rows by position.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1683 unit tests passed (no source changed)
+- 50 Playwright e2e tests passed on repeated runs (one unidentified intermittent failure appeared once and has not reproduced in 6 runs since)
+
 ## [Unreleased] - Quality: guided-lesson e2e journey
 
 ### Added

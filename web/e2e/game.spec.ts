@@ -150,6 +150,61 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.getByRole('button', { name: /Start guided lesson/ })).toBeVisible();
   });
 
+  test('breeds a new creature in the lab', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+
+    // The lab needs adults (30s of age): run at 10x and wait for two adult
+    // founders - births keep adding newborns, so don't look at the population
+    // minimum.
+    await page.locator('.terrarium-overlay').getByRole('button', { name: 'Speed 10x' }).first().click();
+    await expect.poll(
+      async () => page.evaluate(() => {
+        const world = (window as { worldRef?: { current: { creatures: { age: number; parentId?: string | null }[] } } }).worldRef!.current
+        return world.creatures.filter((c) => c.parentId == null && c.age >= 31).length
+      }),
+      { timeout: 30000 },
+    ).toBeGreaterThanOrEqual(2);
+
+    await page.locator('.settings-btn-top-right').click();
+    await expect(page.locator('.pause-modal')).toBeVisible();
+    await page.locator('.pause-tab-strip').getByRole('button', { name: 'Lab', exact: true }).click();
+    await page.locator('.pause-subtab-strip').getByRole('button', { name: 'Breeding Lab', exact: true }).click();
+
+    // Search for a pair the lab accepts instead of predicting one: the list
+    // re-sorts by name and the good mates depend on who is adult and unrelated.
+    const rows = page.locator('.breeding-row');
+    const rowCount = await rows.count();
+    let bred = false;
+    outer: for (let first = 0; first < rowCount; first++) {
+      await rows.nth(first).locator('.breeding-pick').first().click();
+      for (let second = 0; second < rowCount; second++) {
+        if (second === first) continue;
+        await rows.nth(second).locator('.breeding-pick').last().click();
+        if (await page.locator('.breeding-go').isEnabled()) {
+          bred = true;
+          break outer;
+        }
+      }
+    }
+    expect(bred, 'the lab accepts some pair of living creatures').toBe(true);
+
+    await expect(page.locator('.breeding-preview')).toBeVisible();
+    await expect(page.locator('.breeding-preview-title')).toContainText('Gen');
+
+    const before = await page.evaluate(() => (window as { worldRef?: { current: { creatures: unknown[] } } }).worldRef!.current.creatures.length);
+    await page.locator('.breeding-go').click();
+    const after = await page.evaluate(() => (window as { worldRef?: { current: { creatures: unknown[] } } }).worldRef!.current.creatures.length);
+    expect(after, 'a birth happened').toBe(before + 1);
+  });
+
   test('starts an expedition from the title screen', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
