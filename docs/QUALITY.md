@@ -56,6 +56,8 @@ First results:
 
 - `useSingleTabWriter.ts`: **88.5%** after triage - 52 mutants, 46 killed, 6 survived (was 61.5%: the no-locks fallback, the `ifAvailable` request, a rejected lock request, unmount cleanup and the stop-world dependency were untested, and the fake now models that a granted lock is held until its callback settles). The survivors are equivalent mutants: an initial state the effects overwrite, the `typeof navigator` guard, and dependency arrays over stable callbacks.
 
+- `collision.ts`: **52.8%** after triage - 426 mutants, 224 killed, 201 survived, 1 timed out (was 30.75%: contract tests now pin one damage exchange per pair in array order, damage-analytics credit per diet, the hurt-sound throttle, the prey-first death branch, energy and eating timers per food kind, and the z-gate boundaries for combat and feeding). Survivors are radius arithmetic and diet-branch mutants that need exact geometric setups - left for a dedicated pass, not chased.
+
 Survivors are triaged, not chased: a survivor that reveals a missing assertion
 gets a test, while equivalent mutants - mutations no test could ever
 distinguish - are documented and left alone. The remaining `saveSystem`

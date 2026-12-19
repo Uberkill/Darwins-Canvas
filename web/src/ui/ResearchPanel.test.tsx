@@ -57,7 +57,7 @@ describe('ResearchPanel', () => {
 
   it('disables a node that cannot be afforded', () => {
     render(<ResearchPanel />)
-    const button = screen.getByRole('button', { name: /Research Field Notebook for 40 RP/ })
+    const button = screen.getByRole('button', { name: /Need 40 RP for Field Notebook/ })
     expect(button).toBeDisabled()
     expect(button).toHaveTextContent('Need 40 RP')
   })
@@ -67,7 +67,7 @@ describe('ResearchPanel', () => {
     useRewardsStore.setState({ points: 100, purchase })
     render(<ResearchPanel />)
 
-    fireEvent.click(screen.getByRole('button', { name: /Research Fertile Start for 30 RP/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Research 30 RP for Fertile Start/ }))
     const dialog = useUIStore.getState().confirmDialog!
     expect(dialog.message).toContain('Fertile Start')
     dialog.onConfirm()

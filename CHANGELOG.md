@@ -3,6 +3,23 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: deep-panel a11y scan and collision contracts
+
+### Added
+- The axe scan now walks every pause panel (Menu, Journal, Clans, Settlements, Chronicle, Research, Powers, Experiments, Breeding Lab, Settings) and reports all violations in one run instead of stopping at the first panel.
+- Survivor-driven contract tests for `engine/collision.ts`: its mutation score rose from 30.75% to **52.8%** (426 mutants: 224 killed, 201 survived, 1 timed out). The new tests pin one damage exchange per pair in array order, damage-analytics credit per diet, the hurt-sound throttle, the prey-first death branch, per-food energy and eating timers, and the combat and feeding z-gate boundaries.
+
+### Fixed
+- Journal minute headings jumped from h2 to h4 (heading-order); they are h3 now.
+- The clan culture bar is a `role="progressbar"` with its values (a bare span may not be named).
+- The settlement list is keyboard-focusable and named (it scrolls).
+- The research buy button's accessible name now starts with its visible text, so voice control can say what is on screen.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1691 unit tests passed, 6 probes skipped, across 214 files
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: breeding-birth e2e journey
 
 ### Added

@@ -124,7 +124,7 @@ export function SettlementPanel() {
       {rows.length === 0 ? (
         <p className="settlement-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
-        <ul className="settlement-list">
+        <ul className="settlement-list" tabIndex={0} aria-label="Settlement clans">
           {rows.map(({ clan, members, workers, stage, stockpile, devotion, contested, structures, next }) => (
             <li key={clan.id} className="settlement-card">
               <div className="settlement-head">

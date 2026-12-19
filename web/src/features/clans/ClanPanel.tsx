@@ -118,7 +118,11 @@ export function ClanPanel() {
                       {!complete && (
                         <span
                           className="clan-culture-bar"
+                          role="progressbar"
                           aria-label={`Culture ${Math.floor(clan.culture ?? 0)} of ${nextAt}`}
+                          aria-valuemin={0}
+                          aria-valuemax={nextAt}
+                          aria-valuenow={Math.floor(clan.culture ?? 0)}
                         >
                           <span style={{ width: `${culturePct}%` }} />
                         </span>

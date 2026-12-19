@@ -3,6 +3,7 @@ import { runCollision } from './collision'
 import { createMockWorld, createMockCreature, createMockPlant } from '../test/factories'
 import { SpatialGrid } from './SpatialGrid'
 import { getRelation, RELATION_KILL } from './relations'
+import { audio } from './audioEngine'
 
 vi.mock('./audioEngine', () => ({
   audio: {
@@ -205,4 +206,138 @@ describe('Collision — Food Chain Logic', () => {
 
   // NOTE: natural (non-combat) deaths are resolved by simulate.ts, not
   // runCollision. Their coverage lives in simulate.test.ts.
+})
+
+describe('Collision - combat and feeding contracts', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('exchanges exactly one tick of damage per pair, both ways', () => {
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200, damage: 10 })
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 100, damage: 4 })
+    const world = makeWorld([carn, herb])
+    const carnBefore = carn.health
+    const herbBefore = herb.health
+
+    runCollision(world, 0.1)
+
+    // A pair processed once: each side takes the other's damage exactly once.
+    expect(carnBefore - carn.health).toBeCloseTo(4 * 0.1)
+    expect(herbBefore - herb.health).toBeCloseTo(10 * 0.1)
+  })
+
+  it("credits damage analytics to the dealer's diet", () => {
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200, damage: 10 })
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 100, damage: 4 })
+    const world = makeWorld([carn, herb])
+
+    runCollision(world, 0.1)
+
+    expect(world.analytics.currentSecondAccumulator.damageCarn).toBeCloseTo(10 * 0.1)
+    expect(world.analytics.currentSecondAccumulator.damageHerb).toBeCloseTo(4 * 0.1)
+    expect(world.analytics.currentSecondAccumulator.damageOmni).toBe(0)
+  })
+
+  it('marks both fighters and throttles the hurt sound with hitTimer', () => {
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200 })
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 100 })
+    const world = makeWorld([carn, herb])
+
+    runCollision(world, 0.1)
+
+    expect(carn.state).toBe('FIGHTING')
+    expect(herb.state).toBe('FIGHTING')
+    expect(carn.hitTimer).toBe(0.2)
+    expect(herb.hitTimer).toBe(0.2)
+    const callsAfterFirst = vi.mocked(audio.playCreatureEvent).mock.calls.length
+    expect(callsAfterFirst).toBeGreaterThan(0)
+
+    // Both hit timers are still hot: no second sound for the same hit.
+    runCollision(world, 0.1)
+    expect(vi.mocked(audio.playCreatureEvent).mock.calls.length).toBe(callsAfterFirst)
+  })
+
+  it('lets prey die first in the array and still credits the predator', () => {
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, health: 1, damage: 0 })
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 501, y: 501, health: 200, hunger: 10 })
+    const world = makeWorld([herb, carn]) // prey is creature a this time
+
+    runCollision(world, 1.0)
+
+    expect(world.scratchpad.deletedCreatureIds.has(herb.id)).toBe(true)
+    expect(carn.kills).toBe(1)
+    expect(carn.hunger).toBe(70)
+    expect(carn.eatingTimer).toBe(15)
+    expect(world.journal?.find((entry) => entry.type === 'KILL')?.creatureIds).toEqual([carn.id, herb.id])
+  })
+
+  it('pins the energy and eating timer per food kind', () => {
+    const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, hunger: 10 })
+    const meat = createMockPlant({ x: 501, y: 501, type: 'MEAT', growthStage: 1.0 })
+    const carnWorld = makeWorld([carn], [meat])
+    runCollision(carnWorld, 1 / 60)
+    expect(carn.hunger).toBe(100) // capped, +100
+    expect(carn.eatingTimer).toBe(15)
+    expect(carn.foodEaten).toBe(1)
+    expect(carnWorld.analytics.currentSecondAccumulator.caloriesCarn).toBe(100)
+
+    const omni = createMockCreature({ diet: 'OMNIVORE', x: 500, y: 500, hunger: 10 })
+    const omniWorld = makeWorld([omni], [createMockPlant({ x: 501, y: 501, type: 'MEAT', growthStage: 1.0 })])
+    runCollision(omniWorld, 1 / 60)
+    expect(omni.hunger).toBe(90) // +80 for a non-carnivore on meat
+    expect(omni.eatingTimer).toBe(0.5)
+    expect(omniWorld.analytics.currentSecondAccumulator.caloriesOmni).toBe(80)
+
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 30 })
+    const herbWorld = makeWorld([herb], [createMockPlant({ x: 501, y: 501, type: 'PLANT', growthStage: 1.0 })])
+    runCollision(herbWorld, 1 / 60)
+    expect(herb.eatingTimer).toBe(0.5)
+    expect(herbWorld.analytics.currentSecondAccumulator.caloriesHerb).toBe(60)
+  })
+
+  it('does not feed airborne, dead or already-gone food', () => {
+    const flyer = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 30, z: 25 })
+    const plant = createMockPlant({ x: 501, y: 501, growthStage: 1.0 })
+    const world = makeWorld([flyer], [plant])
+    runCollision(world, 1 / 60)
+    expect(world.scratchpad.deletedPlantIds.has(plant.id)).toBe(false)
+    expect(flyer.hunger).toBe(30)
+
+    const dead = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 30 })
+    const plant2 = createMockPlant({ x: 501, y: 501, growthStage: 1.0 })
+    const world2 = makeWorld([dead], [plant2])
+    world2.scratchpad.deletedCreatureIds.add(dead.id)
+    runCollision(world2, 1 / 60)
+    expect(world2.scratchpad.deletedPlantIds.has(plant2.id)).toBe(false)
+
+    const eater = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 30 })
+    const gone = createMockPlant({ x: 501, y: 501, growthStage: 1.0 })
+    const world3 = makeWorld([eater], [gone])
+    world3.scratchpad.deletedPlantIds.add(gone.id)
+    runCollision(world3, 1 / 60)
+    expect(eater.hunger).toBe(30)
+  })
+
+  it('skips food for a creature at exactly 95 hunger', () => {
+    const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 95 })
+    const plant = createMockPlant({ x: 501, y: 501, growthStage: 1.0 })
+    const world = makeWorld([herb], [plant])
+
+    runCollision(world, 1 / 60)
+
+    expect(world.scratchpad.deletedPlantIds.has(plant.id)).toBe(false)
+    expect(herb.hunger).toBe(95)
+  })
+
+  it('fights grounded hoppers but not ones above the z-gate', () => {
+    const biteAt = (z: number) => {
+      const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200 })
+      const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 100, z })
+      const world = makeWorld([carn, herb])
+      runCollision(world, 0.1)
+      return 100 - herb.health
+    }
+
+    expect(biteAt(30)).toBeGreaterThan(0) // exactly at the gate still fights
+    expect(biteAt(31)).toBe(0)
+  })
 })

@@ -55,7 +55,7 @@ function NodeCard({ node, unlocks, balance }: { node: ResearchNode; unlocks: str
           })
         }}
         disabled={!affordable}
-        aria-label={`Research ${node.name} for ${node.cost} RP`}
+        aria-label={`${affordable ? 'Research' : 'Need'} ${node.cost} RP for ${node.name}`}
       >
         {affordable ? `Research - ${node.cost} RP` : `Need ${node.cost} RP`}
       </button>

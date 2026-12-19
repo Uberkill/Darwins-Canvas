@@ -132,7 +132,7 @@ export function JournalPanel() {
         )}
         {groups.map(([minute, items]) => (
           <section key={minute} className="journal-group">
-            <h4 className="journal-minute">Minute {minute}</h4>
+            <h3 className="journal-minute">Minute {minute}</h3>
             {items.map((entry, index) => {
               const canFocus = entry.creatureIds?.some((id) =>
                 worldRef.current.creatures.some((creature) => creature.id === id),

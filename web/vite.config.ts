@@ -127,7 +127,7 @@ export default defineConfig({
     // The balance/soak simulations run 10-15 simulated minutes; 5s is too
     // tight when coverage instrumentation runs many files in parallel.
     testTimeout: 30000,
-    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'e2e-pwa/**'],
+    exclude: ['node_modules', 'dist', '.idea', '.git', '.cache', 'e2e/**', 'e2e-pwa/**', '.stryker-tmp/**'],
     coverage: {
       provider: 'v8',
       // Count every source file, not just the ones a test happened to import -
