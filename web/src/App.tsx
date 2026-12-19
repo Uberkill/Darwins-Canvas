@@ -18,6 +18,7 @@ import { CreationPanel } from './ui/CreationPanel'
 import { TitleScreen } from './ui/TitleScreen'
 import { GodToolbar } from './ui/GodToolbar'
 import { CreatureInspector } from './ui/CreatureInspector'
+import { StructureInspector } from './ui/StructureInspector'
 import { CameraControls } from './ui/CameraControls'
 import { TutorialButton } from './ui/TutorialButton'
 import { TutorialModal } from './ui/TutorialModal'
@@ -259,6 +260,7 @@ function App() {
         
         {/* Creature Inspector panel */}
         {isPlaying && !isPanelOpen && <CreatureInspector />}
+        {isPlaying && !isPanelOpen && <StructureInspector />}
 
         {/* Floating action button */}
         {isPlaying && <FAB creatureCount={creatureCount} />}

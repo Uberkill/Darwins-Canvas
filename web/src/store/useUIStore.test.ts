@@ -6,6 +6,7 @@ describe('useUIStore', () => {
     useUIStore.setState({
       activeTool: 'POINTER',
       selectedCreatureId: null,
+      selectedStructureId: null,
       cameraMode: 'FREE',
       targetZoom: 1.0,
       keys: { up: false, down: false, left: false, right: false },
@@ -29,6 +30,17 @@ describe('useUIStore', () => {
   it('setSelectedCreatureId updates id', () => {
     useUIStore.getState().setSelectedCreatureId('creature-123');
     expect(useUIStore.getState().selectedCreatureId).toBe('creature-123');
+  });
+
+  it('keeps the two inspectors exclusive', () => {
+    useUIStore.getState().setSelectedCreatureId('creature-123');
+    useUIStore.getState().setSelectedStructureId('structure-1');
+    expect(useUIStore.getState().selectedCreatureId).toBeNull();
+    expect(useUIStore.getState().selectedStructureId).toBe('structure-1');
+
+    useUIStore.getState().setSelectedCreatureId('creature-456');
+    expect(useUIStore.getState().selectedStructureId).toBeNull();
+    expect(useUIStore.getState().selectedCreatureId).toBe('creature-456');
   });
 
   it('setCameraMode updates mode', () => {

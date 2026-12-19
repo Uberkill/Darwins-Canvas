@@ -1,4 +1,4 @@
-import type { Creature, WorldState } from '../types'
+import type { Creature, Structure, WorldState } from '../types'
 import { BASE_RENDER_SIZE, CAMERA_TILT, DEPTH_SCALE_FAR, DEPTH_SCALE_NEAR } from '../constants'
 
 /**
@@ -55,6 +55,41 @@ export function pickCreatureAt(world: WorldState, worldX: number, worldY: number
     if (creature.y > highestY) {
       highestY = creature.y
       best = creature
+    }
+  }
+  return best
+}
+
+/**
+ * Whether a world-space point falls on a structure. Buildings stand on their
+ * ground point and rise upward in visual space, so the box is wider below
+ * (the base) than above (the roof).
+ */
+export function isStructureAt(
+  structure: Structure,
+  worldX: number,
+  worldY: number,
+  cameraZoom: number,
+): boolean {
+  const halfWidth = Math.max(28 / cameraZoom, 34)
+  const height = Math.max(36 / cameraZoom, 46)
+  const visualMouseY = worldY * CAMERA_TILT
+  const groundY = structure.y * CAMERA_TILT
+
+  return worldX >= structure.x - halfWidth && worldX <= structure.x + halfWidth &&
+    visualMouseY >= groundY - height && visualMouseY <= groundY + 16
+}
+
+/** Frontmost structure under a world-space point, or null. */
+export function pickStructureAt(world: WorldState, worldX: number, worldY: number): Structure | null {
+  let best: Structure | null = null
+  let highestY = -Infinity
+
+  for (const structure of world.structures ?? []) {
+    if (!isStructureAt(structure, worldX, worldY, world.camera.zoom)) continue
+    if (structure.y > highestY) {
+      highestY = structure.y
+      best = structure
     }
   }
   return best

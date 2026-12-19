@@ -1,0 +1,78 @@
+.structure-close-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  background: white;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.structure-clan {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.structure-clan-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text);
+}
+
+.structure-clan-name {
+  font-weight: 900;
+  color: var(--color-text);
+}
+
+.structure-clan-tradition {
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 1px 8px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  background: var(--color-bg-base);
+}
+
+.structure-line {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-top: 4px;
+}
+
+.structure-line.muted {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.structure-bar {
+  height: 10px;
+  margin: 6px 0;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-base);
+  overflow: hidden;
+}
+
+.structure-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.structure-bar > .progress {
+  background: #00D8A1;
+}
+
+.structure-bar > .health {
+  background: var(--color-danger);
+}

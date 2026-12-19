@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { pickCreatureAt, isCreatureAt, creatureHitBox } from './hitTest'
+import { pickCreatureAt, pickStructureAt, isCreatureAt, isStructureAt, creatureHitBox } from './hitTest'
 import { createMockWorld, createMockCreature } from '../test/factories'
+import type { Structure } from '../types'
+
+const structure = (over: Partial<Structure> = {}): Structure => ({
+  id: 's1', type: 'NEST', x: 400, y: 400, clanId: 'clan-a',
+  health: 1, maxHealth: 1, progress: 1, wood: 0,
+  ...over,
+})
 
 describe('hitTest', () => {
   it('hits a creature at its own feet position', () => {
@@ -31,5 +38,22 @@ describe('hitTest', () => {
   it('returns null when nothing is under the point', () => {
     const world = createMockWorld({ creatures: [createMockCreature({ x: 100, y: 100 })] })
     expect(pickCreatureAt(world, 1500, 800)).toBeNull()
+  })
+
+  it('picks a structure and treats its body above the ground as a hit', () => {
+    const world = createMockWorld({ structures: [structure()] })
+
+    expect(pickStructureAt(world, 400, 400)?.id).toBe('s1')
+    // 20 world px above the feet is the building body, not empty ground.
+    expect(isStructureAt(structure(), 400, 380, 1)).toBe(true)
+    expect(pickStructureAt(world, 1500, 800)).toBeNull()
+  })
+
+  it('picks the frontmost structure when two overlap', () => {
+    const back = structure({ id: 'back', y: 480 })
+    const front = structure({ id: 'front', y: 500 })
+    const world = createMockWorld({ structures: [back, front] })
+
+    expect(pickStructureAt(world, 400, 500)?.id).toBe('front')
   })
 })

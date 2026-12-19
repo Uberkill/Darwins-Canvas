@@ -50,14 +50,19 @@ export function useGodTools() {
     return false;
   };
 
-  const handleGodToolClick = (pt: { x: number, y: number }, hitId: string | null, activeTool: string) => {    if (activeTool === 'POINTER') {
+  const handleGodToolClick = (pt: { x: number, y: number }, hitId: string | null, activeTool: string, structureId: string | null = null) => {
+    if (activeTool === 'POINTER') {
       if (hitId) {
         audio.playGodTool('POINTER');
         useUIStore.getState().setSelectedCreatureId(hitId);
         useUIStore.getState().setCameraMode('TRACKING');
         useUIStore.getState().setTargetZoom(3.0);
+      } else if (structureId) {
+        audio.playGodTool('POINTER');
+        useUIStore.getState().setSelectedStructureId(structureId);
       } else {
         useUIStore.getState().setSelectedCreatureId(null);
+        useUIStore.getState().setSelectedStructureId(null);
       }
     } else if (activeTool === 'SMITE') {
       if (hitId) {

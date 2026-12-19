@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: structure inspector
+
+### Added
+- Clicking a settlement building with the Pointer tool opens a Structure Inspector: its type, owning clan (colour, name, tradition), the clan's stage and next need, construction progress with delivered materials (or health once finished), member count and the clan's stores.
+- Structures are pickable now: hover and tap share one `pickStructureAt` in `hitTest.ts` (frontmost building wins, creatures take precedence), and the UI store keeps the creature and structure selections mutually exclusive.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1725 unit tests passed, 6 probes skipped, across 218 files
+- Coverage 96.3% statements / 97.71% lines (gate 95/88/94/96)
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: war you can see
 
 ### Added

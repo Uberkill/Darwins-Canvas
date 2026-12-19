@@ -437,6 +437,9 @@ export interface UIStore {
   // Selection UI
   selectedCreatureId: string | null;
   setSelectedCreatureId: (id: string | null) => void;
+  /** The inspected settlement building; mutually exclusive with a creature. */
+  selectedStructureId: string | null;
+  setSelectedStructureId: (id: string | null) => void;
 
   // Camera Mode
   cameraMode:      CameraMode;

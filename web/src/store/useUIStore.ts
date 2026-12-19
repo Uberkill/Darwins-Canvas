@@ -8,7 +8,17 @@ export const useUIStore = create<UIStore>()((set) => ({
   setActiveTool: (tool) => set({ activeTool: tool }),
 
   selectedCreatureId: null,
-  setSelectedCreatureId: (id) => set({ selectedCreatureId: id }),
+  // The two inspectors are exclusive: selecting one clears the other.
+  setSelectedCreatureId: (id) => set((state) => ({
+    selectedCreatureId: id,
+    selectedStructureId: id ? null : state.selectedStructureId,
+  })),
+
+  selectedStructureId: null,
+  setSelectedStructureId: (id) => set((state) => ({
+    selectedStructureId: id,
+    selectedCreatureId: id ? null : state.selectedCreatureId,
+  })),
 
   cameraMode: 'FREE',
   setCameraMode: (mode) => set({ cameraMode: mode }),

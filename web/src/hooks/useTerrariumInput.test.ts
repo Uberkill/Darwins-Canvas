@@ -15,11 +15,12 @@ const god = vi.hoisted(() => ({
 
 const hit = vi.hoisted(() => ({
   pickCreatureAt: vi.fn(),
+  pickStructureAt: vi.fn(),
 }))
 
 vi.mock('./useCameraControls', () => ({ useCameraControls: () => camera }))
 vi.mock('./useGodTools', () => ({ useGodTools: () => god }))
-vi.mock('../engine/hitTest', () => ({ pickCreatureAt: hit.pickCreatureAt }))
+vi.mock('../engine/hitTest', () => ({ pickCreatureAt: hit.pickCreatureAt, pickStructureAt: hit.pickStructureAt }))
 vi.mock('../renderer/canvasUtils', () => ({
   getCanvasPoint: (_canvas: unknown, e: { clientX: number; clientY: number }) => ({ x: e.clientX, y: e.clientY }),
   getWorldPoint: (x: number, y: number) => ({ x, y }),
@@ -93,7 +94,7 @@ describe('useTerrariumInput', () => {
     act(() => result.current.handlePointerDown(pe()))
 
     expect(worldRef.current.hoveredEntityId).toBe('c1')
-    expect(god.handleGodToolClick).toHaveBeenCalledWith({ x: 100, y: 100 }, 'c1', 'SMITE')
+    expect(god.handleGodToolClick).toHaveBeenCalledWith({ x: 100, y: 100 }, 'c1', 'SMITE', null)
   })
 
   it('lets a pending summon take priority over the god tool', () => {

@@ -4,7 +4,7 @@ import { getWorldPoint, getCanvasPoint } from '../renderer/canvasUtils';
 import { useUIStore } from '../store/useUIStore';
 import { useCameraControls } from './useCameraControls';
 import { useGodTools } from './useGodTools';
-import { pickCreatureAt } from '../engine/hitTest';
+import { pickCreatureAt, pickStructureAt } from '../engine/hitTest';
 import { distance, midpoint, pinchScale } from '../utils/gestureMath';
 
 export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>) {
@@ -121,9 +121,11 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
     worldRef.current.mouseY = pt.y;
 
     let hitId: string | null = null;
+    let structureId: string | null = null;
     if (activePointersRef.current.size === 0) {
       // Same picker as the hover highlight: depth-scaled radius, frontmost wins.
       hitId = pickCreatureAt(worldRef.current, pt.x, pt.y)?.id ?? null;
+      structureId = hitId ? null : (pickStructureAt(worldRef.current, pt.x, pt.y)?.id ?? null);
     }
     
     if (activePointersRef.current.size === 0) {
@@ -148,7 +150,7 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
     }
 
     // Route remaining clicks to the God Tools handler
-    handleGodToolClick(pt, hitId, activeTool);
+    handleGodToolClick(pt, hitId, activeTool, structureId);
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
