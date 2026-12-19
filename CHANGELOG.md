@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: guided-lesson e2e journey
+
+### Added
+- An end-to-end run of the guided lesson in `e2e/game.spec.ts`: start the "Predators & Prey" lesson, predict a rise for each of the three steps at 10x speed, let each experiment window run in real world time, and assert the verdicts and the final summary ("Lesson complete", score line, seed). It is the first full gameplay loop under e2e - pause menu, lesson and experiment engines, and the 1 Hz result banking together.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1683 unit tests passed, 6 probes skipped, across 214 files
+- 49 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: save-version matrix and content integrity
 
 ### Added

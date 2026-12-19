@@ -89,6 +89,67 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     expect(Math.abs(after.width - after.height), 'canvas stays square').toBeLessThanOrEqual(1);
   });
 
+  test('runs a guided lesson end to end', async ({ page }) => {
+    test.setTimeout(120000);
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+
+    // 10x so a 60s experiment window takes ~6 real seconds.
+    await page.locator('.terrarium-overlay').getByRole('button', { name: 'Speed 10x' }).first().click();
+
+    const openExperiments = async () => {
+      await page.locator('.settings-btn-top-right').click();
+      await expect(page.locator('.pause-modal')).toBeVisible();
+      await page.locator('.pause-tab-strip').getByRole('button', { name: 'Lab', exact: true }).click();
+      await page.locator('.pause-subtab-strip').getByRole('button', { name: 'Experiments', exact: true }).click();
+    };
+    const resume = async () => {
+      await page.locator('.pause-tab-strip').getByRole('button', { name: 'Menu', exact: true }).click();
+      await page.getByRole('button', { name: /Resume Game/ }).click();
+      await expect(page.locator('.pause-modal')).toBeHidden();
+    };
+
+    await openExperiments();
+    await page.getByRole('button', { name: /Start guided lesson/ }).click();
+
+    for (let step = 1; step <= 3; step++) {
+      await expect(page.locator('.lesson-step-title')).toContainText(`step ${step}/3`);
+      await page.getByRole('button', { name: 'It will rise' }).click();
+      await expect(page.locator('.lesson-wait')).toBeVisible();
+
+      // The world is paused while the menu is open: let the experiment run.
+      // The lesson banks the finished step on the next 1 Hz tick, so wait for
+      // the result, not just for the experiment to clear.
+      await resume();
+      await expect.poll(
+        async () => page.evaluate((expected) => {
+          const lesson = (window as { worldRef?: { current: { scratchpad: { lesson?: { results: unknown[] } } } } })
+            .worldRef?.current.scratchpad.lesson
+          return lesson ? lesson.results.length >= expected : false
+        }, step),
+        { timeout: 30000 },
+      ).toBe(true);
+
+      await openExperiments();
+      // The final step flips straight to the summary, so only earlier steps
+      // keep the step view with its verdict line.
+      if (step < 3) {
+        await expect(page.locator('.lesson-verdict')).toBeVisible({ timeout: 5000 });
+      }
+    }
+
+    await expect(page.locator('.lesson-summary-title')).toHaveText('Lesson complete');
+    await expect(page.locator('.lesson-summary-text')).toContainText('Predators & Prey');
+    await page.getByRole('button', { name: 'Close lesson' }).click();
+    await expect(page.getByRole('button', { name: /Start guided lesson/ })).toBeVisible();
+  });
+
   test('starts an expedition from the title screen', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
@@ -416,3 +477,4 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     await expect(page.locator('.scenario-picker')).toBeVisible({ timeout: 20000 });
   });
 });
+
