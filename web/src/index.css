@@ -176,7 +176,9 @@ body {
   background-color: var(--color-bg-base);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* clip, not hidden: hidden still allows programmatic scrolling (focus can
+     scroll the whole HUD out of place); clip does not. */
+  overflow: clip;
 }
 .app-container::before {
   content: "";

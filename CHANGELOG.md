@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: the HUD no longer drifts with the app container
+
+### Fixed
+- The whole HUD could be dragged out of place: `.app-container` declared `overflow: hidden` twice, the later rule winning over an earlier `overflow: clip`, and hidden still allows programmatic scrolling - focus management after closing the onboarding scrolled the container by up to ~350px, leaving the god toolbar off screen. It is `overflow: clip` now: clipped, but not scrollable. Found by chasing the repo's long-unnamed e2e flake (the god-toolbar geometry test): 8 consecutive full e2e runs are clean after the fix.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1726 unit tests passed (no source logic touched)
+- 50 Playwright e2e tests passed, 8 consecutive full runs
+
 ## [Unreleased] - Feature: contested territory you can see
 
 ### Added

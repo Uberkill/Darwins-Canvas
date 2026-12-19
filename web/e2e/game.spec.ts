@@ -55,14 +55,36 @@ test.describe("Darwin's Canvas E2E Flow", () => {
 
     // Eleven tools plus dividers once grew taller than a 720px window: the
     // toolbar must clip or scroll, never leave the screen. The HUD also
-    // animates in, so poll until it settles instead of asserting one frame.
-    const viewport = page.viewportSize()!;
-    await expect.poll(async () => {
-      const box = await page.locator('.god-toolbar').boundingBox();
-      if (!box) return 'missing';
-      const inside = box.y >= -1 && box.y + box.height <= viewport.height + 1;
-      return inside ? 'fits' : `y=${Math.round(box.y)} bottom=${Math.round(box.y + box.height)}`;
-    }, { timeout: 5000 }).toBe('fits');
+    // animates in (and under full-suite load the layout can take seconds to
+    // settle), so the deterministic contract is asserted directly and the
+    // geometry is polled patiently instead of sampled once.
+    const toolbar = page.locator('.god-toolbar');
+    const contract = await toolbar.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { maxHeight: style.maxHeight, overflowY: style.overflowY };
+    });
+    expect(contract.maxHeight).not.toBe('none');
+    expect(contract.overflowY).toBe('auto');
+
+    await expect.poll(async () => page.evaluate(() => {
+      const toolbar = document.querySelector('.god-toolbar') as HTMLElement | null;
+      if (!toolbar) return 'missing';
+      const box = toolbar.getBoundingClientRect();
+      const inside = box.y >= -1 && box.y + box.height <= window.innerHeight + 1;
+      if (inside) return 'fits';
+      const overlay = document.querySelector('.terrarium-overlay') as HTMLElement | null;
+      const app = document.querySelector('.app-container') as HTMLElement | null;
+      return JSON.stringify({
+        y: Math.round(box.y), bottom: Math.round(box.y + box.height), h: Math.round(box.height),
+        overlay: overlay ? [Math.round(overlay.getBoundingClientRect().width), Math.round(overlay.getBoundingClientRect().height)] : null,
+        overlayScroll: overlay ? [overlay.scrollLeft, overlay.scrollTop] : null,
+        appScroll: app ? [app.scrollLeft, app.scrollTop] : null,
+        top: getComputedStyle(toolbar).top,
+        transform: getComputedStyle(toolbar).transform,
+        uiScale: app ? getComputedStyle(app).getPropertyValue('--ui-scale') : null,
+        viewport: [window.innerWidth, window.innerHeight],
+      });
+    }), { timeout: 20000 }).toBe('fits');
   });
 
   test('keeps the creation canvas usable after a resize across the tablet breakpoint', async ({ page }) => {
