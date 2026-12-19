@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: UI scale crowding in the HUD
+
+### Fixed
+- The god toolbar can no longer outgrow the terrarium: it caps at the overlay height and scrolls (hidden scrollbar, `touch-action: pan-y`), so at 1.25x UI scale - or in a short window - the last tools stay reachable instead of leaving the viewport.
+- The 1.25x and 1.5x UI scales are no longer offered on short landscape screens (`max-height: 500px`), where the god dock, time controls and camera buttons collide at those sizes (measured at 844x390 and 568x320). It mirrors the existing 0.8x-on-touch precedent: 1x keeps every control tappable.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1677 unit tests passed, 6 probes skipped, across 213 files
+- 45 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: saveSystem mutation score past 80%
 
 ### Changed

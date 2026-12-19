@@ -8,8 +8,20 @@
   gap: 16px;
   z-index: 100;
   pointer-events: auto;
-  touch-action: none;
+  /* Never outgrow the terrarium: at 1.25x UI scale (or a short window) the
+     column is taller than the viewport, and the last tools must stay
+     reachable. It scrolls instead; pan-y keeps touch scrolling possible
+     without letting taps drag the world. */
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
   user-select: none;
+}
+
+.god-toolbar::-webkit-scrollbar {
+  display: none;
 }
 
 .god-devotion {
@@ -252,6 +264,8 @@
     top: calc(max(8px, env(safe-area-inset-top)) + 56px);
     bottom: auto;
     transform: none;
+    /* Leave the bottom strip to the time controls and camera buttons. */
+    max-height: calc(100% - 120px);
     display: grid;
     grid-template-columns: repeat(3, 44px);
     gap: 3px;

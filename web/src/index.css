@@ -1770,6 +1770,16 @@ body {
   }
 }
 
+/* Short landscape screens have no room for a larger HUD: at 1.25x and 1.5x
+   the god dock, time controls and camera buttons collide (measured at
+   844x390 and 568x320). 1x keeps every control tappable. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .scale-btn[data-scale="1.25"],
+  .scale-btn[data-scale="1.5"] {
+    display: none;
+  }
+}
+
 /* ─── Touch target floor ─────────────────────────────────────────────────────
    With a coarse pointer, interactive controls should be at least 44px in both
    axes (Apple HIG; WCAG 2.5.8 requires 24px). These are unscaled CSS pixels, so

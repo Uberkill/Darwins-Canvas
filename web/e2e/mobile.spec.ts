@@ -72,7 +72,7 @@ test.describe('Touch devices', () => {
     expect(Math.abs(after!.height - before!.height), 'height').toBeLessThanOrEqual(2);
   });
 
-  test('does not offer the 0.8x UI scale on touch devices', async ({ page }) => {
+  test('offers only the UI scales the device can hold', async ({ page }) => {
     await startGame(page);
 
     await page.locator('.settings-btn-top-right').tap();
@@ -82,6 +82,14 @@ test.describe('Touch devices', () => {
     // 0.8x would shrink every 44px target below the touch floor.
     await expect(page.locator('.scale-btn[data-scale="0.8"]')).toBeHidden();
     await expect(page.locator('.scale-btn[data-scale="1"]')).toBeVisible();
+
+    // On short landscape screens the larger scales collide with the HUD.
+    if ((page.viewportSize()?.height ?? 0) <= 500) {
+      await expect(page.locator('.scale-btn[data-scale="1.25"]')).toBeHidden();
+      await expect(page.locator('.scale-btn[data-scale="1.5"]')).toBeHidden();
+    } else {
+      await expect(page.locator('.scale-btn[data-scale="1.25"]')).toBeVisible();
+    }
   });
 
   test('layout survives the device matrix', async ({ page }) => {

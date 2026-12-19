@@ -44,6 +44,24 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     expect(download.suggestedFilename()).toBe('darwins-canvas-postcard.png');
   });
 
+  test('keeps the god toolbar inside the viewport', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+
+    // Eleven tools plus dividers once grew taller than a 720px window: the
+    // toolbar must clip or scroll, never leave the screen.
+    const box = await page.locator('.god-toolbar').boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(box).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(-1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1);
+  });
+
   test('starts an expedition from the title screen', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
