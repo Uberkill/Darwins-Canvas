@@ -881,6 +881,22 @@ describe('saveSystem Compatibility', () => {
 
     expect(migrated.devotion).toEqual({ faith: 4, fear: 0 })
   })
+
+  it('loads every historical save version and keeps its content', () => {
+    for (let version = 1; version <= SAVE_VERSION; version++) {
+      const migrated = migrateSave({
+        id: `slot_v${version}`, name: `V${version}`, lastSaved: 1, creatureCount: 1,
+        version, creatures: [createMockCreature({ id: 'legacy-creature' })], plants: [],
+      } as any)
+
+      expect(migrated.version, `v${version} migrates to the current version`).toBe(SAVE_VERSION)
+      expect(migrated.creatures.map((creature) => creature.id), `v${version} keeps its creature`).toEqual(['legacy-creature'])
+      for (const field of ['plants', 'journal', 'lineage', 'clans', 'structures', 'relations', 'powers'] as const) {
+        expect(Array.isArray(migrated[field]), `v${version}: ${field} is an array`).toBe(true)
+      }
+      expect(migrated.devotion, `v${version}: devotion pool exists`).toEqual({ faith: 0, fear: 0 })
+    }
+  })
 })
 
 describe('saveSystem hardening', () => {

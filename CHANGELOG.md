@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Quality: save-version matrix and content integrity
+
+### Added
+- A save-version matrix in `saveSystem.test.ts`: every historical `SAVE_VERSION` migrates to the current one, keeps its creatures and yields arrays for every story field plus a devotion pool - the "old saves must keep loading" promise written as a test.
+- `contentIntegrity.test.ts`: the hand-written content tables (experiments, lessons, powers, research, milestones, knowledge, scenarios, species cards) have unique ids, every cross-reference resolves, research prerequisites are acyclic, there is exactly one species card per creature cluster, and the structure/power economy numbers are sane.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1683 unit tests passed, 6 probes skipped, across 214 files
+- 48 Playwright e2e tests passed
+
 ## [Unreleased] - Quality: feature-surface smoke tour
 
 ### Added
