@@ -3,6 +3,17 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: contested territory you can see
+
+### Added
+- Contested clan borders now read on screen: when two clans' settlement claims overlap, the territory ring in the terrarium and the ellipse on the world map turn into a dashed warning outline instead of quietly overlapping washes.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1726 unit tests passed, 6 probes skipped, across 218 files
+- Coverage 96.28% statements / 97.66% lines (gate 95/88/94/96)
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: structure inspector
 
 ### Added

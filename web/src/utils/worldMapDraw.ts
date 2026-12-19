@@ -3,7 +3,7 @@ import { CAMERA_TILT } from '../constants'
 import { TERRAIN_CELL_SIZE } from '../engine/worldRef'
 import { cameraViewport, mapTransform, worldToMapPoint } from './worldMap'
 import { dietColor } from './palette'
-import { settlementClaims } from '../engine/claims'
+import { contestedClanIds, settlementClaims } from '../engine/claims'
 
 export const MAP_TERRAIN_COLORS: Record<number, string> = {
   0: '#4CA8D1', // water
@@ -55,6 +55,7 @@ export function drawWorldMap(
   }
 
   const clanColors = new Map((world.clans ?? []).map((clan) => [clan.id, clan.color]))
+  const contested = contestedClanIds(world)
   for (const claim of settlementClaims(world)) {
     const color = clanColors.get(claim.clanId)
     if (!color) continue
@@ -70,6 +71,14 @@ export function drawWorldMap(
     )
     ctx.fill()
     ctx.globalAlpha = 1
+    if (contested.has(claim.clanId)) {
+      // Contested border: dashed warning outline over the territory wash.
+      ctx.strokeStyle = '#E05555'
+      ctx.lineWidth = 1.5
+      ctx.setLineDash([4, 3])
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
   }
 
   for (const structure of world.structures ?? []) {

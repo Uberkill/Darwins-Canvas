@@ -138,6 +138,21 @@ describe('GameRenderer passes', () => {
     expect(ctx.ellipse).toHaveBeenCalledWith(400, 300, expect.any(Number), expect.any(Number), 0, 0, Math.PI * 2)
   })
 
+  it('rings contested territory with a dashed warning', () => {
+    const nest = (id: string, clanId: string, x: number) => ({
+      id, type: 'NEST' as const, x, y: 300, clanId,
+      health: 120, maxHealth: 120, progress: 1, wood: 4,
+    })
+    const clans = [
+      { id: 'clan-a', name: 'Ember Kin', color: '#FF6B9E', foundedAt: 0 },
+      { id: 'clan-b', name: 'Moss Folk', color: '#00D8A1', foundedAt: 0 },
+    ]
+
+    renderer.draw(world({ creatures: [], plants: [], structures: [nest('s1', 'clan-a', 400), nest('s2', 'clan-b', 500)], clans }))
+
+    expect(ctx.setLineDash).toHaveBeenCalledWith([expect.any(Number), expect.any(Number)])
+  })
+
   it('marks creatures that are working', () => {
     const creature = createMockCreature({ id: 'w1', x: 400, y: 300 })
     const worldWithOrder = world({ creatures: [creature] })

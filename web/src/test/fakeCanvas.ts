@@ -39,6 +39,7 @@ export function createFakeContext(): CanvasRenderingContext2D {
     closePath: vi.fn(),
     fill: vi.fn(),
     stroke: vi.fn(),
+    setLineDash: vi.fn(),
     fillRect: vi.fn(),
     strokeRect: vi.fn(),
     clearRect: vi.fn(),

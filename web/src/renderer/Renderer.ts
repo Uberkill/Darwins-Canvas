@@ -14,7 +14,7 @@ import { LightingPass } from './lightingPass'
 import { DustField } from './dust'
 import { drawSpeechBubbles } from './speechBubbles'
 import { EventAtmosphere } from './eventAtmosphere'
-import { settlementClaims } from '../engine/claims'
+import { contestedClanIds, settlementClaims } from '../engine/claims'
 import { drawWorkIndicator } from './drawWork'
 import { drawWarIndicator } from './drawWar'
 
@@ -188,11 +188,13 @@ export class GameRenderer {
 
     // ── 2c. Clan territory ───────────────────────────────────────────────────
     // A soft ground wash under each settlement, drawn on the tilted plane so
-    // it lies flat like the terrain (and under every entity).
+    // it lies flat like the terrain (and under every entity). Contested claims
+    // (two clans' territory overlapping) get a dashed warning ring.
     const claims = settlementClaims(world)
     if (claims.length > 0) {
       const colors = new Map<string, string>()
       for (const clan of world.clans ?? []) colors.set(clan.id, clan.color)
+      const contested = contestedClanIds(world)
       this.ctx.save()
       this.ctx.scale(1, CAMERA_TILT)
       for (const claim of claims) {
@@ -204,9 +206,11 @@ export class GameRenderer {
         this.ctx.fillStyle = color
         this.ctx.fill()
         this.ctx.globalAlpha = 0.28
-        this.ctx.strokeStyle = color
+        this.ctx.strokeStyle = contested.has(claim.clanId) ? '#E05555' : color
         this.ctx.lineWidth = 3 / CAMERA_TILT
+        if (contested.has(claim.clanId)) this.ctx.setLineDash([10 / CAMERA_TILT, 8 / CAMERA_TILT])
         this.ctx.stroke()
+        this.ctx.setLineDash([])
       }
       this.ctx.restore()
     }
