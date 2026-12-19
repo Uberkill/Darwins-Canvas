@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { drawStructure } from './drawStructure'
 import { createFakeContext } from '../test/fakeCanvas'
 import { CAMERA_TILT } from '../constants'
@@ -69,5 +69,24 @@ describe('drawStructure', () => {
     expect(ctx.ellipse).toHaveBeenCalledTimes(1)
     expect(ctx.fillRect).toHaveBeenCalledTimes(2) // track + fill
     expect(ctx.stroke).toHaveBeenCalledTimes(1)
+  })
+
+  it('marks a nest with its clan colour', () => {
+    const ctx = createFakeContext()
+
+    drawStructure(ctx, nest(), 900, '#FF6B9E')
+
+    expect(ctx.strokeStyle).toBe('#FF6B9E')
+  })
+
+  it('flies a clan pennant on upright buildings', () => {
+    const plain = createFakeContext()
+    drawStructure(plain, nest({ type: 'HUT' }), 900)
+    const marked = createFakeContext()
+    drawStructure(marked, nest({ type: 'HUT' }), 900, '#00D8A1')
+
+    // Flag: one stroke for the pole, one for the flag edge.
+    expect(vi.mocked(marked.stroke).mock.calls.length).toBe(vi.mocked(plain.stroke).mock.calls.length + 2)
+    expect(marked.fillStyle).toBe('#00D8A1')
   })
 })

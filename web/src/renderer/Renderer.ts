@@ -285,23 +285,24 @@ export class GameRenderer {
 
     this.dust.draw(this.ctx, this.dpr, dt, true, logicalW, logicalH, world);
 
-    // Clan colours are only worth drawing when zoomed in; the wide view stays clean.
+    // Clan colours: always on the buildings (a settlement must read as
+    // someone's), and on creatures only when zoomed in - the wide view stays clean.
     clanColorById.clear()
-    if (world.camera.zoom >= 1.2 && world.clans) {
-      for (const clan of world.clans) clanColorById.set(clan.id, clan.color)
-    }
+    for (const clan of world.clans ?? []) clanColorById.set(clan.id, clan.color)
+    const showClanRings = world.camera.zoom >= 1.2
 
     // 5. Draw Entities (Back to Front)
     for (let i = 0; i < this.entityCount; i++) {
       const entity = this.renderBuffer[i]!
       if ('progress' in entity) {
-        drawStructure(this.ctx, entity as Structure, worldHeight)
+        const structure = entity as Structure
+        drawStructure(this.ctx, structure, worldHeight, structure.clanId ? clanColorById.get(structure.clanId) : undefined)
       } else if ('growthStage' in entity) {
         drawPlant(this.ctx, entity as Plant, worldHeight)
       } else {
         const creature = entity as Creature
         const clanColor = creature.clanId ? clanColorById.get(creature.clanId) : undefined
-        if (clanColor) drawClanRing(this.ctx, creature, clanColor, worldHeight)
+        if (showClanRings && clanColor) drawClanRing(this.ctx, creature, clanColor, worldHeight)
         drawCreatureShadow(this.ctx, creature, worldHeight)
         drawCreature(this.ctx, creature, worldHeight)
         const order = world.scratchpad.workOrders?.get(creature.id)

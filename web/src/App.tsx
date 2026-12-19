@@ -58,6 +58,7 @@ import { ConfirmModal } from './ui/components/ConfirmModal';
 import { PhotoModeBar } from './ui/PhotoModeBar';
 import { PhotoButton } from './ui/PhotoButton';
 import { TimelineBar } from './ui/TimelineBar';
+import { LeadingClanBadge } from './ui/LeadingClanBadge';
 
 /** Subscribe to creature count changes via a polling interval. */
 function useCreatureCount(): number {
@@ -203,6 +204,7 @@ function App() {
           {isPlaying && <TimeControls />}
 
           <EcosystemBadges creatureCount={creatureCount} />
+          {isPlaying && <LeadingClanBadge />}
         </div>
 
         {/* Active Research HUD */}

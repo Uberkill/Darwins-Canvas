@@ -154,6 +154,28 @@ export function settlementStage(structures: Structure[]): { level: number; label
   return { level: 0, label: 'Wanderers' }
 }
 
+/** Stages are sequential tiers: each one needs everything before it. */
+const STAGE_LADDER: StructureType[][] = [
+  ['NEST'],
+  ['FARM'],
+  ['MINE'],
+  ['HUT', 'GRANARY'],
+  ['WALL', 'SHRINE'],
+]
+
+/**
+ * The building types the clan still needs for its next stage, in stage order.
+ * Empty at City-state.
+ */
+export function nextStageNeeds(structures: Structure[]): StructureType[] {
+  const built = new Set(structures.filter((structure) => structure.progress >= 1).map((structure) => structure.type))
+  for (const tier of STAGE_LADDER) {
+    const missing = tier.filter((type) => !built.has(type))
+    if (missing.length > 0) return missing
+  }
+  return []
+}
+
 /** True when the point stands inside one of these finished walls. */
 export function isInsideWall(walls: Structure[], x: number, y: number): boolean {
   return walls.some((wall) =>

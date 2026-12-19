@@ -84,7 +84,7 @@ trigger.
    screens with axe; contrast stays excluded as the documented decision.
    Extend it to the deep panels (journal, clans, research) next.
 5. **Frame-time budget probe** - done: `engine/frameBudget.test.ts` asserts
-   the simulation's best-of-3 p95 tick stays under 8 ms on a 150-creature
+   the simulation's best-of-5 p95 tick stays under 12 ms on a 150-creature
    world (a 16.67 ms frame at 60fps; idle p95 ~1.6 ms). Loose on purpose - it
    catches order-of-magnitude regressions, not 10% drift, and the best-of
    rounds keep it quiet under the parallel suite's CPU contention.

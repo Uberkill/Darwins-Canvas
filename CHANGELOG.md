@@ -3,6 +3,22 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: clan identity on screen
+
+### Added
+- Structures wear their clan on screen: the nest's ring and the farm's plot take the clan colour, and upright buildings (hut, mine, wall, granary, shrine) fly a clan pennant. Before, only a faint ground wash and zoomed-in creature rings showed ownership.
+- The world-map legend names the first six living clans with their colours, so the territory ellipses on the map can be read.
+- A leading-clan HUD chip: the dominant clan by finished structures with its settlement stage and what it needs next - or who it is at war with, or allied with. Hidden on short landscape screens where the HUD has no room; the pause menu still has the Clans tab.
+
+### Fixed
+- The frame-budget probe flaked under full-suite load at 8 ms; it is now best-of-5 at 12 ms (still under one frame, still ~7x the idle cost).
+
+### Verified
+- Lint and strict TypeScript clean
+- 1709 unit tests passed, 6 probes skipped, across 215 files
+- Coverage 96.32% statements / 97.74% lines (gate 95/88/94/96)
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: clans that persist, diverge and coexist
 
 ### Added

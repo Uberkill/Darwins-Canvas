@@ -1,0 +1,44 @@
+.clan-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: white;
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-btn-neutral);
+  font-family: var(--font-body);
+  pointer-events: none;
+  max-width: 340px;
+}
+
+.clan-badge-dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text);
+}
+
+.clan-badge-name {
+  font-weight: 900;
+  font-size: var(--text-sm);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.clan-badge-meta {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Short landscape HUD is already full; the pause menu still has the Clans tab. */
+@media (max-height: 500px) {
+  .clan-badge {
+    display: none;
+  }
+}

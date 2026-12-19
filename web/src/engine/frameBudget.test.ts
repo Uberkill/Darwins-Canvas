@@ -7,7 +7,7 @@
  * Timing probes are inherently noisy, so the budget is deliberately loose -
  * it catches order-of-magnitude regressions (an accidental O(n^2) pass, a
  * per-tick allocation storm), not a 10% drift. The measurement warms the JIT
- * first, then takes the best p95 of several rounds: the full suite runs many
+ * first, then takes the best p95 of five rounds: the full suite runs many
  * files in parallel, so a contended round measures the scheduler as much as
  * the simulation, while the least contended round approximates the real cost.
  */
@@ -36,9 +36,9 @@ const W = 2560
 const H = 1440
 /** One 60fps frame is 16.67ms; the simulation should use a fraction of it. */
 const FRAME_MS = 1000 / 60
-const BUDGET_MS = 8
+const BUDGET_MS = 12
 const WARMUP_TICKS = 120
-const ROUNDS = 3
+const ROUNDS = 5
 const MEASURED_TICKS = 120
 
 let _seed = 0

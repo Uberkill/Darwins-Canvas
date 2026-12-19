@@ -5,7 +5,7 @@ import {
   DEVOTION_BLESSING, DEVOTION_MAX, DEVOTION_OFFERING, DEVOTION_SHRINE, DEVOTION_SMITE, DEVOTION_HEAL,
   FARM_INTERVAL, findLandNear, GATHER_TIME,
   GRANARY_INTERVAL, GRANARY_MEAL, HAUL_TIME, HEAL_FAITH, HUT_HUNGER_PER_SECOND, isInsideWall,
-  moveBabyToNest, nearestPlant, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
+  moveBabyToNest, nearestPlant, nextStageNeeds, plantWoodYield, RAID_DAMAGE_PER_RAIDER, settlementStage,
   SHRINE_FAITH, SHRINE_FAITH_BONUS, SHRINE_HEAL, SHRINE_INTERVAL, STONE_PER_ROCK_CELL,
   STRUCTURE_DEFS, STRUCTURE_REGEN, tickSettlements, updateWork,
 } from './settlements'
@@ -695,5 +695,20 @@ describe('settlementStage', () => {
 
   it('ignores unfinished structures', () => {
     expect(settlementStage([structure({ progress: 0.5 })])).toEqual({ level: 0, label: 'Wanderers' })
+  })
+})
+
+describe('nextStageNeeds', () => {
+  it('names the next tier in stage order', () => {
+    expect(nextStageNeeds([])).toEqual(['NEST'])
+    expect(nextStageNeeds([structure()])).toEqual(['FARM'])
+    expect(nextStageNeeds([structure(), structure({ type: 'FARM' })])).toEqual(['MINE'])
+    expect(nextStageNeeds([structure(), structure({ type: 'FARM' }), structure({ type: 'MINE' })])).toEqual(['HUT', 'GRANARY'])
+    expect(nextStageNeeds(BUILD_ORDER.slice(0, 5).map((type) => structure({ type })))).toEqual(['WALL', 'SHRINE'])
+    expect(nextStageNeeds(BUILD_ORDER.map((type) => structure({ type })))).toEqual([])
+  })
+
+  it('does not count a construction site as built', () => {
+    expect(nextStageNeeds([structure({ progress: 0.5 })])).toEqual(['NEST'])
   })
 })

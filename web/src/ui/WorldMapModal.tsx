@@ -94,6 +94,14 @@ export function WorldMapModal() {
           <span className="legend-item"><span className="legend-dot" style={{ background: dietColor('OMNIVORE', colorBlindSafe) }} /> Omnivore</span>
           <span className="legend-item"><span className="legend-dot" style={{ background: dietColor('CARNIVORE', colorBlindSafe) }} /> Carnivore</span>
           <span className="legend-item"><span className="legend-frame" /> Camera</span>
+          {(worldRef.current.clans ?? [])
+            .filter((clan) => clan.extinctAt === undefined)
+            .slice(0, 6)
+            .map((clan) => (
+              <span key={clan.id} className="legend-item">
+                <span className="legend-dot" style={{ background: clan.color }} /> {clan.name}
+              </span>
+            ))}
         </div>
         <p className="world-map-hint">Click anywhere on the map to move the camera there.</p>
       </div>

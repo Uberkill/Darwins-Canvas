@@ -105,6 +105,7 @@ export function drawStructure(
   ctx: CanvasRenderingContext2D,
   structure: Structure,
   worldHeight: number = 900,
+  clanColor?: string,
 ): void {
   const depthScale = getDepthScale(structure.y, worldHeight)
   ctx.save()
@@ -131,7 +132,8 @@ export function drawStructure(
     ctx.ellipse(0, 0, 30 * depthScale, 20 * depthScale, 0, 0, Math.PI * 2)
     ctx.fillStyle = '#A97B4F'
     ctx.fill()
-    ctx.strokeStyle = '#6B4A2B'
+    // The nest is the seat of the clan: its ring wears the clan colour.
+    ctx.strokeStyle = clanColor ?? '#6B4A2B'
     ctx.lineWidth = 3
     ctx.stroke()
 
@@ -143,7 +145,7 @@ export function drawStructure(
     // Tilled plot with a few crop rows.
     ctx.fillStyle = '#8C6A45'
     ctx.fillRect(-28 * depthScale, -14 * depthScale, 56 * depthScale, 28 * depthScale)
-    ctx.strokeStyle = '#5E462B'
+    ctx.strokeStyle = clanColor ?? '#5E462B'
     ctx.lineWidth = 2
     ctx.strokeRect(-28 * depthScale, -14 * depthScale, 56 * depthScale, 28 * depthScale)
     ctx.fillStyle = '#5FA84E'
@@ -156,8 +158,32 @@ export function drawStructure(
       // Undo the ground tilt so the building keeps its drawn height.
       ctx.scale(1, 1 / CAMERA_TILT)
       draw(ctx, depthScale)
+      if (clanColor) drawClanPennant(ctx, depthScale, clanColor)
     }
   }
 
   ctx.restore()
+}
+
+/** A small clan-coloured flag, so a building reads as someone's. */
+function drawClanPennant(ctx: CanvasRenderingContext2D, d: number, color: string): void {
+  const poleX = 22 * d
+  const poleTop = -48 * d
+  ctx.strokeStyle = '#6B4A2B'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(poleX, -18 * d)
+  ctx.lineTo(poleX, poleTop)
+  ctx.stroke()
+
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(poleX, poleTop)
+  ctx.lineTo(poleX + 16 * d, poleTop + 5 * d)
+  ctx.lineTo(poleX, poleTop + 10 * d)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(74, 59, 50, 0.6)'
+  ctx.lineWidth = 1
+  ctx.stroke()
 }
