@@ -53,6 +53,7 @@ import { CollectionModal } from './features/collection/CollectionModal';
 import { ActiveResearchHUD } from './features/tracking/ActiveResearchHUD';
 import { GoalChips } from './features/goals/GoalChips';
 import { DeathPostMortems } from './features/postmortem/DeathPostMortems';
+import { WarBanner } from './features/events/WarBanner';
 import { useTrackingStore } from './features/tracking/useTrackingStore';
 import { ConfirmModal } from './ui/components/ConfirmModal';
 import { PhotoModeBar } from './ui/PhotoModeBar';
@@ -309,6 +310,7 @@ function App() {
       <div className="notice-stack">
         <MilestoneToast />
         {isPlaying && <DeathPostMortems />}
+        {isPlaying && <WarBanner />}
         <DirectorPrompt isPlaying={isPlaying} />
         <EvolutionPrompt />
         <BossHUD />

@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: war you can see
+
+### Added
+- War-party markers on the canvas (`renderer/drawWar.ts`): a creature marching in a war party carries a clan-coloured pennant with crossed blades above its head, drawn upright like the work indicators.
+- `WarBanner`: a toast for war news read from the journal - a declared war, an exhausted peace and a fallen stronghold - queued one at a time and dismissible. No engine hook is needed: relations.ts and war.ts already write the typed entries, so wars started by raids, kills or player incitement all surface the same way.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1717 unit tests passed, 6 probes skipped, across 217 files
+- Coverage 96.32% statements / 97.73% lines (gate 95/88/94/96)
+- 50 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: clan identity on screen
 
 ### Added

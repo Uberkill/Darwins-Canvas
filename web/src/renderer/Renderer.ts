@@ -16,6 +16,7 @@ import { drawSpeechBubbles } from './speechBubbles'
 import { EventAtmosphere } from './eventAtmosphere'
 import { settlementClaims } from '../engine/claims'
 import { drawWorkIndicator } from './drawWork'
+import { drawWarIndicator } from './drawWar'
 
 // Reused every frame: clan id -> colour, only filled when zoomed in.
 const clanColorById = new Map<string, string>()
@@ -305,6 +306,9 @@ export class GameRenderer {
         if (showClanRings && clanColor) drawClanRing(this.ctx, creature, clanColor, worldHeight)
         drawCreatureShadow(this.ctx, creature, worldHeight)
         drawCreature(this.ctx, creature, worldHeight)
+        if (world.scratchpad.warParties?.has(creature.id)) {
+          drawWarIndicator(this.ctx, creature, clanColor ?? '#E05555', worldHeight)
+        }
         const order = world.scratchpad.workOrders?.get(creature.id)
         if (order) drawWorkIndicator(this.ctx, creature, order, world.totalTime, worldHeight)
         
