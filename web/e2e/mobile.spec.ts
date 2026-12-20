@@ -131,6 +131,7 @@ test.describe('Touch devices', () => {
     for (const [width, height] of [
       [844, 390],
       [568, 320],
+      [1024, 768],
     ]) {
       await page.setViewportSize({ width, height });
       await startGame(page);
@@ -145,6 +146,7 @@ test.describe('Touch devices', () => {
           '.time-controls-media',
           '.camera-controls-container',
           '#fab-create',
+          '.clan-badge',
         ];
         const boxes = selectors
           .map((sel) => {
@@ -153,6 +155,7 @@ test.describe('Touch devices', () => {
             const r = el.getBoundingClientRect();
             return {
               sel,
+              el,
               left: r.left - overlayRect.left,
               top: r.top - overlayRect.top,
               right: r.right - overlayRect.left,
@@ -168,6 +171,8 @@ test.describe('Touch devices', () => {
           for (let j = i + 1; j < boxes.length; j++) {
             const a = boxes[i];
             const b = boxes[j];
+            // A parent always "overlaps" its child: only unrelated boxes can collide.
+            if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
             const xOverlap = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const yOverlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
             if (xOverlap > 1 && yOverlap > 1) {

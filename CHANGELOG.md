@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Fix: tablet HUD crowding and structure clicks
+
+### Fixed
+- Pointer-tool clicks on a settlement building started a camera pan and never reached the god-tool handler, so the structure inspector could not open from the world; panning now only starts when neither a creature nor a structure is under the pointer.
+- At tablet widths (up to 1100px) the centred time-controls pill sat on top of the header badges; it drops to the row below the header there.
+- The HUD geometry e2e also measures 1024x768 now and ignores parent/child nesting when checking overlaps (a parent always "overlaps" its child), and the structure journey targets a creature's body - a hopper's elevation lifts its hit box off its feet - so it is stable under load.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1727 unit tests passed, 6 probes skipped, across 218 files
+- 51 Playwright e2e tests passed, 5 consecutive full runs
+
 ## [Unreleased] - Fix: the HUD no longer drifts with the app container
 
 ### Fixed

@@ -142,7 +142,7 @@ export function useTerrariumInput(canvasRef: RefObject<HTMLCanvasElement | null>
     }
 
     // Secondary click or Pointer tool on empty space starts panning
-    if (e.button === 1 || e.button === 2 || (activeTool === 'POINTER' && !hitId)) {
+    if (e.button === 1 || e.button === 2 || (activeTool === 'POINTER' && !hitId && !structureId)) {
       setIsDragging(true);
       activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
       (e.target as HTMLElement).setPointerCapture(e.pointerId);

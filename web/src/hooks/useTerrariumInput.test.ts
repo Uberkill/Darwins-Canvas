@@ -97,6 +97,18 @@ describe('useTerrariumInput', () => {
     expect(god.handleGodToolClick).toHaveBeenCalledWith({ x: 100, y: 100 }, 'c1', 'SMITE', null)
   })
 
+  it('routes a click on a structure to the god tool instead of panning', () => {
+    useUIStore.setState({ activeTool: 'POINTER' })
+    hit.pickCreatureAt.mockReturnValue(null)
+    hit.pickStructureAt.mockReturnValue({ id: 's1' })
+    const { result } = renderHook(() => useTerrariumInput(ref))
+
+    act(() => result.current.handlePointerDown(pe()))
+
+    expect(god.handleGodToolClick).toHaveBeenCalledWith({ x: 100, y: 100 }, null, 'POINTER', 's1')
+    expect(camera.panCamera).not.toHaveBeenCalled()
+  })
+
   it('lets a pending summon take priority over the god tool', () => {
     god.handleSummon.mockReturnValue(true)
     const { result } = renderHook(() => useTerrariumInput(ref))

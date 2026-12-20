@@ -227,6 +227,98 @@ test.describe("Darwin's Canvas E2E Flow", () => {
     expect(after, 'a birth happened').toBe(before + 1);
   });
 
+  test('clicking a building opens its inspector and a creature takes it back', async ({ page }) => {
+    await page.goto('/Darwins-Canvas/');
+    await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
+    await page.locator('.title-screen .btn-massive').click();
+    await expect(page.locator('.world-setup-modal')).toBeVisible({ timeout: 10000 });
+    await page.locator('.start-simulation-btn').click();
+    await expect(page.locator('.onboarding-backdrop')).toBeVisible({ timeout: 15000 });
+    await page.locator('.btn-skip').click();
+    await expect(page.locator('canvas[aria-label="Living terrarium ecosystem"]')).toBeVisible();
+    // Freeze the world: the placed nest and creature must hold still between
+    // injecting them and clicking them.
+    await page.keyboard.press('Space');
+    await expect(page.locator('button[aria-label="Resume simulation (Space)"]')).toBeVisible();
+
+    // Place a nest and a named creature at empty spots around the camera, and
+    // return their client coordinates - the world is random, so nothing may be
+    // assumed about where anything already stands.
+    const points = await page.evaluate(() => {
+      const world = (window as { worldRef?: { current: any } }).worldRef!.current
+      const tilt = 0.4
+      const canvas = document.querySelector('canvas[aria-label="Living terrarium ecosystem"]') as HTMLCanvasElement
+      const rect = canvas.getBoundingClientRect()
+      const toClient = (wx: number, wy: number) => ({
+        x: rect.left + (wx - world.camera.x) * world.camera.zoom + rect.width / 2,
+        y: rect.top + (wy * tilt - world.camera.y) * world.camera.zoom + rect.height / 2,
+      })
+      const clearAt = (wx: number, wy: number) =>
+        world.creatures.every((c: { x: number; y: number }) => (c.x - wx) ** 2 + (c.y - wy) ** 2 > 150 ** 2) &&
+        (world.structures ?? []).every((s: { x: number; y: number }) => (s.x - wx) ** 2 + (s.y - wy) ** 2 > 150 ** 2)
+
+      const centerX = world.camera.x
+      const centerY = world.camera.y / tilt
+      // Scan outward from the camera for two clear, separated spots.
+      const spots: { x: number; y: number }[] = []
+      for (let ring = 1; ring <= 8 && spots.length < 2; ring++) {
+        for (const [dx, dy] of [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]]) {
+          const wx = centerX + dx * ring * 120
+          const wy = centerY + dy * ring * 90
+          if (wx < 60 || wy < 60 || wx > world.worldWidth - 60 || wy > world.worldHeight - 60) continue
+          // Stay near the middle of the screen: the inspector panel and the HUD
+          // edges would intercept the clicks.
+          if (Math.abs(wx - centerX) > 400 || Math.abs(wy - centerY) > 260) continue
+          if (!clearAt(wx, wy)) continue
+          if (spots.some((s) => (s.x - wx) ** 2 + (s.y - wy) ** 2 < 200 ** 2)) continue
+          spots.push({ x: wx, y: wy })
+          if (spots.length === 2) break
+        }
+      }
+      if (spots.length < 2) return null
+      const [nest, critter] = spots
+
+      world.structures.push({
+        id: 'e2e-nest', type: 'NEST', x: nest.x, y: nest.y,
+        clanId: world.clans[0]?.id ?? 'clan-a', health: 100, maxHealth: 100, progress: 1, wood: 0,
+      })
+      const creature = world.creatures[0]
+      creature.x = critter.x
+      creature.y = critter.y
+      creature.name = 'E2E-Critter'
+      return { nest: toClient(nest.x, nest.y), critter: toClient(critter.x, critter.y) }
+    })
+    expect(points, 'found empty spots near the camera').not.toBeNull();
+
+    const canvas = page.locator('canvas[aria-label="Living terrarium ecosystem"]');
+    await canvas.click({ position: { x: points!.nest.x, y: points!.nest.y } });
+    await expect(page.locator('.structure-inspector')).toBeVisible();
+    await expect(page.locator('.structure-inspector')).toContainText('Nest');
+
+    // A creature under the pointer wins, and its inspector replaces the
+    // building's. The click point is re-derived from the live creature each
+    // attempt: a single point-in-time click can miss a moving or airborne one.
+    await expect.poll(async () => {
+      const critterPoint = await page.evaluate(() => {
+        const world = (window as { worldRef?: { current: any } }).worldRef!.current
+        const creature = world.creatures.find((c: { name: string }) => c.name === 'E2E-Critter')
+        if (!creature) return null
+        const canvas = document.querySelector('canvas[aria-label="Living terrarium ecosystem"]') as HTMLCanvasElement
+        const rect = canvas.getBoundingClientRect()
+        // Aim at the body's base, not the ground point: a hopper's elevation
+        // lifts its hit box off the feet.
+        return {
+          x: rect.left + (creature.x - world.camera.x) * world.camera.zoom + rect.width / 2,
+          y: rect.top + (creature.y * 0.4 - creature.z - world.camera.y) * world.camera.zoom + rect.height / 2,
+        }
+      })
+      if (!critterPoint) return 'no creature'
+      await canvas.click({ position: { x: critterPoint.x, y: critterPoint.y } })
+      return page.locator('.structure-inspector').count()
+    }, { timeout: 15000 }).toBe(0);
+    await expect(page.getByText('E2E-Critter').first()).toBeVisible();
+  });
+
   test('starts an expedition from the title screen', async ({ page }) => {
     await page.goto('/Darwins-Canvas/');
     await expect(page.locator('.title-screen-container')).toBeVisible({ timeout: 60000 });
