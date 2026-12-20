@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { NavigationSystem } from './NavigationSystem'
+import { NavigationSystem, sightMultiplier } from './NavigationSystem'
 import { createMockWorld, createMockCreature } from '../../test/factories'
 import { SpatialGrid } from '../SpatialGrid'
 
@@ -190,5 +190,16 @@ describe('NavigationSystem', () => {
     NavigationSystem.update(world, 0.016, 1.0)
     expect(Number.isNaN(c.direction.vx)).toBe(false)
     expect(Number.isNaN(c.direction.vy)).toBe(false)
+  })
+
+  it('fire lifts the night sight penalty', () => {
+    const dark = 0.5
+    expect(sightMultiplier(createMockCreature(), dark)).toBe(dark)
+    expect(sightMultiplier(createMockCreature({ knowledge: ['FIRE'] }), dark)).toBe(0.9)
+    // Daylight is already bright.
+    expect(sightMultiplier(createMockCreature({ knowledge: ['FIRE'] }), 1)).toBe(1)
+    // Carnivores keep their night edge either way.
+    expect(sightMultiplier(createMockCreature({ diet: 'CARNIVORE' }), dark)).toBe(1.4)
+    expect(sightMultiplier(createMockCreature({ diet: 'CARNIVORE', knowledge: ['FIRE'] }), dark)).toBe(1.4)
   })
 })

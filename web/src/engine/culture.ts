@@ -41,6 +41,22 @@ export function knowledgeById(id: string): KnowledgeDefinition | undefined {
 }
 
 /**
+ * What holding a meme changes in the world. Effects follow the individual
+ * holder - culture spreads person to person, so a clan's bonus grows as its
+ * members learn - and each constant is consumed at one place (combat, feeding,
+ * sight, carrion).
+ */
+export const HUNTING_DAMAGE_BONUS = 1.15
+export const FORAGING_YIELD_BONUS = 1.15
+/** Fire keeps night sight from dropping below this multiplier. */
+export const FIRE_SIGHT_FLOOR = 0.9
+
+/** Whether a creature personally carries a meme. */
+export function knows(creature: Creature, knowledgeId: string): boolean {
+  return creature.knowledge?.includes(knowledgeId) ?? false
+}
+
+/**
  * Credits a clan for what a member did, and discovers the next meme when the
  * culture threshold is crossed. The actor becomes the first holder.
  */

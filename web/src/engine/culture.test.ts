@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  addCulture, CULTURE_PER_KNOWLEDGE, inheritedKnowledge, KNOWLEDGE, knownBy,
+  addCulture, CULTURE_PER_KNOWLEDGE, inheritedKnowledge, KNOWLEDGE, knows, knownBy,
   shareKnowledge, teachKnowledge, TEACH_RADIUS,
 } from './culture'
 import { createClan } from './clans'
@@ -150,5 +150,13 @@ describe('culture', () => {
     const members = [createMockCreature({ knowledge: ['FORAGING'] })]
 
     expect(knownBy(members, clan)).toEqual(['FORAGING'])
+  })
+
+  it('knows a meme only when the creature carries it', () => {
+    const carrier = createMockCreature({ knowledge: ['FIRE'] })
+
+    expect(knows(carrier, 'FIRE')).toBe(true)
+    expect(knows(carrier, 'KINSHIP')).toBe(false)
+    expect(knows(createMockCreature(), 'FIRE')).toBe(false)
   })
 })

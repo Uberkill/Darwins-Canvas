@@ -340,4 +340,44 @@ describe('Collision - combat and feeding contracts', () => {
     expect(biteAt(30)).toBeGreaterThan(0) // exactly at the gate still fights
     expect(biteAt(31)).toBe(0)
   })
+
+  it('lets a hunter who knows Hunting hit harder', () => {
+    const bite = (knowledge?: string[]) => {
+      const carn = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200, damage: 10, knowledge })
+      const herb = createMockCreature({ diet: 'HERBIVORE', x: 501, y: 501, health: 100, damage: 0 })
+      const world = makeWorld([carn, herb])
+      const before = herb.health
+      runCollision(world, 0.1)
+      return before - herb.health
+    }
+
+    expect(bite(['HUNTING'])).toBeCloseTo(bite() * 1.15)
+  })
+
+  it('lets a forager get more from a plant', () => {
+    const eat = (knowledge?: string[]) => {
+      const herb = createMockCreature({ diet: 'HERBIVORE', x: 500, y: 500, hunger: 30, knowledge })
+      const world = makeWorld([herb], [createMockPlant({ x: 501, y: 501, growthStage: 1.0 })])
+      runCollision(world, 1 / 60)
+      return herb.hunger - 30
+    }
+
+    expect(eat()).toBe(60)
+    expect(eat(['FORAGING'])).toBe(Math.floor(60 * 1.15))
+    // Meat is not a plant: the forager's edge does not apply.
+    expect(eat(['FORAGING'])).toBeLessThanOrEqual(100)
+  })
+
+  it('stops clanmates fighting once one knows Kinship', () => {
+    const fight = (kinship: boolean) => {
+      const a = createMockCreature({ diet: 'CARNIVORE', x: 500, y: 500, health: 200, damage: 10, clanId: 'clan-a' })
+      const b = createMockCreature({ diet: 'OMNIVORE', x: 501, y: 501, health: 100, damage: 0, clanId: 'clan-a', knowledge: kinship ? ['KINSHIP'] : [] })
+      const world = makeWorld([a, b])
+      runCollision(world, 1.0)
+      return b.health
+    }
+
+    expect(fight(false)).toBeLessThan(100)
+    expect(fight(true)).toBe(100)
+  })
 })

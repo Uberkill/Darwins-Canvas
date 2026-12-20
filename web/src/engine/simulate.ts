@@ -13,7 +13,7 @@ import { clampEntitiesToWorld, TERRAIN_CELL_SIZE } from './worldRef'
 import { spawnCreature, spawnPlant, killCreature, flushDeadEntities, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
 import { tickClans } from './clans'
-import { addCulture, CULTURE_DEATH, teachKnowledge, TEACH_INTERVAL } from './culture'
+import { addCulture, CULTURE_DEATH, knows, teachKnowledge, TEACH_INTERVAL } from './culture'
 import { tickSettlements, updateWork } from './settlements'
 import { tickRelations } from './relations'
 import { tickWar, updateWar } from './war'
@@ -213,6 +213,17 @@ export function simulate(world: WorldState, dt: number): void {
         growthStage: 1.0,
         wobblePhase: random() * Math.PI * 2
       });
+      // Mourning returns the dead to the soil: the clan recovers a second carrion.
+      if (knows(c, 'MOURNING')) {
+        spawnPlant(world, {
+          id: nextPlantId(),
+          type: 'MEAT',
+          x: c.x + 14,
+          y: c.y + 10,
+          growthStage: 1.0,
+          wobblePhase: random() * Math.PI * 2
+        });
+      }
     }
   }
   

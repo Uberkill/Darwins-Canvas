@@ -3,6 +3,18 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: memes that matter
+
+### Added
+- Knowledge memes now change the world for whoever carries them: Foraging +15% plant energy, Hunting +15% combat damage, Kinship stops clanmates fighting, Mourning leaves a second carrion, Fire keeps night sight from dropping below 0.9. Effects follow the individual holder - culture spreads person to person, so a clan's edge grows as its members learn - and each is wired at one consumer (feeding, combat, sight, carrion).
+- The golden-master civilization reference was re-recorded: every segment moved, confirming the memes alter the simulation, not just the journal.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1734 unit tests passed, 6 probes skipped, across 218 files
+- Coverage 96.26% statements / 97.65% lines (gate 95/88/94/96)
+- 51 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: a civilization that announces itself
 
 ### Added

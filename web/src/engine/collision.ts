@@ -5,7 +5,7 @@ import { audio } from './audioEngine'
 import { hunts } from './ai/perception'
 import { spawnPlant, killCreature, killPlant, nextPlantId } from './entityManager'
 import { pushJournal } from './journal'
-import { addCulture, CULTURE_KILL, CULTURE_MEAL } from './culture'
+import { addCulture, CULTURE_KILL, CULTURE_MEAL, FORAGING_YIELD_BONUS, HUNTING_DAMAGE_BONUS, knows } from './culture'
 import { WALL_DAMAGE_MULTIPLIER } from './settlements'
 import { adjustRelation, RELATION_KILL } from './relations'
 
@@ -50,6 +50,9 @@ export function runCollision(world: WorldState, _dt: number): void {
       if (aIndex >= bIndex) continue
       if (deletedCreatureIds.has(b.id) || b.health <= 0) continue
 
+      // Kinship: clanmates who know who is family do not fight.
+      if (a.clanId && a.clanId === b.clanId && (knows(a, 'KINSHIP') || knows(b, 'KINSHIP'))) continue
+
       // Z-Gate Hitbox: strictly enforce absolute height. Airborne creatures cannot attack or be attacked.
       if (a.z > 30 || b.z > 30) continue
 
@@ -81,10 +84,11 @@ export function runCollision(world: WorldState, _dt: number): void {
           const aBurst = a.lungeTimer > 0 ? 2 : 1;
           const bBurst = b.lungeTimer > 0 ? 2 : 1;
 
-          // A finished wall of the defender's clan softens the blow.
+          // A finished wall of the defender's clan softens the blow; a hunter
+          // who knows how to hunt hits harder.
           const bSheltered = world.scratchpad.shelteredIds?.has(b.id) ?? false;
-          const aDmg = b.damage * bBurst * _dt * (aSheltered ? WALL_DAMAGE_MULTIPLIER : 1);
-          const bDmg = a.damage * aBurst * _dt * (bSheltered ? WALL_DAMAGE_MULTIPLIER : 1);
+          const aDmg = b.damage * bBurst * _dt * (aSheltered ? WALL_DAMAGE_MULTIPLIER : 1) * (knows(b, 'HUNTING') ? HUNTING_DAMAGE_BONUS : 1);
+          const bDmg = a.damage * aBurst * _dt * (bSheltered ? WALL_DAMAGE_MULTIPLIER : 1) * (knows(a, 'HUNTING') ? HUNTING_DAMAGE_BONUS : 1);
 
           a.health -= aDmg;
           b.health -= bDmg;
@@ -220,6 +224,10 @@ export function runCollision(world: WorldState, _dt: number): void {
         
         if (c.diet === 'CARNIVORE' && !isMeat) {
           plantEnergy = Math.floor(plantEnergy * 0.25); // Desperate carnivore gets little energy from grass
+        }
+        // Foragers know which plants are food and get more out of each one.
+        if (!isMeat && knows(c, 'FORAGING')) {
+          plantEnergy = Math.floor(plantEnergy * FORAGING_YIELD_BONUS)
         }
         
         c.hunger = Math.min(100, c.hunger + plantEnergy)

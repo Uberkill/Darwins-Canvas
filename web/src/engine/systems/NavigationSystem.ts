@@ -1,11 +1,21 @@
 import { random } from '../random';
-import type { WorldState } from '../../types'
+import type { Creature, WorldState } from '../../types'
 import { perceive } from '../ai/perception'
 import { applyTargeting } from '../ai/targeting'
 import { applyMode, resolveMode } from '../ai/creatureState'
 import { calculateBoids } from '../ai/Boids'
 import { MAX_STEERING_FORCE } from '../../constants'
 import { findLandDirection } from '../terrainQuery'
+import { FIRE_SIGHT_FLOOR, knows } from '../culture'
+
+/**
+ * How far a creature sees: carnivores sharpen at night, and fire keeps the
+ * dark readable for those who carry it.
+ */
+export function sightMultiplier(creature: Creature, globalSightPenalty: number): number {
+  const base = creature.diet === 'CARNIVORE' && globalSightPenalty < 0.9 ? 1.4 : globalSightPenalty
+  return knows(creature, 'FIRE') ? Math.max(base, FIRE_SIGHT_FLOOR) : base
+}
 
 export const NavigationSystem = {
   update(world: WorldState, dt: number, globalSightPenalty: number) {
@@ -51,8 +61,8 @@ export const NavigationSystem = {
         continue
       }
 
-      // Carnivores get a 40% boost at night!
-      const sightMult = c.diet === 'CARNIVORE' && globalSightPenalty < 0.9 ? 1.4 : globalSightPenalty;
+      // Carnivores get a 40% boost at night; fire keeps the dark readable.
+      const sightMult = sightMultiplier(c, globalSightPenalty);
       // Desperation sharpens the senses: up to +50% sight below 50 hunger.
       const hunger = Math.max(0, Math.min(100, c.hunger));
       const hungerSight = 1 + Math.max(0, (50 - hunger) / 50) * 0.5;

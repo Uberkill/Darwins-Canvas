@@ -58,6 +58,15 @@ describe('simulate integration (Marathon Test)', () => {
     expect(world.creatures.find(c => c.id === herb.id)).toBeUndefined()
   })
 
+  it('a mourned creature leaves a second carrion', () => {
+    const herb = createMockCreature({ diet: 'HERBIVORE', health: -1, hunger: 0, knowledge: ['MOURNING'] })
+    const world = createMockWorld({ creatures: [herb] })
+
+    simulate(world, 1 / 60)
+
+    expect(world.plants.filter((plant) => plant.type === 'MEAT')).toHaveLength(2)
+  })
+
   it('an old-age death leaves carrion but is not reported as starvation', () => {
     // Health is gone but hunger is fine: old age / drowning / corruption, not starvation.
     const elder = createMockCreature({ diet: 'HERBIVORE', health: -1, hunger: 60, age: 900, maxAge: 600 })
