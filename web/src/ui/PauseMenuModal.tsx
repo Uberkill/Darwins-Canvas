@@ -10,6 +10,7 @@ import { JournalPanel } from '../features/journal/JournalPanel'
 import { ResearchPanel } from './ResearchPanel'
 import { ClanPanel } from '../features/clans/ClanPanel'
 import { SettlementPanel } from '../features/settlements/SettlementPanel'
+import { SkillsPanel } from '../features/skills/SkillsPanel'
 import { ChroniclePanel } from '../features/chronicle/ChroniclePanel'
 import { buildChronicle } from '../features/chronicle/chronicle'
 import { PowersPanel } from '../features/powers/PowersPanel'
@@ -22,7 +23,7 @@ import { useEscapeKey } from '../hooks/useEscapeKey';
 import { SettingsControls } from './components/SettingsControls';
 import { CheckForUpdatesButton } from './components/CheckForUpdatesButton';
 
-type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'chronicle' | 'powers' | 'experiments' | 'breeding'
+type PauseTab = 'main' | 'settings' | 'journal' | 'research' | 'clans' | 'settlements' | 'skills' | 'chronicle' | 'powers' | 'experiments' | 'breeding'
 
 type TabGroupId = 'menu' | 'journal' | 'world' | 'progress' | 'lab' | 'settings'
 
@@ -39,7 +40,7 @@ interface TabGroup {
 const TAB_GROUPS: TabGroup[] = [
   { id: 'menu', label: 'Menu', tabs: ['main'] },
   { id: 'journal', label: 'Journal', tabs: ['journal'] },
-  { id: 'world', label: 'World', tabs: ['clans', 'settlements', 'chronicle'] },
+  { id: 'world', label: 'World', tabs: ['clans', 'settlements', 'skills', 'chronicle'] },
   { id: 'progress', label: 'Progress', tabs: ['research', 'powers'] },
   { id: 'lab', label: 'Lab', tabs: ['experiments', 'breeding'] },
   { id: 'settings', label: 'Settings', tabs: ['settings'] },
@@ -52,6 +53,7 @@ const TAB_TITLES: Record<PauseTab, string> = {
   research: 'Research',
   clans: 'Clans',
   settlements: 'Settlements',
+  skills: 'Skills',
   chronicle: 'Chronicle',
   powers: 'Powers',
   experiments: 'Experiments',
@@ -529,6 +531,8 @@ export function PauseMenuModal() {
             <ClanPanel />
           ) : activeTab === 'settlements' ? (
             <SettlementPanel />
+          ) : activeTab === 'skills' ? (
+            <SkillsPanel />
           ) : activeTab === 'chronicle' ? (
             <ChroniclePanel />
           ) : activeTab === 'powers' ? (

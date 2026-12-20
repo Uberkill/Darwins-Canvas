@@ -69,7 +69,7 @@ test('every feature surface opens', async ({ page }) => {
   });
   for (const [group, panels] of [
     ['Journal', []],
-    ['World', ['Clans', 'Settlements', 'Chronicle']],
+    ['World', ['Clans', 'Settlements', 'Skills', 'Chronicle']],
     ['Progress', ['Research', 'Powers']],
     ['Lab', ['Experiments', 'Breeding Lab']],
     ['Settings', []],

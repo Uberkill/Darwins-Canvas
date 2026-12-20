@@ -72,7 +72,7 @@ test.describe('Accessibility', () => {
     for (const [group, panels] of [
       ['Menu', []],
       ['Journal', []],
-      ['World', ['Clans', 'Settlements', 'Chronicle']],
+      ['World', ['Clans', 'Settlements', 'Skills', 'Chronicle']],
       ['Progress', ['Research', 'Powers']],
       ['Lab', ['Experiments', 'Breeding Lab']],
       ['Settings', []],

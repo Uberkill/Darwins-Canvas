@@ -3,6 +3,16 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: the Skills panel
+
+### Added
+- A Skills tab in the pause menu's World group: each clan's earned specialisations (best level per skill and how many members hold it), strongest first, with faded clans after the living ones. It is the first dedicated view of the skill layer, which until now only appeared as one role line in the creature inspector.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1737 unit tests passed, 6 probes skipped, across 219 files
+- 51 Playwright e2e tests passed
+
 ## [Unreleased] - Feature: memes that matter
 
 ### Added
