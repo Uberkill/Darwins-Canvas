@@ -4,6 +4,7 @@ import { worldRef } from '../../engine/worldRef'
 import { CULTURE_PER_KNOWLEDGE, KNOWLEDGE, knownBy, knowledgeById } from '../../engine/culture'
 import { otherClanId, relationsOf, stance } from '../../engine/relations'
 import type { Stance } from '../../engine/relations'
+import { settlementStage } from '../../engine/settlements'
 import { DiplomacyPanel } from './DiplomacyPanel'
 import './ClanPanel.css'
 
@@ -26,6 +27,7 @@ interface ClanRow {
   members: number
   known: string[]
   ties: ClanTie[]
+  stage: string
 }
 
 function readClans(): ClanRow[] {
@@ -39,6 +41,7 @@ function readClans(): ClanRow[] {
 
   const clans = worldRef.current.clans ?? []
   const names = new Map(clans.map((clan) => [clan.id, clan.name]))
+  const structures = worldRef.current.structures ?? []
   const rows = clans.map((clan) => {
     const members = byClan.get(clan.id) ?? []
     const ties = relationsOf(worldRef.current, clan.id)
@@ -58,6 +61,7 @@ function readClans(): ClanRow[] {
       members: members.length,
       known: knownBy(members, clan),
       ties,
+      stage: settlementStage(structures.filter((structure) => structure.clanId === clan.id)).label,
     }
   })
   return rows.sort((a, b) => {
@@ -99,7 +103,7 @@ export function ClanPanel() {
         <p className="clan-panel-empty">No clans yet - creatures found them as they spawn.</p>
       ) : (
         <ul className="clan-list">
-          {rows.map(({ clan, members, known, ties }) => {
+          {rows.map(({ clan, members, known, ties, stage }) => {
             const nextAt = ((clan.discovered?.length ?? 0) + 1) * CULTURE_PER_KNOWLEDGE
             const culturePct = Math.min(100, ((clan.culture ?? 0) / nextAt) * 100)
             const complete = (clan.discovered?.length ?? 0) >= KNOWLEDGE.length
@@ -111,6 +115,9 @@ export function ClanPanel() {
                     <span className="clan-name">{clan.name}</span>
                     {clan.extinctAt === undefined && clan.tradition && (
                       <span className="clan-tradition">{TRADITION_LABELS[clan.tradition]}</span>
+                    )}
+                    {clan.extinctAt === undefined && (
+                      <span className="clan-tradition clan-stage">{stage}</span>
                     )}
                   </span>
                   <span className="clan-meta">

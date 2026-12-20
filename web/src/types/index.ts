@@ -356,6 +356,8 @@ export interface WorldScratchpad {
   workOrders?: Map<string, WorkOrder>;
   /** Creatures standing inside a finished wall of their clan; refreshed at 1 Hz. */
   shelteredIds?: Set<string>;
+  /** Clan id -> last announced settlement level, so stage-ups journal once. Transient. */
+  lastSettlementStages?: Map<string, number>;
   /** Creature id -> the clan its war party marches on. Transient. */
   warParties?: Map<string, { targetClanId: string }>;
   /** Pair key -> seconds spent at war, for exhaustion. Transient. */

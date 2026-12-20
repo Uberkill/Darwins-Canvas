@@ -3,6 +3,19 @@
 All notable changes to Darwin's Canvas are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased] - Feature: a civilization that announces itself
+
+### Added
+- Stage-up announcements: when a clan climbs the settlement ladder (Camp -> Settlement -> Village -> Town -> City-state) the journal records it once ("The Ember Kin clan grew into a Village"). The last seen level per clan is transient scratchpad state, so a reload re-observes silently instead of replaying old announcements.
+- The Clans tab rows now carry each clan's settlement stage next to its tradition, so "which level is this civilization" is answerable without opening the Settlements tab.
+- The golden-master civilization reference was re-recorded: only the journal segment changed, proving the announcement is additive.
+
+### Verified
+- Lint and strict TypeScript clean
+- 1728 unit tests passed, 6 probes skipped, across 218 files
+- Coverage 96.27% statements / 97.65% lines (gate 95/88/94/96)
+- 51 Playwright e2e tests passed
+
 ## [Unreleased] - Fix: tablet HUD crowding and structure clicks
 
 ### Fixed

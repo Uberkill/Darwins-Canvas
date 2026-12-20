@@ -583,6 +583,26 @@ function applyGranary(world: WorldState, members: Creature[], structure: Structu
  * Once per second: keep one construction site per clan, run finished
  * structures' effects, and assign up to three fed adults to gather or build.
  */
+/**
+ * Journals a clan's climb up the settlement ladder, once per stage. The last
+ * seen level per clan is transient (scratchpad): a save reload re-observes
+ * silently instead of replaying old announcements.
+ */
+function announceStageChanges(world: WorldState): void {
+  const lastSeen = world.scratchpad.lastSettlementStages ?? (world.scratchpad.lastSettlementStages = new Map())
+  for (const clan of world.clans ?? []) {
+    if (clan.extinctAt !== undefined) continue
+    const stage = settlementStage(clanStructures(world, clan.id))
+    const previous = lastSeen.get(clan.id)
+    lastSeen.set(clan.id, stage.level)
+    if (previous === undefined || stage.level <= previous) continue
+    pushJournal(world, {
+      type: 'MILESTONE', textKey: 'clanStageUp',
+      data: { clan: clan.name, stage: stage.label },
+    })
+  }
+}
+
 export function tickSettlements(world: WorldState): void {
   if (world.creatures.length === 0) {
     world.scratchpad.shelteredIds = undefined
@@ -677,6 +697,8 @@ export function tickSettlements(world: WorldState): void {
       if (order) orders.set(worker.id, order)
     }
   }
+
+  announceStageChanges(world)
 }
 
 /**

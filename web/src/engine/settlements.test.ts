@@ -61,6 +61,22 @@ describe('settlements', () => {
     expect(site).toMatchObject({ type: 'NEST', clanId: s.clan.id, progress: 0, wood: 0 })
   })
 
+  it('journals a clan reaching a new settlement stage, once', () => {
+    s.world.structures = [structure({ clanId: s.clan.id })]
+    tickSettlements(s.world) // first sight is recorded silently
+    expect(s.world.journal?.filter((entry) => entry.textKey === 'clanStageUp')).toHaveLength(0)
+
+    s.world.structures.push(structure({ id: 'farm', type: 'FARM', clanId: s.clan.id }))
+    tickSettlements(s.world)
+    const announced = s.world.journal?.filter((entry) => entry.textKey === 'clanStageUp') ?? []
+    expect(announced).toHaveLength(1)
+    expect(announced[0].data).toEqual({ clan: s.clan.name, stage: 'Settlement' })
+
+    // The same stage on the next tick is not news again.
+    tickSettlements(s.world)
+    expect(s.world.journal?.filter((entry) => entry.textKey === 'clanStageUp')).toHaveLength(1)
+  })
+
   it('does not stake out a site for a lone creature', () => {
     s.world.creatures = [s.a]
     tickSettlements(s.world)

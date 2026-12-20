@@ -108,6 +108,7 @@ export function resetWorld(world: WorldState): void {
   world.scratchpad.experiment = undefined
   world.scratchpad.lastExperiment = undefined
   world.scratchpad.lesson = undefined
+  world.scratchpad.lastSettlementStages = undefined
   world.scratchpad.pendingImmigrations = []
   world.scratchpad.immigrationTimer = 0
   world.scratchpad.rainUntil = undefined

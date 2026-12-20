@@ -49,8 +49,8 @@ const ONE_MINUTE = 60 * 60
 const GOLDEN = {
   starter10s: 'c=2386ec59 p=872a2c91 s=9ffe492b k=49612196 j=811c9dc5 a=10',
   starter30s: 'c=7055f82f p=fe6b508c s=55a4cde2 k=914405f4 j=811c9dc5 a=30',
-  civ2m: 'c=a0b8d436 p=571899e4 s=1834e1c7 k=5cf50629 j=f239718e a=120',
-  civ5m: 'c=4574bb77 p=4ce5ceac s=09ce2b41 k=161af702 j=70d0c34f a=300',
+  civ2m: 'c=a0b8d436 p=571899e4 s=1834e1c7 k=5cf50629 j=75479d12 a=120',
+  civ5m: 'c=4574bb77 p=4ce5ceac s=09ce2b41 k=161af702 j=0aeffa44 a=300',
 }
 
 function fnv1a(text: string): string {
